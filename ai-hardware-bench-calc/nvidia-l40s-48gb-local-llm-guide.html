@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NVIDIA L40S 48GB PCIe LLM Guide: Enterprise FP8 &amp; 70B AWQ/GGUF Benchmarks | AI Hardware Bench Calc</title>
+  <meta name="description" content="NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="NVIDIA L40S 48GB PCIe LLM Guide: Enterprise FP8 &amp; 70B AWQ/GGUF Benchmarks | AI Hardware Bench Calc">
+  <meta property="og:description" content="NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA L40S 48GB PCIe Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html","description":"NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is NVIDIA L40S 48GB good for Llama 3.3 70B?","acceptedAnswer":{"@type":"Answer","text":"Yes at 4-bit (AWQ/EXL2/Q4_K_M ~38-40GB weights), yielding ~16-18 tok/s single-user. For 70B FP8 (~68GB), use 2x L40S (96GB) or 1x H100 80GB."}},{"@type":"Question","name":"Why is L40S prompt prefill so fast despite 864 GB/s bandwidth?","acceptedAnswer":{"@type":"Answer","text":"Prefill is compute-bound, and L40S packs 362 FP16 TFLOPS (733 FP8 TFLOPS with sparsity), chewing through 16K-token RAG prompts in a fraction of a second."}},{"@type":"Question","name":"L40S 48GB vs A100 80GB for 32B models?","acceptedAnswer":{"@type":"Answer","text":"A100 80GB has 2.36x higher memory bandwidth (faster single-user decode), while L40S costs roughly half as much to rent and supports native FP8."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"L40S 48GB PCIe","item":"https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>L40S 48GB PCIe</strong></nav>
+    
+<section class="hero">
+  <h1>NVIDIA L40S 48GB PCIe LLM Guide: Enterprise FP8 &amp; 70B AWQ/GGUF Benchmarks</h1>
+  <p class="lead">Available at ~$0.80–$1.20/hr in the cloud (1/3 the cost of H100), the L40S 48GB pairs native FP8 Tensor Cores (362 FP16 TFLOPS) with 48GB ECC memory for 8B–32B FP8 production workloads.</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">48 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">46.1 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">864 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">362.0 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">350 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$170.8/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (L40S 48GB PCIe)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on NVIDIA L40S 48GB PCIe (Ada Lovelace Datacenter (GDDR6 ECC)).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>103.8</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>62.8</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>40.3</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>34.0</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>16.4</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-warn">PARTIAL (63% GPU)</span></td>
+  <td class="num"><strong>1.5</strong></td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive L40S 48GB PCIe VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on L40S 48GB PCIe.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="nvidia-l40s-48gb" data-default-model="qwen-2.5-32b" data-default-quant="FP8" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-nvidia-l40s-48gb" aria-label="Advertisement slot">AdSense Slot (guide-nvidia-l40s-48gb) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>Best price/performance cloud enterprise GPU for 14B–32B FP8 serving and RAG pipelines with heavy prompt prefill. Single-user 70B Q4_K_M fits (~16 tok/s), while 32B FP8 flies at ~22–25 tok/s per user and scales cleanly across batches.</p>
+  <div class="code-block">vllm serve Qwen/Qwen2.5-32B-Instruct-FP8 \
+  --gpu-memory-utilization 0.95 --max-model-len 32768 --enable-chunked-prefill</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Chrome Extension</span>
+    <h3>Benchmarking Local LLM API Servers? Try HAR-to-Playwright &amp; DiffRadar</h3>
+    <p>Capture streaming SSE / OpenAI-compatible API calls in Chrome DevTools and convert them into automated regression tests in seconds.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get Chrome DevTools Kits -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="nvidia-h100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Flagship</div>
+    <h3>NVIDIA H100 80GB SXM5</h3>
+    <p>3,350 GB/s HBM3 bandwidth and 989 FP16 / 1,979 FP8 TFLOPS make a single H100 80GB SXM5 capable of serving Llama 3.3 70B FP8 (~68GB) or batched 32B models at datacenter scale.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB</span>
+    <span>3,350 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-6000-ada-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Pro Workstation</div>
+    <h3>NVIDIA RTX 6000 Ada 48GB</h3>
+    <p>48GB of ECC VRAM in a single 300W blower card: zero multi-GPU sync headaches, full 70B Q4_K_M / EXL2 4.5bpw capacity, and native FP8 support.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB</span>
+    <span>960 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-a100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Workhorse</div>
+    <h3>NVIDIA A100 80GB SXM4</h3>
+    <p>With 80GB of 2,039 GB/s HBM2e memory and wide cloud availability at ~$1.20–$1.70/hr, the A100 80GB SXM4 remains a workhorse for 70B Q4/Q6 inference and 32B full FP16 serving.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB</span>
+    <span>2,039 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>Is NVIDIA L40S 48GB good for Llama 3.3 70B?</h3>
+    <p>Yes at 4-bit (AWQ/EXL2/Q4_K_M ~38-40GB weights), yielding ~16-18 tok/s single-user. For 70B FP8 (~68GB), use 2x L40S (96GB) or 1x H100 80GB.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Why is L40S prompt prefill so fast despite 864 GB/s bandwidth?</h3>
+    <p>Prefill is compute-bound, and L40S packs 362 FP16 TFLOPS (733 FP8 TFLOPS with sparsity), chewing through 16K-token RAG prompts in a fraction of a second.</p>
+  </article>
+  <article class="faq-item">
+    <h3>L40S 48GB vs A100 80GB for 32B models?</h3>
+    <p>A100 80GB has 2.36x higher memory bandwidth (faster single-user decode), while L40S costs roughly half as much to rent and supports native FP8.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

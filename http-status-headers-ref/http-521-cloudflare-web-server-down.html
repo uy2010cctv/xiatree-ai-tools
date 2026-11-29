@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 521 Web Server Is Down — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 521 Web Server Is Down (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-521-cloudflare-web-server-down.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 521 Web Server Is Down — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 521 Web Server Is Down (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-521-cloudflare-web-server-down.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 521 Web Server Is Down — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 521 Web Server Is Down (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 521 Web Server Is Down Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-521-cloudflare-web-server-down.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between Cloudflare 521 and 522?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "521 means the origin actively refused the connection immediately (RST/port closed/firewall reject). 522 means packets were silently dropped and the TCP handshake timed out."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why did I get 521 right after switching SSL to Full (Strict)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Full (Strict) requires your origin to listen on port 443 with a valid SSL certificate (such as a free Cloudflare Origin Certificate or Let's Encrypt cert)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can fail2ban cause 521 errors?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes! If fail2ban sees Cloudflare's edge IPs instead of real visitor IPs, it can ban Cloudflare itself. Configure `real_ip_header CF-Connecting-IP` and whitelist Cloudflare IPs."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 521 Web Server Is Down",
+      "item": "https://http-status-headers-ref.pages.dev/http-521-cloudflare-web-server-down.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 521 Web Server Is Down</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-5xx">HTTP 521 · 5XX</span>
+        <span class="pill">Cloudflare Edge</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: Yes (after origin recovery)</span>
+      </div>
+      <h1>HTTP 521 Web Server Is Down: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">Cloudflare Error 521 means your origin server actively refused Cloudflare&#x27;s TCP connection (`ECONNREFUSED`). Either Nginx/Apache/Caddy is stopped, not listening on port 443, or a firewall is actively rejecting Cloudflare IPs.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 521</h2>
+      <ul>
+        <li>Origin web server (`nginx`, `caddy`, `apache2`) is down or crashed.</li>
+<li>Cloudflare SSL/TLS is set to &#x27;Full&#x27; or &#x27;Full (Strict)&#x27; (connecting to port 443), but the origin only listens on port 80.</li>
+<li>Server firewall (`ufw`, `iptables`, `fail2ban`, `mod_security`) is rejecting Cloudflare&#x27;s edge IP ranges.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Verify Origin Port 443 &amp; Allowlist Cloudflare IPs</h2>
+      <pre class="code-block"><code># Check listening sockets on origin
+ss -tlnp | grep -E &#x27;:80|:443&#x27;
+
+# Verify Nginx is active and config is valid
+sudo nginx -t &amp;&amp; sudo systemctl restart nginx
+
+# Ensure UFW allows HTTPS (or restrict specifically to Cloudflare IP ranges)
+sudo ufw allow 443/tcp</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS --connect-timeout 5 https://ORIGIN_IP -H &#x27;Host: example.com&#x27; -k</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 521)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="521">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-521" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-521) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains Plugin &amp; Security Bundle</span>
+        <h3>Prevent Secret Leaks &amp; Misconfigured Auth Headers in IntelliJ / WebStorm</h3>
+        <p>JetBrains EnvGuard scans .env files, JWT secrets, and API keys before commit—paired with our Production Security Checklists on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore JetBrains EnvGuard &amp; Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>What is the difference between Cloudflare 521 and 522?</h3><p>521 means the origin actively refused the connection immediately (RST/port closed/firewall reject). 522 means packets were silently dropped and the TCP handshake timed out.</p></article>
+<article class="faq-item"><h3>Why did I get 521 right after switching SSL to Full (Strict)?</h3><p>Full (Strict) requires your origin to listen on port 443 with a valid SSL certificate (such as a free Cloudflare Origin Certificate or Let&#x27;s Encrypt cert).</p></article>
+<article class="faq-item"><h3>Can fail2ban cause 521 errors?</h3><p>Yes! If fail2ban sees Cloudflare&#x27;s edge IPs instead of real visitor IPs, it can ban Cloudflare itself. Configure `real_ip_header CF-Connecting-IP` and whitelist Cloudflare IPs.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-522-cloudflare-connection-timed-out.html">HTTP 522 Connection Timed Out →</a>
+<a class="related-link" href="http-520-cloudflare-unknown-error.html">HTTP 520 Web Server Returned an Unknown Error →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

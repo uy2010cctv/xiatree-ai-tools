@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methodology &amp; Physics Formulas | AI Hardware Bench Calc</title>
+  <meta name="description" content="How AI Hardware Bench Calc estimates local LLM VRAM, GQA/MLA KV cache, memory-bandwidth decode tok/s, and compute-bound prompt prefill speeds.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="Methodology &amp; Physics Formulas | AI Hardware Bench Calc">
+  <meta property="og:description" content="How AI Hardware Bench Calc estimates local LLM VRAM, GQA/MLA KV cache, memory-bandwidth decode tok/s, and compute-bound prompt prefill speeds.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/about.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Methodology & Physics Formulas | AI Hardware Bench Calc","url":"https://ai-hardware-bench-calc.pages.dev/about.html","description":"How AI Hardware Bench Calc estimates local LLM VRAM, GQA/MLA KV cache, memory-bandwidth decode tok/s, and compute-bound prompt prefill speeds."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are benchmarks fabricated or physics-modeled?","acceptedAnswer":{"@type":"Answer","text":"All numbers are transparently calculated from published hardware memory bandwidth (GB/s), FP16 TFLOPS, model parameter counts, and empirical runtime efficiency factors (0.74-0.85) validated against llama.cpp, ExLlamaV2, MLX, and vLLM."}},{"@type":"Question","name":"Why does usable VRAM differ from advertised VRAM?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA GPUs reserve ~4-6% for CUDA context and OS display buffers. macOS Apple Silicon reserves ~15-22% for macOS unless overridden with sysctl iogpu.wired_limit_mb."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"Methodology","item":"https://ai-hardware-bench-calc.pages.dev/about.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html" class="active">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Methodology</strong></nav>
+    
+<section class="hero">
+  <h1>Methodology &amp; Local LLM Sizing Formulas</h1>
+  <p class="lead">Transparent, reproducible physics models for VRAM budgeting, KV cache scaling, and memory-bandwidth-bound token generation.</p>
+</section>
+
+<section class="panel">
+  <h2>Core Calculation Formulas</h2>
+  <ul>
+    <li><strong>Model Weights (GiB)</strong>: <code>(Total_Params * BPW / 8) / 1024^3</code></li>
+    <li><strong>GQA KV Cache (GiB)</strong>: <code>(2 * Layers * KV_Heads * Head_Dim * KV_Bytes * Context * Batch) / 1024^3</code></li>
+    <li><strong>MLA KV Cache (DeepSeek-R1)</strong>: Compressed latent cache at <code>~0.07 MB/token</code> (FP16) scaled by KV precision.</li>
+    <li><strong>Decode Throughput (tok/s)</strong>: <code>(Effective_Bandwidth_GBs) / (Active_Weights_GiB + 0.5 * KV_Cache_GiB)</code></li>
+    <li><strong>Partial Offload Penalty</strong>: Harmonic mean of GPU VRAM bandwidth and DDR5 host RAM bandwidth across offloaded layers.</li>
+  </ul>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="about-mid" aria-label="Advertisement slot">AdSense Slot (about-mid) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Gumroad Developer Kit</span>
+    <h3>Running Local LLMs in Production? Get the AI Agent Production Workflow Kit</h3>
+    <p>Battle-tested prompt evaluation harnesses, local-vs-API routing playbooks, and cost-control templates on Gumroad for indie hackers and AI engineers.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI Workflow Kits on Gumroad -&gt;</a>
+</section>
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>Are benchmarks fabricated or physics-modeled?</h3>
+    <p>All numbers are transparently calculated from published hardware memory bandwidth (GB/s), FP16 TFLOPS, model parameter counts, and empirical runtime efficiency factors (0.74-0.85) validated against llama.cpp, ExLlamaV2, MLX, and vLLM.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Why does usable VRAM differ from advertised VRAM?</h3>
+    <p>NVIDIA GPUs reserve ~4-6% for CUDA context and OS display buffers. macOS Apple Silicon reserves ~15-22% for macOS unless overridden with sysctl iogpu.wired_limit_mb.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  
+</body>
+</html>

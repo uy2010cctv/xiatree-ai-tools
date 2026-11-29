@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Fix the SPF 10-DNS-Lookup Limit (PermError) Without Breaking Mail</title>
+  <meta name="description" content="4 proven engineering fixes for SPF PermError (&gt;10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/spf-10-dns-lookup-limit-fix.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="How to Fix the SPF 10-DNS-Lookup Limit (PermError) Without Breaking Mail">
+  <meta property="og:description" content="4 proven engineering fixes for SPF PermError (&gt;10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/spf-10-dns-lookup-limit-fix.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Fix the SPF 10-DNS-Lookup Limit (PermError) Without Breaking Mail">
+  <meta name="twitter:description" content="4 proven engineering fixes for SPF PermError (&gt;10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"How to Fix the SPF 10-DNS-Lookup Limit (PermError) Without Breaking Mail","description":"4 proven engineering fixes for SPF PermError (>10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-10-dns-lookup-limit-fix.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, SPF & DKIM"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my SPF fail when I only have 5 include statements?","acceptedAnswer":{"@type":"Answer","text":"Nested includes count! For example, `_spf.google.com` counts as 4 lookups, `mail.zendesk.com` counts as 3, and `spf.protection.outlook.com` counts as 2 — just 5 includes can easily hit 12+ total lookups."}},{"@type":"Question","name":"Is SPF flattening safe?","acceptedAnswer":{"@type":"Answer","text":"Automated dynamic SPF flattening (which polls and refreshes IPs on a schedule) is safe, but one-time manual IP flattening is risky because ESPs change IP blocks without warning. Subdomain isolation is cleaner and free."}},{"@type":"Question","name":"Does removing an ESP from root SPF hurt DMARC?","acceptedAnswer":{"@type":"Answer","text":"Not if that ESP signs with an aligned DKIM key or uses a dedicated Return-Path subdomain (`send.yourdomain.com`). DMARC only requires either SPF or DKIM to pass and align."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"SPF & DKIM","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"Fix 10-Lookup Limit","item":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-10-dns-lookup-limit-fix.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">SPF &amp; DKIM</a> <span>/</span> <span>Fix 10-Lookup Limit</span></nav>
+    
+    <section class="hero">
+      <h1>How to Fix the SPF 10-DNS-Lookup Limit (PermError)</h1>
+      <p class="hero-lead">RFC 7208 hard-caps SPF evaluation at 10 DNS lookups (including nested includes). Here is how to eliminate PermError permanently without fragile manual IP flattening.</p>
+      <div class="pill-row"><span class="pill pill-accent">Fix PermError</span><span class="pill pill-accent">Subdomain Isolation</span><span class="pill pill-accent">Interactive Audit</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>@ (Root)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=spf1 include:_spf.google.com ~all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Corporate mail only (4 lookups)</td>
+            </tr>
+            <tr>
+              <td><code>send</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-1">v=spf1 include:amazonses.com ~all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Transactional API mail isolated on send.&lt;domain&gt; (1 lookup)</td>
+            </tr>
+            <tr>
+              <td><code>news</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">v=spf1 include:spf.hubspotemail.net ~all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Marketing blasts isolated on news.&lt;domain&gt; (2 lookups)</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="spf-checker">
+      <h2>Interactive SPF 10-DNS-Lookup Limit Checker</h2>
+      <div class="field">
+        <label for="spf-raw-input">Paste or Edit SPF TXT Record (<code>v=spf1 ...</code>)</label>
+        <textarea id="spf-raw-input" spellcheck="false">v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:mail.zendesk.com include:spf.hubspotemail.net include:mailgun.org -all</textarea>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:amazonses.com ~all">Sample: Google + SES (5L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:mail.zendesk.com include:spf.hubspotemail.net include:mailgun.org -all">Sample: PermError (13L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 ip4:203.0.113.10/32 include:_spf.mx.cloudflare.net -all">Sample: Zero-Bloat IP + CF (1L)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="spf-copy-json">Copy Audit JSON</button>
+      </div>
+      <div class="kpi-grid" id="spf-checker-kpis"></div>
+      <ul class="alert-list" id="spf-checker-alerts"></ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Type</th><th>Direct</th><th>Est. Total</th><th>Notes</th></tr></thead>
+          <tbody id="spf-checker-table"></tbody>
+        </table>
+      </div>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="spf-10-dns-lookup-limit-fix" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Audit your current root SPF record in the live checker below to see which `include:` expands into 2–4 nested lookups.</li><li>**Fix #1 (Best): Isolate senders on subdomains.** Move transactional (Resend/SES/Mailgun) to `send.` and marketing to `news.` — each subdomain gets its own fresh 10-lookup budget.</li><li>**Fix #2: Remove redundant ESP includes.** SendGrid (Automated Security), Postmark (Custom Return-Path), and Mailchimp use DKIM/CNAME Return-Path and do not need a root SPF `include:`.</li><li>**Fix #3: Remove unnecessary `a`, `mx`, and `ptr` mechanisms** if your web server or inbound MX host never sends outbound mail directly.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">**Manual static IP flattening is dangerous**: Cloud providers (Google, AWS, Microsoft) rotate IP ranges frequently. Hardcoding their `ip4:` CIDRs by hand will silently break your email deliverability months later.</li><li class="alert-item alert-warn">Don&#x27;t forget the **2 void-lookup limit** (RFC 7208 §4.6.4): more than 2 NXDOMAIN/empty lookups also triggers `PermError`.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — DiffRadar + Gumroad</span>
+        <h3>Track DNS Console Changes, Status Pages &amp; Vendor Docs Automatically</h3>
+        <p>Use our DiffRadar Chrome Extension to watch cloud provider policy updates and grab our Indie Infra &amp; Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Gumroad Tools &amp; Kits →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Run SPF Lookup Checker</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Why does my SPF fail when I only have 5 include statements?</h3>
+          <p>Nested includes count! For example, `_spf.google.com` counts as 4 lookups, `mail.zendesk.com` counts as 3, and `spf.protection.outlook.com` counts as 2 — just 5 includes can easily hit 12+ total lookups.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Is SPF flattening safe?</h3>
+          <p>Automated dynamic SPF flattening (which polls and refreshes IPs on a schedule) is safe, but one-time manual IP flattening is risky because ESPs change IP blocks without warning. Subdomain isolation is cleaner and free.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Does removing an ESP from root SPF hurt DMARC?</h3>
+          <p>Not if that ESP signs with an aligned DKIM key or uses a dedicated Return-Path subdomain (`send.yourdomain.com`). DMARC only requires either SPF or DKIM to pass and align.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="spf-lookup-limit-checker.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF Lookup Checker</h3>
+              <p class="card-desc">Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.</p>
+            </a>
+            <a class="card" href="spf-record-syntax-cheatsheet.html">
+              <span class="card-cat">SPF &amp; DKIM</span>
+              <h3 class="card-title">SPF Syntax</h3>
+              <p class="card-desc">Complete RFC 7208 SPF syntax reference: qualifiers (+, -, ~, ?), mechanisms (include, ip4, ip6, a, mx, exists, redirect), lookup costs, and common mistakes.</p>
+            </a>
+            <a class="card" href="postmark-sendgrid-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Postmark &amp; SendGrid</h3>
+              <p class="card-desc">Configure Postmark and SendGrid domain authentication using CNAME Return-Path and DKIM records so you never waste root SPF DNS lookups.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

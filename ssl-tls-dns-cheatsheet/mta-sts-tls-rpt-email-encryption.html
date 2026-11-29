@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MTA-STS &amp; TLS-RPT DNS Setup Guide for Enforced SMTP TLS Encryption</title>
+  <meta name="description" content="Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/mta-sts-tls-rpt-email-encryption.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="MTA-STS &amp; TLS-RPT DNS Setup Guide for Enforced SMTP TLS Encryption">
+  <meta property="og:description" content="Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/mta-sts-tls-rpt-email-encryption.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MTA-STS &amp; TLS-RPT DNS Setup Guide for Enforced SMTP TLS Encryption">
+  <meta name="twitter:description" content="Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MTA-STS & TLS-RPT DNS Setup Guide for Enforced SMTP TLS Encryption","description":"Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.<domain>/.well-known/mta-sts.txt.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/mta-sts-tls-rpt-email-encryption.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, SSL/TLS & DNSSEC"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why isn't standard STARTTLS enough for email security?","acceptedAnswer":{"@type":"Answer","text":"Opportunistic STARTTLS can be silently stripped by an active network attacker (downgrade attack) and does not verify the MX server's certificate against your domain. MTA-STS enforces valid TLS."}},{"@type":"Question","name":"Can I host mta-sts.txt on Cloudflare Pages or Workers for free?","acceptedAnswer":{"@type":"Answer","text":"Yes! Cloudflare Workers or Cloudflare Pages can serve `/.well-known/mta-sts.txt` on `mta-sts.yourdomain.com` with automatic SSL at $0/month."}},{"@type":"Question","name":"How does MTA-STS compare to DANE?","acceptedAnswer":{"@type":"Answer","text":"DANE relies on DNSSEC TLSA records (great for self-hosted Postfix), while MTA-STS uses standard HTTPS + TXT records and is widely supported by Gmail, Google Workspace, and Microsoft 365."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"SSL/TLS & DNSSEC","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"MTA-STS & TLS-RPT","item":"https://ssl-tls-dns-cheatsheet.pages.dev/mta-sts-tls-rpt-email-encryption.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">SSL/TLS &amp; DNSSEC</a> <span>/</span> <span>MTA-STS &amp; TLS-RPT</span></nav>
+    
+    <section class="hero">
+      <h1>MTA-STS &amp; TLS-RPT DNS Setup (Enforced SMTP Encryption)</h1>
+      <p class="hero-lead">Interactive MTA-STS policy generator and DNS cheatsheet to enforce TLS 1.2+/1.3 encryption on inbound email delivery.</p>
+      <div class="pill-row"><span class="pill pill-accent">RFC 8461 MTA-STS</span><span class="pill pill-accent">RFC 8460 TLS-RPT</span><span class="pill pill-accent">Anti-Downgrade</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>_mta-sts</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=STSv1; id=2026112901</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Signals MTA-STS support; bump id= whenever policy file changes</td>
+            </tr>
+            <tr>
+              <td><code>_smtp._tls</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-1">v=TLSRPTv1; rua=mailto:tls-reports@yourdomain.com</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Daily JSON reports of SMTP TLS failures</td>
+            </tr>
+            <tr>
+              <td><code>mta-sts</code></td>
+              <td><strong>CNAME/A</strong></td>
+              <td><code id="rec-2">Cloudflare Pages / Workers / Nginx HTTPS endpoint</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Serves /.well-known/mta-sts.txt over valid HTTPS</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="mta-sts-builder">
+      <h2>Interactive MTA-STS &amp; TLS-RPT Policy Generator</h2>
+      <div class="form-grid">
+        <div class="field"><label for="sts-domain">Domain</label><input id="sts-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="sts-mode">Policy Mode</label>
+          <select id="sts-mode">
+            <option value="testing" selected>testing (Monitor TLS-RPT first)</option>
+            <option value="enforce">enforce (Require Valid TLS)</option>
+            <option value="none">none (Disable MTA-STS)</option>
+          </select>
+        </div>
+        <div class="field"><label for="sts-email">TLS-RPT Report Email</label><input id="sts-email" type="email" value="tls-reports@example.com"></div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label for="sts-mx">Authorized MX Hostnames (one per line)</label>
+        <textarea id="sts-mx">aspmx.l.google.com
+*.aspmx.l.google.com</textarea>
+      </div>
+      <div class="code-header">
+        <span class="code-label">DNS TXT Records (_mta-sts &amp; _smtp._tls)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="sts-out-dns">Copy DNS</button>
+      </div>
+      <pre class="code-box" id="sts-out-dns"></pre>
+      <div class="code-header">
+        <span class="code-label">HTTPS Policy File (/.well-known/mta-sts.txt)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="sts-out-policy">Copy Policy File</button>
+      </div>
+      <pre class="code-box" id="sts-out-policy"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="mta-sts-tls-rpt-email-encryption" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Host a plain-text policy file at `https://mta-sts.yourdomain.com/.well-known/mta-sts.txt` with `mode: testing` and your exact MX hostnames.</li><li>Publish `_mta-sts.yourdomain.com` TXT (`v=STSv1; id=YYYYMMDD01`) and `_smtp._tls.yourdomain.com` TXT (`v=TLSRPTv1; rua=mailto:...`).</li><li>Monitor TLS-RPT JSON reports for 14 days to confirm zero certificate or MX-matching errors.</li><li>Switch `mode: testing` to `mode: enforce`, increase `max_age: 604800` (or `2419200`), and bump the `id=` timestamp in `_mta-sts` TXT.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Forgetting to update the `id=` value in `_mta-sts` TXT after editing `mta-sts.txt` causes sending servers to keep caching the old policy.</li><li class="alert-item alert-warn">Listing wrong or missing MX patterns in `mta-sts.txt` while in `mode: enforce` causes Gmail and Microsoft to defer or bounce your inbound mail.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains Plugin + Gumroad</span>
+        <h3>Never Commit SMTP Passwords, DKIM Private Keys, or API Secrets to Git</h3>
+        <p>EnvGuard for JetBrains IDEs scans .env, YAML, and DNS config files locally before commit — paired with our DevOps &amp; AI Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Developer Kits on Gumroad →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Try Interactive Record Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Why isn&#x27;t standard STARTTLS enough for email security?</h3>
+          <p>Opportunistic STARTTLS can be silently stripped by an active network attacker (downgrade attack) and does not verify the MX server&#x27;s certificate against your domain. MTA-STS enforces valid TLS.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Can I host mta-sts.txt on Cloudflare Pages or Workers for free?</h3>
+          <p>Yes! Cloudflare Workers or Cloudflare Pages can serve `/.well-known/mta-sts.txt` on `mta-sts.yourdomain.com` with automatic SSL at $0/month.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>How does MTA-STS compare to DANE?</h3>
+          <p>DANE relies on DNSSEC TLSA records (great for self-hosted Postfix), while MTA-STS uses standard HTTPS + TXT records and is widely supported by Gmail, Google Workspace, and Microsoft 365.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="caa-record-ssl-tls-certificate-authority.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">CAA Records</h3>
+              <p class="card-desc">Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).</p>
+            </a>
+            <a class="card" href="ssl-tls-cipher-hsts-dnssec-cheatsheet.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">TLS 1.3, HSTS &amp; DNSSEC</h3>
+              <p class="card-desc">Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.</p>
+            </a>
+            <a class="card" href="google-workspace-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

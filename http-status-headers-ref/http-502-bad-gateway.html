@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 502 Bad Gateway — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 502 Bad Gateway (RFC 9110 §15.6.3). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-502-bad-gateway.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 502 Bad Gateway — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 502 Bad Gateway (RFC 9110 §15.6.3). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-502-bad-gateway.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 502 Bad Gateway — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 502 Bad Gateway (RFC 9110 §15.6.3). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 502 Bad Gateway Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-502-bad-gateway.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I fix Nginx 'upstream sent too big header' 502 error?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Increase `proxy_buffer_size 16k;` and `proxy_buffers 4 32k;` (or `fastcgi_buffer_size` for PHP-FPM) inside your `location` block and reload Nginx."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I tell if 502 is from Cloudflare or my own Nginx?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check the `Server` header and error page branding. A Cloudflare 502 page shows a Cloudflare Ray ID; an Nginx 502 shows `nginx` in the plain HTML footer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do 502 errors spike during deployments?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Old containers are terminated before the load balancer drains active connections. Implement graceful shutdown (`SIGTERM` handler) and health-check drain delays."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 502 Bad Gateway",
+      "item": "https://http-status-headers-ref.pages.dev/http-502-bad-gateway.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 502 Bad Gateway</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-5xx">HTTP 502 · 5XX</span>
+        <span class="pill">RFC 9110 §15.6.3</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: Yes (with backoff)</span>
+      </div>
+      <h1>HTTP 502 Bad Gateway: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 502 Bad Gateway means a reverse proxy (Nginx, Cloudflare, AWS ALB) could not get a valid HTTP response from the upstream application server—usually because the app crashed, closed the socket, or sent headers larger than `proxy_buffer_size`.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 502</h2>
+      <ul>
+        <li>Upstream process (Node, Gunicorn, PHP-FPM, Docker container) crashed, OOM-killed, or is listening on a different port/socket.</li>
+<li>Nginx `upstream sent too big header` when Auth0/OIDC `Set-Cookie` headers exceed Nginx&#x27;s default 4KB/8KB `proxy_buffer_size`.</li>
+<li>Keep-alive race condition where upstream closed an idle socket just as Nginx/ALB reused it.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx Upstream Buffer &amp; Keep-Alive Fix for 502</h2>
+      <pre class="code-block"><code>upstream app_backend {
+    server 127.0.0.1:3000 max_fails=3 fail_timeout=10s;
+    keepalive 32;
+}
+server {
+    location / {
+        proxy_pass http://app_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection &quot;&quot;;
+        proxy_buffer_size 16k;
+        proxy_buffers 4 32k;
+        proxy_busy_buffers_size 32k;
+    }
+}</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS http://127.0.0.1:3000/health &amp;&amp; tail -n 30 /var/log/nginx/error.log</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 502)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="502">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-502" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-502) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains SQL Explain Lens</span>
+        <h3>Slow Queries Triggering 504 / 524 Timeouts? Profile SQL Plans Inside Your IDE</h3>
+        <p>JetBrains SQL Explain Lens highlights full table scans and missing indexes before they stall your Nginx/Cloudflare origin. Grab our DevOps &amp; IDE kits on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse JetBrains &amp; Gumroad Tools →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>How do I fix Nginx &#x27;upstream sent too big header&#x27; 502 error?</h3><p>Increase `proxy_buffer_size 16k;` and `proxy_buffers 4 32k;` (or `fastcgi_buffer_size` for PHP-FPM) inside your `location` block and reload Nginx.</p></article>
+<article class="faq-item"><h3>How do I tell if 502 is from Cloudflare or my own Nginx?</h3><p>Check the `Server` header and error page branding. A Cloudflare 502 page shows a Cloudflare Ray ID; an Nginx 502 shows `nginx` in the plain HTML footer.</p></article>
+<article class="faq-item"><h3>Why do 502 errors spike during deployments?</h3><p>Old containers are terminated before the load balancer drains active connections. Implement graceful shutdown (`SIGTERM` handler) and health-check drain delays.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-504-gateway-timeout.html">HTTP 504 Gateway Timeout →</a>
+<a class="related-link" href="http-503-service-unavailable.html">HTTP 503 Service Unavailable →</a>
+<a class="related-link" href="http-520-cloudflare-unknown-error.html">HTTP 520 Web Server Returned an Unknown Error →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

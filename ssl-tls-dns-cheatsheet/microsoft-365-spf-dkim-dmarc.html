@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microsoft 365 / Exchange Online SPF, DKIM &amp; DMARC Setup Guide</title>
+  <meta name="description" content="Exact DNS records for Microsoft 365 custom domains: spf.protection.outlook.com, selector1/selector2 DKIM CNAMEs, and DMARC enforcement.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/microsoft-365-spf-dkim-dmarc.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="Microsoft 365 / Exchange Online SPF, DKIM &amp; DMARC Setup Guide">
+  <meta property="og:description" content="Exact DNS records for Microsoft 365 custom domains: spf.protection.outlook.com, selector1/selector2 DKIM CNAMEs, and DMARC enforcement.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/microsoft-365-spf-dkim-dmarc.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Microsoft 365 / Exchange Online SPF, DKIM &amp; DMARC Setup Guide">
+  <meta name="twitter:description" content="Exact DNS records for Microsoft 365 custom domains: spf.protection.outlook.com, selector1/selector2 DKIM CNAMEs, and DMARC enforcement.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Microsoft 365 / Exchange Online SPF, DKIM & DMARC Setup Guide","description":"Exact DNS records for Microsoft 365 custom domains: spf.protection.outlook.com, selector1/selector2 DKIM CNAMEs, and DMARC enforcement.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/microsoft-365-spf-dkim-dmarc.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, Provider Guides"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many DNS lookups does spf.protection.outlook.com use?","acceptedAnswer":{"@type":"Answer","text":"`spf.protection.outlook.com` typically uses 2 DNS lookups (1 direct plus 1 nested include for `spfa.protection.outlook.com`)."}},{"@type":"Question","name":"Why are there two DKIM selectors in Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Microsoft uses `selector1` and `selector2` so you can rotate DKIM keys in the Defender portal with zero downtime."}},{"@type":"Question","name":"Can I use Google Workspace and Microsoft 365 on the same SPF record?","acceptedAnswer":{"@type":"Answer","text":"Yes: `v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all` uses ~6 of your 10 DNS lookups, leaving 4 lookups of headroom."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"Provider Guides","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"Microsoft 365","item":"https://ssl-tls-dns-cheatsheet.pages.dev/microsoft-365-spf-dkim-dmarc.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">Provider Guides</a> <span>/</span> <span>Microsoft 365</span></nav>
+    
+    <section class="hero">
+      <h1>Microsoft 365 / Exchange Online SPF, DKIM &amp; DMARC Guide</h1>
+      <p class="hero-lead">Authenticate Microsoft 365 / Exchange Online custom domains with exact SPF, dual-CNAME DKIM selectors, and DMARC records.</p>
+      <div class="pill-row"><span class="pill pill-accent">SPF: 2 Lookups</span><span class="pill pill-accent">selector1 &amp; selector2 CNAME</span><span class="pill pill-accent">Exchange Online</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=spf1 include:spf.protection.outlook.com -all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Microsoft 365 SPF (2 estimated DNS lookups)</td>
+            </tr>
+            <tr>
+              <td><code>selector1._domainkey</code></td>
+              <td><strong>CNAME</strong></td>
+              <td><code id="rec-1">selector1-yourdomain-com._domainkey.tenant.r-v1.dkim.mail.microsoft</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Primary M365 DKIM CNAME (copy exact target from Defender portal)</td>
+            </tr>
+            <tr>
+              <td><code>selector2._domainkey</code></td>
+              <td><strong>CNAME</strong></td>
+              <td><code id="rec-2">selector2-yourdomain-com._domainkey.tenant.r-v1.dkim.mail.microsoft</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Secondary M365 DKIM CNAME for key rotation</td>
+            </tr>
+            <tr>
+              <td><code>_dmarc</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-3">v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-3">Copy</button></td>
+              <td>3600</td>
+              <td>DMARC policy record</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="spf-checker">
+      <h2>Interactive SPF 10-DNS-Lookup Limit Checker</h2>
+      <div class="field">
+        <label for="spf-raw-input">Paste or Edit SPF TXT Record (<code>v=spf1 ...</code>)</label>
+        <textarea id="spf-raw-input" spellcheck="false">v=spf1 include:spf.protection.outlook.com -all</textarea>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:amazonses.com ~all">Sample: Google + SES (5L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:mail.zendesk.com include:spf.hubspotemail.net include:mailgun.org -all">Sample: PermError (13L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 ip4:203.0.113.10/32 include:_spf.mx.cloudflare.net -all">Sample: Zero-Bloat IP + CF (1L)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="spf-copy-json">Copy Audit JSON</button>
+      </div>
+      <div class="kpi-grid" id="spf-checker-kpis"></div>
+      <ul class="alert-list" id="spf-checker-alerts"></ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Type</th><th>Direct</th><th>Est. Total</th><th>Notes</th></tr></thead>
+          <tbody id="spf-checker-table"></tbody>
+        </table>
+      </div>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="microsoft-365-spf-dkim-dmarc" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Open Microsoft Defender Portal -&gt; Policies &amp; rules -&gt; Threat policies -&gt; Email authentication settings -&gt; DKIM.</li><li>Click your custom domain -&gt; &#x27;Create DKIM keys&#x27; to retrieve the exact `selector1._domainkey` and `selector2._domainkey` CNAME targets.</li><li>Publish both CNAME records in your DNS host (unproxied) and then toggle &#x27;Sign messages for this domain with DKIM signatures&#x27; to Enabled.</li><li>Publish `v=spf1 include:spf.protection.outlook.com -all` (or merge with existing senders) and add `_dmarc`.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">If you do not explicitly enable DKIM in Microsoft Defender, M365 signs mail with your `.onmicrosoft.com` domain instead of your custom domain, causing DMARC DKIM alignment to fail.</li><li class="alert-item alert-warn">Adding `-all` vs `~all`: Microsoft supports `-all` cleanly when all outbound mail flows through Exchange Online, but use `~all` during migrations.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains Plugin + Gumroad</span>
+        <h3>Never Commit SMTP Passwords, DKIM Private Keys, or API Secrets to Git</h3>
+        <p>EnvGuard for JetBrains IDEs scans .env, YAML, and DNS config files locally before commit — paired with our DevOps &amp; AI Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Developer Kits on Gumroad →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Try Interactive Record Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>How many DNS lookups does spf.protection.outlook.com use?</h3>
+          <p>`spf.protection.outlook.com` typically uses 2 DNS lookups (1 direct plus 1 nested include for `spfa.protection.outlook.com`).</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Why are there two DKIM selectors in Microsoft 365?</h3>
+          <p>Microsoft uses `selector1` and `selector2` so you can rotate DKIM keys in the Defender portal with zero downtime.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Can I use Google Workspace and Microsoft 365 on the same SPF record?</h3>
+          <p>Yes: `v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all` uses ~6 of your 10 DNS lookups, leaving 4 lookups of headroom.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="google-workspace-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+            </a>
+            <a class="card" href="spf-lookup-limit-checker.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF Lookup Checker</h3>
+              <p class="card-desc">Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.</p>
+            </a>
+            <a class="card" href="dmarc-policy-rollout-none-quarantine-reject.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Rollout</h3>
+              <p class="card-desc">A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

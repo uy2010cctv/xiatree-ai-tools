@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIMI DNS Record &amp; Verified Mark Certificate (VMC) Brand Logo Setup Guide</title>
+  <meta name="description" content="Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/bimi-vmc-dns-record-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="BIMI DNS Record &amp; Verified Mark Certificate (VMC) Brand Logo Setup Guide">
+  <meta property="og:description" content="Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/bimi-vmc-dns-record-guide.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BIMI DNS Record &amp; Verified Mark Certificate (VMC) Brand Logo Setup Guide">
+  <meta name="twitter:description" content="Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BIMI DNS Record & Verified Mark Certificate (VMC) Brand Logo Setup Guide","description":"Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/bimi-vmc-dns-record-guide.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, DMARC & BIMI"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use BIMI in Gmail without buying a VMC?","acceptedAnswer":{"@type":"Answer","text":"Gmail requires either a VMC (Verified Mark Certificate, ~$1,200–$1,500/yr, requires registered trademark) or a CMC (Common Mark Certificate, lower cost, no trademark required, displays logo without the blue checkmark)."}},{"@type":"Question","name":"Does BIMI work with DMARC p=none?","acceptedAnswer":{"@type":"Answer","text":"No. Every BIMI-supporting mailbox provider requires DMARC enforcement (`p=quarantine; pct=100` or `p=reject`)."}},{"@type":"Question","name":"What size should a BIMI SVG logo be?","acceptedAnswer":{"@type":"Answer","text":"Square 1:1 aspect ratio, centered artwork (it will be cropped into a circle in most inboxes), and under 32 KB."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"DMARC & BIMI","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"BIMI & VMC Logo","item":"https://ssl-tls-dns-cheatsheet.pages.dev/bimi-vmc-dns-record-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">DMARC &amp; BIMI</a> <span>/</span> <span>BIMI &amp; VMC Logo</span></nav>
+    
+    <section class="hero">
+      <h1>BIMI DNS Record &amp; VMC Brand Logo Setup Guide</h1>
+      <p class="hero-lead">Display your verified brand logo next to emails in Gmail, Apple Mail, and Yahoo Mail using BIMI (`default._bimi`) on top of DMARC `p=quarantine`/`p=reject`.</p>
+      <div class="pill-row"><span class="pill pill-accent">default._bimi TXT</span><span class="pill pill-accent">SVG Tiny P/S</span><span class="pill pill-accent">Requires DMARC p=reject</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>default._bimi</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=BIMI1; l=https://yourdomain.com/bimi/logo.svg; a=https://yourdomain.com/bimi/vmc.pem;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Full BIMI with VMC (shows logo + blue checkmark in Gmail)</td>
+            </tr>
+            <tr>
+              <td><code>default._bimi (No VMC)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-1">v=BIMI1; l=https://yourdomain.com/bimi/logo.svg; a=;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Self-asserted BIMI (supported by Yahoo/Fastmail; Gmail requires VMC or CMC)</td>
+            </tr>
+            <tr>
+              <td><code>_dmarc</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">v=DMARC1; p=reject; pct=100; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Hard prerequisite: DMARC at enforcement (p=quarantine pct=100 or p=reject)</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="google_workspace">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="bimi-vmc-dns-record-guide" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Enforce DMARC at `p=quarantine; pct=100` or `p=reject` (BIMI is completely ignored if DMARC is `p=none` or `pct &lt; 100`).</li><li>Convert your square logo into **SVG Tiny Portable/Secure (SVG Tiny P/S)** profile (no scripts, no external links, `&lt;title&gt;` element present, solid background).</li><li>Host the SVG (and optional DigiCert/Entrust VMC or CMC `.pem` file) over HTTPS with valid TLS.</li><li>Publish the `default._bimi` TXT record and verify alignment across Gmail, Apple Mail, and Yahoo.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Standard Illustrator/Figma SVG exports fail BIMI validation — they must conform strictly to `baseProfile=&quot;tiny-ps&quot;` with no `&lt;style&gt;` blocks or raster images.</li><li class="alert-item alert-warn">Gmail requires a **VMC** (for registered trademarks, includes blue checkmark) or **CMC** (Common Mark Certificate, logo without checkmark) to render your logo.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — DiffRadar + Gumroad</span>
+        <h3>Track DNS Console Changes, Status Pages &amp; Vendor Docs Automatically</h3>
+        <p>Use our DiffRadar Chrome Extension to watch cloud provider policy updates and grab our Indie Infra &amp; Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Gumroad Tools &amp; Kits →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Run SPF Lookup Checker</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Can I use BIMI in Gmail without buying a VMC?</h3>
+          <p>Gmail requires either a VMC (Verified Mark Certificate, ~$1,200–$1,500/yr, requires registered trademark) or a CMC (Common Mark Certificate, lower cost, no trademark required, displays logo without the blue checkmark).</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Does BIMI work with DMARC p=none?</h3>
+          <p>No. Every BIMI-supporting mailbox provider requires DMARC enforcement (`p=quarantine; pct=100` or `p=reject`).</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What size should a BIMI SVG logo be?</h3>
+          <p>Square 1:1 aspect ratio, centered artwork (it will be cropped into a circle in most inboxes), and under 32 KB.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="dmarc-policy-rollout-none-quarantine-reject.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Rollout</h3>
+              <p class="card-desc">A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.</p>
+            </a>
+            <a class="card" href="google-workspace-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+            </a>
+            <a class="card" href="spf-dmarc-record-builder.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF/DMARC Builder</h3>
+              <p class="card-desc">Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

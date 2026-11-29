@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac mini M4 Pro 64GB Local LLM Guide: Silent 32B &amp; 70B Home AI Box | AI Hardware Bench Calc</title>
+  <meta name="description" content="Mac mini M4 Pro 64GB local LLM benchmarks: 273 GB/s unified memory tok/s for Qwen 2.5 32B Q4/Q6, Llama 3.3 70B Q4, and sub-100W 24/7 home server builds.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/mac-mini-m4-pro-64gb-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="Mac mini M4 Pro 64GB Local LLM Guide: Silent 32B &amp; 70B Home AI Box | AI Hardware Bench Calc">
+  <meta property="og:description" content="Mac mini M4 Pro 64GB local LLM benchmarks: 273 GB/s unified memory tok/s for Qwen 2.5 32B Q4/Q6, Llama 3.3 70B Q4, and sub-100W 24/7 home server builds.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/mac-mini-m4-pro-64gb-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Apple Mac mini M4 Pro 64GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/mac-mini-m4-pro-64gb-local-llm-guide.html","description":"Mac mini M4 Pro 64GB local LLM benchmarks: 273 GB/s unified memory tok/s for Qwen 2.5 32B Q4/Q6, Llama 3.3 70B Q4, and sub-100W 24/7 home server builds.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Mac mini M4 Pro 64GB run Llama 3.3 70B Q4_K_M?","acceptedAnswer":{"@type":"Answer","text":"Yes. With ~50GB usable GPU memory, Llama 3.3 70B Q4_K_M (~40GB) fits with 8K-16K context at ~4.8-5.2 tok/s."}},{"@type":"Question","name":"What is the sweet-spot model for Mac mini M4 Pro 64GB?","acceptedAnswer":{"@type":"Answer","text":"Qwen 2.5 32B / DeepSeek-R1-Distill 32B at Q4_K_M (~10.5 tok/s) or Qwen 2.5 Coder 14B at Q6_K (~16 tok/s) with huge 64K context."}},{"@type":"Question","name":"Mac mini M4 Pro 64GB vs RTX 5090 32GB for $1,999?","acceptedAnswer":{"@type":"Answer","text":"RTX 5090 is ~6.5x faster on models <=32B, but needs a full PC + 1000W PSU. Mac mini M4 Pro 64GB is a complete silent 95W computer with 2x the memory capacity."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"Mac mini M4 Pro 64GB","item":"https://ai-hardware-bench-calc.pages.dev/mac-mini-m4-pro-64gb-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Mac mini M4 Pro 64GB</strong></nav>
+    
+<section class="hero">
+  <h1>Mac mini M4 Pro 64GB Local LLM Guide: Silent 32B &amp; 70B Home AI Box</h1>
+  <p class="lead">A palm-sized 95W desktop with 64GB unified memory (273 GB/s) that fits 32B Q6_K or 70B Q4_K_M completely in memory without GPU fans or noisy PSUs.</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">64 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">49.9 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">273 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">18.4 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">95 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$31.2/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (Mac mini M4 Pro 64GB)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on Apple Mac mini M4 Pro 64GB (Apple Silicon Unified Memory).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>31.5</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>19.1</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>12.2</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>10.3</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>5.0</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive Mac mini M4 Pro 64GB VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on Mac mini M4 Pro 64GB.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="mac-mini-m4-pro-64gb" data-default-model="qwen-2.5-32b" data-default-quant="Q4_K_M" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-mac-mini-m4-pro-64gb" aria-label="Advertisement slot">AdSense Slot (guide-mac-mini-m4-pro-64gb) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>Best compact 24/7 home AI appliance. Runs Qwen 2.5 Coder 14B Q4_K_M at ~21–24 tok/s and Qwen 2.5 32B Q4_K_M at ~10–11 tok/s. Llama 3.3 70B Q4_K_M fits (~40GB) at ~5 tok/s—usable for overnight batch agents.</p>
+  <div class="code-block">mlx_lm.server --model mlx-community/Qwen2.5-32B-Instruct-4bit \
+  --host 127.0.0.1 --port 8080</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Chrome Extension</span>
+    <h3>Feed Clean Web Context to Your Local LLM with Page2MCP for Chrome</h3>
+    <p>Extract structured docs, Hugging Face model cards, and benchmark specs straight from Chrome into MCP-ready context for your local coding agents.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Chrome Extensions &amp; Kits -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="mac-studio-m4-max-128gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Pro</div>
+    <h3>Apple Mac Studio M4 Max 128GB</h3>
+    <p>128GB of 546 GB/s unified memory in a whisper-quiet 145W desktop (or laptop) lets you run 70B at Q8_0, Mistral Large 123B at Q4_K_M, or Qwen3 235B-A22B at IQ3_XS.</p>
+  </div>
+  <div class="meta-row">
+    <span>128 GB</span>
+    <span>546 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-4060-ti-16gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Entry 16GB</div>
+    <h3>NVIDIA RTX 4060 Ti 16GB</h3>
+    <p>The most affordable brand-new 16GB NVIDIA card (165W TDP), trading raw memory bandwidth (288 GB/s) for quiet, low-power 8B–14B local inference.</p>
+  </div>
+  <div class="meta-row">
+    <span>16 GB</span>
+    <span>288 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-5080-16gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Consumer Midrange</div>
+    <h3>NVIDIA RTX 5080 16GB</h3>
+    <p>The RTX 5080 pairs ultra-fast 960 GB/s GDDR7 with 16GB VRAM—blazingly fast for 8B–14B coding assistants, but capacity-capped on 27B–32B models.</p>
+  </div>
+  <div class="meta-row">
+    <span>16 GB</span>
+    <span>960 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>Can Mac mini M4 Pro 64GB run Llama 3.3 70B Q4_K_M?</h3>
+    <p>Yes. With ~50GB usable GPU memory, Llama 3.3 70B Q4_K_M (~40GB) fits with 8K-16K context at ~4.8-5.2 tok/s.</p>
+  </article>
+  <article class="faq-item">
+    <h3>What is the sweet-spot model for Mac mini M4 Pro 64GB?</h3>
+    <p>Qwen 2.5 32B / DeepSeek-R1-Distill 32B at Q4_K_M (~10.5 tok/s) or Qwen 2.5 Coder 14B at Q6_K (~16 tok/s) with huge 64K context.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Mac mini M4 Pro 64GB vs RTX 5090 32GB for $1,999?</h3>
+    <p>RTX 5090 is ~6.5x faster on models &lt;=32B, but needs a full PC + 1000W PSU. Mac mini M4 Pro 64GB is a complete silent 95W computer with 2x the memory capacity.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

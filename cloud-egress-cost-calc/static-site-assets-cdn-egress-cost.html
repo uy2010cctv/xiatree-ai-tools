@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Static Site, SPA &amp; Image CDN Bandwidth Egress Cost Calculator</title>
+  <meta name="description" content="Compare monthly CDN bandwidth and GET request costs for static sites, JS bundles, and e-commerce product images across R2, Bunny CDN, S3, and B2.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/static-site-assets-cdn-egress-cost.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="Static Site, SPA &amp; Image CDN Bandwidth Egress Cost Calculator">
+  <meta property="og:description" content="Compare monthly CDN bandwidth and GET request costs for static sites, JS bundles, and e-commerce product images across R2, Bunny CDN, S3, and B2.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/static-site-assets-cdn-egress-cost.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Static Site, SPA &amp; Image CDN Bandwidth Egress Cost Calculator">
+  <meta name="twitter:description" content="Compare monthly CDN bandwidth and GET request costs for static sites, JS bundles, and e-commerce product images across R2, Bunny CDN, S3, and B2.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Static Site, SPA & Image CDN Bandwidth Egress Calculator","url":"https://cloud-egress-cost-calc.pages.dev/static-site-assets-cdn-egress-cost.html","description":"Compare monthly CDN bandwidth and GET request costs for static sites, JS bundles, and e-commerce product images across R2, Bunny CDN, S3, and B2.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does 25 TB of static asset egress cost on AWS S3 vs Cloudflare R2?","acceptedAnswer":{"@type":"Answer","text":"Without a CDN in front, 25 TB on AWS S3 costs ~$2,180/mo. On Cloudflare R2, 500 GB storage + 25 TB egress costs under $30/mo (even including 150M GET requests)."}},{"@type":"Question","name":"Why does CDN cache hit rate matter so much for S3 and Azure Blob?","acceptedAnswer":{"@type":"Answer","text":"An 85% CDN cache hit ratio means only 15% of traffic reaches your S3/Azure origin, cutting origin egress and Class B GET charges by 85%."}},{"@type":"Question","name":"When should I choose Bunny CDN over Cloudflare R2 for static assets?","acceptedAnswer":{"@type":"Answer","text":"Choose Bunny CDN if you want built-in Bunny Optimizer (on-the-fly WebP/AVIF resizing), granular per-region edge rules, and $0 per-request billing for 100M+ monthly requests."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"Static Site & Image CDN","item":"https://cloud-egress-cost-calc.pages.dev/static-site-assets-cdn-egress-cost.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Static Site &amp; Image CDN</strong></nav>
+    
+    <section class="hero">
+      <h1>Static Site, SPA &amp; Image CDN Bandwidth Egress Calculator</h1>
+      <p class="lead">High-traffic blogs, docs, SPAs, and e-commerce storefronts have tiny storage footprints (&lt;500 GB) but huge monthly bandwidth and hundreds of millions of GET requests.</p>
+      <div class="trust-pills">
+        <span class="pill">Workload Guide</span>
+        <span class="pill">Pre-Loaded Workload</span>
+        <span class="pill">100% Client-Side</span>
+      </div>
+    </section>
+
+    
+    <div data-egress-calc data-focus-providers="cloudflare-r2,bunny-cdn,aws-s3">
+      <section class="panel" id="calculator">
+        <h2>Interactive Cloud Storage &amp; Egress TCO Calculator</h2>
+        <p class="sub">Adjust storage, monthly egress, API operations, and CDN cache hit ratio. Runs 100% locally in your browser.</p>
+        
+        <div class="preset-row" aria-label="Workload presets">
+          <button type="button" class="preset-btn" data-preset="saas-media">SaaS Uploads (2 TB / 15 TB)</button>
+          <button type="button" class="preset-btn" data-preset="video-vod">Video / HLS (10 TB / 120 TB)</button>
+          <button type="button" class="preset-btn" data-preset="ai-datasets">AI Checkpoints (25 TB / 60 TB)</button>
+          <button type="button" class="preset-btn" data-preset="static-cdn">Static CDN (500 GB / 25 TB)</button>
+          <button type="button" class="preset-btn" data-preset="db-backups">DB Backups (50 TB / 5 TB)</button>
+        </div>
+        
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-storage">Stored Data (GB)</label>
+            <input id="calc-storage" type="number" min="0" step="100" value="500">
+          </div>
+          <div class="field">
+            <label for="calc-egress">Monthly Egress Bandwidth (GB)</label>
+            <input id="calc-egress" type="number" min="0" step="500" value="25000">
+          </div>
+          <div class="field">
+            <label for="calc-class-a">Class A Ops / Writes (Millions/mo)</label>
+            <input id="calc-class-a" type="number" min="0" step="0.5" value="1">
+          </div>
+          <div class="field">
+            <label for="calc-class-b">Class B Ops / Reads (Millions/mo)</label>
+            <input id="calc-class-b" type="number" min="0" step="1" value="150">
+          </div>
+          <div class="field">
+            <label for="calc-cache">External CDN Cache Hit Rate (%)</label>
+            <input id="calc-cache" type="number" min="0" max="99" step="5" value="75">
+          </div>
+          <div class="field">
+            <label for="calc-growth">Monthly Growth Rate (%)</label>
+            <input id="calc-growth" type="number" min="0" max="100" step="1" value="5">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input id="calc-b2-alliance" type="checkbox"> Backblaze B2 via Bandwidth Alliance ($0 egress via Cloudflare/Fastly)</label>
+          <label><input id="calc-bunny-vol" type="checkbox"> Bunny CDN Volume Tier ($0.005/GB flat egress)</label>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-primary" id="btn-copy-md">Copy Markdown Table</button>
+          <button type="button" class="btn" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+          <span class="status-note" id="calc-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>6-Provider Monthly &amp; Annual TCO Ranking</h2>
+        <div class="kpi-grid" id="calc-kpis"></div>
+        <div class="bar-chart" id="calc-bars" aria-label="Monthly cost comparison bars"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th class="num">Storage</th>
+                <th class="num">Egress</th>
+                <th class="num">Ops</th>
+                <th class="num">Monthly Total</th>
+                <th class="num">Annual Total</th>
+                <th class="num">vs AWS S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="calc-breakeven-note"></div>
+      </section>
+      
+      <section class="panel">
+        <h2>12-Month Growth &amp; Cumulative Savings Projection</h2>
+        <p class="sub">Models compound monthly storage &amp; bandwidth growth comparing the lowest-cost provider against AWS S3 Standard.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Milestone</th>
+                <th class="num">Storage</th>
+                <th class="num">Monthly Egress</th>
+                <th class="num">Best Provider / Mo</th>
+                <th class="num">AWS S3 / Mo</th>
+                <th class="num">Cumulative Savings vs S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-projection-body"></tbody>
+          </table>
+        </div>
+      </section>
+        
+    </div>
+    
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-static-site-assets-cdn-egress-cost" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / guide-static-site-assets-cdn-egress-cost) — Zero external requests until publisher activation</span>
+    </aside>
+    
+
+    <section class="panel prose">
+      <h2>FinOps &amp; Architecture Takeaways</h2>
+      <ul><li>Static sites with 500 GB storage and 25 TB egress have a 50:1 egress-to-storage ratio — making Cloudflare R2 ($0 egress) and Bunny CDN ($0.01/GB, $0 request fees) clear winners.</li><li>Set immutable `Cache-Control: public, max-age=31536000, immutable` headers on hashed JS/CSS/WebP assets to push CDN cache hit rates above 90%.</li><li>Converting PNG/JPEG hero images to AVIF/WebP cuts egress volume by 45-65% immediately across every provider.</li><li>Use HAR-to-Playwright &amp; DiffRadar in Chrome to audit accidental uncompressed asset regressions before deploying.</li></ul>
+    </section>
+
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Chrome Extension</span>
+            <h3>Debugging CDN Cache Misses? Try HAR-to-Playwright &amp; DiffRadar</h3>
+            <p>Turn Chrome DevTools network waterfall HAR captures into reproducible Playwright tests and audit asset payload regressions in seconds.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Chrome Extensions &amp; Kits -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How much does 25 TB of static asset egress cost on AWS S3 vs Cloudflare R2?</summary>
+          <p>Without a CDN in front, 25 TB on AWS S3 costs ~$2,180/mo. On Cloudflare R2, 500 GB storage + 25 TB egress costs under $30/mo (even including 150M GET requests).</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Why does CDN cache hit rate matter so much for S3 and Azure Blob?</summary>
+          <p>An 85% CDN cache hit ratio means only 15% of traffic reaches your S3/Azure origin, cutting origin egress and Class B GET charges by 85%.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>When should I choose Bunny CDN over Cloudflare R2 for static assets?</summary>
+          <p>Choose Bunny CDN if you want built-in Bunny Optimizer (on-the-fly WebP/AVIF resizing), granular per-region edge rules, and $0 per-request billing for 100M+ monthly requests.</p>
+        </details>
+        </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Egress Comparisons</h2>
+      <div class="related-links">
+        <a class="related-chip" href="aws-s3-vs-bunny-cdn-storage.html">AWS S3 vs Bunny CDN -></a><a class="related-chip" href="saas-user-uploads-storage-tco.html">SaaS User Uploads TCO -></a><a class="related-chip" href="aws-s3-vs-cloudflare-r2.html">AWS S3 vs Cloudflare R2 -></a>
+        <a class="related-chip" href="provider-pricing-matrix.html">Full 6-Provider Pricing Matrix -></a>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

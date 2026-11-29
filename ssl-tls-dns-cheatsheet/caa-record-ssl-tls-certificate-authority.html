@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAA DNS Record Cheatsheet for Let&#x27;s Encrypt, Cloudflare, AWS ACM &amp; DigiCert</title>
+  <meta name="description" content="Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/caa-record-ssl-tls-certificate-authority.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="CAA DNS Record Cheatsheet for Let&#x27;s Encrypt, Cloudflare, AWS ACM &amp; DigiCert">
+  <meta property="og:description" content="Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/caa-record-ssl-tls-certificate-authority.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CAA DNS Record Cheatsheet for Let&#x27;s Encrypt, Cloudflare, AWS ACM &amp; DigiCert">
+  <meta name="twitter:description" content="Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CAA DNS Record Cheatsheet for Let's Encrypt, Cloudflare, AWS ACM & DigiCert","description":"Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).","url":"https://ssl-tls-dns-cheatsheet.pages.dev/caa-record-ssl-tls-certificate-authority.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, SSL/TLS & DNSSEC"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are Certificate Authorities required to honor CAA records?","acceptedAnswer":{"@type":"Answer","text":"Yes. Since 2017, all publicly trusted CAs are mandated by CA/Browser Forum Baseline Requirements to check CAA records before issuing any SSL/TLS certificate."}},{"@type":"Question","name":"What CAA records does Cloudflare Universal SSL need?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare Universal SSL uses Google Trust Services (`pki.goog`), Let's Encrypt (`letsencrypt.org`), and SSL.com (`ssl.com`) — Cloudflare automatically adds these when you create custom CAA records in its dashboard."}},{"@type":"Question","name":"How do I block all SSL certificate issuance for an unused domain?","acceptedAnswer":{"@type":"Answer","text":"Publish `0 issue \";\"` at the domain apex."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"SSL/TLS & DNSSEC","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"CAA Records","item":"https://ssl-tls-dns-cheatsheet.pages.dev/caa-record-ssl-tls-certificate-authority.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">SSL/TLS &amp; DNSSEC</a> <span>/</span> <span>CAA Records</span></nav>
+    
+    <section class="hero">
+      <h1>CAA DNS Record Cheatsheet (SSL/TLS Certificate Governance)</h1>
+      <p class="hero-lead">Lock down SSL/TLS certificate issuance with RFC 8659 CAA records — copy-ready snippets for Let&#x27;s Encrypt, Cloudflare Universal SSL, Google Trust Services, and AWS ACM.</p>
+      <div class="pill-row"><span class="pill pill-accent">RFC 8659</span><span class="pill pill-accent">issue / issuewild / iodef</span><span class="pill pill-accent">Mandatory CA Check</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>CAA</strong></td>
+              <td><code id="rec-0">0 issue &quot;letsencrypt.org&quot;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Authorize Let&#x27;s Encrypt for standard certificates</td>
+            </tr>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>CAA</strong></td>
+              <td><code id="rec-1">0 issue &quot;pki.goog&quot;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Authorize Google Trust Services (used by Cloudflare Universal SSL)</td>
+            </tr>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>CAA</strong></td>
+              <td><code id="rec-2">0 issue &quot;amazon.com&quot;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Authorize AWS Certificate Manager (ACM)</td>
+            </tr>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>CAA</strong></td>
+              <td><code id="rec-3">0 issuewild &quot;;&quot;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-3">Copy</button></td>
+              <td>3600</td>
+              <td>Explicitly block all wildcard certificate issuance (optional)</td>
+            </tr>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>CAA</strong></td>
+              <td><code id="rec-4">0 iodef &quot;mailto:security@yourdomain.com&quot;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-4">Copy</button></td>
+              <td>3600</td>
+              <td>Receive incident alerts if an unauthorized CA attempts issuance</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="cloudflare_routing">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="caa-record-ssl-tls-certificate-authority" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Audit every SSL/TLS provider issuing certificates for your domain and subdomains (Cloudflare Edge, Vercel/Let&#x27;s Encrypt, AWS ACM, DigiCert).</li><li>Add one `0 issue &quot;&lt;ca-domain&gt;&quot;` CAA record per authorized Certificate Authority at your root apex `@`.</li><li>If you want to restrict wildcard (`*.yourdomain.com`) certs separately, add `0 issuewild &quot;letsencrypt.org&quot;` (or `0 issuewild &quot;;&quot;` to forbid wildcards entirely).</li><li>Add a `0 iodef &quot;mailto:security@yourdomain.com&quot;` record to log unauthorized issuance attempts.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Adding `0 issue &quot;letsencrypt.org&quot;` without `pki.goog` or `digicert.com` can cause Cloudflare Universal SSL edge certificate renewals to fail!</li><li class="alert-item alert-warn">CAA records inherit downwards to all subdomains unless a subdomain publishes its own overriding CAA record.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains SQL Explain Lens + Gumroad</span>
+        <h3>Shipping Production SaaS? Harden Your Email Auth &amp; Database Queries Together</h3>
+        <p>Inspect slow queries inside IntelliJ/DataGrip with SQL Explain Lens and accelerate launches with our Gumroad developer workflow bundles.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit Gumroad Store →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Open SPF/DMARC Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Are Certificate Authorities required to honor CAA records?</h3>
+          <p>Yes. Since 2017, all publicly trusted CAs are mandated by CA/Browser Forum Baseline Requirements to check CAA records before issuing any SSL/TLS certificate.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What CAA records does Cloudflare Universal SSL need?</h3>
+          <p>Cloudflare Universal SSL uses Google Trust Services (`pki.goog`), Let&#x27;s Encrypt (`letsencrypt.org`), and SSL.com (`ssl.com`) — Cloudflare automatically adds these when you create custom CAA records in its dashboard.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>How do I block all SSL certificate issuance for an unused domain?</h3>
+          <p>Publish `0 issue &quot;;&quot;` at the domain apex.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="ssl-tls-cipher-hsts-dnssec-cheatsheet.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">TLS 1.3, HSTS &amp; DNSSEC</h3>
+              <p class="card-desc">Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.</p>
+            </a>
+            <a class="card" href="cloudflare-email-dns-records.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Cloudflare DNS</h3>
+              <p class="card-desc">Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.</p>
+            </a>
+            <a class="card" href="mta-sts-tls-rpt-email-encryption.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">MTA-STS &amp; TLS-RPT</h3>
+              <p class="card-desc">Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

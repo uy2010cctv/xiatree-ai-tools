@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quartz, GitHub Actions, AWS EventBridge &amp; Unix Cron Syntax Converter</title>
+  <meta name="description" content="Bidirectional cron dialect converter between 5-field Linux/GitHub Actions/Kubernetes cron and 6/7-field Quartz (Java/Spring) and AWS EventBridge schedules with automatic &#x27;?&#x27; and weekday remapping.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://crontab-recipes-hub.pages.dev/quartz-github-actions-converter.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Crontab Recipes Hub">
+  <meta property="og:title" content="Quartz, GitHub Actions, AWS EventBridge &amp; Unix Cron Syntax Converter">
+  <meta property="og:description" content="Bidirectional cron dialect converter between 5-field Linux/GitHub Actions/Kubernetes cron and 6/7-field Quartz (Java/Spring) and AWS EventBridge schedules with automatic &#x27;?&#x27; and weekday remapping.">
+  <meta property="og:url" content="https://crontab-recipes-hub.pages.dev/quartz-github-actions-converter.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Quartz, GitHub Actions, AWS EventBridge &amp; Unix Cron Syntax Converter">
+  <meta name="twitter:description" content="Bidirectional cron dialect converter between 5-field Linux/GitHub Actions/Kubernetes cron and 6/7-field Quartz (Java/Spring) and AWS EventBridge schedules with automatic &#x27;?&#x27; and weekday remapping.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Quartz & GitHub Actions Cron Syntax Converter","url":"https://crontab-recipes-hub.pages.dev/quartz-github-actions-converter.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any (Browser-Local)","description":"Bidirectional cron dialect converter between 5-field Linux/GitHub Actions/Kubernetes cron and 6/7-field Quartz (Java/Spring) and AWS EventBridge schedules with automatic '?' and weekday remapping.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does Quartz cron require a question mark (`?`)?","acceptedAnswer":{"@type":"Answer","text":"Quartz and AWS EventBridge forbid specifying both Day-of-Month and Day-of-Week simultaneously. One of the two fields must be set to `?` ('no specific value')."}},{"@type":"Question","name":"How do weekday numbers differ between Unix cron and Quartz?","acceptedAnswer":{"@type":"Answer","text":"Unix, Linux crontab, Kubernetes, and GitHub Actions use 0=Sunday through 6=Saturday (MON–FRI = `1-5`). Quartz and AWS EventBridge use 1=Sunday through 7=Saturday (MON–FRI = `2-6`)."}},{"@type":"Question","name":"What happens to Quartz seconds when converting to GitHub Actions?","acceptedAnswer":{"@type":"Answer","text":"Standard 5-field cron and GitHub Actions do not support sub-minute granularity, so the leading Quartz seconds field is dropped and flagged with a warning if non-zero."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://crontab-recipes-hub.pages.dev/"},{"@type":"ListItem","position":2,"name":"Quartz & GitHub Actions Converter","item":"https://crontab-recipes-hub.pages.dev/quartz-github-actions-converter.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Crontab Recipes Hub</span>
+        <span class="brand-badge">0 * * * *</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">All 38 Recipes</a>
+<a href="cron-builder-simulator.html">Builder & Simulator</a>
+<a href="quartz-github-actions-converter.html" class="active">Quartz / GHA Converter</a>
+<a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>Quartz &amp; GitHub Actions Converter</span>
+    </nav>
+
+    <section class="hero">
+      <h1>Quartz ↔ GitHub Actions / Unix Cron Syntax Converter</h1>
+      <p class="lead">
+        Translate schedules safely across 5-field Linux/GitHub Actions/Kubernetes cron, 6/7-field Java Quartz/Spring
+        expressions, and AWS EventBridge — automatically fixing <code class="inline">?</code> mutual exclusion and weekday index shifts.
+      </p>
+    </section>
+
+    <div id="cron-converter-app">
+      <section class="panel">
+        <h2>1. Unix / GitHub Actions (5-Field) → Quartz, AWS EventBridge &amp; Kubernetes</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="conv-unix-in">5-Field Unix Cron Expression</label>
+            <input id="conv-unix-in" type="text" value="30 9 * * 1-5" spellcheck="false">
+          </div>
+        </div>
+        <div id="conv-unix-notes" class="lint-list"></div>
+        <div class="dialect-grid" style="margin-top:14px;">
+          <div class="dialect-box">
+            <h3>Quartz (Java / Spring)</h3>
+            <pre class="code-block" id="conv-out-quartz"></pre>
+            <button type="button" class="btn" data-copy-target="conv-out-quartz">Copy Quartz</button>
+          </div>
+          <div class="dialect-box">
+            <h3>AWS EventBridge</h3>
+            <pre class="code-block" id="conv-out-aws"></pre>
+            <button type="button" class="btn" data-copy-target="conv-out-aws">Copy EventBridge</button>
+          </div>
+          <div class="dialect-box">
+            <h3>GitHub Actions YAML</h3>
+            <pre class="code-block" id="conv-out-gha"></pre>
+            <button type="button" class="btn" data-copy-target="conv-out-gha">Copy GitHub Actions</button>
+          </div>
+          <div class="dialect-box">
+            <h3>Kubernetes CronJob YAML</h3>
+            <pre class="code-block" id="conv-out-k8s"></pre>
+            <button type="button" class="btn" data-copy-target="conv-out-k8s">Copy K8s YAML</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="converter-mid-banner" aria-label="Advertisement slot">AdSense Slot Placeholder · Publisher ca-pub-5247368851445913 · Slot: converter-mid-banner (Zero external requests until activated)</aside>
+
+      <section class="panel">
+        <h2>2. Quartz (6-Field or 7-Field) → 5-Field Unix &amp; GitHub Actions</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="conv-quartz-in">Quartz Cron Expression (6 or 7 Fields)</label>
+            <input id="conv-quartz-in" type="text" value="0 15 10 ? * 2-6" spellcheck="false">
+          </div>
+        </div>
+        <p id="conv-q-desc" class="status-toast" style="margin-top:10px;"></p>
+        <div id="conv-quartz-notes" class="lint-list"></div>
+        <div class="dialect-grid" style="margin-top:14px;">
+          <div class="dialect-box">
+            <h3>5-Field Unix / Linux Crontab</h3>
+            <pre class="code-block" id="conv-out-unix"></pre>
+            <button type="button" class="btn" data-copy-target="conv-out-unix">Copy Unix Cron</button>
+          </div>
+          <div class="dialect-box">
+            <h3>GitHub Actions Schedule Block</h3>
+            <pre class="code-block" id="conv-out-q-gha"></pre>
+            <button type="button" class="btn" data-copy-target="conv-out-q-gha">Copy GHA YAML</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    
+    <section class="cta-card" aria-label="Recommended developer toolkit">
+      <div>
+        <span class="cta-badge">JetBrains SQL Explain Lens</span>
+        <h3>Slow Nightly Cron Queries? Inspect SQL Plans Instantly in Your IDE</h3>
+        <p>Optimize heavy nightly ETL, billing, and cleanup cron queries with JetBrains SQL Explain Lens and our production database runbooks available on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get Developer Kits on Gumroad →</a>
+        <a class="btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">View All JetBrains &amp; Chrome Tools</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item"><h3>Why does Quartz cron require a question mark (`?`)?</h3><p>Quartz and AWS EventBridge forbid specifying both Day-of-Month and Day-of-Week simultaneously. One of the two fields must be set to `?` (&#x27;no specific value&#x27;).</p></div>
+<div class="faq-item"><h3>How do weekday numbers differ between Unix cron and Quartz?</h3><p>Unix, Linux crontab, Kubernetes, and GitHub Actions use 0=Sunday through 6=Saturday (MON–FRI = `1-5`). Quartz and AWS EventBridge use 1=Sunday through 7=Saturday (MON–FRI = `2-6`).</p></div>
+<div class="faq-item"><h3>What happens to Quartz seconds when converting to GitHub Actions?</h3><p>Standard 5-field cron and GitHub Actions do not support sub-minute granularity, so the leading Quartz seconds field is dropped and flagged with a warning if non-zero.</p></div>
+      </div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Crontab Recipes Hub</strong> — 100% client-side cron expression simulator &amp; syntax converter. Zero tracking, zero CDN dependencies.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Recipes</a>
+        <a href="cron-builder-simulator.html">Builder &amp; Simulator</a>
+        <a href="quartz-github-actions-converter.html">Quartz Converter</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

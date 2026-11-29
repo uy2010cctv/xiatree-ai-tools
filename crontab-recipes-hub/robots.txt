@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://crontab-recipes-hub.pages.dev/sitemap.xml

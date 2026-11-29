@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DMARC Alignment Explained: adkim &amp; aspf Relaxed (r) vs Strict (s) Mode</title>
+  <meta name="description" content="Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-alignment-spf-dkim-relaxed-strict.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="DMARC Alignment Explained: adkim &amp; aspf Relaxed (r) vs Strict (s) Mode">
+  <meta property="og:description" content="Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-alignment-spf-dkim-relaxed-strict.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DMARC Alignment Explained: adkim &amp; aspf Relaxed (r) vs Strict (s) Mode">
+  <meta name="twitter:description" content="Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DMARC Alignment Explained: adkim & aspf Relaxed (r) vs Strict (s) Mode","description":"Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-alignment-spf-dkim-relaxed-strict.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, DMARC & BIMI"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why did my email pass SPF and DKIM but fail DMARC?","acceptedAnswer":{"@type":"Answer","text":"Because the domain in the SPF `Return-Path` or DKIM `d=` signature belonged to the ESP (like `amazonses.com` or `sendgrid.net`) instead of your `From:` domain."}},{"@type":"Question","name":"Do both SPF and DKIM have to align for DMARC to pass?","acceptedAnswer":{"@type":"Answer","text":"No — DMARC passes if at least one of SPF or DKIM passes AND aligns. However, aligning both gives resilience against forwarding and DNS hiccups."}},{"@type":"Question","name":"When should I use strict alignment (adkim=s; aspf=s)?","acceptedAnswer":{"@type":"Answer","text":"Use strict alignment only if you operate high-security financial/government domains where untrusted third parties control subdomains under your organizational domain."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"DMARC & BIMI","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"DMARC Alignment","item":"https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-alignment-spf-dkim-relaxed-strict.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">DMARC &amp; BIMI</a> <span>/</span> <span>DMARC Alignment</span></nav>
+    
+    <section class="hero">
+      <h1>DMARC Alignment Explained (Relaxed vs Strict Mode)</h1>
+      <p class="hero-lead">Why emails can show `spf=pass` and `dkim=pass` yet still fail DMARC — and when to choose relaxed (`r`) vs strict (`s`) alignment.</p>
+      <div class="pill-row"><span class="pill pill-accent">adkim=r / s</span><span class="pill pill-accent">aspf=r / s</span><span class="pill pill-accent">Organizational Domain</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>Relaxed (Default)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=DMARC1; p=reject; adkim=r; aspf=r; rua=mailto:dmarc@example.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>From: example.com aligns with send.example.com</td>
+            </tr>
+            <tr>
+              <td><code>Strict (Banks/High-Sec)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-1">v=DMARC1; p=reject; adkim=s; aspf=s; rua=mailto:dmarc@example.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Exact domain match required; subdomains do NOT align with apex</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="google_workspace,resend">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="dmarc-alignment-spf-dkim-relaxed-strict" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Understand the **OR rule**: DMARC passes if **either** SPF passes AND aligns, **or** DKIM passes AND aligns.</li><li>In **Relaxed mode (`r`, default)**, the Organizational Domain (e.g. `example.com`) must match. So `From: billing@example.com` aligns with `Return-Path: bounce@send.example.com`.</li><li>In **Strict mode (`s`)**, the exact hostname must match character-for-character (`send.example.com` will NOT align with `example.com`).</li><li>Keep `adkim=r; aspf=r` for almost all SaaS/startup stacks using subdomain Return-Paths (Resend, SES, Postmark, SendGrid).</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Setting `aspf=s` breaks SPF alignment for Resend (`send.example.com`), Amazon SES Custom MAIL FROM (`mail.example.com`), and Postmark (`pm-bounces.example.com`).</li><li class="alert-item alert-warn">Relying on SPF alignment alone breaks whenever recipients auto-forward email; always enable aligned DKIM.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — Page2MCP + Gumroad</span>
+        <h3>Turn Docs &amp; DNS Dashboards into Structured Context for Your AI Coding Agents</h3>
+        <p>Capture clean Markdown and MCP-ready context with our Page2MCP Chrome Extension and AI Agent Production Workflow Kit on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI &amp; Dev Kits on Gumroad →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Check SPF 10-Lookup Limit</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Why did my email pass SPF and DKIM but fail DMARC?</h3>
+          <p>Because the domain in the SPF `Return-Path` or DKIM `d=` signature belonged to the ESP (like `amazonses.com` or `sendgrid.net`) instead of your `From:` domain.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Do both SPF and DKIM have to align for DMARC to pass?</h3>
+          <p>No — DMARC passes if at least one of SPF or DKIM passes AND aligns. However, aligning both gives resilience against forwarding and DNS hiccups.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>When should I use strict alignment (adkim=s; aspf=s)?</h3>
+          <p>Use strict alignment only if you operate high-security financial/government domains where untrusted third parties control subdomains under your organizational domain.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="dmarc-policy-rollout-none-quarantine-reject.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Rollout</h3>
+              <p class="card-desc">A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.</p>
+            </a>
+            <a class="card" href="resend-dns-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Resend DNS</h3>
+              <p class="card-desc">Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.</p>
+            </a>
+            <a class="card" href="amazon-ses-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Amazon SES</h3>
+              <p class="card-desc">Step-by-step Amazon SES domain identity verification: 3 Easy DKIM CNAME records, Custom MAIL FROM subdomain SPF/MX records, and DMARC alignment in Route 53 or Cloudflare.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

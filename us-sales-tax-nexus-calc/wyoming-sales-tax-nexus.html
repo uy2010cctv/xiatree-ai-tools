@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wyoming Sales Tax Nexus Threshold &amp; SaaS Taxability (WY) | US Sales Tax Nexus Hub</title>
+  <meta name="description" content="Check Wyoming (WY) economic nexus threshold ($100,000 sales only), B2B &amp; B2C SaaS sales taxability, 5.44% avg combined rate, and run an instant browser-local nexus check.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://us-sales-tax-nexus-calc.pages.dev/wyoming-sales-tax-nexus.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="US Sales Tax Nexus Hub">
+  <meta property="og:title" content="Wyoming Sales Tax Nexus Threshold &amp; SaaS Taxability (WY) | US Sales Tax Nexus Hub">
+  <meta property="og:description" content="Check Wyoming (WY) economic nexus threshold ($100,000 sales only), B2B &amp; B2C SaaS sales taxability, 5.44% avg combined rate, and run an instant browser-local nexus check.">
+  <meta property="og:url" content="https://us-sales-tax-nexus-calc.pages.dev/wyoming-sales-tax-nexus.html">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Wyoming Sales Tax Nexus Calculator",
+  "description": "Check Wyoming (WY) economic nexus threshold ($100,000 sales only), B2B & B2C SaaS sales taxability, 5.44% avg combined rate, and run an instant browser-local nexus check.",
+  "url": "https://us-sales-tax-nexus-calc.pages.dev/wyoming-sales-tax-nexus.html",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the Wyoming economic nexus threshold for remote sellers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Wyoming (WY) enforces a threshold of $100,000 sales only measured over the current or preceding calendar year. Wyoming repealed its 200-transaction threshold in July 2024 ($100,000 sales-only). Remotely accessed SaaS is exempt, while digital products with permanent use rights are taxable."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is SaaS taxable in Wyoming for B2B and B2C customers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In Wyoming, B2B SaaS is exempt and B2C SaaS is exempt. Digital goods are classified as taxable. Always confirm exemption certificates and local rules with the Wyoming Department of Revenue."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the average combined sales tax rate in Wyoming?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Wyoming state base rate is 4.0% and the average combined state + local rate is approximately 5.44%. Use the interactive calculator above to estimate annual exposure."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://us-sales-tax-nexus-calc.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Wyoming (WY)",
+      "item": "https://us-sales-tax-nexus-calc.pages.dev/wyoming-sales-tax-nexus.html"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span>US Sales Tax Nexus Hub</span>
+        <span class="brand-badge">50-STATE</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="./index.html">50-State Directory</a>
+        <a href="./multi-state-nexus-calculator.html">Multi-State Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">W-8BEN &amp; Dev Kits ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>West</span><span>/</span><strong>Wyoming (WY)</strong>
+    </nav>
+    <section class="hero">
+      <h1>Wyoming (WY) Sales Tax Economic Nexus &amp; SaaS Taxability Guide</h1>
+      <p class="lead">Instant browser-local economic nexus threshold checker for Wyoming remote sellers, SaaS founders, and digital product creators. Threshold: <strong>$100,000 sales only</strong>.</p>
+      <div class="trust-pills">
+        <span class="pill">Threshold: $100,000 sales only</span>
+        <span class="pill">Avg Combined Rate: 5.44%</span>
+        <span class="pill">100% Client-Side</span>
+      </div>
+    </section>
+
+    <section class="panel" id="state-calc-root" data-state-code="WY">
+      <h2>Interactive Wyoming (WY) Nexus &amp; Tax Exposure Calculator</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="sc-sales">Annual Wyoming Gross Sales ($)</label>
+          <input id="sc-sales" type="number" min="0" step="5000" value="100000">
+        </div>
+        <div class="field">
+          <label for="sc-tx">Annual Wyoming Transactions</label>
+          <input id="sc-tx" type="number" min="0" step="10" value="150">
+        </div>
+        <div class="field">
+          <label for="sc-product">Product Category</label>
+          <select id="sc-product">
+            <option value="saas" selected>SaaS / Cloud Software</option>
+            <option value="digital_goods">Digital Goods / Downloads</option>
+            <option value="tangible">Tangible Personal Property</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sc-customer">Customer Segment</label>
+          <select id="sc-customer">
+            <option value="b2b" selected>B2B (Business Customers)</option>
+            <option value="b2c">B2C (Consumer Customers)</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid" id="sc-kpis"></div>
+      <div id="sc-progress" style="margin-bottom:14px;"></div>
+      <div class="callout" id="sc-action"></div>
+      <div class="actions-row" style="margin-top:16px;">
+        <button type="button" class="btn btn-primary" id="btn-copy-md">Copy Markdown Summary</button>
+        <button type="button" class="btn" id="btn-export-json">Export JSON Report</button>
+        <a class="btn" href="./multi-state-nexus-calculator.html">Compare All 50 States →</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Wyoming Sales Tax &amp; SaaS Rules Summary</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>Economic Nexus Threshold</th><td><strong>$100,000 sales only</strong></td></tr>
+            <tr><th>Measurement Period</th><td>Current or preceding calendar year</td></tr>
+            <tr><th>State Base / Avg Combined Rate</th><td>4.0% state · 5.44% avg combined</td></tr>
+            <tr><th>B2B SaaS Taxability</th><td><span class="badge badge-valid">Exempt</span></td></tr>
+            <tr><th>B2C SaaS Taxability</th><td><span class="badge badge-valid">Exempt</span></td></tr>
+            <tr><th>Digital Goods Taxability</th><td><span class="badge badge-critical">Taxable</span></td></tr>
+            <tr><th>Marketplace Facilitator Law</th><td>Yes — marketplaces collect on facilitated sales</td></tr>
+            <tr><th>Taxing Authority</th><td>Wyoming Department of Revenue</td></tr>
+            <tr><th>Key Compliance Note</th><td>Wyoming repealed its 200-transaction threshold in July 2024 ($100,000 sales-only). Remotely accessed SaaS is exempt, while digital products with permanent use rights are taxable.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="state-wy-mid" aria-label="Advertisement">
+      <!-- Google AdSense placeholder (ca-pub-5247368851445913 / state-wy-mid): zero external CDN requests until approved -->
+      <span>Sponsored Tax &amp; SaaS Compliance Slot · Publisher ID ca-pub-5247368851445913</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">W-8BEN Studio &amp; Invoice Pack · Gumroad</span>
+        <h3>Selling SaaS or Consulting to Wyoming Clients? Get W-8BEN Studio &amp; Pro Dev Tools</h3>
+        <p>Generate compliant IRS Form W-8BEN worksheets, US contractor invoice templates, and explore our JetBrains (EnvGuard, SQL Explain Lens) &amp; Chrome (DiffRadar, Page2MCP, HAR-to-Playwright) developer tools.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get W-8BEN &amp; Dev Kits →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>What is the Wyoming economic nexus threshold for remote sellers?</summary>
+        <p>Wyoming (WY) enforces a threshold of $100,000 sales only measured over the current or preceding calendar year. Wyoming repealed its 200-transaction threshold in July 2024 ($100,000 sales-only). Remotely accessed SaaS is exempt, while digital products with permanent use rights are taxable.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Is SaaS taxable in Wyoming for B2B and B2C customers?</summary>
+        <p>In Wyoming, B2B SaaS is exempt and B2C SaaS is exempt. Digital goods are classified as taxable. Always confirm exemption certificates and local rules with the Wyoming Department of Revenue.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>What is the average combined sales tax rate in Wyoming?</summary>
+        <p>The Wyoming state base rate is 4.0% and the average combined state + local rate is approximately 5.44%. Use the interactive calculator above to estimate annual exposure.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related State Nexus Guides</h2>
+      <div class="related-links">
+        <a href="./multi-state-nexus-calculator.html">Multi-State Portfolio Calculator →</a>
+      <a href="./alaska-sales-tax-nexus.html">Alaska (AK) Nexus →</a>
+      <a href="./arizona-sales-tax-nexus.html">Arizona (AZ) Nexus →</a>
+      <a href="./california-sales-tax-nexus.html">California (CA) Nexus →</a>
+      <a href="./colorado-sales-tax-nexus.html">Colorado (CO) Nexus →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>US Sales Tax Nexus Hub</strong> — 100% browser-local US economic nexus &amp; SaaS taxability guides.
+        <div class="disclaimer">Educational reference only — not legal or CPA tax advice. Verify current statutes with each state Department of Revenue before filing.</div>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">50-State Guide</a>
+        <a href="./multi-state-nexus-calculator.html">Multi-State Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

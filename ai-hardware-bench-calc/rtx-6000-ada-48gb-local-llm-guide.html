@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NVIDIA RTX 6000 Ada 48GB Local LLM Guide: Single-Card 70B Workstation | AI Hardware Bench Calc</title>
+  <meta name="description" content="RTX 6000 Ada 48GB ECC local LLM guide: 960 GB/s single-card 70B Q4_K_M &amp; EXL2 benchmarks, vLLM serving, and comparison vs Dual RTX 4090 and L40S.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/rtx-6000-ada-48gb-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="NVIDIA RTX 6000 Ada 48GB Local LLM Guide: Single-Card 70B Workstation | AI Hardware Bench Calc">
+  <meta property="og:description" content="RTX 6000 Ada 48GB ECC local LLM guide: 960 GB/s single-card 70B Q4_K_M &amp; EXL2 benchmarks, vLLM serving, and comparison vs Dual RTX 4090 and L40S.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/rtx-6000-ada-48gb-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA RTX 6000 Ada 48GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/rtx-6000-ada-48gb-local-llm-guide.html","description":"RTX 6000 Ada 48GB ECC local LLM guide: 960 GB/s single-card 70B Q4_K_M & EXL2 benchmarks, vLLM serving, and comparison vs Dual RTX 4090 and L40S.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does RTX 6000 Ada 48GB compare to NVIDIA L40S 48GB?","acceptedAnswer":{"@type":"Answer","text":"Both share Ada Lovelace 48GB ECC silicon; RTX 6000 Ada has higher memory bandwidth (960 vs 864 GB/s) and active blower cooling for workstations, while L40S is passively cooled for 2U/4U datacenter airflow."}},{"@type":"Question","name":"Can a single RTX 6000 Ada 48GB run Llama 3.3 70B?","acceptedAnswer":{"@type":"Answer","text":"Yes. Llama 3.3 70B Q4_K_M (~40GB) or EXL2 4.5bpw (~37GB) fits comfortably inside 46GB usable VRAM with 16K Q8_0 context."}},{"@type":"Question","name":"Is RTX 6000 Ada worth $6,800 over Dual RTX 4090?","acceptedAnswer":{"@type":"Answer","text":"For home labs, Dual RTX 4090 is faster and cheaper. For corporate workstations requiring ECC memory, 300W power envelope, and official enterprise drivers, RTX 6000 Ada is the standard."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"RTX 6000 Ada 48GB","item":"https://ai-hardware-bench-calc.pages.dev/rtx-6000-ada-48gb-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>RTX 6000 Ada 48GB</strong></nav>
+    
+<section class="hero">
+  <h1>NVIDIA RTX 6000 Ada 48GB Local LLM Guide: Single-Card 70B Workstation</h1>
+  <p class="lead">48GB of ECC VRAM in a single 300W blower card: zero multi-GPU sync headaches, full 70B Q4_K_M / EXL2 4.5bpw capacity, and native FP8 support.</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">48 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">46.1 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">960 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">182.1 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">300 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$141.7/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (RTX 6000 Ada 48GB)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on NVIDIA RTX 6000 Ada 48GB (Ada Lovelace Workstation (ECC)).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>115.4</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>69.7</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>44.8</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>37.8</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>18.2</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-warn">PARTIAL (63% GPU)</span></td>
+  <td class="num"><strong>1.5</strong></td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive RTX 6000 Ada 48GB VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on RTX 6000 Ada 48GB.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="rtx-6000-ada-48gb" data-default-model="llama-3.3-70b" data-default-quant="EXL2_4.0bpw" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-rtx-6000-ada-48gb" aria-label="Advertisement slot">AdSense Slot (guide-rtx-6000-ada-48gb) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>Built for enterprise workstations and quiet rackmount servers that need 48GB in one PCIe slot at 300W. Single-user 70B Q4_K_M runs at ~18–20 tok/s (960 GB/s); pair two for 96GB and 70B FP8.</p>
+  <div class="code-block">vllm serve Qwen/Qwen2.5-32B-Instruct-AWQ \
+  --gpu-memory-utilization 0.94 --max-model-len 32768</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">JetBrains IDE Plugin</span>
+    <h3>Building Local RAG &amp; Vector Pipelines? Try SQL Explain Lens for JetBrains</h3>
+    <p>Inspect PostgreSQL pgvector and SQLite query plans inline inside JetBrains IDEs to eliminate retrieval latency bottlenecks.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">View JetBrains Developer Tools -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="nvidia-l40s-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Enterprise Inference</div>
+    <h3>NVIDIA L40S 48GB PCIe</h3>
+    <p>Available at ~$0.80–$1.20/hr in the cloud (1/3 the cost of H100), the L40S 48GB pairs native FP8 Tensor Cores (362 FP16 TFLOPS) with 48GB ECC memory for 8B–32B FP8 production workloads.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB</span>
+    <span>864 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="dual-rtx-4090-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Workstation Rig</div>
+    <h3>Dual 2x RTX 4090 48GB</h3>
+    <p>Dual RTX 4090 (48GB combined VRAM) is the gold-standard home workstation for running 70B–72B models fully in VRAM at 30–36 tok/s with tensor parallelism.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB</span>
+    <span>2,016 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-h100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Flagship</div>
+    <h3>NVIDIA H100 80GB SXM5</h3>
+    <p>3,350 GB/s HBM3 bandwidth and 989 FP16 / 1,979 FP8 TFLOPS make a single H100 80GB SXM5 capable of serving Llama 3.3 70B FP8 (~68GB) or batched 32B models at datacenter scale.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB</span>
+    <span>3,350 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>How does RTX 6000 Ada 48GB compare to NVIDIA L40S 48GB?</h3>
+    <p>Both share Ada Lovelace 48GB ECC silicon; RTX 6000 Ada has higher memory bandwidth (960 vs 864 GB/s) and active blower cooling for workstations, while L40S is passively cooled for 2U/4U datacenter airflow.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Can a single RTX 6000 Ada 48GB run Llama 3.3 70B?</h3>
+    <p>Yes. Llama 3.3 70B Q4_K_M (~40GB) or EXL2 4.5bpw (~37GB) fits comfortably inside 46GB usable VRAM with 16K Q8_0 context.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Is RTX 6000 Ada worth $6,800 over Dual RTX 4090?</h3>
+    <p>For home labs, Dual RTX 4090 is faster and cheaper. For corporate workstations requiring ECC memory, 300W power envelope, and official enterprise drivers, RTX 6000 Ada is the standard.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

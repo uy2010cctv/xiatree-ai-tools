@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 404 Not Found — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 404 Not Found (RFC 9110 §15.5.5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-404-not-found.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 404 Not Found — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 404 Not Found (RFC 9110 §15.5.5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-404-not-found.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 404 Not Found — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 404 Not Found (RFC 9110 §15.5.5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 404 Not Found Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-404-not-found.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does my React/Vue route work on click but 404 on page reload?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Client-side routers intercept clicks in JS, but a hard refresh asks the web server for that URL. Add `try_files $uri $uri/ /index.html;` in Nginx or a rewrite rule on Cloudflare/Netlify."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a Soft 404 in Google Search Console?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A Soft 404 happens when a missing page returns HTTP 200 OK with 'Not Found' text instead of a genuine 404 status code, wasting crawl budget."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should API 404 responses return HTML or JSON?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Always return JSON (ideally RFC 9457 `application/problem+json`) for `/api/*` routes so clients do not crash parsing HTML."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 404 Not Found",
+      "item": "https://http-status-headers-ref.pages.dev/http-404-not-found.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 404 Not Found</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 404 · 4XX</span>
+        <span class="pill">RFC 9110 §15.5.5</span>
+        <span class="pill">Cacheable: Yes (heuristically)</span>
+        <span class="pill">Retryable: No</span>
+      </div>
+      <h1>HTTP 404 Not Found: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 404 Not Found means the server cannot map the requested URI to a resource. Beyond deleted pages, the #1 developer cause is refreshing a client-side React/Vue/Next SPA route without a server fallback.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 404</h2>
+      <ul>
+        <li>Single-Page Apps (React Router, Vue Router) return 404 on hard refresh because Nginx/S3 looks for a physical file on disk.</li>
+<li>Trailing-slash mismatch in Nginx `proxy_pass` (`proxy_pass http://app/;` vs `proxy_pass http://app;`) strips or duplicates path segments.</li>
+<li>Case-sensitive Linux filesystems reject `/Images/Logo.png` when the file is `/images/logo.png`.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx SPA Fallback &amp; Clean 404 Page Config</h2>
+      <pre class="code-block"><code>server {
+    root /var/www/app/dist;
+    error_page 404 /404.html;
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+    location /api/ {
+        proxy_pass http://127.0.0.1:4000;
+    }
+}</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS https://example.com/dashboard/settings</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 404)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="404">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-404" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-404) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension + AI Workflow Kit</span>
+        <h3>Automate Web Audits with Page2MCP Chrome Extension &amp; DiffRadar</h3>
+        <p>Extract structured page diagnostics, compare header regressions with DiffRadar, and ship faster with our Chrome &amp; JetBrains developer tools on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit LichenKris on Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why does my React/Vue route work on click but 404 on page reload?</h3><p>Client-side routers intercept clicks in JS, but a hard refresh asks the web server for that URL. Add `try_files $uri $uri/ /index.html;` in Nginx or a rewrite rule on Cloudflare/Netlify.</p></article>
+<article class="faq-item"><h3>What is a Soft 404 in Google Search Console?</h3><p>A Soft 404 happens when a missing page returns HTTP 200 OK with &#x27;Not Found&#x27; text instead of a genuine 404 status code, wasting crawl budget.</p></article>
+<article class="faq-item"><h3>Should API 404 responses return HTML or JSON?</h3><p>Always return JSON (ideally RFC 9457 `application/problem+json`) for `/api/*` routes so clients do not crash parsing HTML.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-301-moved-permanently.html">HTTP 301 Moved Permanently →</a>
+<a class="related-link" href="http-403-forbidden.html">HTTP 403 Forbidden →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

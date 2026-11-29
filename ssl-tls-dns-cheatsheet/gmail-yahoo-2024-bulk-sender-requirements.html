@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gmail &amp; Yahoo Bulk Sender Requirements Checklist (SPF, DKIM, DMARC, Spam Rate)</title>
+  <meta name="description" content="Complete technical checklist for Gmail and Yahoo sender requirements: SPF/DKIM alignment, DMARC record, RFC 8058 one-click unsubscribe, and &lt;0.3% spam complaint threshold.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/gmail-yahoo-2024-bulk-sender-requirements.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="Gmail &amp; Yahoo Bulk Sender Requirements Checklist (SPF, DKIM, DMARC, Spam Rate)">
+  <meta property="og:description" content="Complete technical checklist for Gmail and Yahoo sender requirements: SPF/DKIM alignment, DMARC record, RFC 8058 one-click unsubscribe, and &lt;0.3% spam complaint threshold.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/gmail-yahoo-2024-bulk-sender-requirements.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gmail &amp; Yahoo Bulk Sender Requirements Checklist (SPF, DKIM, DMARC, Spam Rate)">
+  <meta name="twitter:description" content="Complete technical checklist for Gmail and Yahoo sender requirements: SPF/DKIM alignment, DMARC record, RFC 8058 one-click unsubscribe, and &lt;0.3% spam complaint threshold.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Gmail & Yahoo Bulk Sender Requirements Checklist (SPF, DKIM, DMARC, Spam Rate)","description":"Complete technical checklist for Gmail and Yahoo sender requirements: SPF/DKIM alignment, DMARC record, RFC 8058 one-click unsubscribe, and <0.3% spam complaint threshold.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/gmail-yahoo-2024-bulk-sender-requirements.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, Deliverability"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does DMARC need to be p=reject for Gmail and Yahoo?","acceptedAnswer":{"@type":"Answer","text":"No — Gmail and Yahoo require at least `p=none` with passing SPF or DKIM alignment, though moving to `p=quarantine` or `p=reject` strongly improves domain trust."}},{"@type":"Question","name":"Do transactional emails need one-click unsubscribe headers?","acceptedAnswer":{"@type":"Answer","text":"No. Password resets, receipts, and 2FA codes are exempt from List-Unsubscribe-Post requirements, but marketing newsletters and promotional campaigns must include it."}},{"@type":"Question","name":"What happens if my SPF record hits 11 DNS lookups?","acceptedAnswer":{"@type":"Answer","text":"Gmail treats >10 DNS lookups as `SPF PermError`, which fails SPF authentication and can trigger 550 5.7.26 rejections."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"Deliverability","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"Gmail & Yahoo Rules","item":"https://ssl-tls-dns-cheatsheet.pages.dev/gmail-yahoo-2024-bulk-sender-requirements.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">Deliverability</a> <span>/</span> <span>Gmail &amp; Yahoo Rules</span></nav>
+    
+    <section class="hero">
+      <h1>Gmail &amp; Yahoo Bulk Sender Requirements Checklist</h1>
+      <p class="hero-lead">Everything required to keep transactional and marketing emails out of Gmail and Yahoo spam folders — for both &lt;5,000/day and bulk (&gt;=5,000/day) senders.</p>
+      <div class="pill-row"><span class="pill pill-accent">Spam Rate &lt; 0.3%</span><span class="pill pill-accent">SPF + DKIM Required</span><span class="pill pill-accent">RFC 8058 One-Click Unsub</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=spf1 include:_spf.google.com include:amazonses.com ~all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Valid SPF under 10 DNS lookups</td>
+            </tr>
+            <tr>
+              <td><code>selector._domainkey</code></td>
+              <td><strong>TXT/CNAME</strong></td>
+              <td><code id="rec-1">v=DKIM1; k=rsa; p=&lt;2048-bit-public-key&gt;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Active DKIM signing aligned with From: domain</td>
+            </tr>
+            <tr>
+              <td><code>_dmarc</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Minimum p=none required for bulk senders; p=quarantine/reject recommended</td>
+            </tr>
+            <tr>
+              <td><code>Headers</code></td>
+              <td><strong>SMTP</strong></td>
+              <td><code id="rec-3">List-Unsubscribe-Post: List-Unsubscribe=One-Click</code> <button type="button" class="btn btn-sm" data-copy-target="rec-3">Copy</button></td>
+              <td>N/A</td>
+              <td>Required on marketing/promotional mail alongside List-Unsubscribe HTTPS URI</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="spf-checker">
+      <h2>Interactive SPF 10-DNS-Lookup Limit Checker</h2>
+      <div class="field">
+        <label for="spf-raw-input">Paste or Edit SPF TXT Record (<code>v=spf1 ...</code>)</label>
+        <textarea id="spf-raw-input" spellcheck="false">v=spf1 include:_spf.google.com include:amazonses.com ~all</textarea>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:amazonses.com ~all">Sample: Google + SES (5L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:mail.zendesk.com include:spf.hubspotemail.net include:mailgun.org -all">Sample: PermError (13L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 ip4:203.0.113.10/32 include:_spf.mx.cloudflare.net -all">Sample: Zero-Bloat IP + CF (1L)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="spf-copy-json">Copy Audit JSON</button>
+      </div>
+      <div class="kpi-grid" id="spf-checker-kpis"></div>
+      <ul class="alert-list" id="spf-checker-alerts"></ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Type</th><th>Direct</th><th>Est. Total</th><th>Notes</th></tr></thead>
+          <tbody id="spf-checker-table"></tbody>
+        </table>
+      </div>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="gmail-yahoo-2024-bulk-sender-requirements" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Authenticate **all** sending streams with both SPF and DKIM (bulk senders &gt;=5,000 messages/day to Gmail must pass both, plus DMARC alignment on at least one).</li><li>Publish a `_dmarc` TXT record (at least `p=none`) and register your domain in Google Postmaster Tools to monitor daily spam rate.</li><li>Keep user-reported spam rates below **0.10%** and never cross the hard **0.30%** enforcement ceiling.</li><li>Add valid forward and reverse DNS (PTR) records on any dedicated sending IP, and include RFC 8058 one-click unsubscribe headers on marketing emails.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Using `@gmail.com` in the `From:` header when sending via a third-party ESP fails Gmail&#x27;s DMARC `p=none`/`p=quarantine` alignment checks.</li><li class="alert-item alert-warn">Forgetting to authenticate subdomains or third-party billing/support tools (Stripe, Zendesk, Intercom) causes intermittent DMARC failures.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — DiffRadar + Gumroad</span>
+        <h3>Track DNS Console Changes, Status Pages &amp; Vendor Docs Automatically</h3>
+        <p>Use our DiffRadar Chrome Extension to watch cloud provider policy updates and grab our Indie Infra &amp; Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Gumroad Tools &amp; Kits →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Run SPF Lookup Checker</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Does DMARC need to be p=reject for Gmail and Yahoo?</h3>
+          <p>No — Gmail and Yahoo require at least `p=none` with passing SPF or DKIM alignment, though moving to `p=quarantine` or `p=reject` strongly improves domain trust.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Do transactional emails need one-click unsubscribe headers?</h3>
+          <p>No. Password resets, receipts, and 2FA codes are exempt from List-Unsubscribe-Post requirements, but marketing newsletters and promotional campaigns must include it.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What happens if my SPF record hits 11 DNS lookups?</h3>
+          <p>Gmail treats &gt;10 DNS lookups as `SPF PermError`, which fails SPF authentication and can trigger 550 5.7.26 rejections.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="google-workspace-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+            </a>
+            <a class="card" href="dmarc-policy-rollout-none-quarantine-reject.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Rollout</h3>
+              <p class="card-desc">A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.</p>
+            </a>
+            <a class="card" href="spf-dmarc-record-builder.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF/DMARC Builder</h3>
+              <p class="card-desc">Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

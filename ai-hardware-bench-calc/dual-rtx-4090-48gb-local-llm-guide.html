@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dual 2x RTX 4090 48GB Local LLM Guide: 70B Q4_K_M &amp; EXL2 Sweet Spot | AI Hardware Bench Calc</title>
+  <meta name="description" content="Dual RTX 4090 48GB VRAM &amp; tok/s calculator for Llama 3.3 70B Q4_K_M, EXL2 4.5bpw, Qwen 72B, and tensor-parallel vLLM/ExLlamaV2 setups.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/dual-rtx-4090-48gb-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="Dual 2x RTX 4090 48GB Local LLM Guide: 70B Q4_K_M &amp; EXL2 Sweet Spot | AI Hardware Bench Calc">
+  <meta property="og:description" content="Dual RTX 4090 48GB VRAM &amp; tok/s calculator for Llama 3.3 70B Q4_K_M, EXL2 4.5bpw, Qwen 72B, and tensor-parallel vLLM/ExLlamaV2 setups.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/dual-rtx-4090-48gb-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Dual 2x RTX 4090 48GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/dual-rtx-4090-48gb-local-llm-guide.html","description":"Dual RTX 4090 48GB VRAM & tok/s calculator for Llama 3.3 70B Q4_K_M, EXL2 4.5bpw, Qwen 72B, and tensor-parallel vLLM/ExLlamaV2 setups.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How fast is Llama 3.3 70B Q4_K_M on Dual RTX 4090?","acceptedAnswer":{"@type":"Answer","text":"With row-split tensor parallelism over PCIe 4.0 x8/x8, Dual RTX 4090 delivers roughly 28-35 tok/s on Llama 3.3 70B Q4_K_M and up to 40 tok/s on EXL2 4.0bpw."}},{"@type":"Question","name":"Does Dual RTX 4090 need NVLink for LLM inference?","acceptedAnswer":{"@type":"Answer","text":"RTX 4090 does not have NVLink, but inference tensor-parallel sync transfers small activation tensors; PCIe 4.0 x8/x8 still achieves ~80% of ideal 2-GPU scaling."}},{"@type":"Question","name":"Should I buy Dual RTX 4090 48GB or a single RTX 6000 Ada 48GB?","acceptedAnswer":{"@type":"Answer","text":"Dual RTX 4090 costs roughly half as much and offers ~2x peak aggregate bandwidth (2,016 vs 960 GB/s), whereas RTX 6000 Ada wins on 300W single-slot power and ECC reliability."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"2x RTX 4090 48GB","item":"https://ai-hardware-bench-calc.pages.dev/dual-rtx-4090-48gb-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>2x RTX 4090 48GB</strong></nav>
+    
+<section class="hero">
+  <h1>Dual 2x RTX 4090 48GB Local LLM Guide: 70B Q4_K_M &amp; EXL2 Sweet Spot</h1>
+  <p class="lead">Dual RTX 4090 (48GB combined VRAM) is the gold-standard home workstation for running 70B–72B models fully in VRAM at 30–36 tok/s with tensor parallelism.</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">48 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">45.1 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">2,016 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">330.4 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">900 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$75.0/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (2x RTX 4090 48GB)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on Dual 2x RTX 4090 48GB (2x Ada Lovelace (PCIe 4.0)).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>196.3</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>118.6</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>76.2</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>64.2</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>31.0</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-warn">PARTIAL (62% GPU)</span></td>
+  <td class="num"><strong>1.6</strong></td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive 2x RTX 4090 48GB VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on 2x RTX 4090 48GB.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="dual-rtx-4090-48gb" data-default-model="llama-3.3-70b" data-default-quant="Q4_K_M" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-dual-rtx-4090-48gb" aria-label="Advertisement slot">AdSense Slot (guide-dual-rtx-4090-48gb) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>The benchmark 70B local rig. Prefer ExLlamaV2 4.25–4.5bpw or GGUF Q4_K_M with `-sm row` (tensor split) and Q8_0 KV cache for snappy 16K–32K coding sessions. Plan for a 1300W–1600W PSU and good blower/open-frame cooling.</p>
+  <div class="code-block">llama-server -m Llama-3.3-70B-Instruct-Q4_K_M.gguf \
+  -ngl 99 -sm row -c 16384 -fa --cache-type-k q8_0 --cache-type-v q8_0</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Gumroad Developer Kit</span>
+    <h3>Running Local LLMs in Production? Get the AI Agent Production Workflow Kit</h3>
+    <p>Battle-tested prompt evaluation harnesses, local-vs-API routing playbooks, and cost-control templates on Gumroad for indie hackers and AI engineers.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI Workflow Kits on Gumroad -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="dual-rtx-5090-64gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Workstation Flagship</div>
+    <h3>Dual 2x RTX 5090 64GB</h3>
+    <p>64GB of combined GDDR7 at 3,584 GB/s aggregate bandwidth turns 70B Q6_K into a near-lossless 35–42 tok/s rocket and unlocks 70B Q4_K_M at 50+ tok/s.</p>
+  </div>
+  <div class="meta-row">
+    <span>64 GB</span>
+    <span>3,584 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="dual-rtx-3090-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Budget 70B Server</div>
+    <h3>Dual 2x RTX 3090 48GB (NVLink)</h3>
+    <p>The king of budget 70B inference: two used RTX 3090s plus a 4-slot NVLink bridge give you 48GB VRAM and 1,872 GB/s aggregate bandwidth for ~$1,550.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB</span>
+    <span>1,872 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-6000-ada-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Pro Workstation</div>
+    <h3>NVIDIA RTX 6000 Ada 48GB</h3>
+    <p>48GB of ECC VRAM in a single 300W blower card: zero multi-GPU sync headaches, full 70B Q4_K_M / EXL2 4.5bpw capacity, and native FP8 support.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB</span>
+    <span>960 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>How fast is Llama 3.3 70B Q4_K_M on Dual RTX 4090?</h3>
+    <p>With row-split tensor parallelism over PCIe 4.0 x8/x8, Dual RTX 4090 delivers roughly 28-35 tok/s on Llama 3.3 70B Q4_K_M and up to 40 tok/s on EXL2 4.0bpw.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Does Dual RTX 4090 need NVLink for LLM inference?</h3>
+    <p>RTX 4090 does not have NVLink, but inference tensor-parallel sync transfers small activation tensors; PCIe 4.0 x8/x8 still achieves ~80% of ideal 2-GPU scaling.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Should I buy Dual RTX 4090 48GB or a single RTX 6000 Ada 48GB?</h3>
+    <p>Dual RTX 4090 costs roughly half as much and offers ~2x peak aggregate bandwidth (2,016 vs 960 GB/s), whereas RTX 6000 Ada wins on 300W single-slot power and ECC reliability.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

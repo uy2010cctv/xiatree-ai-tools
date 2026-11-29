@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EU VAT &amp; VIES Format Reverse-Charge Calculator (All 27 EU Countries)</title>
+  <meta name="description" content="Interactive browser-local EU VAT calculator, VIES VAT ID syntax validator, statutory reverse-charge invoice wording generator, and EUR 10,000 OSS threshold checker.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://eu-vat-invoice-kit.pages.dev/eu-vat-reverse-charge-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EU VAT Invoice Kit">
+  <meta property="og:title" content="EU VAT &amp; VIES Format Reverse-Charge Calculator (All 27 EU Countries)">
+  <meta property="og:description" content="Interactive browser-local EU VAT calculator, VIES VAT ID syntax validator, statutory reverse-charge invoice wording generator, and EUR 10,000 OSS threshold checker.">
+  <meta property="og:url" content="https://eu-vat-invoice-kit.pages.dev/eu-vat-reverse-charge-calculator.html">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "EU VAT, VIES Format & Reverse-Charge Calculator",
+  "url": "https://eu-vat-invoice-kit.pages.dev/eu-vat-reverse-charge-calculator.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "EU-27 Directory",
+      "item": "https://eu-vat-invoice-kit.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "EU VAT & VIES Calculator",
+      "item": "https://eu-vat-invoice-kit.pages.dev/eu-vat-reverse-charge-calculator.html"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between VIES format validation and live VIES verification?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Format validation checks the 2-letter EU prefix and country-specific regex length/structure (such as DE + 9 digits or NL + 9 digits + B + 2 digits) instantaneously offline. Live VIES verification queries the European Commission VIES SOAP/REST service to confirm the VAT number is currently active for intra-EU transactions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my EU B2B customer does not have a valid VIES VAT ID?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If a business buyer cannot supply a valid, VIES-active EU VAT number (for example, a Spanish company not enrolled in ROI or a German Kleinunternehmer without a USt-IdNr.), you must treat the invoice as B2C and charge the buyer's destination country VAT rate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which EU Directive articles should appear on a 0% B2B reverse-charge invoice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Cite Article 44 (place of supply for B2B services), Article 196 (recipient liable for VAT), and Article 226(11a) ('Reverse charge' mandatory invoice wording) of Council Directive 2006/112/EC."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span>EU VAT Invoice Kit</span>
+        <span class="brand-badge">EU-27</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="./index.html">27-Country Directory</a>
+        <a href="./eu-vat-reverse-charge-calculator.html" class="active">VAT &amp; VIES Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">W-8BEN &amp; Dev Kits ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">EU-27 Directory</a><span>/</span><span>EU VAT &amp; VIES Calculator</span>
+    </nav>
+
+    <section class="hero">
+      <h1>Interactive EU VAT, VIES Format &amp; Reverse-Charge Invoice Calculator</h1>
+      <p class="lead">
+        Validate EU VAT ID syntax across all 27 Member States, determine whether 0% B2B reverse charge or destination OSS VAT applies, and copy statutory English + local-language invoice clauses.
+      </p>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="eu-vat-calc-top" aria-label="Advertisement">
+      <!-- Google AdSense placeholder (ca-pub-5247368851445913 / eu-vat-calc-top): zero external CDN requests until activated -->
+      <span>Sponsored EU VAT &amp; Cross-Border SaaS Slot · Publisher ID ca-pub-5247368851445913</span>
+    </aside>
+
+    <section id="eu-vat-calc-app" class="panel" aria-label="EU VAT Calculator">
+      <h2>1. Invoice &amp; Reverse-Charge Calculator</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="calc-seller">Seller Establishment</label>
+          <select id="calc-seller">
+            <option value="non_eu" selected>Non-EU Seller (US / UK / Asia / Global)</option>
+            <option value="AT">Austria (AT)</option>
+            <option value="BE">Belgium (BE)</option>
+            <option value="BG">Bulgaria (BG)</option>
+            <option value="HR">Croatia (HR)</option>
+            <option value="CY">Cyprus (CY)</option>
+            <option value="CZ">Czechia (CZ)</option>
+            <option value="DK">Denmark (DK)</option>
+            <option value="EE">Estonia (EE)</option>
+            <option value="FI">Finland (FI)</option>
+            <option value="FR">France (FR)</option>
+            <option value="DE">Germany (DE)</option>
+            <option value="GR">Greece (EL)</option>
+            <option value="HU">Hungary (HU)</option>
+            <option value="IE">Ireland (IE)</option>
+            <option value="IT">Italy (IT)</option>
+            <option value="LV">Latvia (LV)</option>
+            <option value="LT">Lithuania (LT)</option>
+            <option value="LU">Luxembourg (LU)</option>
+            <option value="MT">Malta (MT)</option>
+            <option value="NL">Netherlands (NL)</option>
+            <option value="PL">Poland (PL)</option>
+            <option value="PT">Portugal (PT)</option>
+            <option value="RO">Romania (RO)</option>
+            <option value="SK">Slovakia (SK)</option>
+            <option value="SI">Slovenia (SI)</option>
+            <option value="ES">Spain (ES)</option>
+            <option value="SE">Sweden (SE)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calc-buyer">Buyer EU Member State</label>
+          <select id="calc-buyer">
+            <option value="AT">Austria (AT · 20%)</option>
+            <option value="BE">Belgium (BE · 21%)</option>
+            <option value="BG">Bulgaria (BG · 20%)</option>
+            <option value="HR">Croatia (HR · 25%)</option>
+            <option value="CY">Cyprus (CY · 19%)</option>
+            <option value="CZ">Czechia (CZ · 21%)</option>
+            <option value="DK">Denmark (DK · 25%)</option>
+            <option value="EE">Estonia (EE · 24%)</option>
+            <option value="FI">Finland (FI · 25.5%)</option>
+            <option value="FR">France (FR · 20%)</option>
+            <option value="DE" selected>Germany (DE · 19%)</option>
+            <option value="GR">Greece (EL · 24%)</option>
+            <option value="HU">Hungary (HU · 27%)</option>
+            <option value="IE">Ireland (IE · 23%)</option>
+            <option value="IT">Italy (IT · 22%)</option>
+            <option value="LV">Latvia (LV · 21%)</option>
+            <option value="LT">Lithuania (LT · 21%)</option>
+            <option value="LU">Luxembourg (LU · 17%)</option>
+            <option value="MT">Malta (MT · 18%)</option>
+            <option value="NL">Netherlands (NL · 21%)</option>
+            <option value="PL">Poland (PL · 23%)</option>
+            <option value="PT">Portugal (PT · 23%)</option>
+            <option value="RO">Romania (RO · 19%)</option>
+            <option value="SK">Slovakia (SK · 23%)</option>
+            <option value="SI">Slovenia (SI · 22%)</option>
+            <option value="ES">Spain (ES · 21%)</option>
+            <option value="SE">Sweden (SE · 25%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calc-buyer-type">Customer Type</label>
+          <select id="calc-buyer-type">
+            <option value="b2b" selected>B2B (Business / Company)</option>
+            <option value="b2c">B2C (Consumer / Individual)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calc-supply-type">Supply Category</label>
+          <select id="calc-supply-type">
+            <option value="saas_digital" selected>SaaS / Digital Services (TBE)</option>
+            <option value="consulting_b2b">Software Dev / B2B Consulting</option>
+            <option value="goods">Physical Goods</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calc-buyer-vat">Buyer EU VAT ID (VIES Format)</label>
+          <input id="calc-buyer-vat" type="text" value="DE123456789" placeholder="e.g. DE123456789 or EL123456789">
+        </div>
+        <div class="field">
+          <label for="calc-net">Net Invoice Amount (EUR)</label>
+          <input id="calc-net" type="number" min="0" step="10" value="1000">
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="calc-fill-sample" class="btn">Fill Sample VAT ID</button>
+        <button type="button" id="calc-copy-clause" class="btn btn-primary">Copy Statutory Invoice Clause</button>
+      </div>
+
+      <div id="calc-output" style="margin-top:18px;"></div>
+    </section>
+
+    <section class="panel" aria-label="EU OSS Threshold Checker">
+      <h2>2. EU OSS EUR 10,000 Cross-Border B2C Threshold Checker</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="oss-seller-type">Seller Location</label>
+          <select id="oss-seller-type">
+            <option value="eu" selected>EU-Established Seller (Union OSS)</option>
+            <option value="non_eu">Non-EU Seller (Non-Union OSS — EUR 0 Threshold)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="oss-sales">Annual Cross-Border EU B2C Sales (EUR)</label>
+          <input id="oss-sales" type="number" min="0" step="500" value="8500">
+        </div>
+      </div>
+      <div id="oss-output"></div>
+    </section>
+
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">JETBRAINS + CHROME DEV SUITE</span>
+        <h3>Ship Compliant SaaS Faster: W-8BEN Kit + JetBrains EnvGuard &amp; SQL Explain Lens</h3>
+        <p>Protect Stripe/VIES API keys inside IntelliJ &amp; PyCharm with EnvGuard, optimize billing queries with SQL Explain Lens, and standardize global SaaS tax paperwork with our Gumroad W-8BEN &amp; EU Invoice Kit.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Dev &amp; Tax Kits →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>What is the difference between VIES format validation and live VIES verification?</summary>
+        <p>Format validation checks the 2-letter EU prefix and country-specific regex length/structure (such as DE + 9 digits or NL + 9 digits + B + 2 digits) instantaneously offline. Live VIES verification queries the European Commission VIES SOAP/REST service to confirm the VAT number is currently active for intra-EU transactions.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>What if my EU B2B customer does not have a valid VIES VAT ID?</summary>
+        <p>If a business buyer cannot supply a valid, VIES-active EU VAT number (for example, a Spanish company not enrolled in ROI or a German Kleinunternehmer without a USt-IdNr.), you must treat the invoice as B2C and charge the buyer&#x27;s destination country VAT rate.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Which EU Directive articles should appear on a 0% B2B reverse-charge invoice?</summary>
+        <p>Cite Article 44 (place of supply for B2B services), Article 196 (recipient liable for VAT), and Article 226(11a) (&#x27;Reverse charge&#x27; mandatory invoice wording) of Council Directive 2006/112/EC.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>EU VAT Invoice Kit</strong> — 100% browser-local EU 27-country VAT rate, VIES format &amp; B2B reverse-charge compliance hub.
+        <div class="disclaimer">Educational reference only — not legal, VAT, or tax advisor advice. Always confirm live VAT ID status on the official European Commission VIES portal before issuing 0% reverse-charge invoices.</div>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">EU-27 Directory</a>
+        <a href="./eu-vat-reverse-charge-calculator.html">VAT Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

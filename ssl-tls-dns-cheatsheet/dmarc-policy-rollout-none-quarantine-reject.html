@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DMARC Policy Rollout Guide: p=none → p=quarantine → p=reject Safely</title>
+  <meta name="description" content="A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-policy-rollout-none-quarantine-reject.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="DMARC Policy Rollout Guide: p=none → p=quarantine → p=reject Safely">
+  <meta property="og:description" content="A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-policy-rollout-none-quarantine-reject.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DMARC Policy Rollout Guide: p=none → p=quarantine → p=reject Safely">
+  <meta name="twitter:description" content="A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DMARC Policy Rollout Guide: p=none → p=quarantine → p=reject Safely","description":"A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-policy-rollout-none-quarantine-reject.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, DMARC & BIMI"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should I stay on p=none?","acceptedAnswer":{"@type":"Answer","text":"At least 14 days (or 30 days if you send monthly billing/invoice batches) so every recurring email job appears in your aggregate `rua` reports."}},{"@type":"Question","name":"What is the difference between rua= and ruf= in DMARC?","acceptedAnswer":{"@type":"Answer","text":"`rua=` receives daily XML aggregate summaries (supported by all major receivers). `ruf=` requests per-message forensic failure copies (rarely sent by Gmail/Microsoft due to privacy concerns)."}},{"@type":"Question","name":"Do parked domains that never send email need a DMARC record?","acceptedAnswer":{"@type":"Answer","text":"Yes! Publish `v=spf1 -all` and `v=DMARC1; p=reject; sp=reject;` on parked domains so attackers cannot spoof them for phishing."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"DMARC & BIMI","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"DMARC Rollout","item":"https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-policy-rollout-none-quarantine-reject.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">DMARC &amp; BIMI</a> <span>/</span> <span>DMARC Rollout</span></nav>
+    
+    <section class="hero">
+      <h1>DMARC Policy Rollout Guide (p=none → p=quarantine → p=reject)</h1>
+      <p class="hero-lead">Move from monitoring to full anti-spoofing enforcement (`p=reject`) without accidentally blocking invoices, support tickets, or CRM emails.</p>
+      <div class="pill-row"><span class="pill pill-accent">4-Week Playbook</span><span class="pill pill-accent">rua= Aggregate Reports</span><span class="pill pill-accent">p=reject Enforcement</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>Week 1-2 (_dmarc)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=DMARC1; p=none; adkim=r; aspf=r; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Phase 1: Collect aggregate XML reports; zero delivery impact</td>
+            </tr>
+            <tr>
+              <td><code>Week 3 (_dmarc)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-1">v=DMARC1; p=quarantine; pct=25; adkim=r; aspf=r; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Phase 2: Send 25% of unaligned mail to spam</td>
+            </tr>
+            <tr>
+              <td><code>Week 4+ (_dmarc)</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">v=DMARC1; p=reject; sp=reject; adkim=r; aspf=r; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Phase 3: Full spoofing protection + BIMI eligibility</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="google_workspace,resend,stripe">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="dmarc-policy-rollout-none-quarantine-reject" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>**Phase 1 (Days 1–14): `p=none`**. Publish `_dmarc` with `rua=` pointing to a DMARC parser (Cloudflare DMARC Management, Postmark DMARC Digests, etc.). Inventory every legitimate sender.</li><li>**Phase 2 (Days 15–21): `p=quarantine; pct=25` -&gt; `pct=100`**. Once legitimate traffic shows &gt;99% DMARC pass rate, ramp quarantine gradually.</li><li>**Phase 3 (Day 28+): `p=reject; sp=reject`**. Block spoofed phishing emails at the SMTP perimeter and unlock BIMI brand logo eligibility.</li><li>Keep `rua=` active permanently so you get alerted if marketing or sales activates a new unauthenticated SaaS tool.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Jumping straight to `p=reject` on Day 1 frequently blocks shadow-IT senders like Stripe receipts, Zendesk replies, or HR tools.</li><li class="alert-item alert-warn">Forgetting `sp=reject` leaves unused subdomains vulnerable to spoofing if `sp` is overridden elsewhere.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — DiffRadar + Gumroad</span>
+        <h3>Track DNS Console Changes, Status Pages &amp; Vendor Docs Automatically</h3>
+        <p>Use our DiffRadar Chrome Extension to watch cloud provider policy updates and grab our Indie Infra &amp; Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Gumroad Tools &amp; Kits →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Run SPF Lookup Checker</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>How long should I stay on p=none?</h3>
+          <p>At least 14 days (or 30 days if you send monthly billing/invoice batches) so every recurring email job appears in your aggregate `rua` reports.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What is the difference between rua= and ruf= in DMARC?</h3>
+          <p>`rua=` receives daily XML aggregate summaries (supported by all major receivers). `ruf=` requests per-message forensic failure copies (rarely sent by Gmail/Microsoft due to privacy concerns).</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Do parked domains that never send email need a DMARC record?</h3>
+          <p>Yes! Publish `v=spf1 -all` and `v=DMARC1; p=reject; sp=reject;` on parked domains so attackers cannot spoof them for phishing.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="dmarc-alignment-spf-dkim-relaxed-strict.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Alignment</h3>
+              <p class="card-desc">Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.</p>
+            </a>
+            <a class="card" href="bimi-vmc-dns-record-guide.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">BIMI &amp; VMC Logo</h3>
+              <p class="card-desc">Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo.</p>
+            </a>
+            <a class="card" href="spf-dmarc-record-builder.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF/DMARC Builder</h3>
+              <p class="card-desc">Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

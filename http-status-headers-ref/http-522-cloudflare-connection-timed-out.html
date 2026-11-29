@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 522 Connection Timed Out — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 522 Connection Timed Out (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-522-cloudflare-connection-timed-out.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 522 Connection Timed Out — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 522 Connection Timed Out (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-522-cloudflare-connection-timed-out.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 522 Connection Timed Out — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 522 Connection Timed Out (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 522 Connection Timed Out Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-522-cloudflare-connection-timed-out.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does Cloudflare 522 happen intermittently?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Intermittent 522s are usually caused by origin resource exhaustion (CPU/RAM/PHP-FPM workers maxed out), packet loss between edge and origin, or rate-limiting firewalls dropping bursts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Cloudflare require Keep-Alive on the origin?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Disabling HTTP keep-alive forces a fresh TCP/TLS handshake on every request and significantly increases 522 timeout risk."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I fix 522 on AWS EC2?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Add inbound rules for TCP 443 (and 80 if needed) from Cloudflare's official IPv4/IPv6 CIDR list in your EC2 Security Group and verify Network ACLs allow ephemeral return ports."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 522 Connection Timed Out",
+      "item": "https://http-status-headers-ref.pages.dev/http-522-cloudflare-connection-timed-out.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 522 Connection Timed Out</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-5xx">HTTP 522 · 5XX</span>
+        <span class="pill">Cloudflare Edge</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: Yes (with backoff)</span>
+      </div>
+      <h1>HTTP 522 Connection Timed Out: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">Cloudflare Error 522 occurs when Cloudflare attempts to open a TCP connection to your origin server and receives no ACK before the 15-second handshake timeout (or 90-second read timeout).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 522</h2>
+      <ul>
+        <li>Cloud security group (AWS SG / GCP Firewall / iptables DROP) silently dropping Cloudflare edge IP packets.</li>
+<li>Origin server CPU/memory exhausted or TCP listen backlog (`somaxconn`) full under DDoS/traffic spike.</li>
+<li>Wrong origin IP address configured in Cloudflare DNS A/AAAA records.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Check Origin Connectivity &amp; Kernel TCP Backlog</h2>
+      <pre class="code-block"><code># 1. Confirm Cloudflare DNS A record matches your live server IP
+# 2. Ensure Nginx keepalive is enabled for Cloudflare edge reuse:
+http {
+    keepalive_timeout 65;
+    keepalive_requests 1000;
+}
+# 3. Verify AWS Security Group / Firewall allows inbound TCP 443 from Cloudflare IPs.</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -v --connect-timeout 10 --resolve example.com:443:ORIGIN_IP https://example.com/</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 522)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="522">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-522" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-522) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains SQL Explain Lens</span>
+        <h3>Slow Queries Triggering 504 / 524 Timeouts? Profile SQL Plans Inside Your IDE</h3>
+        <p>JetBrains SQL Explain Lens highlights full table scans and missing indexes before they stall your Nginx/Cloudflare origin. Grab our DevOps &amp; IDE kits on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse JetBrains &amp; Gumroad Tools →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why does Cloudflare 522 happen intermittently?</h3><p>Intermittent 522s are usually caused by origin resource exhaustion (CPU/RAM/PHP-FPM workers maxed out), packet loss between edge and origin, or rate-limiting firewalls dropping bursts.</p></article>
+<article class="faq-item"><h3>Does Cloudflare require Keep-Alive on the origin?</h3><p>Yes. Disabling HTTP keep-alive forces a fresh TCP/TLS handshake on every request and significantly increases 522 timeout risk.</p></article>
+<article class="faq-item"><h3>How do I fix 522 on AWS EC2?</h3><p>Add inbound rules for TCP 443 (and 80 if needed) from Cloudflare&#x27;s official IPv4/IPv6 CIDR list in your EC2 Security Group and verify Network ACLs allow ephemeral return ports.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-521-cloudflare-web-server-down.html">HTTP 521 Web Server Is Down →</a>
+<a class="related-link" href="http-524-cloudflare-timeout-occurred.html">HTTP 524 A Timeout Occurred →</a>
+<a class="related-link" href="http-408-request-timeout.html">HTTP 408 Request Timeout →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

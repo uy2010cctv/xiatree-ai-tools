@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cloud-egress-cost-calc.pages.dev/sitemap.xml

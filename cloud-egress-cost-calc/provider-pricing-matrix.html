@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Storage &amp; Egress Pricing Matrix: AWS S3, R2, B2, GCS, Azure &amp; Bunny (2026)</title>
+  <meta name="description" content="Side-by-side 2026 pricing reference table for AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN — storage per GB, egress tiers, and API fees.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/provider-pricing-matrix.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="Cloud Storage &amp; Egress Pricing Matrix: AWS S3, R2, B2, GCS, Azure &amp; Bunny (2026)">
+  <meta property="og:description" content="Side-by-side 2026 pricing reference table for AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN — storage per GB, egress tiers, and API fees.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/provider-pricing-matrix.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cloud Storage &amp; Egress Pricing Matrix: AWS S3, R2, B2, GCS, Azure &amp; Bunny (2026)">
+  <meta name="twitter:description" content="Side-by-side 2026 pricing reference table for AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN — storage per GB, egress tiers, and API fees.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"6-Provider Cloud Storage Pricing Matrix","url":"https://cloud-egress-cost-calc.pages.dev/provider-pricing-matrix.html","description":"Side-by-side 2026 pricing reference table for AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN — storage per GB, egress tiers, and API fees.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these cloud storage rates standard US / North America list prices?","acceptedAnswer":{"@type":"Answer","text":"Yes. We benchmark AWS S3 us-east-1 Standard, Cloudflare R2 Standard, Backblaze B2 US/EU, GCS us-central1 Standard, Azure Blob East US Hot LRS, and Bunny Storage + Standard NA/EU CDN."}},{"@type":"Question","name":"Which provider has the cheapest raw storage per GB?","acceptedAnswer":{"@type":"Answer","text":"Backblaze B2 leads standard hot object storage at $0.006/GB-month, followed by Bunny Storage ($0.010/GB) and Cloudflare R2 ($0.015/GB)."}},{"@type":"Question","name":"Which providers have zero Class A or Class B request fees?","acceptedAnswer":{"@type":"Answer","text":"Bunny Storage + CDN charges $0.00 for both Class A and Class B requests. Backblaze B2 charges $0.00 for Class A uploads (PUTs) and includes 2,500 daily Class B reads free."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"Pricing Matrix","item":"https://cloud-egress-cost-calc.pages.dev/provider-pricing-matrix.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html" class="active">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Pricing Matrix</strong></nav>
+    
+    <section class="hero">
+      <h1>6-Provider Cloud Storage &amp; Egress Pricing Matrix</h1>
+      <p class="lead">Published 2026 list rates for storage per GB-month, internet egress bandwidth, Class A write/list operations, and Class B read operations across all six compared providers.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Master Rate Card (USD)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Storage Rate</th>
+              <th>Internet Egress Policy</th>
+              <th>Class A (Writes)</th>
+              <th>Class B (Reads)</th>
+              <th>Best Workload Fit</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr>
+          <td><strong>Cloudflare R2</strong><br><small style="color:var(--muted)">Standard Global</small></td>
+          <td>$0.015 / GB-mo (10 GB free)</td>
+          <td>$0.00 / GB (Unlimited free)</td>
+          <td>$4.50 / 1M (1M free)</td>
+          <td>$0.36 / 1M (10M free)</td>
+          <td style="white-space:normal;min-width:220px">Egress-heavy public assets, SaaS media, AI weights, multi-cloud delivery</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Backblaze B2</strong><br><small style="color:var(--muted)">US / EU Standard</small></td>
+          <td>$0.006 / GB-mo (10 GB free)</td>
+          <td>Free up to 3x stored volume; $0.01 / GB overage ($0 via Bandwidth Alliance)</td>
+          <td>$0.00 / 1M (Free uploads)</td>
+          <td>$0.40 / 1M (2,500/day free)</td>
+          <td style="white-space:normal;min-width:220px">Large archives, DB backups, cold/warm storage with moderate egress</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Bunny Storage + CDN</strong><br><small style="color:var(--muted)">Standard NA/EU Edge</small></td>
+          <td>$0.010 / GB-mo (1 region)</td>
+          <td>$0.010 / GB Standard ($0.005 / GB Volume Tier; $1/mo min)</td>
+          <td>$0.00 / 1M (No request fees)</td>
+          <td>$0.00 / 1M (No request fees)</td>
+          <td style="white-space:normal;min-width:220px">Global HLS video streaming, high-RPS static assets, downloads</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Azure Blob Storage</strong><br><small style="color:var(--muted)">East US Hot LRS</small></td>
+          <td>$0.0184 -&gt; $0.0170 / GB-mo</td>
+          <td>$0.087 -&gt; $0.050 / GB (100 GB free)</td>
+          <td>$6.50 / 1M</td>
+          <td>$0.50 / 1M</td>
+          <td style="white-space:normal;min-width:220px">Microsoft 365 / Azure AKS workloads with internal VNet traffic</td>
+        </tr>
+        
+        <tr>
+          <td><strong>AWS S3 Standard</strong><br><small style="color:var(--muted)">us-east-1 Standard</small></td>
+          <td>$0.023 -&gt; $0.021 / GB-mo</td>
+          <td>$0.090 -&gt; $0.050 / GB (100 GB free)</td>
+          <td>$5.00 / 1M</td>
+          <td>$0.40 / 1M</td>
+          <td style="white-space:normal;min-width:220px">AWS-native compute (EC2/Lambda/EMR) and strict compliance ecosystems</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Google Cloud Storage</strong><br><small style="color:var(--muted)">us-central1 Standard</small></td>
+          <td>$0.020 / GB-mo</td>
+          <td>$0.120 -&gt; $0.080 / GB (100 GB free)</td>
+          <td>$5.00 / 1M</td>
+          <td>$0.40 / 1M</td>
+          <td style="white-space:normal;min-width:220px">GCP BigQuery / Vertex AI pipelines keeping traffic inside Google Cloud</td>
+        </tr>
+        
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="matrix-mid" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / matrix-mid) — Zero external requests until publisher activation</span>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Quick Benchmark Scenarios (Monthly Total USD, Zero External CDN)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th class="num">Cloudflare R2</th>
+              <th class="num">Backblaze B2</th>
+              <th class="num">Bunny CDN</th>
+              <th class="num">Azure Blob</th>
+              <th class="num">AWS S3</th>
+              <th class="num">GCS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Startup SaaS (1 TB stored / 5 TB egress)</td>
+              <td class="num"><strong>$14.85</strong></td>
+              <td class="num">$25.94</td>
+              <td class="num">$60.00</td>
+              <td class="num">$444.70</td>
+              <td class="num">$464.00</td>
+              <td class="num">$608.00</td>
+            </tr>
+            <tr>
+              <td>Media App (5 TB stored / 50 TB egress)</td>
+              <td class="num"><strong>$74.85</strong></td>
+              <td class="num">$379.94</td>
+              <td class="num">$550.00</td>
+              <td class="num">$4,288.90</td>
+              <td class="num">$4,424.90</td>
+              <td class="num">$5,693.60</td>
+            </tr>
+            <tr>
+              <td>DB Backups (50 TB stored / 5 TB egress)</td>
+              <td class="num">$749.85</td>
+              <td class="num"><strong>$299.94</strong></td>
+              <td class="num">$550.00</td>
+              <td class="num">$1,346.30</td>
+              <td class="num">$1,591.00</td>
+              <td class="num">$1,588.00</td>
+            </tr>
+            <tr>
+              <td>HLS Video (10 TB stored / 120 TB egress)</td>
+              <td class="num"><strong>$149.85</strong></td>
+              <td class="num">$959.94</td>
+              <td class="num">$1,300.00</td>
+              <td class="num">$9,264.80</td>
+              <td class="num">$9,482.50</td>
+              <td class="num">$13,389.60</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:14px"><a class="btn btn-primary" href="cloud-egress-calculator.html">Customize Your Exact Workload -></a></p>
+    </section>
+
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Chrome Extension</span>
+            <h3>Building AI Workflows? Try Page2MCP for Chrome</h3>
+            <p>Capture structured docs, cloud pricing tables, and web specs from Chrome directly into MCP-ready context for your AI coding agents.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Chrome &amp; AI Tools -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Are these cloud storage rates standard US / North America list prices?</summary>
+          <p>Yes. We benchmark AWS S3 us-east-1 Standard, Cloudflare R2 Standard, Backblaze B2 US/EU, GCS us-central1 Standard, Azure Blob East US Hot LRS, and Bunny Storage + Standard NA/EU CDN.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Which provider has the cheapest raw storage per GB?</summary>
+          <p>Backblaze B2 leads standard hot object storage at $0.006/GB-month, followed by Bunny Storage ($0.010/GB) and Cloudflare R2 ($0.015/GB).</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Which providers have zero Class A or Class B request fees?</summary>
+          <p>Bunny Storage + CDN charges $0.00 for both Class A and Class B requests. Backblaze B2 charges $0.00 for Class A uploads (PUTs) and includes 2,500 daily Class B reads free.</p>
+        </details>
+        </div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

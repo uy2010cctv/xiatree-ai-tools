@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNS &amp; Email Auth Cheatsheet — SPF, DKIM, DMARC &amp; SSL/TLS DNS Record Builder Hub</title>
+  <meta name="description" content="Free 100% browser-local SPF, DKIM, DMARC, CAA, and MTA-STS DNS record builder + 16 provider setup guides for Google Workspace, Cloudflare, Resend, Amazon SES, and Microsoft 365.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="DNS &amp; Email Auth Cheatsheet — SPF, DKIM, DMARC &amp; SSL/TLS DNS Record Builder Hub">
+  <meta property="og:description" content="Free 100% browser-local SPF, DKIM, DMARC, CAA, and MTA-STS DNS record builder + 16 provider setup guides for Google Workspace, Cloudflare, Resend, Amazon SES, and Microsoft 365.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DNS &amp; Email Auth Cheatsheet — SPF, DKIM, DMARC &amp; SSL/TLS DNS Record Builder Hub">
+  <meta name="twitter:description" content="Free 100% browser-local SPF, DKIM, DMARC, CAA, and MTA-STS DNS record builder + 16 provider setup guides for Google Workspace, Cloudflare, Resend, Amazon SES, and Microsoft 365.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DNS & Email Auth Cheatsheet","url":"https://ssl-tls-dns-cheatsheet.pages.dev/","description":"Zero-CDN SPF, DKIM, DMARC, CAA, MTA-STS, and SSL/TLS DNS cheatsheet and interactive record builder hub."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Email Authentication & SSL/TLS DNS Guides","itemListElement":[{"@type":"ListItem","position":1,"name":"Interactive SPF, DKIM, DMARC & CAA DNS Record Builder (BIND & Cloudflare Ready)","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-dmarc-record-builder.html"},{"@type":"ListItem","position":2,"name":"SPF 10-DNS-Lookup Limit Checker & RFC 7208 PermError Debugger","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-lookup-limit-checker.html"},{"@type":"ListItem","position":3,"name":"Google Workspace SPF, DKIM & DMARC DNS Setup Guide (2026 Exact Records)","url":"https://ssl-tls-dns-cheatsheet.pages.dev/google-workspace-spf-dkim-dmarc.html"},{"@type":"ListItem","position":4,"name":"Gmail & Yahoo Bulk Sender Requirements Checklist (SPF, DKIM, DMARC, Spam Rate)","url":"https://ssl-tls-dns-cheatsheet.pages.dev/gmail-yahoo-2024-bulk-sender-requirements.html"},{"@type":"ListItem","position":5,"name":"Cloudflare DNS Setup for SPF, DKIM, DMARC & Email Routing (Proxy Off Guide)","url":"https://ssl-tls-dns-cheatsheet.pages.dev/cloudflare-email-dns-records.html"},{"@type":"ListItem","position":6,"name":"Resend Custom Domain DNS Setup: SPF, DKIM, DMARC & Return-Path Guide","url":"https://ssl-tls-dns-cheatsheet.pages.dev/resend-dns-spf-dkim-dmarc.html"},{"@type":"ListItem","position":7,"name":"Amazon SES DNS Setup: Easy DKIM CNAMEs, Custom MAIL FROM & DMARC Guide","url":"https://ssl-tls-dns-cheatsheet.pages.dev/amazon-ses-spf-dkim-dmarc.html"},{"@type":"ListItem","position":8,"name":"Postmark & SendGrid SPF, DKIM & Custom Return-Path DNS Setup Guide","url":"https://ssl-tls-dns-cheatsheet.pages.dev/postmark-sendgrid-spf-dkim-dmarc.html"},{"@type":"ListItem","position":9,"name":"Microsoft 365 / Exchange Online SPF, DKIM & DMARC Setup Guide","url":"https://ssl-tls-dns-cheatsheet.pages.dev/microsoft-365-spf-dkim-dmarc.html"},{"@type":"ListItem","position":10,"name":"SPF Record Syntax Cheatsheet (v=spf1, include, ip4, ip6, ~all vs -all)","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-record-syntax-cheatsheet.html"},{"@type":"ListItem","position":11,"name":"How to Fix the SPF 10-DNS-Lookup Limit (PermError) Without Breaking Mail","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-10-dns-lookup-limit-fix.html"},{"@type":"ListItem","position":12,"name":"DKIM TXT Record Syntax, Selectors & 2048-Bit Key Rotation Cheatsheet","url":"https://ssl-tls-dns-cheatsheet.pages.dev/dkim-record-syntax-key-rotation.html"},{"@type":"ListItem","position":13,"name":"DMARC Policy Rollout Guide: p=none → p=quarantine → p=reject Safely","url":"https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-policy-rollout-none-quarantine-reject.html"},{"@type":"ListItem","position":14,"name":"DMARC Alignment Explained: adkim & aspf Relaxed (r) vs Strict (s) Mode","url":"https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-alignment-spf-dkim-relaxed-strict.html"},{"@type":"ListItem","position":15,"name":"BIMI DNS Record & Verified Mark Certificate (VMC) Brand Logo Setup Guide","url":"https://ssl-tls-dns-cheatsheet.pages.dev/bimi-vmc-dns-record-guide.html"},{"@type":"ListItem","position":16,"name":"MTA-STS & TLS-RPT DNS Setup Guide for Enforced SMTP TLS Encryption","url":"https://ssl-tls-dns-cheatsheet.pages.dev/mta-sts-tls-rpt-email-encryption.html"},{"@type":"ListItem","position":17,"name":"CAA DNS Record Cheatsheet for Let's Encrypt, Cloudflare, AWS ACM & DigiCert","url":"https://ssl-tls-dns-cheatsheet.pages.dev/caa-record-ssl-tls-certificate-authority.html"},{"@type":"ListItem","position":18,"name":"SSL/TLS 1.3, HSTS Preload & DNSSEC Security Headers Cheatsheet (Nginx/Caddy)","url":"https://ssl-tls-dns-cheatsheet.pages.dev/ssl-tls-cipher-hsts-dnssec-cheatsheet.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What DNS records do I need for Gmail and Yahoo deliverability in 2026?","acceptedAnswer":{"@type":"Answer","text":"Publish one valid SPF TXT record under 10 DNS lookups, a 2048-bit DKIM record aligned with your From: domain, and a _dmarc TXT record (start at p=none with rua=, then advance to p=quarantine or p=reject)."}},{"@type":"Question","name":"Why does my SPF record fail with PermError?","acceptedAnswer":{"@type":"Answer","text":"RFC 7208 enforces a strict 10-DNS-lookup limit including nested includes (for example, _spf.google.com alone uses 4 lookups). Use our SPF Lookup Limit Checker to audit and isolate transactional senders onto subdomains."}},{"@type":"Question","name":"Does this site send my domain or DNS records to a backend server?","acceptedAnswer":{"@type":"Answer","text":"No. Every builder and SPF parser runs 100% offline in your browser with zero external CDNs or telemetry."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    
+    <section class="hero">
+      <h1>SPF, DKIM, DMARC &amp; SSL/TLS DNS Record Builder Hub</h1>
+      <p class="hero-lead">Copy-ready DNS records for Google Workspace, Cloudflare, Resend, Amazon SES, Postmark, SendGrid, and Microsoft 365 — plus offline SPF 10-lookup auditing, DMARC rollout playbooks, CAA, MTA-STS, and TLS 1.3 cheatsheets.</p>
+      <div class="actions-row">
+        <a class="btn btn-primary" href="spf-dmarc-record-builder.html">Open SPF / DMARC Record Builder →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Check SPF 10-Lookup Limit</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Offline DNS Tools</h2>
+      <div class="card-grid">
+            <a class="card" href="spf-dmarc-record-builder.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF/DMARC Builder</h3>
+              <p class="card-desc">Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.</p>
+              <span class="card-meta">100% Client-Side · Live Lookup Counter · BIND Zone Export</span>
+            </a>
+            <a class="card" href="spf-lookup-limit-checker.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF Lookup Checker</h3>
+              <p class="card-desc">Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.</p>
+              <span class="card-meta">RFC 7208 Audit · Nested Weight Estimator · Zero-CDN Offline</span>
+            </a></div>
+    </section>
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="home-top" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>16 Email Authentication &amp; SSL/TLS DNS Guides</h2>
+      <div class="search-bar">
+        <input id="guide-search" type="text" placeholder="Filter guides (e.g. Google Workspace, Cloudflare, Resend, SES, BIMI, CAA, PermError)...">
+        <div class="filter-pills"><button type="button" class="filter-pill active" data-cat="all">All (16)</button><button type="button" class="filter-pill" data-cat="DMARC &amp; BIMI">DMARC &amp; BIMI</button><button type="button" class="filter-pill" data-cat="Deliverability">Deliverability</button><button type="button" class="filter-pill" data-cat="Provider Guides">Provider Guides</button><button type="button" class="filter-pill" data-cat="SPF &amp; DKIM">SPF &amp; DKIM</button><button type="button" class="filter-pill" data-cat="SSL/TLS &amp; DNSSEC">SSL/TLS &amp; DNSSEC</button></div>
+      </div>
+      <div class="card-grid">
+            <a class="card directory-card" href="google-workspace-spf-dkim-dmarc.html" data-category="Provider Guides" data-search="Google Workspace Google Workspace SPF, DKIM &amp; DMARC DNS Setup Guide (2026 Exact Records) Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps. Provider Guides SPF: 4 Lookups DKIM: 2048-bit RSA Selector: google._domainkey">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+              <span class="card-meta">SPF: 4 Lookups · DKIM: 2048-bit RSA</span>
+            </a>
+            <a class="card directory-card" href="gmail-yahoo-2024-bulk-sender-requirements.html" data-category="Deliverability" data-search="Gmail &amp; Yahoo Rules Gmail &amp; Yahoo Bulk Sender Requirements Checklist (SPF, DKIM, DMARC, Spam Rate) Complete technical checklist for Gmail and Yahoo sender requirements: SPF/DKIM alignment, DMARC record, RFC 8058 one-click unsubscribe, and &lt;0.3% spam complaint threshold. Deliverability Spam Rate &lt; 0.3% SPF + DKIM Required RFC 8058 One-Click Unsub">
+              <span class="card-cat">Deliverability</span>
+              <h3 class="card-title">Gmail &amp; Yahoo Rules</h3>
+              <p class="card-desc">Complete technical checklist for Gmail and Yahoo sender requirements: SPF/DKIM alignment, DMARC record, RFC 8058 one-click unsubscribe, and &lt;0.3% spam complaint threshold.</p>
+              <span class="card-meta">Spam Rate &lt; 0.3% · SPF + DKIM Required</span>
+            </a>
+            <a class="card directory-card" href="cloudflare-email-dns-records.html" data-category="Provider Guides" data-search="Cloudflare DNS Cloudflare DNS Setup for SPF, DKIM, DMARC &amp; Email Routing (Proxy Off Guide) Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips. Provider Guides Proxy: DNS Only (Grey) SPF: _spf.mx.cloudflare.net Auto TXT Splitting">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Cloudflare DNS</h3>
+              <p class="card-desc">Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.</p>
+              <span class="card-meta">Proxy: DNS Only (Grey) · SPF: _spf.mx.cloudflare.net</span>
+            </a>
+            <a class="card directory-card" href="resend-dns-spf-dkim-dmarc.html" data-category="Provider Guides" data-search="Resend DNS Resend Custom Domain DNS Setup: SPF, DKIM, DMARC &amp; Return-Path Guide Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips. Provider Guides Subdomain: send.&lt;domain&gt; DKIM: resend._domainkey Zero Root SPF Bloat">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Resend DNS</h3>
+              <p class="card-desc">Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.</p>
+              <span class="card-meta">Subdomain: send.&lt;domain&gt; · DKIM: resend._domainkey</span>
+            </a>
+            <a class="card directory-card" href="amazon-ses-spf-dkim-dmarc.html" data-category="Provider Guides" data-search="Amazon SES Amazon SES DNS Setup: Easy DKIM CNAMEs, Custom MAIL FROM &amp; DMARC Guide Step-by-step Amazon SES domain identity verification: 3 Easy DKIM CNAME records, Custom MAIL FROM subdomain SPF/MX records, and DMARC alignment in Route 53 or Cloudflare. Provider Guides 3 Easy DKIM CNAMEs Custom MAIL FROM 2048-bit RSA">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Amazon SES</h3>
+              <p class="card-desc">Step-by-step Amazon SES domain identity verification: 3 Easy DKIM CNAME records, Custom MAIL FROM subdomain SPF/MX records, and DMARC alignment in Route 53 or Cloudflare.</p>
+              <span class="card-meta">3 Easy DKIM CNAMEs · Custom MAIL FROM</span>
+            </a>
+            <a class="card directory-card" href="postmark-sendgrid-spf-dkim-dmarc.html" data-category="Provider Guides" data-search="Postmark &amp; SendGrid Postmark &amp; SendGrid SPF, DKIM &amp; Custom Return-Path DNS Setup Guide Configure Postmark and SendGrid domain authentication using CNAME Return-Path and DKIM records so you never waste root SPF DNS lookups. Provider Guides CNAME Return-Path Zero Root SPF Needed Automated Key Rotation">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Postmark &amp; SendGrid</h3>
+              <p class="card-desc">Configure Postmark and SendGrid domain authentication using CNAME Return-Path and DKIM records so you never waste root SPF DNS lookups.</p>
+              <span class="card-meta">CNAME Return-Path · Zero Root SPF Needed</span>
+            </a>
+            <a class="card directory-card" href="microsoft-365-spf-dkim-dmarc.html" data-category="Provider Guides" data-search="Microsoft 365 Microsoft 365 / Exchange Online SPF, DKIM &amp; DMARC Setup Guide Exact DNS records for Microsoft 365 custom domains: spf.protection.outlook.com, selector1/selector2 DKIM CNAMEs, and DMARC enforcement. Provider Guides SPF: 2 Lookups selector1 &amp; selector2 CNAME Exchange Online">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Microsoft 365</h3>
+              <p class="card-desc">Exact DNS records for Microsoft 365 custom domains: spf.protection.outlook.com, selector1/selector2 DKIM CNAMEs, and DMARC enforcement.</p>
+              <span class="card-meta">SPF: 2 Lookups · selector1 &amp; selector2 CNAME</span>
+            </a>
+            <a class="card directory-card" href="spf-record-syntax-cheatsheet.html" data-category="SPF &amp; DKIM" data-search="SPF Syntax SPF Record Syntax Cheatsheet (v=spf1, include, ip4, ip6, ~all vs -all) Complete RFC 7208 SPF syntax reference: qualifiers (+, -, ~, ?), mechanisms (include, ip4, ip6, a, mx, exists, redirect), lookup costs, and common mistakes. SPF &amp; DKIM RFC 7208 Max 10 Lookups ~all vs -all">
+              <span class="card-cat">SPF &amp; DKIM</span>
+              <h3 class="card-title">SPF Syntax</h3>
+              <p class="card-desc">Complete RFC 7208 SPF syntax reference: qualifiers (+, -, ~, ?), mechanisms (include, ip4, ip6, a, mx, exists, redirect), lookup costs, and common mistakes.</p>
+              <span class="card-meta">RFC 7208 · Max 10 Lookups</span>
+            </a>
+            <a class="card directory-card" href="spf-10-dns-lookup-limit-fix.html" data-category="SPF &amp; DKIM" data-search="Fix 10-Lookup Limit How to Fix the SPF 10-DNS-Lookup Limit (PermError) Without Breaking Mail 4 proven engineering fixes for SPF PermError (&gt;10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening. SPF &amp; DKIM Fix PermError Subdomain Isolation Interactive Audit">
+              <span class="card-cat">SPF &amp; DKIM</span>
+              <h3 class="card-title">Fix 10-Lookup Limit</h3>
+              <p class="card-desc">4 proven engineering fixes for SPF PermError (&gt;10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening.</p>
+              <span class="card-meta">Fix PermError · Subdomain Isolation</span>
+            </a>
+            <a class="card directory-card" href="dkim-record-syntax-key-rotation.html" data-category="SPF &amp; DKIM" data-search="DKIM &amp; Key Rotation DKIM TXT Record Syntax, Selectors &amp; 2048-Bit Key Rotation Cheatsheet Understand DKIM selectors (&lt;selector&gt;._domainkey), RSA 2048-bit vs Ed25519 keys, 255-byte TXT chunk splitting, and zero-downtime key rotation. SPF &amp; DKIM RFC 6376 2048-bit RSA 255-Byte Chunking">
+              <span class="card-cat">SPF &amp; DKIM</span>
+              <h3 class="card-title">DKIM &amp; Key Rotation</h3>
+              <p class="card-desc">Understand DKIM selectors (&lt;selector&gt;._domainkey), RSA 2048-bit vs Ed25519 keys, 255-byte TXT chunk splitting, and zero-downtime key rotation.</p>
+              <span class="card-meta">RFC 6376 · 2048-bit RSA</span>
+            </a>
+            <a class="card directory-card" href="dmarc-policy-rollout-none-quarantine-reject.html" data-category="DMARC &amp; BIMI" data-search="DMARC Rollout DMARC Policy Rollout Guide: p=none → p=quarantine → p=reject Safely A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement. DMARC &amp; BIMI 4-Week Playbook rua= Aggregate Reports p=reject Enforcement">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Rollout</h3>
+              <p class="card-desc">A zero-outage 4-week DMARC deployment playbook covering p=none monitoring, pct=25/100 quarantine ramp, sp= subdomain policy, and full p=reject enforcement.</p>
+              <span class="card-meta">4-Week Playbook · rua= Aggregate Reports</span>
+            </a>
+            <a class="card directory-card" href="dmarc-alignment-spf-dkim-relaxed-strict.html" data-category="DMARC &amp; BIMI" data-search="DMARC Alignment DMARC Alignment Explained: adkim &amp; aspf Relaxed (r) vs Strict (s) Mode Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes. DMARC &amp; BIMI adkim=r / s aspf=r / s Organizational Domain">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Alignment</h3>
+              <p class="card-desc">Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.</p>
+              <span class="card-meta">adkim=r / s · aspf=r / s</span>
+            </a>
+            <a class="card directory-card" href="bimi-vmc-dns-record-guide.html" data-category="DMARC &amp; BIMI" data-search="BIMI &amp; VMC Logo BIMI DNS Record &amp; Verified Mark Certificate (VMC) Brand Logo Setup Guide Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo. DMARC &amp; BIMI default._bimi TXT SVG Tiny P/S Requires DMARC p=reject">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">BIMI &amp; VMC Logo</h3>
+              <p class="card-desc">Publish a valid default._bimi TXT record with SVG Tiny P/S logo and VMC/CMC certificate to display your verified brand logo in Gmail, Apple Mail, and Yahoo.</p>
+              <span class="card-meta">default._bimi TXT · SVG Tiny P/S</span>
+            </a>
+            <a class="card directory-card" href="mta-sts-tls-rpt-email-encryption.html" data-category="SSL/TLS &amp; DNSSEC" data-search="MTA-STS &amp; TLS-RPT MTA-STS &amp; TLS-RPT DNS Setup Guide for Enforced SMTP TLS Encryption Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt. SSL/TLS &amp; DNSSEC RFC 8461 MTA-STS RFC 8460 TLS-RPT Anti-Downgrade">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">MTA-STS &amp; TLS-RPT</h3>
+              <p class="card-desc">Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt.</p>
+              <span class="card-meta">RFC 8461 MTA-STS · RFC 8460 TLS-RPT</span>
+            </a>
+            <a class="card directory-card" href="caa-record-ssl-tls-certificate-authority.html" data-category="SSL/TLS &amp; DNSSEC" data-search="CAA Records CAA DNS Record Cheatsheet for Let&#x27;s Encrypt, Cloudflare, AWS ACM &amp; DigiCert Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef). SSL/TLS &amp; DNSSEC RFC 8659 issue / issuewild / iodef Mandatory CA Check">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">CAA Records</h3>
+              <p class="card-desc">Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).</p>
+              <span class="card-meta">RFC 8659 · issue / issuewild / iodef</span>
+            </a>
+            <a class="card directory-card" href="ssl-tls-cipher-hsts-dnssec-cheatsheet.html" data-category="SSL/TLS &amp; DNSSEC" data-search="TLS 1.3, HSTS &amp; DNSSEC SSL/TLS 1.3, HSTS Preload &amp; DNSSEC Security Headers Cheatsheet (Nginx/Caddy) Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands. SSL/TLS &amp; DNSSEC TLS 1.3 / 1.2 HSTS Preload DNSSEC + dig CLI">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">TLS 1.3, HSTS &amp; DNSSEC</h3>
+              <p class="card-desc">Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.</p>
+              <span class="card-meta">TLS 1.3 / 1.2 · HSTS Preload</span>
+            </a></div>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains Plugin + Gumroad</span>
+        <h3>Never Commit SMTP Passwords, DKIM Private Keys, or API Secrets to Git</h3>
+        <p>EnvGuard for JetBrains IDEs scans .env, YAML, and DNS config files locally before commit — paired with our DevOps &amp; AI Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Developer Kits on Gumroad →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Try Interactive Record Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>What DNS records do I need for Gmail and Yahoo deliverability in 2026?</h3>
+          <p>Publish one valid SPF TXT record under 10 DNS lookups, a 2048-bit DKIM record aligned with your From: domain, and a _dmarc TXT record (start at p=none with rua=, then advance to p=quarantine or p=reject).</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Why does my SPF record fail with PermError?</h3>
+          <p>RFC 7208 enforces a strict 10-DNS-lookup limit including nested includes (for example, _spf.google.com alone uses 4 lookups). Use our SPF Lookup Limit Checker to audit and isolate transactional senders onto subdomains.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Does this site send my domain or DNS records to a backend server?</h3>
+          <p>No. Every builder and SPF parser runs 100% offline in your browser with zero external CDNs or telemetry.</p>
+        </article></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

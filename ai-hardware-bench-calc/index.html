@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Hardware Bench Calc — Local LLM VRAM, GGUF/EXL2 &amp; GPU tok/s Matrix (2026)</title>
+  <meta name="description" content="Interactive local LLM VRAM &amp; tok/s calculator plus 16 hardware guides for RTX 5090, RTX 4090, Mac Studio M4 Ultra 512GB, H100, and L40S.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="AI Hardware Bench Calc — Local LLM VRAM, GGUF/EXL2 &amp; GPU tok/s Matrix (2026)">
+  <meta property="og:description" content="Interactive local LLM VRAM &amp; tok/s calculator plus 16 hardware guides for RTX 5090, RTX 4090, Mac Studio M4 Ultra 512GB, H100, and L40S.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AI Hardware Bench Calc","url":"https://ai-hardware-bench-calc.pages.dev/","description":"Interactive local LLM VRAM & tok/s calculator plus 16 hardware guides for RTX 5090, RTX 4090, Mac Studio M4 Ultra 512GB, H100, and L40S."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI Hardware Bench Calc","url":"https://ai-hardware-bench-calc.pages.dev/","description":"Interactive local LLM VRAM & tok/s calculator plus 16 hardware guides for RTX 5090, RTX 4090, Mac Studio M4 Ultra 512GB, H100, and L40S.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Local LLM Hardware Guides","numberOfItems":16,"itemListElement":[{"@type":"ListItem","position":1,"name":"NVIDIA RTX 5090 32GB","url":"https://ai-hardware-bench-calc.pages.dev/rtx-5090-32gb-local-llm-guide.html"},{"@type":"ListItem","position":2,"name":"NVIDIA RTX 4090 24GB","url":"https://ai-hardware-bench-calc.pages.dev/rtx-4090-24gb-local-llm-guide.html"},{"@type":"ListItem","position":3,"name":"Dual 2x RTX 4090 48GB","url":"https://ai-hardware-bench-calc.pages.dev/dual-rtx-4090-48gb-local-llm-guide.html"},{"@type":"ListItem","position":4,"name":"Dual 2x RTX 5090 64GB","url":"https://ai-hardware-bench-calc.pages.dev/dual-rtx-5090-64gb-local-llm-guide.html"},{"@type":"ListItem","position":5,"name":"NVIDIA RTX 3090 24GB","url":"https://ai-hardware-bench-calc.pages.dev/rtx-3090-24gb-local-llm-guide.html"},{"@type":"ListItem","position":6,"name":"Dual 2x RTX 3090 48GB (NVLink)","url":"https://ai-hardware-bench-calc.pages.dev/dual-rtx-3090-48gb-local-llm-guide.html"},{"@type":"ListItem","position":7,"name":"NVIDIA RTX 5080 16GB","url":"https://ai-hardware-bench-calc.pages.dev/rtx-5080-16gb-local-llm-guide.html"},{"@type":"ListItem","position":8,"name":"NVIDIA RTX 4060 Ti 16GB","url":"https://ai-hardware-bench-calc.pages.dev/rtx-4060-ti-16gb-local-llm-guide.html"},{"@type":"ListItem","position":9,"name":"NVIDIA RTX 6000 Ada 48GB","url":"https://ai-hardware-bench-calc.pages.dev/rtx-6000-ada-48gb-local-llm-guide.html"},{"@type":"ListItem","position":10,"name":"Apple Mac Studio M4 Ultra 512GB","url":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-ultra-512gb-local-llm-guide.html"},{"@type":"ListItem","position":11,"name":"Apple Mac Studio M4 Max 128GB","url":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-max-128gb-local-llm-guide.html"},{"@type":"ListItem","position":12,"name":"Apple Mac Studio M2 Ultra 192GB","url":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m2-ultra-192gb-local-llm-guide.html"},{"@type":"ListItem","position":13,"name":"Apple Mac mini M4 Pro 64GB","url":"https://ai-hardware-bench-calc.pages.dev/mac-mini-m4-pro-64gb-local-llm-guide.html"},{"@type":"ListItem","position":14,"name":"NVIDIA H100 80GB SXM5","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-h100-80gb-sxm-local-llm-guide.html"},{"@type":"ListItem","position":15,"name":"NVIDIA L40S 48GB PCIe","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html"},{"@type":"ListItem","position":16,"name":"NVIDIA A100 80GB SXM4","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-a100-80gb-sxm-local-llm-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How accurate are memory-bandwidth tok/s estimates for local LLMs?","acceptedAnswer":{"@type":"Answer","text":"Single-user autoregressive decoding is strictly memory-bandwidth bound. Dividing effective GPU/Unified Memory bandwidth (~74-85% of spec) by active model weight size + 50% KV cache typically predicts real llama.cpp, MLX, and ExLlamaV2 tok/s within +/-12%."}},{"@type":"Question","name":"Why do MoE models like DeepSeek-R1 671B run so fast on Mac Studio M4 Ultra?","acceptedAnswer":{"@type":"Answer","text":"Mixture-of-Experts models store all 671B weights in unified memory (~380GB at Q4_K_M) but only read 37B active parameters (~21GB) per generated token, enabling ~25-29 tok/s on 819 GB/s unified memory."}},{"@type":"Question","name":"Should I choose GGUF Q4_K_M or EXL2 4.0bpw?","acceptedAnswer":{"@type":"Answer","text":"On NVIDIA GPUs where the model fits 100% in VRAM, EXL2 4.0-5.0bpw is typically 10-15% faster than GGUF. On Apple Silicon (Metal/MLX) or mixed GPU+CPU offload, use GGUF Q4_K_M or MLX 4-bit."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    
+<section class="hero">
+  <h1>Local LLM Hardware &amp; Quantization Benchmark Matrix</h1>
+  <p class="lead">
+    Size VRAM, KV cache, and real-world <strong>tok/s</strong> across 16 NVIDIA GPUs &amp; Apple Silicon rigs—from
+    <a href="rtx-5090-32gb-local-llm-guide.html">RTX 5090 32GB</a> and
+    <a href="dual-rtx-4090-48gb-local-llm-guide.html">Dual RTX 4090 48GB</a> to
+    <a href="mac-studio-m4-ultra-512gb-local-llm-guide.html">Mac Studio M4 Ultra 512GB</a>,
+    <a href="nvidia-h100-80gb-sxm-local-llm-guide.html">H100 80GB</a>, and
+    <a href="nvidia-l40s-48gb-local-llm-guide.html">L40S 48GB</a>.
+  </p>
+  <div class="trust-pills">
+    <span class="pill">16 Hardware Guides</span>
+    <span class="pill">14 GGUF / EXL2 / FP8 Quants</span>
+    <span class="pill">Dense + MoE (DeepSeek-R1 671B)</span>
+    <span class="pill">100% Client-Side · Zero CDN</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Quick GGUF / EXL2 VRAM &amp; tok/s Estimator</h2>
+  <p class="muted">Pick a GPU or Mac, model, quantization, and context length to rank all 16 hardware profiles live.</p>
+  <div data-widget="vram-estimator" data-mode="full" data-default-hardware="rtx-5090-32gb" data-default-model="qwen-2.5-32b" data-default-quant="Q4_K_M" data-default-context="16384"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="home-mid-leaderboard" aria-label="Advertisement slot">AdSense Slot (home-mid-leaderboard) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>16 GPU &amp; Apple Silicon Local LLM Guides</h2>
+  <p class="muted">Deep-dive VRAM tables, launch flags, and buying verdicts for consumer GPUs, dual-GPU rigs, Apple Silicon unified memory, and datacenter accelerators.</p>
+  <div class="card-grid">
+    <a class="guide-card" href="rtx-5090-32gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Consumer Flagship · NVIDIA</div>
+    <h3>NVIDIA RTX 5090 32GB</h3>
+    <p>With 32GB of 1,792 GB/s GDDR7 memory, the RTX 5090 is the fastest single-slot consumer GPU for 27B–32B models at Q4_K_M–Q6_K and can even squeeze 70B EXL2 3.0bpw in VRAM.</p>
+  </div>
+  <div class="meta-row">
+    <span>32 GB VRAM</span>
+    <span>1,792 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-4090-24gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Consumer High-End · NVIDIA</div>
+    <h3>NVIDIA RTX 4090 24GB</h3>
+    <p>The RTX 4090 24GB (1,008 GB/s GDDR6X) remains the benchmark 24GB card for 14B Q8_0, 27B–32B IQ4_XS/Q4_K_M with quantized KV cache, and blazing-fast 8B FP16/FP8 serving.</p>
+  </div>
+  <div class="meta-row">
+    <span>24 GB VRAM</span>
+    <span>1,008 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="dual-rtx-4090-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Workstation Rig · NVIDIA</div>
+    <h3>Dual 2x RTX 4090 48GB</h3>
+    <p>Dual RTX 4090 (48GB combined VRAM) is the gold-standard home workstation for running 70B–72B models fully in VRAM at 30–36 tok/s with tensor parallelism.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB VRAM</span>
+    <span>2,016 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="dual-rtx-5090-64gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Workstation Flagship · NVIDIA</div>
+    <h3>Dual 2x RTX 5090 64GB</h3>
+    <p>64GB of combined GDDR7 at 3,584 GB/s aggregate bandwidth turns 70B Q6_K into a near-lossless 35–42 tok/s rocket and unlocks 70B Q4_K_M at 50+ tok/s.</p>
+  </div>
+  <div class="meta-row">
+    <span>64 GB VRAM</span>
+    <span>3,584 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-3090-24gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Best Used Value · NVIDIA</div>
+    <h3>NVIDIA RTX 3090 24GB</h3>
+    <p>At ~$700–$800 used with 24GB VRAM and 936 GB/s bandwidth, the RTX 3090 delivers 93% of an RTX 4090&#x27;s decode speed for less than half the price.</p>
+  </div>
+  <div class="meta-row">
+    <span>24 GB VRAM</span>
+    <span>936 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="dual-rtx-3090-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Budget 70B Server · NVIDIA</div>
+    <h3>Dual 2x RTX 3090 48GB (NVLink)</h3>
+    <p>The king of budget 70B inference: two used RTX 3090s plus a 4-slot NVLink bridge give you 48GB VRAM and 1,872 GB/s aggregate bandwidth for ~$1,550.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB VRAM</span>
+    <span>1,872 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-5080-16gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Consumer Midrange · NVIDIA</div>
+    <h3>NVIDIA RTX 5080 16GB</h3>
+    <p>The RTX 5080 pairs ultra-fast 960 GB/s GDDR7 with 16GB VRAM—blazingly fast for 8B–14B coding assistants, but capacity-capped on 27B–32B models.</p>
+  </div>
+  <div class="meta-row">
+    <span>16 GB VRAM</span>
+    <span>960 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-4060-ti-16gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Entry 16GB · NVIDIA</div>
+    <h3>NVIDIA RTX 4060 Ti 16GB</h3>
+    <p>The most affordable brand-new 16GB NVIDIA card (165W TDP), trading raw memory bandwidth (288 GB/s) for quiet, low-power 8B–14B local inference.</p>
+  </div>
+  <div class="meta-row">
+    <span>16 GB VRAM</span>
+    <span>288 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="rtx-6000-ada-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Pro Workstation · NVIDIA</div>
+    <h3>NVIDIA RTX 6000 Ada 48GB</h3>
+    <p>48GB of ECC VRAM in a single 300W blower card: zero multi-GPU sync headaches, full 70B Q4_K_M / EXL2 4.5bpw capacity, and native FP8 support.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB VRAM</span>
+    <span>960 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-studio-m4-ultra-512gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Flagship · Apple</div>
+    <h3>Apple Mac Studio M4 Ultra 512GB</h3>
+    <p>The only silent desktop box under 300W that fits DeepSeek-R1 671B Q4_K_M (~380GB) or Llama 3.1 405B Q8_0 completely in high-bandwidth unified memory (819 GB/s).</p>
+  </div>
+  <div class="meta-row">
+    <span>512 GB VRAM</span>
+    <span>819 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-studio-m4-max-128gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Pro · Apple</div>
+    <h3>Apple Mac Studio M4 Max 128GB</h3>
+    <p>128GB of 546 GB/s unified memory in a whisper-quiet 145W desktop (or laptop) lets you run 70B at Q8_0, Mistral Large 123B at Q4_K_M, or Qwen3 235B-A22B at IQ3_XS.</p>
+  </div>
+  <div class="meta-row">
+    <span>128 GB VRAM</span>
+    <span>546 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-studio-m2-ultra-192gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Value Ultra · Apple</div>
+    <h3>Apple Mac Studio M2 Ultra 192GB</h3>
+    <p>With 800 GB/s memory bandwidth (nearly identical to M4 Ultra&#x27;s 819 GB/s) and 192GB unified RAM, refurbished M2 Ultra boxes are a stealth bargain for 70B–235B MoE models.</p>
+  </div>
+  <div class="meta-row">
+    <span>192 GB VRAM</span>
+    <span>800 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-mini-m4-pro-64gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Compact Local Node · Apple</div>
+    <h3>Apple Mac mini M4 Pro 64GB</h3>
+    <p>A palm-sized 95W desktop with 64GB unified memory (273 GB/s) that fits 32B Q6_K or 70B Q4_K_M completely in memory without GPU fans or noisy PSUs.</p>
+  </div>
+  <div class="meta-row">
+    <span>64 GB VRAM</span>
+    <span>273 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-h100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Flagship · NVIDIA</div>
+    <h3>NVIDIA H100 80GB SXM5</h3>
+    <p>3,350 GB/s HBM3 bandwidth and 989 FP16 / 1,979 FP8 TFLOPS make a single H100 80GB SXM5 capable of serving Llama 3.3 70B FP8 (~68GB) or batched 32B models at datacenter scale.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB VRAM</span>
+    <span>3,350 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-l40s-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Enterprise Inference · NVIDIA</div>
+    <h3>NVIDIA L40S 48GB PCIe</h3>
+    <p>Available at ~$0.80–$1.20/hr in the cloud (1/3 the cost of H100), the L40S 48GB pairs native FP8 Tensor Cores (362 FP16 TFLOPS) with 48GB ECC memory for 8B–32B FP8 production workloads.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB VRAM</span>
+    <span>864 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-a100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Workhorse · NVIDIA</div>
+    <h3>NVIDIA A100 80GB SXM4</h3>
+    <p>With 80GB of 2,039 GB/s HBM2e memory and wide cloud availability at ~$1.20–$1.70/hr, the A100 80GB SXM4 remains a workhorse for 70B Q4/Q6 inference and 32B full FP16 serving.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB VRAM</span>
+    <span>2,039 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Gumroad Developer Kit</span>
+    <h3>Running Local LLMs in Production? Get the AI Agent Production Workflow Kit</h3>
+    <p>Battle-tested prompt evaluation harnesses, local-vs-API routing playbooks, and cost-control templates on Gumroad for indie hackers and AI engineers.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI Workflow Kits on Gumroad -&gt;</a>
+</section>
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>How accurate are memory-bandwidth tok/s estimates for local LLMs?</h3>
+    <p>Single-user autoregressive decoding is strictly memory-bandwidth bound. Dividing effective GPU/Unified Memory bandwidth (~74-85% of spec) by active model weight size + 50% KV cache typically predicts real llama.cpp, MLX, and ExLlamaV2 tok/s within +/-12%.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Why do MoE models like DeepSeek-R1 671B run so fast on Mac Studio M4 Ultra?</h3>
+    <p>Mixture-of-Experts models store all 671B weights in unified memory (~380GB at Q4_K_M) but only read 37B active parameters (~21GB) per generated token, enabling ~25-29 tok/s on 819 GB/s unified memory.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Should I choose GGUF Q4_K_M or EXL2 4.0bpw?</h3>
+    <p>On NVIDIA GPUs where the model fits 100% in VRAM, EXL2 4.0-5.0bpw is typically 10-15% faster than GGUF. On Apple Silicon (Metal/MLX) or mixed GPU+CPU offload, use GGUF Q4_K_M or MLX 4-bit.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

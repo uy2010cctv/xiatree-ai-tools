@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NVIDIA H100 80GB SXM5 LLM Inference Guide: 3,350 GB/s HBM3 &amp; FP8 vLLM | AI Hardware Bench Calc</title>
+  <meta name="description" content="NVIDIA H100 80GB SXM5 LLM throughput &amp; VRAM calculator: 3,350 GB/s HBM3 decode tok/s, FP8 Transformer Engine prefill, and multi-batch vLLM sizing.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/nvidia-h100-80gb-sxm-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="NVIDIA H100 80GB SXM5 LLM Inference Guide: 3,350 GB/s HBM3 &amp; FP8 vLLM | AI Hardware Bench Calc">
+  <meta property="og:description" content="NVIDIA H100 80GB SXM5 LLM throughput &amp; VRAM calculator: 3,350 GB/s HBM3 decode tok/s, FP8 Transformer Engine prefill, and multi-batch vLLM sizing.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/nvidia-h100-80gb-sxm-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA H100 80GB SXM5 Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-h100-80gb-sxm-local-llm-guide.html","description":"NVIDIA H100 80GB SXM5 LLM throughput & VRAM calculator: 3,350 GB/s HBM3 decode tok/s, FP8 Transformer Engine prefill, and multi-batch vLLM sizing.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can a single H100 80GB run Llama 3.3 70B at FP8?","acceptedAnswer":{"@type":"Answer","text":"Yes. Llama 3.3 70B FP8 weights occupy ~67.5GB, leaving ~9GB inside 76.8GB usable HBM3 for KV cache (16K-32K context with FP8 KV cache)."}},{"@type":"Question","name":"How much faster is H100 SXM5 than A100 80GB SXM4?","acceptedAnswer":{"@type":"Answer","text":"H100 delivers +64% higher HBM bandwidth (3,350 vs 2,039 GB/s) for single-stream decode and 3x-6x higher compute throughput on batched FP8 prefill."}},{"@type":"Question","name":"When should I rent H100 vs buy local GPUs?","acceptedAnswer":{"@type":"Answer","text":"If utilization is sporadic (<4 hrs/day), renting H100 at ~$2.00-$2.80/hr beats capex. For 24/7 private inference or sensitive IP, local RTX 5090 / Mac Studio rigs pay back in months."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"H100 80GB SXM5","item":"https://ai-hardware-bench-calc.pages.dev/nvidia-h100-80gb-sxm-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>H100 80GB SXM5</strong></nav>
+    
+<section class="hero">
+  <h1>NVIDIA H100 80GB SXM5 LLM Inference Guide: 3,350 GB/s HBM3 &amp; FP8 vLLM</h1>
+  <p class="lead">3,350 GB/s HBM3 bandwidth and 989 FP16 / 1,979 FP8 TFLOPS make a single H100 80GB SXM5 capable of serving Llama 3.3 70B FP8 (~68GB) or batched 32B models at datacenter scale.</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">80 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">76.8 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">3,350 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">989.0 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">700 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$350.0/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (H100 80GB SXM5)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on NVIDIA H100 80GB SXM5 (Hopper (HBM3)).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>402.6</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>243.4</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>156.4</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>131.7</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>63.7</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>36.8</strong></td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive H100 80GB SXM5 VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on H100 80GB SXM5.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="nvidia-h100-80gb-sxm" data-default-model="llama-3.3-70b" data-default-quant="FP8" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-nvidia-h100-80gb-sxm" aria-label="Advertisement slot">AdSense Slot (guide-nvidia-h100-80gb-sxm) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>The production serving gold standard for high-concurrency APIs. A single H100 80GB runs Llama 3.3 70B FP8 at ~38–42 tok/s single-stream (or 250+ aggregate tok/s at batch=16) with massive prefill speed (~10,000+ tok/s).</p>
+  <div class="code-block">vllm serve neuralmagic/Llama-3.3-70B-Instruct-FP8-dynamic \
+  --gpu-memory-utilization 0.95 --enable-prefix-caching --max-model-len 32768</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Gumroad Developer Kit</span>
+    <h3>Running Local LLMs in Production? Get the AI Agent Production Workflow Kit</h3>
+    <p>Battle-tested prompt evaluation harnesses, local-vs-API routing playbooks, and cost-control templates on Gumroad for indie hackers and AI engineers.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI Workflow Kits on Gumroad -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="nvidia-a100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Workhorse</div>
+    <h3>NVIDIA A100 80GB SXM4</h3>
+    <p>With 80GB of 2,039 GB/s HBM2e memory and wide cloud availability at ~$1.20–$1.70/hr, the A100 80GB SXM4 remains a workhorse for 70B Q4/Q6 inference and 32B full FP16 serving.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB</span>
+    <span>2,039 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-l40s-48gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Enterprise Inference</div>
+    <h3>NVIDIA L40S 48GB PCIe</h3>
+    <p>Available at ~$0.80–$1.20/hr in the cloud (1/3 the cost of H100), the L40S 48GB pairs native FP8 Tensor Cores (362 FP16 TFLOPS) with 48GB ECC memory for 8B–32B FP8 production workloads.</p>
+  </div>
+  <div class="meta-row">
+    <span>48 GB</span>
+    <span>864 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="dual-rtx-5090-64gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Workstation Flagship</div>
+    <h3>Dual 2x RTX 5090 64GB</h3>
+    <p>64GB of combined GDDR7 at 3,584 GB/s aggregate bandwidth turns 70B Q6_K into a near-lossless 35–42 tok/s rocket and unlocks 70B Q4_K_M at 50+ tok/s.</p>
+  </div>
+  <div class="meta-row">
+    <span>64 GB</span>
+    <span>3,584 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>Can a single H100 80GB run Llama 3.3 70B at FP8?</h3>
+    <p>Yes. Llama 3.3 70B FP8 weights occupy ~67.5GB, leaving ~9GB inside 76.8GB usable HBM3 for KV cache (16K-32K context with FP8 KV cache).</p>
+  </article>
+  <article class="faq-item">
+    <h3>How much faster is H100 SXM5 than A100 80GB SXM4?</h3>
+    <p>H100 delivers +64% higher HBM bandwidth (3,350 vs 2,039 GB/s) for single-stream decode and 3x-6x higher compute throughput on batched FP8 prefill.</p>
+  </article>
+  <article class="faq-item">
+    <h3>When should I rent H100 vs buy local GPUs?</h3>
+    <p>If utilization is sporadic (&lt;4 hrs/day), renting H100 at ~$2.00-$2.80/hr beats capex. For 24/7 private inference or sensitive IP, local RTX 5090 / Mac Studio rigs pay back in months.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

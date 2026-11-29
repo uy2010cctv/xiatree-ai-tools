@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM API Pricing &amp; Token Cost Calculator (GPT-4o, Claude 3.7, Gemini 2.5, DeepSeek) | DevCalc Hub</title>
+  <meta name="description" content="Compare monthly LLM API costs across GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro/Flash, DeepSeek V3/R1, and Llama 3.3 with prompt caching savings.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/llm-api-pricing-calculator.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LLM API Pricing &amp; Token Cost Calculator (GPT-4o, Claude 3.7, Gemini 2.5, DeepSeek) | DevCalc Hub">
+  <meta property="og:description" content="Compare monthly LLM API costs across GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro/Flash, DeepSeek V3/R1, and Llama 3.3 with prompt caching savings.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/llm-api-pricing-calculator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LLM API Pricing &amp; Token Cost Calculator (GPT-4o, Claude 3.7, Gemini 2.5, DeepSeek) | DevCalc Hub">
+  <meta name="twitter:description" content="Compare monthly LLM API costs across GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro/Flash, DeepSeek V3/R1, and Llama 3.3 with prompt caching savings.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LLM API Token & Monthly Cost Calculator",
+  "description": "Compare monthly LLM API costs across GPT-4o, Claude 3.7 Sonnet, Gemini 2.5 Pro/Flash, DeepSeek V3/R1, and Llama 3.3 with prompt caching savings.",
+  "url": "https://devcalchub.pages.dev/llm-api-pricing-calculator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is prompt caching calculated in this LLM API pricing tool?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Cached input tokens are billed at each provider's discounted cache-read rate (for example, 90% off on Claude 3.7 Sonnet and 50% off on GPT-4o), while uncached input tokens use standard input pricing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this calculator send my usage numbers to any server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. All pricing calculations run 100% locally in your browser with zero tracking or backend API calls."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which LLM API is cheapest for high-volume structured extraction?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For high-volume low-latency extraction, Gemini 2.5 Flash, GPT-4o mini, and DeepSeek V3 typically deliver the lowest monthly cost per million tokens."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "LLM API Pricing",
+      "item": "https://devcalchub.pages.dev/llm-api-pricing-calculator.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="llm-api-pricing">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>AI &amp; Infra</span><span>/</span><strong>LLM API Pricing</strong>
+    </nav>
+    <section class="hero">
+      <h1>LLM API Token &amp; Monthly Cost Calculator</h1>
+      <p class="lead">Estimate daily, monthly, and annual inference bills across OpenAI, Anthropic, Google, DeepSeek, and Llama models — including prompt cache hit-rate savings.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel" id="tool-inputs">
+          <h2>Workload Parameters</h2>
+          <div class="form-grid">
+            <div class="field"><label for="llm-model">Primary Model</label><select id="llm-model"></select></div>
+            <div class="field"><label for="llm-req-day">Requests / Day</label><input id="llm-req-day" type="number" min="1" value="1500"></div>
+            <div class="field"><label for="llm-in-tok">Avg Input Tokens / Req</label><input id="llm-in-tok" type="number" min="1" value="2000"></div>
+            <div class="field"><label for="llm-out-tok">Avg Output Tokens / Req</label><input id="llm-out-tok" type="number" min="1" value="600"></div>
+            <div class="field"><label for="llm-cache">Prompt Cache Hit Rate (%)</label><input id="llm-cache" type="number" min="0" max="100" value="30"></div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy Markdown Table</button>
+            <button type="button" class="btn" id="btn-export">Export CSV</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Monthly Cost Breakdown</h2>
+          <div class="kpi-grid" id="llm-kpis"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th>Provider</th><th>In / Out ($/1M)</th><th>Daily</th><th>Monthly</th><th>Annual</th></tr></thead>
+              <tbody id="llm-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="llm-api-pricing-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (llm-api-pricing-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Gumroad Pro Kit</span>
+        <h3>Shipping AI Agents in Production? Grab the AI Agent Production Workflow Kit</h3>
+        <p>Includes battle-tested prompt caching templates, token budget guards, multi-model fallback routers, and cost telemetry scripts.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore on Gumroad →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>How is prompt caching calculated in this LLM API pricing tool?</summary>
+        <p>Cached input tokens are billed at each provider&#x27;s discounted cache-read rate (for example, 90% off on Claude 3.7 Sonnet and 50% off on GPT-4o), while uncached input tokens use standard input pricing.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Does this calculator send my usage numbers to any server?</summary>
+        <p>No. All pricing calculations run 100% locally in your browser with zero tracking or backend API calls.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Which LLM API is cheapest for high-volume structured extraction?</summary>
+        <p>For high-volume low-latency extraction, Gemini 2.5 Flash, GPT-4o mini, and DeepSeek V3 typically deliver the lowest monthly cost per million tokens.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./gpu-vram-inference-calculator.html">GPU VRAM &amp; TCO →</a>
+      <a href="./markdown-token-estimator.html">Prompt Token Counter →</a>
+      <a href="./saas-mrr-churn-projector.html">SaaS MRR Projector →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

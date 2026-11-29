@@ -1,0 +1,33 @@
+:root {
+  --color-paper: oklch(99% .003 250);
+  --color-white: oklch(100% 0 0);
+  --color-ink: oklch(23% .015 255);
+  --color-muted: oklch(44% .015 255);
+  --color-line: oklch(86% .01 255);
+  --color-soft: oklch(96% .008 255);
+  --color-accent: oklch(48% .19 29);
+  --color-accent-soft: oklch(96% .02 29);
+  --color-success: oklch(36% .085 155);
+  --color-success-soft: oklch(96% .016 155);
+  --color-warn: oklch(39% .08 75);
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --space-xs: .5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-xxl: 5rem;
+  --text-small: .875rem;
+  --text-body: 1rem;
+  --text-lead: 1.25rem;
+  --text-h2: clamp(1.8rem, 4vw, 2.8rem);
+  --text-hero: clamp(2.8rem, 6.2vw, 5.4rem);
+  --radius-sm: .3rem;
+  --radius-md: .7rem;
+  --ease-out: cubic-bezier(.2,.65,.3,1);
+  --ease-in: cubic-bezier(.5,0,.8,.35);
+  --ease-in-out: cubic-bezier(.4,0,.2,1);
+  --dur-short: 140ms;
+  --rule-thin: 1px;
+}

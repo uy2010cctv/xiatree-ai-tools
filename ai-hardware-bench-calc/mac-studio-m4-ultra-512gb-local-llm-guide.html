@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac Studio M4 Ultra 512GB Local LLM Guide: DeepSeek-R1 671B &amp; Llama 405B | AI Hardware Bench Calc</title>
+  <meta name="description" content="Apple Mac Studio M4 Ultra 512GB local LLM benchmarks: 819 GB/s unified memory tok/s for DeepSeek-R1 671B Q4_K_M, Qwen3 235B MoE, Llama 405B, and MLX tuning.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-ultra-512gb-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="Mac Studio M4 Ultra 512GB Local LLM Guide: DeepSeek-R1 671B &amp; Llama 405B | AI Hardware Bench Calc">
+  <meta property="og:description" content="Apple Mac Studio M4 Ultra 512GB local LLM benchmarks: 819 GB/s unified memory tok/s for DeepSeek-R1 671B Q4_K_M, Qwen3 235B MoE, Llama 405B, and MLX tuning.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-ultra-512gb-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Apple Mac Studio M4 Ultra 512GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-ultra-512gb-local-llm-guide.html","description":"Apple Mac Studio M4 Ultra 512GB local LLM benchmarks: 819 GB/s unified memory tok/s for DeepSeek-R1 671B Q4_K_M, Qwen3 235B MoE, Llama 405B, and MLX tuning.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How fast does DeepSeek-R1 671B Q4_K_M run on Mac Studio M4 Ultra 512GB?","acceptedAnswer":{"@type":"Answer","text":"Because DeepSeek-R1 only activates 37B parameters per token (~21GB read per token), M4 Ultra's 819 GB/s unified memory delivers roughly 25-29 tok/s—faster than human reading speed."}},{"@type":"Question","name":"Why do I need sysctl iogpu.wired_limit_mb on macOS?","acceptedAnswer":{"@type":"Answer","text":"macOS defaults to capping GPU-accessible wired memory at ~75% of RAM. Raising wired_limit_mb to ~85% unlocks ~435GB for 671B Q4_K_M plus long KV cache."}},{"@type":"Question","name":"Can Mac Studio M4 Ultra run EXL2 quantizations?","acceptedAnswer":{"@type":"Answer","text":"No. EXL2 requires NVIDIA CUDA kernels. Use MLX 4-bit/8-bit (fastest on Apple Silicon) or GGUF Q4_K_M–Q8_0 via llama.cpp Metal."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"Mac Studio M4 Ultra 512GB","item":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-ultra-512gb-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Mac Studio M4 Ultra 512GB</strong></nav>
+    
+<section class="hero">
+  <h1>Mac Studio M4 Ultra 512GB Local LLM Guide: DeepSeek-R1 671B &amp; Llama 405B</h1>
+  <p class="lead">The only silent desktop box under 300W that fits DeepSeek-R1 671B Q4_K_M (~380GB) or Llama 3.1 405B Q8_0 completely in high-bandwidth unified memory (819 GB/s).</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">512 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">435.2 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">819 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">54.0 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">270 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$18.6/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (Mac Studio M4 Ultra 512GB)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on Apple Mac Studio M4 Ultra 512GB (Apple Silicon Unified Memory).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>94.6</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>57.2</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>36.7</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>31.0</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>15.0</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>8.6</strong></td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>28.6</strong></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive Mac Studio M4 Ultra 512GB VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on Mac Studio M4 Ultra 512GB.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="mac-studio-m4-ultra-512gb" data-default-model="deepseek-r1-671b-moe" data-default-quant="Q4_K_M" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-mac-studio-m4-ultra-512gb" aria-label="Advertisement slot">AdSense Slot (guide-mac-studio-m4-ultra-512gb) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>Unrivaled for massive Mixture-of-Experts (MoE) frontier models like DeepSeek-R1 671B (37B active -&gt; ~25–29 tok/s) and Qwen3 235B-A22B (22B active -&gt; ~40+ tok/s). Raise macOS wired GPU memory with `sysctl iogpu.wired_limit_mb=440000` and use MLX-LM or llama.cpp Metal.</p>
+  <div class="code-block">sudo sysctl iogpu.wired_limit_mb=440000
+mlx_lm.server --model mlx-community/DeepSeek-R1-4bit --port 8080</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Gumroad Developer Kit</span>
+    <h3>Running Local LLMs in Production? Get the AI Agent Production Workflow Kit</h3>
+    <p>Battle-tested prompt evaluation harnesses, local-vs-API routing playbooks, and cost-control templates on Gumroad for indie hackers and AI engineers.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI Workflow Kits on Gumroad -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="mac-studio-m4-max-128gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Pro</div>
+    <h3>Apple Mac Studio M4 Max 128GB</h3>
+    <p>128GB of 546 GB/s unified memory in a whisper-quiet 145W desktop (or laptop) lets you run 70B at Q8_0, Mistral Large 123B at Q4_K_M, or Qwen3 235B-A22B at IQ3_XS.</p>
+  </div>
+  <div class="meta-row">
+    <span>128 GB</span>
+    <span>546 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-studio-m2-ultra-192gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Value Ultra</div>
+    <h3>Apple Mac Studio M2 Ultra 192GB</h3>
+    <p>With 800 GB/s memory bandwidth (nearly identical to M4 Ultra&#x27;s 819 GB/s) and 192GB unified RAM, refurbished M2 Ultra boxes are a stealth bargain for 70B–235B MoE models.</p>
+  </div>
+  <div class="meta-row">
+    <span>192 GB</span>
+    <span>800 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="nvidia-h100-80gb-sxm-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Datacenter Flagship</div>
+    <h3>NVIDIA H100 80GB SXM5</h3>
+    <p>3,350 GB/s HBM3 bandwidth and 989 FP16 / 1,979 FP8 TFLOPS make a single H100 80GB SXM5 capable of serving Llama 3.3 70B FP8 (~68GB) or batched 32B models at datacenter scale.</p>
+  </div>
+  <div class="meta-row">
+    <span>80 GB</span>
+    <span>3,350 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>How fast does DeepSeek-R1 671B Q4_K_M run on Mac Studio M4 Ultra 512GB?</h3>
+    <p>Because DeepSeek-R1 only activates 37B parameters per token (~21GB read per token), M4 Ultra&#x27;s 819 GB/s unified memory delivers roughly 25-29 tok/s—faster than human reading speed.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Why do I need sysctl iogpu.wired_limit_mb on macOS?</h3>
+    <p>macOS defaults to capping GPU-accessible wired memory at ~75% of RAM. Raising wired_limit_mb to ~85% unlocks ~435GB for 671B Q4_K_M plus long KV cache.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Can Mac Studio M4 Ultra run EXL2 quantizations?</h3>
+    <p>No. EXL2 requires NVIDIA CUDA kernels. Use MLX 4-bit/8-bit (fastest on Apple Silicon) or GGUF Q4_K_M–Q8_0 via llama.cpp Metal.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

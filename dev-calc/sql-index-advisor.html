@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online SQL Anti-Pattern Analyzer &amp; ESR Composite Index Generator (PostgreSQL / MySQL) | DevCalc Hub</title>
+  <meta name="description" content="Detect slow SQL anti-patterns (SELECT *, leading wildcard LIKE, non-SARGable functions, deep OFFSET) and auto-generate Equality-Sort-Range (ESR) composite CREATE INDEX DDL.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/sql-index-advisor.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Online SQL Anti-Pattern Analyzer &amp; ESR Composite Index Generator (PostgreSQL / MySQL) | DevCalc Hub">
+  <meta property="og:description" content="Detect slow SQL anti-patterns (SELECT *, leading wildcard LIKE, non-SARGable functions, deep OFFSET) and auto-generate Equality-Sort-Range (ESR) composite CREATE INDEX DDL.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/sql-index-advisor.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Online SQL Anti-Pattern Analyzer &amp; ESR Composite Index Generator (PostgreSQL / MySQL) | DevCalc Hub">
+  <meta name="twitter:description" content="Detect slow SQL anti-patterns (SELECT *, leading wildcard LIKE, non-SARGable functions, deep OFFSET) and auto-generate Equality-Sort-Range (ESR) composite CREATE INDEX DDL.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Online SQL Anti-Pattern & ESR Composite Index Generator",
+  "description": "Detect slow SQL anti-patterns (SELECT *, leading wildcard LIKE, non-SARGable functions, deep OFFSET) and auto-generate Equality-Sort-Range (ESR) composite CREATE INDEX DDL.",
+  "url": "https://devcalchub.pages.dev/sql-index-advisor.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the ESR rule for composite SQL indexes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ESR stands for Equality, Sort, Range: place columns filtered with '=' or 'IN' first, followed by 'ORDER BY' sort columns, and finally range columns ('>', '<', 'BETWEEN') so the database avoids expensive in-memory filesorts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does wrapping a column in LOWER() or YEAR() break B-Tree indexes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Applying a function to an indexed column makes the predicate non-SARGable, forcing a full table scan unless you create a matching functional/expression index or rewrite the filter as a range."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the PostgreSQL output use CREATE INDEX CONCURRENTLY?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CONCURRENTLY builds the index without locking out writes on production tables, avoiding downtime during migrations."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "SQL Index Advisor",
+      "item": "https://devcalchub.pages.dev/sql-index-advisor.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="sql-index-advisor">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>Security &amp; IDE</span><span>/</span><strong>SQL Index Advisor</strong>
+    </nav>
+    <section class="hero">
+      <h1>Online SQL Anti-Pattern &amp; ESR Composite Index Generator</h1>
+      <p class="lead">Paste any slow SELECT query to catch index-breaking anti-patterns and generate optimal PostgreSQL &amp; MySQL composite index DDL using the Equality → Sort → Range (ESR) rule.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel">
+          <h2>SQL Query to Analyze</h2>
+          <div class="field">
+            <label for="sql-input">SELECT Statement</label>
+            <textarea id="sql-input">SELECT *
+FROM orders
+WHERE tenant_id = 42
+  AND status = 'paid'
+  AND created_at >= '2026-01-01'
+  AND LOWER(customer_email) LIKE '%@acme.com'
+ORDER BY total_cents DESC
+LIMIT 50 OFFSET 2000;</textarea>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy Index DDL</button>
+            <button type="button" class="btn" id="btn-export">Download .sql</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Detected Anti-Patterns</h2>
+          <div id="sql-issues"></div>
+        </section>
+        <section class="panel">
+          <h2>Recommended ESR Composite Indexes</h2>
+          <div id="sql-esr"></div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="sql-index-advisor-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (sql-index-advisor-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">JetBrains Plugin — SQL Explain Lens</span>
+        <h3>Inspect Live EXPLAIN ANALYZE Plans Inside DataGrip &amp; IntelliJ with SQL Explain Lens</h3>
+        <p>Go beyond static query linting: visualize actual row estimates, seq-scan hotspots, and index recommendations right inside your JetBrains IDE.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get SQL Explain Lens →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>What is the ESR rule for composite SQL indexes?</summary>
+        <p>ESR stands for Equality, Sort, Range: place columns filtered with &#x27;=&#x27; or &#x27;IN&#x27; first, followed by &#x27;ORDER BY&#x27; sort columns, and finally range columns (&#x27;&gt;&#x27;, &#x27;&lt;&#x27;, &#x27;BETWEEN&#x27;) so the database avoids expensive in-memory filesorts.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does wrapping a column in LOWER() or YEAR() break B-Tree indexes?</summary>
+        <p>Applying a function to an indexed column makes the predicate non-SARGable, forcing a full table scan unless you create a matching functional/expression index or rewrite the filter as a range.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does the PostgreSQL output use CREATE INDEX CONCURRENTLY?</summary>
+        <p>CONCURRENTLY builds the index without locking out writes on production tables, avoiding downtime during migrations.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./env-secret-leak-checker.html">.env Secret Scanner →</a>
+      <a href="./json-to-typescript-zod.html">JSON → TS &amp; Zod →</a>
+      <a href="./cron-schedule-inspector.html">Cron Inspector →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

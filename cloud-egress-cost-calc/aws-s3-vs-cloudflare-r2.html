@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS S3 vs Cloudflare R2 Cost Calculator: Egress &amp; Storage TCO (2026)</title>
+  <meta name="description" content="Compare AWS S3 Standard ($0.09/GB egress) against Cloudflare R2 ($0 egress) for any storage, bandwidth, and Class A/B request workload.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-cloudflare-r2.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="AWS S3 vs Cloudflare R2 Cost Calculator: Egress &amp; Storage TCO (2026)">
+  <meta property="og:description" content="Compare AWS S3 Standard ($0.09/GB egress) against Cloudflare R2 ($0 egress) for any storage, bandwidth, and Class A/B request workload.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-cloudflare-r2.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AWS S3 vs Cloudflare R2 Cost Calculator: Egress &amp; Storage TCO (2026)">
+  <meta name="twitter:description" content="Compare AWS S3 Standard ($0.09/GB egress) against Cloudflare R2 ($0 egress) for any storage, bandwidth, and Class A/B request workload.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AWS S3 vs Cloudflare R2: Storage & Egress Cost Comparison","url":"https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-cloudflare-r2.html","description":"Compare AWS S3 Standard ($0.09/GB egress) against Cloudflare R2 ($0 egress) for any storage, bandwidth, and Class A/B request workload.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Cloudflare R2 truly $0 egress for public downloads?","acceptedAnswer":{"@type":"Answer","text":"Yes. Cloudflare R2 charges $0.00 per GB for internet egress regardless of volume, whether served via a custom domain or R2.dev endpoints."}},{"@type":"Question","name":"Is Cloudflare R2 compatible with existing AWS S3 SDKs?","acceptedAnswer":{"@type":"Answer","text":"Yes. R2 implements the core S3 API (PutObject, GetObject, Multipart Upload, Presigned URLs), so migrating typically requires changing only the endpoint URL and credentials."}},{"@type":"Question","name":"When is AWS S3 still cheaper than Cloudflare R2?","acceptedAnswer":{"@type":"Answer","text":"AWS S3 can be cheaper for cold archival tiers (Glacier Deep Archive at ~$0.00099/GB) or when 100% of traffic stays inside the same AWS region."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"AWS S3 vs Cloudflare R2","item":"https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-cloudflare-r2.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html" class="active">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>AWS S3 vs Cloudflare R2</strong></nav>
+    
+    <section class="hero">
+      <h1>AWS S3 vs Cloudflare R2: Storage &amp; Egress Cost Comparison</h1>
+      <p class="lead">AWS S3 charges up to $0.09/GB for public internet egress, whereas Cloudflare R2 charges $0.00/GB with an S3-compatible API. Model your exact monthly and annual savings below.</p>
+      <div class="trust-pills">
+        <span class="pill">Provider Comparison</span>
+        <span class="pill">Pre-Loaded Workload</span>
+        <span class="pill">100% Client-Side</span>
+      </div>
+    </section>
+
+    
+    <div data-egress-calc data-focus-providers="aws-s3,cloudflare-r2">
+      <section class="panel" id="calculator">
+        <h2>Interactive Cloud Storage &amp; Egress TCO Calculator</h2>
+        <p class="sub">Adjust storage, monthly egress, API operations, and CDN cache hit ratio. Runs 100% locally in your browser.</p>
+        
+        <div class="preset-row" aria-label="Workload presets">
+          <button type="button" class="preset-btn" data-preset="saas-media">SaaS Uploads (2 TB / 15 TB)</button>
+          <button type="button" class="preset-btn" data-preset="video-vod">Video / HLS (10 TB / 120 TB)</button>
+          <button type="button" class="preset-btn" data-preset="ai-datasets">AI Checkpoints (25 TB / 60 TB)</button>
+          <button type="button" class="preset-btn" data-preset="static-cdn">Static CDN (500 GB / 25 TB)</button>
+          <button type="button" class="preset-btn" data-preset="db-backups">DB Backups (50 TB / 5 TB)</button>
+        </div>
+        
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-storage">Stored Data (GB)</label>
+            <input id="calc-storage" type="number" min="0" step="100" value="2000">
+          </div>
+          <div class="field">
+            <label for="calc-egress">Monthly Egress Bandwidth (GB)</label>
+            <input id="calc-egress" type="number" min="0" step="500" value="20000">
+          </div>
+          <div class="field">
+            <label for="calc-class-a">Class A Ops / Writes (Millions/mo)</label>
+            <input id="calc-class-a" type="number" min="0" step="0.5" value="2">
+          </div>
+          <div class="field">
+            <label for="calc-class-b">Class B Ops / Reads (Millions/mo)</label>
+            <input id="calc-class-b" type="number" min="0" step="1" value="40">
+          </div>
+          <div class="field">
+            <label for="calc-cache">External CDN Cache Hit Rate (%)</label>
+            <input id="calc-cache" type="number" min="0" max="99" step="5" value="0">
+          </div>
+          <div class="field">
+            <label for="calc-growth">Monthly Growth Rate (%)</label>
+            <input id="calc-growth" type="number" min="0" max="100" step="1" value="5">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input id="calc-b2-alliance" type="checkbox"> Backblaze B2 via Bandwidth Alliance ($0 egress via Cloudflare/Fastly)</label>
+          <label><input id="calc-bunny-vol" type="checkbox"> Bunny CDN Volume Tier ($0.005/GB flat egress)</label>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-primary" id="btn-copy-md">Copy Markdown Table</button>
+          <button type="button" class="btn" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+          <span class="status-note" id="calc-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>6-Provider Monthly &amp; Annual TCO Ranking</h2>
+        <div class="kpi-grid" id="calc-kpis"></div>
+        <div class="bar-chart" id="calc-bars" aria-label="Monthly cost comparison bars"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th class="num">Storage</th>
+                <th class="num">Egress</th>
+                <th class="num">Ops</th>
+                <th class="num">Monthly Total</th>
+                <th class="num">Annual Total</th>
+                <th class="num">vs AWS S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="calc-breakeven-note"></div>
+      </section>
+      
+      <section class="panel">
+        <h2>12-Month Growth &amp; Cumulative Savings Projection</h2>
+        <p class="sub">Models compound monthly storage &amp; bandwidth growth comparing the lowest-cost provider against AWS S3 Standard.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Milestone</th>
+                <th class="num">Storage</th>
+                <th class="num">Monthly Egress</th>
+                <th class="num">Best Provider / Mo</th>
+                <th class="num">AWS S3 / Mo</th>
+                <th class="num">Cumulative Savings vs S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-projection-body"></tbody>
+          </table>
+        </div>
+      </section>
+        
+    </div>
+    
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-aws-s3-vs-cloudflare-r2" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / guide-aws-s3-vs-cloudflare-r2) — Zero external requests until publisher activation</span>
+    </aside>
+    
+
+    <section class="panel prose">
+      <h2>FinOps &amp; Architecture Takeaways</h2>
+      <ul><li>At 2 TB stored and 20 TB monthly egress, AWS S3 costs ~$1,800+/mo while Cloudflare R2 costs under $45/mo — a &gt;97% bill reduction.</li><li>Cloudflare R2 is 35% cheaper on base storage ($0.015/GB vs $0.023/GB) and includes 10 GB storage, 1M Class A, and 10M Class B requests free every month.</li><li>Keep data on AWS S3 only when compute (EC2, Lambda, Athena, SageMaker) reads it in the same AWS region where intra-region transfer is $0.</li><li>Use Cloudflare R2 Sippy incremental migration to copy objects lazily from S3 on first request without a risky big-bang cutover.</li></ul>
+    </section>
+
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">JetBrains IDE Plugin</span>
+            <h3>Managing Multi-Cloud S3, R2 &amp; B2 Keys? Try EnvGuard for JetBrains</h3>
+            <p>Catch leaked AWS_SECRET_ACCESS_KEY, R2 tokens, and misconfigured .env files directly inside IntelliJ IDEA, PyCharm, and WebStorm before git push.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get JetBrains Plugins &amp; Kits -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Is Cloudflare R2 truly $0 egress for public downloads?</summary>
+          <p>Yes. Cloudflare R2 charges $0.00 per GB for internet egress regardless of volume, whether served via a custom domain or R2.dev endpoints.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Is Cloudflare R2 compatible with existing AWS S3 SDKs?</summary>
+          <p>Yes. R2 implements the core S3 API (PutObject, GetObject, Multipart Upload, Presigned URLs), so migrating typically requires changing only the endpoint URL and credentials.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>When is AWS S3 still cheaper than Cloudflare R2?</summary>
+          <p>AWS S3 can be cheaper for cold archival tiers (Glacier Deep Archive at ~$0.00099/GB) or when 100% of traffic stays inside the same AWS region.</p>
+        </details>
+        </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Egress Comparisons</h2>
+      <div class="related-links">
+        <a class="related-chip" href="cloudflare-r2-vs-backblaze-b2.html">Cloudflare R2 vs Backblaze B2 -></a><a class="related-chip" href="aws-s3-vs-backblaze-b2.html">AWS S3 vs Backblaze B2 -></a><a class="related-chip" href="saas-user-uploads-storage-tco.html">SaaS User Uploads TCO -></a>
+        <a class="related-chip" href="provider-pricing-matrix.html">Full 6-Provider Pricing Matrix -></a>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

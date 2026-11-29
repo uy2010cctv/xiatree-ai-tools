@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HAR / Fetch to cURL &amp; Playwright Test Converter (100% Browser-Local) | DevCalc Hub</title>
+  <meta name="description" content="Convert Chrome DevTools HAR recordings or Copy-as-fetch snippets into clean shell-escaped cURL commands and runnable @playwright/test API specs locally.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/har-to-curl-playwright.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HAR / Fetch to cURL &amp; Playwright Test Converter (100% Browser-Local) | DevCalc Hub">
+  <meta property="og:description" content="Convert Chrome DevTools HAR recordings or Copy-as-fetch snippets into clean shell-escaped cURL commands and runnable @playwright/test API specs locally.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/har-to-curl-playwright.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HAR / Fetch to cURL &amp; Playwright Test Converter (100% Browser-Local) | DevCalc Hub">
+  <meta name="twitter:description" content="Convert Chrome DevTools HAR recordings or Copy-as-fetch snippets into clean shell-escaped cURL commands and runnable @playwright/test API specs locally.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Browser-Local HAR / Fetch to cURL & Playwright Converter",
+  "description": "Convert Chrome DevTools HAR recordings or Copy-as-fetch snippets into clean shell-escaped cURL commands and runnable @playwright/test API specs locally.",
+  "url": "https://devcalchub.pages.dev/har-to-curl-playwright.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why are headers like Content-Length and Host stripped automatically?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "cURL and Playwright compute Content-Length, Host, and HTTP/2 pseudo-headers automatically. Leaving stale values causes request errors when replaying."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does 'Ignore static assets' filter out?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When parsing multi-request HAR files, it skips .png, .jpg, .svg, .woff2, .css, and .map files so your generated Playwright test only includes real API endpoints."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are my session cookies or Authorization headers uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. All HAR and fetch parsing runs locally inside your browser tab."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HAR → cURL & Playwright",
+      "item": "https://devcalchub.pages.dev/har-to-curl-playwright.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="har-to-curl-playwright">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>Code &amp; API</span><span>/</span><strong>HAR → cURL &amp; Playwright</strong>
+    </nav>
+    <section class="hero">
+      <h1>Browser-Local HAR / Fetch to cURL &amp; Playwright Converter</h1>
+      <p class="lead">Turn Chrome Network tab HAR exports or fetch() calls into reproducible cURL commands and Playwright API test scripts without uploading session cookies.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel">
+          <h2>Paste HAR JSON or DevTools <code>fetch(...)</code></h2>
+          <div class="field">
+            <label for="har-input">HAR / Fetch Input</label>
+            <textarea id="har-input">{
+  "log": {
+    "entries": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://api.example.com/v1/checkout",
+          "headers": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Authorization", "value": "Bearer demo_token" }
+          ],
+          "postData": { "text": "{\"plan\":\"pro\",\"seats\":3}" }
+        },
+        "response": { "status": 201 }
+      }
+    ]
+  }
+}</textarea>
+          </div>
+          <div class="actions-row" style="align-items:center;">
+            <label style="font-size:0.88rem;color:var(--muted);display:flex;align-items:center;gap:6px;">
+              <input id="har-filter" type="checkbox" checked> Ignore static assets (.png, .css, .woff2)
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-copy-curl">Copy cURL</button>
+            <button type="button" class="btn btn-primary" id="btn-copy-pw">Copy Playwright Spec</button>
+            <button type="button" class="btn" id="btn-export">Download .spec.ts</button>
+          </div>
+          <div id="har-error" style="margin-top:10px;"></div>
+          <p id="har-meta" style="color:var(--green);font-size:0.88rem;margin:8px 0 0;"></p>
+        </section>
+        <section class="panel">
+          <div class="two-col">
+            <div><h3>cURL Command</h3><pre class="code-out" id="curl-out"></pre></div>
+            <div><h3>Playwright API Test (<code>@playwright/test</code>)</h3><pre class="code-out" id="pw-out"></pre></div>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="har-to-curl-playwright-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (har-to-curl-playwright-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Chrome Extension — HAR-to-Playwright</span>
+        <h3>Record Live Browser Sessions Directly Into Playwright Tests in 1 Click</h3>
+        <p>Skip manual HAR exports: our HAR-to-Playwright Chrome Extension captures authenticated network flows, filters static noise, and exports ready-to-run TypeScript specs.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get HAR-to-Playwright →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>Why are headers like Content-Length and Host stripped automatically?</summary>
+        <p>cURL and Playwright compute Content-Length, Host, and HTTP/2 pseudo-headers automatically. Leaving stale values causes request errors when replaying.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>What does &#x27;Ignore static assets&#x27; filter out?</summary>
+        <p>When parsing multi-request HAR files, it skips .png, .jpg, .svg, .woff2, .css, and .map files so your generated Playwright test only includes real API endpoints.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Are my session cookies or Authorization headers uploaded anywhere?</summary>
+        <p>No. All HAR and fetch parsing runs locally inside your browser tab.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./json-to-typescript-zod.html">JSON → TS &amp; Zod →</a>
+      <a href="./jwt-decoder-inspector.html">Offline JWT Decoder →</a>
+      <a href="./env-secret-leak-checker.html">.env Secret Scanner →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://example.com/china-transit/sitemap.xml

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DKIM TXT Record Syntax, Selectors &amp; 2048-Bit Key Rotation Cheatsheet</title>
+  <meta name="description" content="Understand DKIM selectors (&lt;selector&gt;._domainkey), RSA 2048-bit vs Ed25519 keys, 255-byte TXT chunk splitting, and zero-downtime key rotation.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/dkim-record-syntax-key-rotation.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="DKIM TXT Record Syntax, Selectors &amp; 2048-Bit Key Rotation Cheatsheet">
+  <meta property="og:description" content="Understand DKIM selectors (&lt;selector&gt;._domainkey), RSA 2048-bit vs Ed25519 keys, 255-byte TXT chunk splitting, and zero-downtime key rotation.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/dkim-record-syntax-key-rotation.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DKIM TXT Record Syntax, Selectors &amp; 2048-Bit Key Rotation Cheatsheet">
+  <meta name="twitter:description" content="Understand DKIM selectors (&lt;selector&gt;._domainkey), RSA 2048-bit vs Ed25519 keys, 255-byte TXT chunk splitting, and zero-downtime key rotation.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DKIM TXT Record Syntax, Selectors & 2048-Bit Key Rotation Cheatsheet","description":"Understand DKIM selectors (<selector>._domainkey), RSA 2048-bit vs Ed25519 keys, 255-byte TXT chunk splitting, and zero-downtime key rotation.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/dkim-record-syntax-key-rotation.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, SPF & DKIM"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many DKIM records can one domain have?","acceptedAnswer":{"@type":"Answer","text":"Unlimited! Unlike SPF (limited to 1 record per hostname), each ESP uses its own unique `<selector>._domainkey` subdomain, so you can safely publish 10+ DKIM selectors."}},{"@type":"Question","name":"Why do 2048-bit DKIM keys exceed 255 characters?","acceptedAnswer":{"@type":"Answer","text":"A 2048-bit RSA public key is ~392 base64 characters. Per RFC 1035, a single DNS TXT string maxes out at 255 octets, so BIND and Route 53 require splitting it into two adjacent quoted strings (Cloudflare splits automatically)."}},{"@type":"Question","name":"Does DKIM survive email forwarding?","acceptedAnswer":{"@type":"Answer","text":"Yes — unlike SPF (which breaks when a server forwards mail from a new IP), DKIM signs the message headers and body hash, so it stays valid across standard forwarding."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"SPF & DKIM","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"DKIM & Key Rotation","item":"https://ssl-tls-dns-cheatsheet.pages.dev/dkim-record-syntax-key-rotation.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">SPF &amp; DKIM</a> <span>/</span> <span>DKIM &amp; Key Rotation</span></nav>
+    
+    <section class="hero">
+      <h1>DKIM Record Syntax, Selectors &amp; 2048-Bit Key Rotation</h1>
+      <p class="hero-lead">How DKIM cryptographic signatures survive email forwarding, why 2048-bit keys need 255-byte TXT chunking, and how to rotate keys with zero downtime.</p>
+      <div class="pill-row"><span class="pill pill-accent">RFC 6376</span><span class="pill pill-accent">2048-bit RSA</span><span class="pill pill-accent">255-Byte Chunking</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>s2026._domainkey</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>2048-bit RSA public key (split into 2 quoted strings in BIND)</td>
+            </tr>
+            <tr>
+              <td><code>selector1._domainkey</code></td>
+              <td><strong>CNAME</strong></td>
+              <td><code id="rec-1">selector1.domainkey.provider.example.com</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>CNAME delegation for automatic provider-managed rotation</td>
+            </tr>
+            <tr>
+              <td><code>revoked._domainkey</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">v=DKIM1; p=</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Empty p= tag explicitly revokes a retired/compromised selector</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="google_workspace,amazon_ses">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="dkim-record-syntax-key-rotation" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Choose descriptive, date-stamped selectors (e.g. `s202601` or `google`, `resend`) so multiple ESPs can sign mail for the same domain simultaneously.</li><li>Generate a **2048-bit RSA** key (or dual RSA + Ed25519) — 1024-bit keys are increasingly flagged as weak by enterprise receivers.</li><li>For zero-downtime rotation: publish the new selector DNS record first, wait 2× TTL, switch your mail server to sign with the new selector, and keep the old DNS record live for 7 days for in-flight mail.</li><li>To revoke a compromised key immediately, replace its TXT value with `v=DKIM1; p=` (empty public key).</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Leaving `t=y` (testing mode) on a production DKIM record tells receivers to ignore DKIM failures.</li><li class="alert-item alert-warn">Copying line breaks or extra spaces inside the base64 `p=` string invalidates the public key.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains Plugin + Gumroad</span>
+        <h3>Never Commit SMTP Passwords, DKIM Private Keys, or API Secrets to Git</h3>
+        <p>EnvGuard for JetBrains IDEs scans .env, YAML, and DNS config files locally before commit — paired with our DevOps &amp; AI Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Developer Kits on Gumroad →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Try Interactive Record Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>How many DKIM records can one domain have?</h3>
+          <p>Unlimited! Unlike SPF (limited to 1 record per hostname), each ESP uses its own unique `&lt;selector&gt;._domainkey` subdomain, so you can safely publish 10+ DKIM selectors.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Why do 2048-bit DKIM keys exceed 255 characters?</h3>
+          <p>A 2048-bit RSA public key is ~392 base64 characters. Per RFC 1035, a single DNS TXT string maxes out at 255 octets, so BIND and Route 53 require splitting it into two adjacent quoted strings (Cloudflare splits automatically).</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Does DKIM survive email forwarding?</h3>
+          <p>Yes — unlike SPF (which breaks when a server forwards mail from a new IP), DKIM signs the message headers and body hash, so it stays valid across standard forwarding.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="google-workspace-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+            </a>
+            <a class="card" href="dmarc-alignment-spf-dkim-relaxed-strict.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Alignment</h3>
+              <p class="card-desc">Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.</p>
+            </a>
+            <a class="card" href="spf-dmarc-record-builder.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF/DMARC Builder</h3>
+              <p class="card-desc">Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

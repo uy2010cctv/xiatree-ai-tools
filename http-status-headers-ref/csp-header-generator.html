@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content-Security-Policy (CSP) Header Generator &amp; Security Grader</title>
+  <meta name="description" content="Build a strict, XSS-resistant Content-Security-Policy header with nonces, strict-dynamic, frame-ancestors, and instant A+ security grading—100% browser-local.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/csp-header-generator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="Content-Security-Policy (CSP) Header Generator &amp; Security Grader">
+  <meta property="og:description" content="Build a strict, XSS-resistant Content-Security-Policy header with nonces, strict-dynamic, frame-ancestors, and instant A+ security grading—100% browser-local.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/csp-header-generator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Content-Security-Policy (CSP) Header Generator &amp; Security Grader">
+  <meta name="twitter:description" content="Build a strict, XSS-resistant Content-Security-Policy header with nonces, strict-dynamic, frame-ancestors, and instant A+ security grading—100% browser-local.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Interactive Content-Security-Policy (CSP) Header Generator",
+  "url": "https://http-status-headers-ref.pages.dev/csp-header-generator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why should I test with Content-Security-Policy-Report-Only first?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Report-Only logs violations without breaking production scripts or checkout widgets, letting you verify every third-party origin before enforcing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does 'strict-dynamic' do in script-src?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When paired with a cryptographic nonce or hash, 'strict-dynamic' allows trusted scripts to load child scripts dynamically while ignoring unsafe allowlists."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is object-src 'none' recommended in every CSP?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Setting `object-src 'none'` blocks legacy plugin execution (`<object>`, `<embed>`) that can bypass script restrictions."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "CSP Generator",
+      "item": "https://http-status-headers-ref.pages.dev/csp-header-generator.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="active">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>CSP Generator</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill">Interactive Builder</span>
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Tracking</span>
+      </div>
+      <h1>Interactive Content-Security-Policy (CSP) Header Generator</h1>
+      <p class="lead">Compose a hardened CSP or Report-Only header, detect &#x27;unsafe-inline&#x27;/&#x27;unsafe-eval&#x27; weaknesses in real time, and copy production-ready directives for Nginx or Cloudflare.</p>
+    </section>
+
+    
+        <section class="panel" id="tool-inputs">
+          <h2>CSP Directive Builder</h2>
+          <div class="form-grid">
+            <div class="field"><label for="csp-default">default-src</label><input id="csp-default" type="text" value="'self'"></div>
+            <div class="field"><label for="csp-script">script-src</label><input id="csp-script" type="text" value="'self'"></div>
+            <div class="field"><label for="csp-style">style-src</label><input id="csp-style" type="text" value="'self'"></div>
+            <div class="field"><label for="csp-img">img-src</label><input id="csp-img" type="text" value="'self' data: https:"></div>
+            <div class="field"><label for="csp-connect">connect-src</label><input id="csp-connect" type="text" value="'self' https://api.example.com"></div>
+            <div class="field"><label for="csp-font">font-src</label><input id="csp-font" type="text" value="'self'"></div>
+            <div class="field"><label for="csp-object">object-src</label><input id="csp-object" type="text" value="'none'"></div>
+            <div class="field"><label for="csp-frame">frame-ancestors</label><input id="csp-frame" type="text" value="'none'"></div>
+            <div class="field"><label for="csp-base">base-uri</label><input id="csp-base" type="text" value="'self'"></div>
+            <div class="field"><label for="csp-form">form-action</label><input id="csp-form" type="text" value="'self'"></div>
+            <div class="field"><label for="csp-nonce">Optional Nonce Token</label><input id="csp-nonce" type="text" placeholder="e.g. rAnd0mNonce2026"></div>
+            <div class="field"><label for="csp-report-to">report-to Group (Optional)</label><input id="csp-report-to" type="text" placeholder="csp-endpoint"></div>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="csp-strict-dynamic"> Enable 'strict-dynamic'</label>
+            <label><input type="checkbox" id="csp-upgrade" checked> upgrade-insecure-requests</label>
+            <label><input type="checkbox" id="csp-report-only"> Report-Only Mode</label>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy-csp">Copy CSP Header</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Generated CSP Header &amp; Security Audit</h2>
+          <div class="kpi-grid" id="csp-kpis"></div>
+          <div id="csp-warnings"></div>
+          <pre class="code-block"><code id="csp-output"></code></pre>
+        </section>
+        
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="csp-header-generator" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · csp-header-generator) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains Plugin &amp; Security Bundle</span>
+        <h3>Prevent Secret Leaks &amp; Misconfigured Auth Headers in IntelliJ / WebStorm</h3>
+        <p>JetBrains EnvGuard scans .env files, JWT secrets, and API keys before commit—paired with our Production Security Checklists on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore JetBrains EnvGuard &amp; Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why should I test with Content-Security-Policy-Report-Only first?</h3><p>Report-Only logs violations without breaking production scripts or checkout widgets, letting you verify every third-party origin before enforcing.</p></article>
+<article class="faq-item"><h3>What does &#x27;strict-dynamic&#x27; do in script-src?</h3><p>When paired with a cryptographic nonce or hash, &#x27;strict-dynamic&#x27; allows trusted scripts to load child scripts dynamically while ignoring unsafe allowlists.</p></article>
+<article class="faq-item"><h3>Why is object-src &#x27;none&#x27; recommended in every CSP?</h3><p>Setting `object-src &#x27;none&#x27;` blocks legacy plugin execution (`&lt;object&gt;`, `&lt;embed&gt;`) that can bypass script restrictions.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Tools &amp; HTTP Status Guides</h2>
+      <div class="related-grid">
+        <a class="related-link" href="hsts-header-generator.html">HSTS Generator →</a>
+<a class="related-link" href="cors-header-generator.html">CORS Generator →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+<a class="related-link" href="http-403-forbidden.html">HTTP 403 Forbidden →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

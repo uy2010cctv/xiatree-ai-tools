@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US 1099 &amp; Global Freelance Contractor Hourly Rate + Self-Employment Tax Calculator | DevCalc Hub</title>
+  <meta name="description" content="Convert your target annual take-home income into an exact 1099 hourly rate, day rate, and monthly retainer — accounting for 15.3% US self-employment tax or W-8BEN foreign contractor status.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/us-contractor-rate-calculator.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="US 1099 &amp; Global Freelance Contractor Hourly Rate + Self-Employment Tax Calculator | DevCalc Hub">
+  <meta property="og:description" content="Convert your target annual take-home income into an exact 1099 hourly rate, day rate, and monthly retainer — accounting for 15.3% US self-employment tax or W-8BEN foreign contractor status.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/us-contractor-rate-calculator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="US 1099 &amp; Global Freelance Contractor Hourly Rate + Self-Employment Tax Calculator | DevCalc Hub">
+  <meta name="twitter:description" content="Convert your target annual take-home income into an exact 1099 hourly rate, day rate, and monthly retainer — accounting for 15.3% US self-employment tax or W-8BEN foreign contractor status.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US 1099 / Global Freelance Hourly Rate & Tax Estimator",
+  "description": "Convert your target annual take-home income into an exact 1099 hourly rate, day rate, and monthly retainer — accounting for 15.3% US self-employment tax or W-8BEN foreign contractor status.",
+  "url": "https://devcalchub.pages.dev/us-contractor-rate-calculator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is US 1099 Self-Employment Tax calculated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Self-Employment Tax applies to 92.35% of net business profit: 12.4% Social Security (up to the annual wage base cap) plus 2.9% Medicare. Half of SE tax is deductible when computing federal income tax."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the Foreign W-8BEN mode show $0 US Self-Employment Tax?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Non-US resident aliens performing software or consulting services physically outside the United States generally earn foreign-source income exempt from US withholding when a valid Form W-8BEN is on file with the US payer. Always verify with your local tax advisor."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is there a +15% buffer on the recommended hourly rate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Unbilled admin time, client churn gaps, and scope creep typically consume 10–20% of a freelancer's calendar. Adding a 15% buffer protects your net income goal."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "1099 / Freelance Rate",
+      "item": "https://devcalchub.pages.dev/us-contractor-rate-calculator.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="us-contractor-rate">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>Finance &amp; Indie</span><span>/</span><strong>1099 / Freelance Rate</strong>
+    </nav>
+    <section class="hero">
+      <h1>US 1099 / Global Freelance Hourly Rate &amp; Tax Estimator</h1>
+      <p class="lead">Reverse-engineer the hourly rate, day rate, and monthly retainer you must charge to hit your target net take-home pay — supporting both US 1099 and non-US W-8BEN contractors.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel" id="tool-inputs">
+          <h2>Income Goal &amp; Tax Profile</h2>
+          <div class="form-grid">
+            <div class="field"><label for="cr-type">Contractor Tax Status</label>
+              <select id="cr-type">
+                <option value="us-1099" selected>US 1099 Independent Contractor</option>
+                <option value="foreign-w8ben">Non-US Remote Contractor (W-8BEN)</option>
+              </select>
+            </div>
+            <div class="field"><label for="cr-net">Target Net Take-Home ($/yr)</label><input id="cr-net" type="number" min="5000" step="1000" value="120000"></div>
+            <div class="field"><label for="cr-hours">Billable Hours / Week</label><input id="cr-hours" type="number" min="1" max="70" value="30"></div>
+            <div class="field"><label for="cr-weeks">Weeks Off / Year</label><input id="cr-weeks" type="number" min="0" max="40" value="4"></div>
+            <div class="field"><label for="cr-expenses">Annual Business Expenses ($)</label><input id="cr-expenses" type="number" min="0" step="500" value="12000"></div>
+            <div class="field"><label for="cr-fed">Federal / Home Income Tax (%)</label><input id="cr-fed" type="number" min="0" max="50" value="22"></div>
+            <div class="field"><label for="cr-state">State / Local Tax (%)</label><input id="cr-state" type="number" min="0" max="20" value="5"></div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy Rate Summary</button>
+            <button type="button" class="btn" id="btn-export">Export JSON</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Recommended Billing Rates &amp; Tax Breakdown</h2>
+          <div class="kpi-grid" id="cr-kpis"></div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="us-contractor-rate-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (us-contractor-rate-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">W-8BEN Studio on Gumroad</span>
+        <h3>Billing US Clients as a Non-US Contractor? Get W-8BEN Studio &amp; Invoice Pack</h3>
+        <p>Generate clean, compliant IRS Form W-8BEN worksheets, treaty claim checklists, and USD contractor invoice templates in minutes.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get W-8BEN Studio on Gumroad →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>How is US 1099 Self-Employment Tax calculated?</summary>
+        <p>Self-Employment Tax applies to 92.35% of net business profit: 12.4% Social Security (up to the annual wage base cap) plus 2.9% Medicare. Half of SE tax is deductible when computing federal income tax.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does the Foreign W-8BEN mode show $0 US Self-Employment Tax?</summary>
+        <p>Non-US resident aliens performing software or consulting services physically outside the United States generally earn foreign-source income exempt from US withholding when a valid Form W-8BEN is on file with the US payer. Always verify with your local tax advisor.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why is there a +15% buffer on the recommended hourly rate?</summary>
+        <p>Unbilled admin time, client churn gaps, and scope creep typically consume 10–20% of a freelancer&#x27;s calendar. Adding a 15% buffer protects your net income goal.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./saas-mrr-churn-projector.html">SaaS MRR Projector →</a>
+      <a href="./llm-api-pricing-calculator.html">LLM API Pricing →</a>
+      <a href="./cron-schedule-inspector.html">Cron Inspector →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

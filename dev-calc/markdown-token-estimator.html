@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt &amp; Markdown Token Counter + Context Window Budgeter (GPT-4o, Claude, Gemini) | DevCalc Hub</title>
+  <meta name="description" content="Count estimated tokens for GPT-4o, Claude 3.7, and Gemini 2.5, visualize 8K–1M context window usage, and see how much HTML boilerplate cleanup saves.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/markdown-token-estimator.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Prompt &amp; Markdown Token Counter + Context Window Budgeter (GPT-4o, Claude, Gemini) | DevCalc Hub">
+  <meta property="og:description" content="Count estimated tokens for GPT-4o, Claude 3.7, and Gemini 2.5, visualize 8K–1M context window usage, and see how much HTML boilerplate cleanup saves.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/markdown-token-estimator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Prompt &amp; Markdown Token Counter + Context Window Budgeter (GPT-4o, Claude, Gemini) | DevCalc Hub">
+  <meta name="twitter:description" content="Count estimated tokens for GPT-4o, Claude 3.7, and Gemini 2.5, visualize 8K–1M context window usage, and see how much HTML boilerplate cleanup saves.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Prompt / Markdown Token Counter & Context Window Budgeter",
+  "description": "Count estimated tokens for GPT-4o, Claude 3.7, and Gemini 2.5, visualize 8K–1M context window usage, and see how much HTML boilerplate cleanup saves.",
+  "url": "https://devcalchub.pages.dev/markdown-token-estimator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How accurate is a browser-local token estimator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For English prose and Markdown, calibrated character/punctuation/CJK heuristics are typically within 5–10% of tiktoken (o200k_base) without downloading multi-megabyte vocabulary files."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does raw HTML waste so many LLM tokens?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HTML tags, inline styles, SVG attributes, and script blocks often account for 60–85% of a web page's tokens while adding zero semantic value for your LLM prompt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I convert documentation sites into clean Markdown for Claude or Cursor?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use a dedicated extractor like Page2MCP to strip DOM chrome and copy clean Markdown directly into your LLM or MCP server."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Prompt Token Counter",
+      "item": "https://devcalchub.pages.dev/markdown-token-estimator.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="markdown-token-estimator">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>AI &amp; Infra</span><span>/</span><strong>Prompt Token Counter</strong>
+    </nav>
+    <section class="hero">
+      <h1>Prompt / Markdown Token Counter &amp; Context Window Budgeter</h1>
+      <p class="lead">Measure prompt length, code-block overhead, and context window utilization across GPT-4o, Claude 3.7, and Gemini 2.5 — plus estimate token savings from stripping raw HTML.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel">
+          <h2>Paste Prompt, Markdown, or Raw HTML</h2>
+          <div class="field">
+            <label for="md-input">Content to Budget</label>
+            <textarea id="md-input"># System Prompt
+You are a senior staff engineer reviewing a pull request.
+
+<div class="nav-noise"><span>Home</span><span>Pricing</span></div>
+
+```ts
+export function sum(a: number, b: number): number {
+  return a + b;
+}
+```
+Return concise, actionable findings in JSON.</textarea>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy Token Stats JSON</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Token Count &amp; Context Window Budget</h2>
+          <div class="kpi-grid" id="md-kpis"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Context Window</th><th>% Used</th><th>Fill Bar</th><th>Status</th></tr></thead>
+              <tbody id="md-windows"></tbody>
+            </table>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="markdown-token-estimator-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (markdown-token-estimator-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Chrome Extension — Page2MCP</span>
+        <h3>Cut Web-Context Token Bills by 70%+ with Page2MCP</h3>
+        <p>Convert any live web page into clean, LLM-ready Markdown or MCP context in 1 click — stripping navbars, scripts, and HTML noise automatically.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get Page2MCP →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>How accurate is a browser-local token estimator?</summary>
+        <p>For English prose and Markdown, calibrated character/punctuation/CJK heuristics are typically within 5–10% of tiktoken (o200k_base) without downloading multi-megabyte vocabulary files.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does raw HTML waste so many LLM tokens?</summary>
+        <p>HTML tags, inline styles, SVG attributes, and script blocks often account for 60–85% of a web page&#x27;s tokens while adding zero semantic value for your LLM prompt.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>How can I convert documentation sites into clean Markdown for Claude or Cursor?</summary>
+        <p>Use a dedicated extractor like Page2MCP to strip DOM chrome and copy clean Markdown directly into your LLM or MCP server.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./llm-api-pricing-calculator.html">LLM API Pricing →</a>
+      <a href="./gpu-vram-inference-calculator.html">GPU VRAM &amp; TCO →</a>
+      <a href="./json-to-typescript-zod.html">JSON → TS &amp; Zod →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

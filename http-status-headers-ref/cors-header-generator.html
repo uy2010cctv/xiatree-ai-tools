@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CORS Header Generator &amp; Preflight Debugger (Access-Control-Allow-Origin)</title>
+  <meta name="description" content="Generate valid CORS response headers, catch fatal wildcard-plus-credentials browser errors, and configure OPTIONS 204 preflight caching.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/cors-header-generator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="CORS Header Generator &amp; Preflight Debugger (Access-Control-Allow-Origin)">
+  <meta property="og:description" content="Generate valid CORS response headers, catch fatal wildcard-plus-credentials browser errors, and configure OPTIONS 204 preflight caching.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/cors-header-generator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CORS Header Generator &amp; Preflight Debugger (Access-Control-Allow-Origin)">
+  <meta name="twitter:description" content="Generate valid CORS response headers, catch fatal wildcard-plus-credentials browser errors, and configure OPTIONS 204 preflight caching.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Interactive CORS Header Generator & Preflight Validator",
+  "url": "https://http-status-headers-ref.pages.dev/cors-header-generator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does Access-Control-Allow-Origin: * fail with cookies or credentials?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The browser Fetch specification strictly forbids wildcard `*` when `Access-Control-Allow-Credentials: true` is set. Echo a validated specific origin and add `Vary: Origin`."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is Vary: Origin important when echoing dynamic origins?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Without `Vary: Origin`, CDNs like Cloudflare may cache a response for `https://a.example.com` and serve it to `https://b.example.com`, breaking CORS."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What status code should an OPTIONS preflight request return?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Return HTTP `204 No Content` with all `Access-Control-Allow-*` headers and `Access-Control-Max-Age` to cache the preflight."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "CORS Generator",
+      "item": "https://http-status-headers-ref.pages.dev/cors-header-generator.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="active">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>CORS Generator</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill">Interactive Builder</span>
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Tracking</span>
+      </div>
+      <h1>Interactive CORS Header Generator &amp; Preflight Validator</h1>
+      <p class="lead">Eliminate browser CORS errors in seconds. Configure allowed origins, methods, headers, credentials, and Vary: Origin with instant Fetch-spec validation.</p>
+    </section>
+
+    
+        <section class="panel" id="tool-inputs">
+          <h2>CORS Policy Parameters</h2>
+          <div class="form-grid">
+            <div class="field"><label for="cors-origin">Access-Control-Allow-Origin</label><input id="cors-origin" type="text" value="https://app.example.com"></div>
+            <div class="field"><label for="cors-methods">Allowed Methods</label><input id="cors-methods" type="text" value="GET, POST, PUT, DELETE, OPTIONS"></div>
+            <div class="field"><label for="cors-allow-headers">Allowed Request Headers</label><input id="cors-allow-headers" type="text" value="Authorization, Content-Type"></div>
+            <div class="field"><label for="cors-expose-headers">Exposed Response Headers</label><input id="cors-expose-headers" type="text" placeholder="X-Request-Id, X-RateLimit-Remaining"></div>
+            <div class="field"><label for="cors-max-age">Preflight Cache Max-Age (Seconds)</label><input id="cors-max-age" type="number" min="0" value="7200"></div>
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="cors-credentials" checked> Access-Control-Allow-Credentials: true (Cookies / Auth)</label>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy-cors">Copy CORS Headers</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Generated CORS Headers &amp; Browser Validation</h2>
+          <div class="kpi-grid" id="cors-kpis"></div>
+          <div id="cors-warnings"></div>
+          <pre class="code-block"><code id="cors-output"></code></pre>
+        </section>
+        
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="cors-header-generator" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · cors-header-generator) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension &amp; Gumroad Kit</span>
+        <h3>Debugging Broken API Requests? Convert HAR Captures to Playwright &amp; cURL Instantly</h3>
+        <p>Use our HAR-to-Playwright Chrome Extension and API Debugging Kit on Gumroad to turn failed 4xx/5xx browser traces into reproducible tests in one click.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get HAR-to-Playwright &amp; Dev Kits →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why does Access-Control-Allow-Origin: * fail with cookies or credentials?</h3><p>The browser Fetch specification strictly forbids wildcard `*` when `Access-Control-Allow-Credentials: true` is set. Echo a validated specific origin and add `Vary: Origin`.</p></article>
+<article class="faq-item"><h3>Why is Vary: Origin important when echoing dynamic origins?</h3><p>Without `Vary: Origin`, CDNs like Cloudflare may cache a response for `https://a.example.com` and serve it to `https://b.example.com`, breaking CORS.</p></article>
+<article class="faq-item"><h3>What status code should an OPTIONS preflight request return?</h3><p>Return HTTP `204 No Content` with all `Access-Control-Allow-*` headers and `Access-Control-Max-Age` to cache the preflight.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Tools &amp; HTTP Status Guides</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-204-no-content.html">HTTP 204 No Content →</a>
+<a class="related-link" href="http-405-method-not-allowed.html">HTTP 405 Method Not Allowed →</a>
+<a class="related-link" href="http-401-unauthorized.html">HTTP 401 Unauthorized →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

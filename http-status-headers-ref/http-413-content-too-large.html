@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 413 Content Too Large — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 413 Content Too Large (RFC 9110 §15.5.14). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-413-content-too-large.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 413 Content Too Large — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 413 Content Too Large (RFC 9110 §15.5.14). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-413-content-too-large.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 413 Content Too Large — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 413 Content Too Large (RFC 9110 §15.5.14). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 413 Content Too Large Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-413-content-too-large.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do I still get 413 after raising Nginx client_max_body_size?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check every layer in the chain: Cloudflare (100MB Free/Pro), Kubernetes Ingress annotation `proxy-body-size`, and your app framework (`express.json`, Django `DATA_UPLOAD_MAX_MEMORY_SIZE`, PHP `upload_max_filesize`)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How should I upload files larger than 100MB behind Cloudflare?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use direct-to-S3/R2 presigned URLs or tus/chunked multipart uploads so large binaries bypass Cloudflare's 100MB single-request cap."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Did RFC 9110 rename 413?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. RFC 9110 renamed 'Payload Too Large' (RFC 7231) to 'Content Too Large'; the status code 413 is identical."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 413 Content Too Large",
+      "item": "https://http-status-headers-ref.pages.dev/http-413-content-too-large.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 413 Content Too Large</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 413 · 4XX</span>
+        <span class="pill">RFC 9110 §15.5.14</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: No (reduce payload or use chunked/presigned upload)</span>
+      </div>
+      <h1>HTTP 413 Content Too Large: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 413 Content Too Large (formerly Payload Too Large) occurs when an upload or JSON body exceeds the configured limit in Nginx (default 1MB!), Express/Fastify, AWS API Gateway, or Cloudflare (100MB Free/Pro).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 413</h2>
+      <ul>
+        <li>Nginx defaults to `client_max_body_size 1m;`, rejecting any image, PDF, or JSON upload over 1 megabyte.</li>
+<li>Cloudflare Free and Pro plans enforce a hard 100MB single-request upload cap.</li>
+<li>Node.js `express.json()` defaults to `100kb`, triggering 413 even after Nginx allows larger payloads.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx &amp; Express Body Size Limit Fix for 413</h2>
+      <pre class="code-block"><code># Nginx (http, server, or location block)
+client_max_body_size 50M;
+
+# Express.js (align with Nginx)
+app.use(express.json({ limit: &#x27;50mb&#x27; }));
+app.use(express.urlencoded({ limit: &#x27;50mb&#x27;, extended: true }));</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS -F &#x27;file=@large-file.zip&#x27; https://api.example.com/v1/upload</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 413)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="413">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-413" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-413) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension &amp; Gumroad Kit</span>
+        <h3>Debugging Broken API Requests? Convert HAR Captures to Playwright &amp; cURL Instantly</h3>
+        <p>Use our HAR-to-Playwright Chrome Extension and API Debugging Kit on Gumroad to turn failed 4xx/5xx browser traces into reproducible tests in one click.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get HAR-to-Playwright &amp; Dev Kits →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why do I still get 413 after raising Nginx client_max_body_size?</h3><p>Check every layer in the chain: Cloudflare (100MB Free/Pro), Kubernetes Ingress annotation `proxy-body-size`, and your app framework (`express.json`, Django `DATA_UPLOAD_MAX_MEMORY_SIZE`, PHP `upload_max_filesize`).</p></article>
+<article class="faq-item"><h3>How should I upload files larger than 100MB behind Cloudflare?</h3><p>Use direct-to-S3/R2 presigned URLs or tus/chunked multipart uploads so large binaries bypass Cloudflare&#x27;s 100MB single-request cap.</p></article>
+<article class="faq-item"><h3>Did RFC 9110 rename 413?</h3><p>Yes. RFC 9110 renamed &#x27;Payload Too Large&#x27; (RFC 7231) to &#x27;Content Too Large&#x27;; the status code 413 is identical.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-431-request-header-fields-too-large.html">HTTP 431 Request Header Fields Too Large →</a>
+<a class="related-link" href="http-400-bad-request.html">HTTP 400 Bad Request →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

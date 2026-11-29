@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 307 Temporary Redirect — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 307 Temporary Redirect (RFC 9110 §15.4.8). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-307-temporary-redirect.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 307 Temporary Redirect — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 307 Temporary Redirect (RFC 9110 §15.4.8). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-307-temporary-redirect.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 307 Temporary Redirect — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 307 Temporary Redirect (RFC 9110 §15.4.8). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 307 Temporary Redirect Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-307-temporary-redirect.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do I see 307 Internal Redirect in Chrome DevTools?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your browser has an active Strict-Transport-Security (HSTS) policy for that domain and automatically upgraded an http:// request to https:// before sending it over the network."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can CORS preflight requests follow a 307 redirect?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The Fetch specification forbids redirects on CORS preflight OPTIONS responses; answer OPTIONS with 204 directly on the target URL."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When should I choose 307 over 308?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use 307 for temporary maintenance or canary routing, and 308 when the new API endpoint URL is permanent."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 307 Temporary Redirect",
+      "item": "https://http-status-headers-ref.pages.dev/http-307-temporary-redirect.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 307 Temporary Redirect</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-3xx">HTTP 307 · 3XX</span>
+        <span class="pill">RFC 9110 §15.4.8</span>
+        <span class="pill">Cacheable: No (unless explicit)</span>
+        <span class="pill">Retryable: Follow Location with same method</span>
+      </div>
+      <h1>HTTP 307 Temporary Redirect: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 307 Temporary Redirect guarantees the HTTP method and request body remain unchanged when redirected. You will also see `307 Internal Redirect` in Chrome DevTools when HSTS upgrades HTTP to HTTPS locally.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 307</h2>
+      <ul>
+        <li>Chrome DevTools displays `307 Internal Redirect` (Non-Authoritative-Reason: HSTS) when a domain is in the browser&#x27;s HSTS cache or preload list.</li>
+<li>Redirecting webhook POST endpoints with 302 instead of 307 drops the JSON payload and converts the call to GET.</li>
+<li>CORS preflight OPTIONS requests fail if the endpoint returns a 307 redirect instead of answering 204 directly.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx 307 Method-Preserving API Redirect</h2>
+      <pre class="code-block"><code>location = /api/v1/webhook {
+    return 307 https://api.example.com/api/v2/webhook;
+}</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS -X POST -d &#x27;{&quot;ping&quot;:true}&#x27; -H &#x27;Content-Type: application/json&#x27; https://api.example.com/api/v1/webhook</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 307)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="307">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-307" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-307) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains Plugin &amp; Security Bundle</span>
+        <h3>Prevent Secret Leaks &amp; Misconfigured Auth Headers in IntelliJ / WebStorm</h3>
+        <p>JetBrains EnvGuard scans .env files, JWT secrets, and API keys before commit—paired with our Production Security Checklists on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore JetBrains EnvGuard &amp; Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why do I see 307 Internal Redirect in Chrome DevTools?</h3><p>Your browser has an active Strict-Transport-Security (HSTS) policy for that domain and automatically upgraded an http:// request to https:// before sending it over the network.</p></article>
+<article class="faq-item"><h3>Can CORS preflight requests follow a 307 redirect?</h3><p>No. The Fetch specification forbids redirects on CORS preflight OPTIONS responses; answer OPTIONS with 204 directly on the target URL.</p></article>
+<article class="faq-item"><h3>When should I choose 307 over 308?</h3><p>Use 307 for temporary maintenance or canary routing, and 308 when the new API endpoint URL is permanent.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-302-found.html">HTTP 302 Found →</a>
+<a class="related-link" href="http-308-permanent-redirect.html">HTTP 308 Permanent Redirect →</a>
+<a class="related-link" href="hsts-header-generator.html">HSTS Generator →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

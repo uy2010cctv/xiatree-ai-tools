@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac Studio &amp; MacBook Pro M4 Max 128GB Local LLM Guide: 70B Q8 &amp; 123B Q4 | AI Hardware Bench Calc</title>
+  <meta name="description" content="Apple M4 Max 128GB local LLM benchmarks: 546 GB/s unified memory tok/s for Llama 3.3 70B Q4/Q8, Mistral Large 123B Q4, Qwen 32B Q8, and MLX-LM setup.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-max-128gb-local-llm-guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="Mac Studio &amp; MacBook Pro M4 Max 128GB Local LLM Guide: 70B Q8 &amp; 123B Q4 | AI Hardware Bench Calc">
+  <meta property="og:description" content="Apple M4 Max 128GB local LLM benchmarks: 546 GB/s unified memory tok/s for Llama 3.3 70B Q4/Q8, Mistral Large 123B Q4, Qwen 32B Q8, and MLX-LM setup.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-max-128gb-local-llm-guide.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Apple Mac Studio M4 Max 128GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-max-128gb-local-llm-guide.html","description":"Apple M4 Max 128GB local LLM benchmarks: 546 GB/s unified memory tok/s for Llama 3.3 70B Q4/Q8, Mistral Large 123B Q4, Qwen 32B Q8, and MLX-LM setup.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How fast is Llama 3.3 70B on M4 Max 128GB?","acceptedAnswer":{"@type":"Answer","text":"At Q4_K_M (~40GB weights) on 546 GB/s unified memory, M4 Max delivers ~9.5-10.5 tok/s, and ~5.5 tok/s at lossless Q8_0."}},{"@type":"Question","name":"Can M4 Max 128GB run Mistral Large 123B?","acceptedAnswer":{"@type":"Answer","text":"Yes. Mistral Large 123B Q4_K_M requires ~70GB weights, fitting comfortably inside ~105GB usable wired memory with 32K context."}},{"@type":"Question","name":"MLX vs Ollama / llama.cpp on M4 Max 128GB?","acceptedAnswer":{"@type":"Answer","text":"MLX-LM typically delivers 10-18% faster decode and cleaner memory efficiency on Apple Silicon; Ollama/llama.cpp is great if you want GGUF cross-platform portability."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"Mac Studio M4 Max 128GB","item":"https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-max-128gb-local-llm-guide.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Mac Studio M4 Max 128GB</strong></nav>
+    
+<section class="hero">
+  <h1>Mac Studio &amp; MacBook Pro M4 Max 128GB Local LLM Guide: 70B Q8 &amp; 123B Q4</h1>
+  <p class="lead">128GB of 546 GB/s unified memory in a whisper-quiet 145W desktop (or laptop) lets you run 70B at Q8_0, Mistral Large 123B at Q4_K_M, or Qwen3 235B-A22B at IQ3_XS.</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="spec-label">Total Memory</div><div class="spec-value">128 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Usable Budget</div><div class="spec-value">105.0 GB</div></div>
+    <div class="spec-card"><div class="spec-label">Bandwidth</div><div class="spec-value">546 GB/s</div></div>
+    <div class="spec-card"><div class="spec-label">FP16 Compute</div><div class="spec-value">36.8 TFLOPS</div></div>
+    <div class="spec-card"><div class="spec-label">TDP / Power</div><div class="spec-value">145 W</div></div>
+    <div class="spec-card"><div class="spec-label">Approx. $/GB</div><div class="spec-value">$27.3/GB</div></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Pre-Computed Local LLM Benchmark Matrix (Mac Studio M4 Max 128GB)</h2>
+  <p class="muted">Estimated total memory (weights + Q8_0 KV cache + runtime overhead) and single-user decode tok/s on Apple Mac Studio M4 Max 128GB (Apple Silicon Unified Memory).</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Quant</th>
+          <th class="num">Context</th>
+          <th class="num">Est. VRAM</th>
+          <th>Fit Status</th>
+          <th class="num">Est. tok/s</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>Llama 3.1 8B</strong></td>
+  <td>Q6_K</td>
+  <td class="num">8K</td>
+  <td class="num">7.4 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>63.1</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 Coder 14B</strong></td>
+  <td>Q5_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">12.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>38.1</strong></td>
+</tr><tr>
+  <td><strong>Gemma 3 27B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">18.5 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>24.5</strong></td>
+</tr><tr>
+  <td><strong>Qwen 2.5 32B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">21.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>20.6</strong></td>
+</tr><tr>
+  <td><strong>Llama 3.3 70B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">42.7 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>10.0</strong></td>
+</tr><tr>
+  <td><strong>Mistral Large 123B</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">8K</td>
+  <td class="num">73.2 GB</td>
+  <td><span class="badge badge-ok">FITS 100% VRAM</span></td>
+  <td class="num"><strong>5.8</strong></td>
+</tr><tr>
+  <td><strong>DeepSeek-R1 671B MoE</strong></td>
+  <td>Q4_K_M</td>
+  <td class="num">16K</td>
+  <td class="num">383.5 GB</td>
+  <td><span class="badge badge-oom">OOM</span></td>
+  <td class="num">—</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Interactive Mac Studio M4 Max 128GB VRAM &amp; Quantization Calculator</h2>
+  <p class="muted">Test custom context lengths, batch sizes, KV cache precision, and all 14 GGUF/EXL2/FP8 quantizations on Mac Studio M4 Max 128GB.</p>
+  <div data-widget="vram-estimator" data-mode="guide" data-default-hardware="mac-studio-m4-max-128gb" data-default-model="llama-3.3-70b" data-default-quant="Q6_K" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-mac-studio-m4-max-128gb" aria-label="Advertisement slot">AdSense Slot (guide-mac-studio-m4-max-128gb) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Recommended Launch Command &amp; Engineering Verdict</h2>
+  <p>The sweet-spot Apple Silicon developer machine. Runs Qwen 2.5 32B Q4_K_M at ~20–22 tok/s and Llama 3.3 70B Q4_K_M at ~9.5–10.5 tok/s while keeping Docker, JetBrains IDEs, and 40 browser tabs open.</p>
+  <div class="code-block">sudo sysctl iogpu.wired_limit_mb=108000
+mlx_lm.server --model mlx-community/Llama-3.3-70B-Instruct-4bit --port 8080</div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Chrome Extension</span>
+    <h3>Feed Clean Web Context to Your Local LLM with Page2MCP for Chrome</h3>
+    <p>Extract structured docs, Hugging Face model cards, and benchmark specs straight from Chrome into MCP-ready context for your local coding agents.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Chrome Extensions &amp; Kits -&gt;</a>
+</section>
+
+<section class="panel">
+  <h2>Compare Related Local LLM Hardware</h2>
+  <div class="card-grid">
+    <a class="guide-card" href="mac-studio-m4-ultra-512gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Flagship</div>
+    <h3>Apple Mac Studio M4 Ultra 512GB</h3>
+    <p>The only silent desktop box under 300W that fits DeepSeek-R1 671B Q4_K_M (~380GB) or Llama 3.1 405B Q8_0 completely in high-bandwidth unified memory (819 GB/s).</p>
+  </div>
+  <div class="meta-row">
+    <span>512 GB</span>
+    <span>819 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-studio-m2-ultra-192gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Apple Silicon Value Ultra</div>
+    <h3>Apple Mac Studio M2 Ultra 192GB</h3>
+    <p>With 800 GB/s memory bandwidth (nearly identical to M4 Ultra&#x27;s 819 GB/s) and 192GB unified RAM, refurbished M2 Ultra boxes are a stealth bargain for 70B–235B MoE models.</p>
+  </div>
+  <div class="meta-row">
+    <span>192 GB</span>
+    <span>800 GB/s</span>
+  </div>
+</a>
+<a class="guide-card" href="mac-mini-m4-pro-64gb-local-llm-guide.html">
+  <div>
+    <div class="tier-tag">Compact Local Node</div>
+    <h3>Apple Mac mini M4 Pro 64GB</h3>
+    <p>A palm-sized 95W desktop with 64GB unified memory (273 GB/s) that fits 32B Q6_K or 70B Q4_K_M completely in memory without GPU fans or noisy PSUs.</p>
+  </div>
+  <div class="meta-row">
+    <span>64 GB</span>
+    <span>273 GB/s</span>
+  </div>
+</a>
+  </div>
+</section>
+
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>How fast is Llama 3.3 70B on M4 Max 128GB?</h3>
+    <p>At Q4_K_M (~40GB weights) on 546 GB/s unified memory, M4 Max delivers ~9.5-10.5 tok/s, and ~5.5 tok/s at lossless Q8_0.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Can M4 Max 128GB run Mistral Large 123B?</h3>
+    <p>Yes. Mistral Large 123B Q4_K_M requires ~70GB weights, fitting comfortably inside ~105GB usable wired memory with 32K context.</p>
+  </article>
+  <article class="faq-item">
+    <h3>MLX vs Ollama / llama.cpp on M4 Max 128GB?</h3>
+    <p>MLX-LM typically delivers 10-18% faster decode and cleaner memory efficiency on Apple Silicon; Ollama/llama.cpp is great if you want GGUF cross-platform portability.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

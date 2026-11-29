@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cron Expression for Every Hour (Top of Hour) (0 * * * *) — Next 10 Runs &amp; GitHub Actions</title>
+  <meta name="description" content="Copy-paste cron expression 0 * * * * (Every Hour (Top of Hour)): Runs once every hour at minute 00 (same as @hourly). Includes live next-10-runs UTC/local simulator, Linux crontab flock command, GitHub Actions YAML, Quartz, and Kubernetes CronJob snippets.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://crontab-recipes-hub.pages.dev/cron-every-hour.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Crontab Recipes Hub">
+  <meta property="og:title" content="Cron Expression for Every Hour (Top of Hour) (0 * * * *) — Next 10 Runs &amp; GitHub Actions">
+  <meta property="og:description" content="Copy-paste cron expression 0 * * * * (Every Hour (Top of Hour)): Runs once every hour at minute 00 (same as @hourly). Includes live next-10-runs UTC/local simulator, Linux crontab flock command, GitHub Actions YAML, Quartz, and Kubernetes CronJob snippets.">
+  <meta property="og:url" content="https://crontab-recipes-hub.pages.dev/cron-every-hour.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cron Expression for Every Hour (Top of Hour) (0 * * * *) — Next 10 Runs &amp; GitHub Actions">
+  <meta name="twitter:description" content="Copy-paste cron expression 0 * * * * (Every Hour (Top of Hour)): Runs once every hour at minute 00 (same as @hourly). Includes live next-10-runs UTC/local simulator, Linux crontab flock command, GitHub Actions YAML, Quartz, and Kubernetes CronJob snippets.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cron Expression Simulator: Every Hour (Top of Hour) (0 * * * *)","url":"https://crontab-recipes-hub.pages.dev/cron-every-hour.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any (Browser-Local)","description":"Copy-paste cron expression 0 * * * * (Every Hour (Top of Hour)): Runs once every hour at minute 00 (same as @hourly). Includes live next-10-runs UTC/local simulator, Linux crontab flock command, GitHub Actions YAML, Quartz, and Kubernetes CronJob snippets.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the cron expression `0 * * * *` mean?","acceptedAnswer":{"@type":"Answer","text":"`0 * * * *` means: Runs once every hour at minute 00 (same as @hourly). Its 5 fields map to Minute=0, Hour=*, Day-of-Month=*, Month=*, and Day-of-Week=*."}},{"@type":"Question","name":"How do I run `0 * * * *` in GitHub Actions?","acceptedAnswer":{"@type":"Answer","text":"Add `on: schedule: - cron: '0 * * * *'` to your workflow YAML. Remember GitHub Actions always interprets cron schedules in UTC and enforces a minimum 5-minute interval."}},{"@type":"Question","name":"What is the Quartz / AWS EventBridge equivalent of `0 * * * *`?","acceptedAnswer":{"@type":"Answer","text":"In 6-field Quartz cron use `0 0 * * * ?` (adding leading seconds `0` and `?` mutual exclusion). In AWS EventBridge use `cron(0 * * * ? *)`."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://crontab-recipes-hub.pages.dev/"},{"@type":"ListItem","position":2,"name":"Every Hour (Top of Hour)","item":"https://crontab-recipes-hub.pages.dev/cron-every-hour.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Crontab Recipes Hub</span>
+        <span class="brand-badge">0 * * * *</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">All 38 Recipes</a>
+<a href="cron-builder-simulator.html">Builder & Simulator</a>
+<a href="quartz-github-actions-converter.html">Quartz / GHA Converter</a>
+<a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span>
+      <a href="index.html">Hourly</a><span>/</span>
+      <span>Every Hour (Top of Hour)</span>
+    </nav>
+
+    <section class="hero">
+      <h1>Cron Expression for Every Hour (Top of Hour): <code class="inline">0 * * * *</code></h1>
+      <p class="lead">Runs once every hour at minute 00 (same as @hourly). Ideal for: Hourly database materialized view refreshes, S3 log shipping, and API usage rollups.</p>
+    </section>
+
+    <section class="cron-banner" aria-label="Copy cron expression">
+      <div>
+        <div class="cron-expr-big" id="recipe-expr-text">0 * * * *</div>
+        <div class="cron-human-sub">Runs once every hour at minute 00 (same as @hourly)</div>
+      </div>
+      <div class="actions-row" style="margin-top:0;">
+        <button type="button" class="btn btn-primary" data-copy-text="0 * * * *">Copy Expression</button>
+        <a class="btn" href="cron-builder-simulator.html">Customize in Builder</a>
+        <a class="btn" href="quartz-github-actions-converter.html">Convert Dialect</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>5-Field Cron Breakdown</h2>
+      <div class="field-grid">
+        <div class="field-card"><div class="field-token">0</div><div class="field-name">Minute</div><div class="field-meaning">At minute 00</div></div><div class="field-card"><div class="field-token">*</div><div class="field-name">Hour</div><div class="field-meaning">Every hour (0–23)</div></div><div class="field-card"><div class="field-token">*</div><div class="field-name">Day of Month</div><div class="field-meaning">Every day</div></div><div class="field-card"><div class="field-token">*</div><div class="field-name">Month</div><div class="field-meaning">Every month</div></div><div class="field-card"><div class="field-token">*</div><div class="field-name">Day of Week</div><div class="field-meaning">Every weekday</div></div>
+      </div>
+    </section>
+
+    <section class="panel" id="live-simulator">
+      <h2>Live Next-10-Runs Simulator (UTC &amp; Local Time)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="sim-expr">Cron Expression (Edit to Test)</label>
+          <input id="sim-expr" type="text" value="0 * * * *" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="sim-tz">Compare Local Timezone</label>
+          <select id="sim-tz"></select>
+        </div>
+      </div>
+      <p id="sim-desc" class="status-toast" style="margin-top:10px;">Runs once every hour at minute 00 (same as @hourly)</p>
+      <div id="sim-lints" class="lint-list"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Run #</th><th>UTC Execution Time</th><th>Selected Timezone</th><th>Relative</th></tr>
+          </thead>
+          <tbody id="sim-runs-body">
+            <tr><td colspan="4" class="mono">Calculating next 10 runs locally...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="recipe-mid-cron-every-hour" aria-label="Advertisement slot">AdSense Slot Placeholder · Publisher ca-pub-5247368851445913 · Slot: recipe-mid-cron-every-hour (Zero external requests until activated)</aside>
+
+    <section class="panel">
+      <h2>Copy-Paste Snippets Across Platforms</h2>
+      <div class="dialect-grid">
+        <div class="dialect-box">
+          <h3>Linux Crontab (Overlap-Safe with flock)</h3>
+          <pre class="code-block" id="snip-crontab">0 * * * * /usr/bin/flock -n /tmp/my-job.lock /usr/local/bin/job.sh &gt;&gt; /var/log/my-job.log 2&gt;&amp;1</pre>
+          <button type="button" class="btn" data-copy-target="snip-crontab">Copy Crontab Line</button>
+        </div>
+        <div class="dialect-box">
+          <h3>GitHub Actions Workflow YAML</h3>
+          <pre class="code-block" id="snip-gha">on:
+  schedule:
+    - cron: &#x27;0 * * * *&#x27; # UTC only
+  workflow_dispatch: {}</pre>
+          <button type="button" class="btn" data-copy-target="snip-gha">Copy YAML</button>
+        </div>
+        <div class="dialect-box">
+          <h3>Quartz (6-Field) &amp; AWS EventBridge</h3>
+          <pre class="code-block" id="snip-quartz">Quartz 6-field: 0 0 * * * ?
+AWS EventBridge: cron(0 * * * ? *)</pre>
+          <button type="button" class="btn" data-copy-target="snip-quartz">Copy Quartz / AWS</button>
+        </div>
+        <div class="dialect-box">
+          <h3>Kubernetes CronJob Spec</h3>
+          <pre class="code-block" id="snip-k8s">apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scheduled-job
+spec:
+  schedule: &quot;0 * * * *&quot;
+  timeZone: &quot;Etc/UTC&quot;
+  concurrencyPolicy: Forbid</pre>
+          <button type="button" class="btn" data-copy-target="snip-k8s">Copy K8s YAML</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Production Pitfalls &amp; Best Practices</h2>
+      <div class="lint-list">
+        <div class="lint-item lint-warn"><strong>Key Pitfall:</strong> Top-of-hour `:00` is the busiest minute on GitHub Actions and AWS EventBridge; pick an off-minute like `17 * * * *` if exact `:00` alignment is unnecessary.</div>
+        <div class="lint-item lint-info"><strong>Common Use Cases:</strong> Hourly database materialized view refreshes, S3 log shipping, and API usage rollups.</div>
+      </div>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Recommended developer toolkit">
+      <div>
+        <span class="cta-badge">JetBrains SQL Explain Lens</span>
+        <h3>Slow Nightly Cron Queries? Inspect SQL Plans Instantly in Your IDE</h3>
+        <p>Optimize heavy nightly ETL, billing, and cleanup cron queries with JetBrains SQL Explain Lens and our production database runbooks available on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get Developer Kits on Gumroad →</a>
+        <a class="btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">View All JetBrains &amp; Chrome Tools</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item"><h3>What does the cron expression `0 * * * *` mean?</h3><p>`0 * * * *` means: Runs once every hour at minute 00 (same as @hourly). Its 5 fields map to Minute=0, Hour=*, Day-of-Month=*, Month=*, and Day-of-Week=*.</p></div>
+<div class="faq-item"><h3>How do I run `0 * * * *` in GitHub Actions?</h3><p>Add `on: schedule: - cron: &#x27;0 * * * *&#x27;` to your workflow YAML. Remember GitHub Actions always interprets cron schedules in UTC and enforces a minimum 5-minute interval.</p></div>
+<div class="faq-item"><h3>What is the Quartz / AWS EventBridge equivalent of `0 * * * *`?</h3><p>In 6-field Quartz cron use `0 0 * * * ?` (adding leading seconds `0` and `?` mutual exclusion). In AWS EventBridge use `cron(0 * * * ? *)`.</p></div>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Cron Recipes</h2>
+      <div class="related-grid">
+        <a class="related-link" href="cron-every-hour-at-minute-30.html"><strong>30 * * * *</strong><span>Every Hour at :30 — Hourly</span></a><a class="related-link" href="cron-every-2-hours.html"><strong>0 */2 * * *</strong><span>Every 2 Hours — Hourly</span></a><a class="related-link" href="cron-every-3-hours.html"><strong>0 */3 * * *</strong><span>Every 3 Hours — Hourly</span></a><a class="related-link" href="cron-daily-at-midnight.html"><strong>0 0 * * *</strong><span>Daily at Midnight (00:00) — Daily</span></a>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Crontab Recipes Hub</strong> — 100% client-side cron expression simulator &amp; syntax converter. Zero tracking, zero CDN dependencies.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Recipes</a>
+        <a href="cron-builder-simulator.html">Builder &amp; Simulator</a>
+        <a href="quartz-github-actions-converter.html">Quartz Converter</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

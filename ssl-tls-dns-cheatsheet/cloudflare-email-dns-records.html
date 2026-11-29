@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloudflare DNS Setup for SPF, DKIM, DMARC &amp; Email Routing (Proxy Off Guide)</title>
+  <meta name="description" content="Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/cloudflare-email-dns-records.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="Cloudflare DNS Setup for SPF, DKIM, DMARC &amp; Email Routing (Proxy Off Guide)">
+  <meta property="og:description" content="Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/cloudflare-email-dns-records.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cloudflare DNS Setup for SPF, DKIM, DMARC &amp; Email Routing (Proxy Off Guide)">
+  <meta name="twitter:description" content="Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cloudflare DNS Setup for SPF, DKIM, DMARC & Email Routing (Proxy Off Guide)","description":"Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/cloudflare-email-dns-records.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, Provider Guides"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why must DKIM CNAME records be DNS Only (grey cloud) in Cloudflare?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare's orange-cloud proxy only handles HTTP/HTTPS traffic and rewrites CNAME records into Cloudflare edge A/AAAA records, which destroys DKIM TXT resolution."}},{"@type":"Question","name":"Does Cloudflare Email Routing let me send outbound emails?","acceptedAnswer":{"@type":"Answer","text":"No. Cloudflare Email Routing is inbound forwarding only; pair it with Resend, Amazon SES, Postmark, or Google Workspace for outbound SMTP/API mail."}},{"@type":"Question","name":"Does Cloudflare support 2048-bit DKIM TXT records?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste the full unquoted `v=DKIM1; k=rsa; p=...` value into Cloudflare DNS and Cloudflare automatically splits it into RFC-compliant 255-byte chunks."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"Provider Guides","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"Cloudflare DNS","item":"https://ssl-tls-dns-cheatsheet.pages.dev/cloudflare-email-dns-records.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="active">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">Provider Guides</a> <span>/</span> <span>Cloudflare DNS</span></nav>
+    
+    <section class="hero">
+      <h1>Cloudflare DNS Setup for SPF, DKIM, DMARC &amp; Email Routing</h1>
+      <p class="hero-lead">How to add SPF, DKIM, DMARC, and MX records in Cloudflare DNS cleanly — avoiding CNAME flattening traps and orange-cloud proxy errors.</p>
+      <div class="pill-row"><span class="pill pill-accent">Proxy: DNS Only (Grey)</span><span class="pill pill-accent">SPF: _spf.mx.cloudflare.net</span><span class="pill pill-accent">Auto TXT Splitting</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>@</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-0">v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>Auto</td>
+              <td>Use root apex @; Cloudflare handles &gt;255B TXT chunking automatically</td>
+            </tr>
+            <tr>
+              <td><code>s1._domainkey</code></td>
+              <td><strong>CNAME</strong></td>
+              <td><code id="rec-1">s1.domainkey.u12345.wl.sendgrid.net</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>Auto</td>
+              <td>MUST be DNS Only (Grey Cloud) — Proxied CNAME breaks DKIM lookups</td>
+            </tr>
+            <tr>
+              <td><code>_dmarc</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>Auto</td>
+              <td>Cloudflare DMARC Management can also host a free aggregate report inbox</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="cloudflare_routing,resend">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="cloudflare-email-dns-records" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Always toggle **Proxy status = DNS Only (grey cloud)** for every CNAME pointing to a DKIM selector (`*._domainkey`), Return-Path (`em.*`, `pm-bounces`), or mail host (`mail.yourdomain.com`).</li><li>When enabling Cloudflare Email Routing for inbound forwarding, verify Cloudflare added `include:_spf.mx.cloudflare.net` without duplicating your existing `v=spf1` record.</li><li>Enable **Cloudflare DMARC Management** (free on all plans) to visualize aggregate XML reports without paying for a third-party DMARC SaaS.</li><li>Turn on **DNSSEC** in Cloudflare DNS -&gt; Settings with one click, then copy the DS record to your registrar.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Leaving the **orange cloud (Proxied)** enabled on DKIM CNAMEs turns the CNAME into an A/AAAA Cloudflare edge IP, causing 100% DKIM failure.</li><li class="alert-item alert-warn">Cloudflare&#x27;s CNAME Flattening at the root apex (`@`) is great for web hosting, but never point a root CNAME where MX/TXT email records live unless you understand apex resolution.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — DiffRadar + Gumroad</span>
+        <h3>Track DNS Console Changes, Status Pages &amp; Vendor Docs Automatically</h3>
+        <p>Use our DiffRadar Chrome Extension to watch cloud provider policy updates and grab our Indie Infra &amp; Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Gumroad Tools &amp; Kits →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Run SPF Lookup Checker</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Why must DKIM CNAME records be DNS Only (grey cloud) in Cloudflare?</h3>
+          <p>Cloudflare&#x27;s orange-cloud proxy only handles HTTP/HTTPS traffic and rewrites CNAME records into Cloudflare edge A/AAAA records, which destroys DKIM TXT resolution.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Does Cloudflare Email Routing let me send outbound emails?</h3>
+          <p>No. Cloudflare Email Routing is inbound forwarding only; pair it with Resend, Amazon SES, Postmark, or Google Workspace for outbound SMTP/API mail.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Does Cloudflare support 2048-bit DKIM TXT records?</h3>
+          <p>Yes. Paste the full unquoted `v=DKIM1; k=rsa; p=...` value into Cloudflare DNS and Cloudflare automatically splits it into RFC-compliant 255-byte chunks.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="resend-dns-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Resend DNS</h3>
+              <p class="card-desc">Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.</p>
+            </a>
+            <a class="card" href="amazon-ses-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Amazon SES</h3>
+              <p class="card-desc">Step-by-step Amazon SES domain identity verification: 3 Easy DKIM CNAME records, Custom MAIL FROM subdomain SPF/MX records, and DMARC alignment in Route 53 or Cloudflare.</p>
+            </a>
+            <a class="card" href="caa-record-ssl-tls-certificate-authority.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">CAA Records</h3>
+              <p class="card-desc">Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

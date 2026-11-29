@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EU VAT Invoice Kit — 27-Country VAT Rates, VIES Validator &amp; Reverse-Charge Hub</title>
+  <meta name="description" content="Check 2026 EU 27-country VAT rates, validate VIES VAT ID formats, and generate statutory B2B reverse-charge invoice wording offline in your browser.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://eu-vat-invoice-kit.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EU VAT Invoice Kit">
+  <meta property="og:title" content="EU VAT Invoice Kit — 27-Country VAT Rates, VIES Validator &amp; Reverse-Charge Hub">
+  <meta property="og:description" content="Check 2026 EU 27-country VAT rates, validate VIES VAT ID formats, and generate statutory B2B reverse-charge invoice wording offline in your browser.">
+  <meta property="og:url" content="https://eu-vat-invoice-kit.pages.dev/">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "EU VAT Invoice Kit",
+  "url": "https://eu-vat-invoice-kit.pages.dev/",
+  "description": "27-Country EU VAT Rates, VIES Format Validator & B2B Reverse-Charge Invoice Hub"
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "EU 27-Country VAT & Reverse-Charge Guides",
+  "numberOfItems": 27,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Austria VAT Rate (20%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/austria-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Belgium VAT Rate (21%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/belgium-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Bulgaria VAT Rate (20%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/bulgaria-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Croatia VAT Rate (25%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/croatia-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "Cyprus VAT Rate (19%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/cyprus-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "Czechia VAT Rate (21%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/czechia-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "Denmark VAT Rate (25%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/denmark-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "Estonia VAT Rate (24%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/estonia-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "Finland VAT Rate (25.5%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/finland-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "France VAT Rate (20%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/france-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 11,
+      "name": "Germany VAT Rate (19%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/germany-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 12,
+      "name": "Greece VAT Rate (24%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/greece-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 13,
+      "name": "Hungary VAT Rate (27%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/hungary-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 14,
+      "name": "Ireland VAT Rate (23%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/ireland-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 15,
+      "name": "Italy VAT Rate (22%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/italy-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 16,
+      "name": "Latvia VAT Rate (21%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/latvia-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 17,
+      "name": "Lithuania VAT Rate (21%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/lithuania-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 18,
+      "name": "Luxembourg VAT Rate (17%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/luxembourg-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 19,
+      "name": "Malta VAT Rate (18%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/malta-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 20,
+      "name": "Netherlands VAT Rate (21%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/netherlands-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 21,
+      "name": "Poland VAT Rate (23%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/poland-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 22,
+      "name": "Portugal VAT Rate (23%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/portugal-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 23,
+      "name": "Romania VAT Rate (19%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/romania-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 24,
+      "name": "Slovakia VAT Rate (23%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/slovakia-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 25,
+      "name": "Slovenia VAT Rate (22%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/slovenia-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 26,
+      "name": "Spain VAT Rate (21%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/spain-vat-reverse-charge-guide.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 27,
+      "name": "Sweden VAT Rate (25%) & Reverse-Charge Guide",
+      "url": "https://eu-vat-invoice-kit.pages.dev/sweden-vat-reverse-charge-guide.html"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does 0% EU B2B Reverse Charge apply to SaaS and remote consulting invoices?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Under Articles 44 and 196 of EU Council Directive 2006/112/EC, cross-border B2B services (including SaaS, software licenses, and developer consulting) supplied to a VAT-registered business in another EU Member State are invoiced at 0% VAT. The buyer self-assesses VAT in their own country, provided you collect and verify their active EU VAT ID in VIES and include the statutory 'Reverse Charge' legend."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do non-EU SaaS founders (US, UK, Asia) get the EUR 10,000 EU OSS threshold?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The EUR 10,000 EU-wide cross-border B2C threshold only applies to micro-businesses established inside the European Union. Non-EU sellers selling B2C digital services to EU consumers face a EUR 0 threshold and must either register for Non-Union OSS or sell via a Merchant of Record (such as Gumroad, Paddle, or Lemon Squeezy)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does Greece use EL instead of GR for EU VAT numbers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Although Greece's ISO 3166-1 alpha-2 country code is GR, the European Commission VIES system uses the prefix EL (from Ellas) followed by 9 digits (e.g. EL123456789). Our validator automatically normalizes GR to EL and flags the VIES prefix convention."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this site send my client VAT IDs or invoice amounts to any server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. EU VAT Invoice Kit is a 100% static, zero-CDN web application. All VIES regex format validation, VAT calculations, and reverse-charge wording generation run locally inside your browser."
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span>EU VAT Invoice Kit</span>
+        <span class="brand-badge">EU-27</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="./index.html" class="active">27-Country Directory</a>
+        <a href="./eu-vat-reverse-charge-calculator.html">VAT &amp; VIES Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">W-8BEN &amp; Dev Kits ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>EU 27-Country VAT Rates &amp; B2B Reverse-Charge Compliance Hub</h1>
+      <p class="lead">
+        Complete 2026 VAT rates, VIES format validation rules, local-language reverse-charge invoice wording, and EU OSS threshold guidance for all 27 European Union Member States — built for indie SaaS founders, global agencies, and B2B freelancers.
+      </p>
+      <div class="trust-pills">
+        <span class="pill">27 EU Member States</span>
+        <span class="pill">Avg Standard VAT: 21.83%</span>
+        <span class="pill">Range: Luxembourg 17% – Hungary 27%</span>
+        <span class="pill">20 Eurozone · 7 Non-Euro</span>
+        <span class="pill">100% Browser-Local · Zero CDN</span>
+      </div>
+      <div class="actions-row" style="margin-top:18px;">
+        <a class="btn btn-primary" href="./eu-vat-reverse-charge-calculator.html">Launch EU VAT &amp; VIES Calculator →</a>
+        <a class="btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Download W-8BEN &amp; Invoice Kit ↗</a>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="eu-vat-home-top" aria-label="Advertisement">
+      <!-- Google AdSense placeholder (ca-pub-5247368851445913 / eu-vat-home-top): zero external CDN requests until activated -->
+      <span>Sponsored EU VAT &amp; Cross-Border SaaS Slot · Publisher ID ca-pub-5247368851445913</span>
+    </aside>
+
+    <section aria-label="Filter EU Member States">
+      <div class="filter-bar">
+        <input id="country-search" class="search-input" type="search" placeholder="Search country, VAT prefix (DE, EL, NL), currency, or local VAT name..." aria-label="Search EU countries">
+        <button type="button" class="cat-btn active" data-filter="all">All 27 EU</button>
+        <button type="button" class="cat-btn" data-filter="eurozone">Eurozone (EUR)</button>
+        <button type="button" class="cat-btn" data-filter="non_euro">Non-Euro</button>
+        <button type="button" class="cat-btn" data-filter="high_vat">High VAT (≥23%)</button>
+        <button type="button" class="cat-btn" data-filter="low_vat">Low VAT (≤20%)</button>
+      </div>
+      <p id="country-count-line" class="count-line">Showing 27 of 27 EU Member States</p>
+      <div id="country-grid" class="country-grid">
+      <article class="country-card" data-country-code="AT">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">AT · EUR</span>
+            <span class="badge badge-medium">20% Std</span>
+          </div>
+          <h2><a href="./austria-vat-reverse-charge-guide.html">Austria VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: ATU12345678 · Reduced: 10% / 13%</div>
+          <p>Umsatzsteuer (USt) — Domestic threshold: EUR 55,000 (Kleinunternehmerregelung).</p>
+        </div>
+        <a class="card-link" href="./austria-vat-reverse-charge-guide.html">Open Austria VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="BE">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">BE · EUR</span>
+            <span class="badge badge-medium">21% Std</span>
+          </div>
+          <h2><a href="./belgium-vat-reverse-charge-guide.html">Belgium VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: BE0123456789 · Reduced: 6% / 12%</div>
+          <p>BTW / TVA (Belasting over de toegevoegde waarde) — Domestic threshold: EUR 25,000.</p>
+        </div>
+        <a class="card-link" href="./belgium-vat-reverse-charge-guide.html">Open Belgium VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="BG">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">BG · BGN</span>
+            <span class="badge badge-medium">20% Std</span>
+          </div>
+          <h2><a href="./bulgaria-vat-reverse-charge-guide.html">Bulgaria VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: BG123456789 · Reduced: 9%</div>
+          <p>Данък върху добавената стойност (ДДС) — Domestic threshold: BGN 100,000 (approx. EUR 51,130).</p>
+        </div>
+        <a class="card-link" href="./bulgaria-vat-reverse-charge-guide.html">Open Bulgaria VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="HR">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">HR · EUR</span>
+            <span class="badge badge-critical">25% Std</span>
+          </div>
+          <h2><a href="./croatia-vat-reverse-charge-guide.html">Croatia VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: HR12345678901 · Reduced: 5% / 13%</div>
+          <p>Porez na dodanu vrijednost (PDV) — Domestic threshold: EUR 60,000.</p>
+        </div>
+        <a class="card-link" href="./croatia-vat-reverse-charge-guide.html">Open Croatia VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="CY">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">CY · EUR</span>
+            <span class="badge badge-valid">19% Std</span>
+          </div>
+          <h2><a href="./cyprus-vat-reverse-charge-guide.html">Cyprus VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: CY12345678L · Reduced: 5% / 9%</div>
+          <p>Φόρος Προστιθέμενης Αξίας (ΦΠΑ) — Domestic threshold: EUR 15,600.</p>
+        </div>
+        <a class="card-link" href="./cyprus-vat-reverse-charge-guide.html">Open Cyprus VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="CZ">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">CZ · CZK</span>
+            <span class="badge badge-medium">21% Std</span>
+          </div>
+          <h2><a href="./czechia-vat-reverse-charge-guide.html">Czechia VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: CZ12345678 · Reduced: 12%</div>
+          <p>Daň z přidané hodnoty (DPH) — Domestic threshold: CZK 2,000,000 (approx. EUR 80,000).</p>
+        </div>
+        <a class="card-link" href="./czechia-vat-reverse-charge-guide.html">Open Czechia VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="DK">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">DK · DKK</span>
+            <span class="badge badge-critical">25% Std</span>
+          </div>
+          <h2><a href="./denmark-vat-reverse-charge-guide.html">Denmark VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: DK12345678 · Reduced: None</div>
+          <p>Moms (Merværdiafgift) — Domestic threshold: DKK 50,000 (approx. EUR 6,700).</p>
+        </div>
+        <a class="card-link" href="./denmark-vat-reverse-charge-guide.html">Open Denmark VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="EE">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">EE · EUR</span>
+            <span class="badge badge-high">24% Std</span>
+          </div>
+          <h2><a href="./estonia-vat-reverse-charge-guide.html">Estonia VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: EE123456789 · Reduced: 9% / 13%</div>
+          <p>Käibemaks (KM) — Domestic threshold: EUR 40,000.</p>
+        </div>
+        <a class="card-link" href="./estonia-vat-reverse-charge-guide.html">Open Estonia VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="FI">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">FI · EUR</span>
+            <span class="badge badge-critical">25.5% Std</span>
+          </div>
+          <h2><a href="./finland-vat-reverse-charge-guide.html">Finland VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: FI12345678 · Reduced: 10% / 14%</div>
+          <p>Arvonlisävero (ALV) — Domestic threshold: EUR 20,000.</p>
+        </div>
+        <a class="card-link" href="./finland-vat-reverse-charge-guide.html">Open Finland VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="FR">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">FR · EUR</span>
+            <span class="badge badge-medium">20% Std</span>
+          </div>
+          <h2><a href="./france-vat-reverse-charge-guide.html">France VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: FR12345678901 · Reduced: 5.5% / 10%</div>
+          <p>Taxe sur la valeur ajoutée (TVA) — Domestic threshold: EUR 37,500 (services) / EUR 85,000 (goods).</p>
+        </div>
+        <a class="card-link" href="./france-vat-reverse-charge-guide.html">Open France VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="DE">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">DE · EUR</span>
+            <span class="badge badge-valid">19% Std</span>
+          </div>
+          <h2><a href="./germany-vat-reverse-charge-guide.html">Germany VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: DE123456789 · Reduced: 7%</div>
+          <p>Umsatzsteuer (USt / MwSt) — Domestic threshold: EUR 25,000 prior year (Kleinunternehmerregelung).</p>
+        </div>
+        <a class="card-link" href="./germany-vat-reverse-charge-guide.html">Open Germany VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="GR">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">EL · EUR</span>
+            <span class="badge badge-high">24% Std</span>
+          </div>
+          <h2><a href="./greece-vat-reverse-charge-guide.html">Greece VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: EL123456789 · Reduced: 6% / 13%</div>
+          <p>Φόρος Προστιθέμενης Αξίας (ΦΠΑ) — Domestic threshold: EUR 10,000.</p>
+        </div>
+        <a class="card-link" href="./greece-vat-reverse-charge-guide.html">Open Greece VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="HU">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">HU · HUF</span>
+            <span class="badge badge-critical">27% Std</span>
+          </div>
+          <h2><a href="./hungary-vat-reverse-charge-guide.html">Hungary VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: HU12345678 · Reduced: 5% / 18%</div>
+          <p>Általános forgalmi adó (ÁFA) — Domestic threshold: HUF 18,000,000 (approx. EUR 45,000).</p>
+        </div>
+        <a class="card-link" href="./hungary-vat-reverse-charge-guide.html">Open Hungary VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="IE">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">IE · EUR</span>
+            <span class="badge badge-high">23% Std</span>
+          </div>
+          <h2><a href="./ireland-vat-reverse-charge-guide.html">Ireland VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: IE1234567WA · Reduced: 9% / 13.5%</div>
+          <p>Value-Added Tax (VAT / CBL) — Domestic threshold: EUR 42,500 (services) / EUR 85,000 (goods).</p>
+        </div>
+        <a class="card-link" href="./ireland-vat-reverse-charge-guide.html">Open Ireland VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="IT">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">IT · EUR</span>
+            <span class="badge badge-high">22% Std</span>
+          </div>
+          <h2><a href="./italy-vat-reverse-charge-guide.html">Italy VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: IT12345678901 · Reduced: 5% / 10%</div>
+          <p>Imposta sul valore aggiunto (IVA) — Domestic threshold: EUR 85,000 (Regime Forfettario).</p>
+        </div>
+        <a class="card-link" href="./italy-vat-reverse-charge-guide.html">Open Italy VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="LV">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">LV · EUR</span>
+            <span class="badge badge-medium">21% Std</span>
+          </div>
+          <h2><a href="./latvia-vat-reverse-charge-guide.html">Latvia VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: LV12345678901 · Reduced: 5% / 12%</div>
+          <p>Pievienotās vērtības nodoklis (PVN) — Domestic threshold: EUR 50,000.</p>
+        </div>
+        <a class="card-link" href="./latvia-vat-reverse-charge-guide.html">Open Latvia VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="LT">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">LT · EUR</span>
+            <span class="badge badge-medium">21% Std</span>
+          </div>
+          <h2><a href="./lithuania-vat-reverse-charge-guide.html">Lithuania VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: LT123456789 · Reduced: 5% / 9%</div>
+          <p>Pridėtinės vertės mokestis (PVM) — Domestic threshold: EUR 45,000.</p>
+        </div>
+        <a class="card-link" href="./lithuania-vat-reverse-charge-guide.html">Open Lithuania VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="LU">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">LU · EUR</span>
+            <span class="badge badge-valid">17% Std</span>
+          </div>
+          <h2><a href="./luxembourg-vat-reverse-charge-guide.html">Luxembourg VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: LU12345678 · Reduced: 8%</div>
+          <p>Taxe sur la valeur ajoutée (TVA) — Domestic threshold: EUR 50,000.</p>
+        </div>
+        <a class="card-link" href="./luxembourg-vat-reverse-charge-guide.html">Open Luxembourg VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="MT">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">MT · EUR</span>
+            <span class="badge badge-valid">18% Std</span>
+          </div>
+          <h2><a href="./malta-vat-reverse-charge-guide.html">Malta VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: MT12345678 · Reduced: 5% / 7%</div>
+          <p>Value-Added Tax (VAT) — Domestic threshold: EUR 35,000 (services/goods).</p>
+        </div>
+        <a class="card-link" href="./malta-vat-reverse-charge-guide.html">Open Malta VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="NL">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">NL · EUR</span>
+            <span class="badge badge-medium">21% Std</span>
+          </div>
+          <h2><a href="./netherlands-vat-reverse-charge-guide.html">Netherlands VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: NL123456789B01 · Reduced: 9%</div>
+          <p>Omzetbelasting (BTW) — Domestic threshold: EUR 20,000 (KOR — Kleineondernemersregeling).</p>
+        </div>
+        <a class="card-link" href="./netherlands-vat-reverse-charge-guide.html">Open Netherlands VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="PL">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">PL · PLN</span>
+            <span class="badge badge-high">23% Std</span>
+          </div>
+          <h2><a href="./poland-vat-reverse-charge-guide.html">Poland VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: PL1234567890 · Reduced: 5% / 8%</div>
+          <p>Podatek od towarów i usług (VAT) — Domestic threshold: PLN 200,000 (approx. EUR 46,000).</p>
+        </div>
+        <a class="card-link" href="./poland-vat-reverse-charge-guide.html">Open Poland VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="PT">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">PT · EUR</span>
+            <span class="badge badge-high">23% Std</span>
+          </div>
+          <h2><a href="./portugal-vat-reverse-charge-guide.html">Portugal VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: PT123456789 · Reduced: 6% / 13%</div>
+          <p>Imposto sobre o Valor Acrescentado (IVA) — Domestic threshold: EUR 15,000.</p>
+        </div>
+        <a class="card-link" href="./portugal-vat-reverse-charge-guide.html">Open Portugal VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="RO">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">RO · RON</span>
+            <span class="badge badge-valid">19% Std</span>
+          </div>
+          <h2><a href="./romania-vat-reverse-charge-guide.html">Romania VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: RO12345678 · Reduced: 5% / 9%</div>
+          <p>Taxa pe valoarea adăugată (TVA) — Domestic threshold: RON 300,000 (approx. EUR 60,000).</p>
+        </div>
+        <a class="card-link" href="./romania-vat-reverse-charge-guide.html">Open Romania VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="SK">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">SK · EUR</span>
+            <span class="badge badge-high">23% Std</span>
+          </div>
+          <h2><a href="./slovakia-vat-reverse-charge-guide.html">Slovakia VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: SK2021234567 · Reduced: 5% / 19%</div>
+          <p>Daň z pridanej hodnoty (DPH) — Domestic threshold: EUR 50,000.</p>
+        </div>
+        <a class="card-link" href="./slovakia-vat-reverse-charge-guide.html">Open Slovakia VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="SI">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">SI · EUR</span>
+            <span class="badge badge-high">22% Std</span>
+          </div>
+          <h2><a href="./slovenia-vat-reverse-charge-guide.html">Slovenia VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: SI12345678 · Reduced: 5% / 9.5%</div>
+          <p>Davek na dodano vrednost (DDV) — Domestic threshold: EUR 60,000.</p>
+        </div>
+        <a class="card-link" href="./slovenia-vat-reverse-charge-guide.html">Open Slovenia VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="ES">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">ES · EUR</span>
+            <span class="badge badge-medium">21% Std</span>
+          </div>
+          <h2><a href="./spain-vat-reverse-charge-guide.html">Spain VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: ESB12345678 · Reduced: 10%</div>
+          <p>Impuesto sobre el Valor Añadido (IVA) — Domestic threshold: EUR 0 (no general small-business exemption).</p>
+        </div>
+        <a class="card-link" href="./spain-vat-reverse-charge-guide.html">Open Spain VAT Guide →</a>
+      </article>
+      <article class="country-card" data-country-code="SE">
+        <div>
+          <div class="country-card-top">
+            <span class="badge badge-medium">SE · SEK</span>
+            <span class="badge badge-critical">25% Std</span>
+          </div>
+          <h2><a href="./sweden-vat-reverse-charge-guide.html">Sweden VAT &amp; Reverse Charge</a></h2>
+          <div class="country-meta">Format: SE123456789001 · Reduced: 6% / 12%</div>
+          <p>Mervärdesskatt (Moms) — Domestic threshold: SEK 120,000 (approx. EUR 10,500).</p>
+        </div>
+        <a class="card-link" href="./sweden-vat-reverse-charge-guide.html">Open Sweden VAT Guide →</a>
+      </article>
+      </div>
+    </section>
+
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">CROSS-BORDER TAX KIT</span>
+        <h3>W-8BEN Studio &amp; Cross-Border Freelancer Invoice Kit</h3>
+        <p>Generate IRS W-8BEN tax treaty forms, EU B2B reverse-charge invoices, and multi-currency client receipts offline in minutes. Paired with our JetBrains EnvGuard &amp; Chrome Page2MCP developer tools.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get W-8BEN &amp; Invoice Kit →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>When does 0% EU B2B Reverse Charge apply to SaaS and remote consulting invoices?</summary>
+        <p>Under Articles 44 and 196 of EU Council Directive 2006/112/EC, cross-border B2B services (including SaaS, software licenses, and developer consulting) supplied to a VAT-registered business in another EU Member State are invoiced at 0% VAT. The buyer self-assesses VAT in their own country, provided you collect and verify their active EU VAT ID in VIES and include the statutory &#x27;Reverse Charge&#x27; legend.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Do non-EU SaaS founders (US, UK, Asia) get the EUR 10,000 EU OSS threshold?</summary>
+        <p>No. The EUR 10,000 EU-wide cross-border B2C threshold only applies to micro-businesses established inside the European Union. Non-EU sellers selling B2C digital services to EU consumers face a EUR 0 threshold and must either register for Non-Union OSS or sell via a Merchant of Record (such as Gumroad, Paddle, or Lemon Squeezy).</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does Greece use EL instead of GR for EU VAT numbers?</summary>
+        <p>Although Greece&#x27;s ISO 3166-1 alpha-2 country code is GR, the European Commission VIES system uses the prefix EL (from Ellas) followed by 9 digits (e.g. EL123456789). Our validator automatically normalizes GR to EL and flags the VIES prefix convention.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Does this site send my client VAT IDs or invoice amounts to any server?</summary>
+        <p>No. EU VAT Invoice Kit is a 100% static, zero-CDN web application. All VIES regex format validation, VAT calculations, and reverse-charge wording generation run locally inside your browser.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>EU VAT Invoice Kit</strong> — 100% browser-local EU 27-country VAT rate, VIES format &amp; B2B reverse-charge compliance hub.
+        <div class="disclaimer">Educational reference only — not legal, VAT, or tax advisor advice. Always confirm live VAT ID status on the official European Commission VIES portal before issuing 0% reverse-charge invoices.</div>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">EU-27 Directory</a>
+        <a href="./eu-vat-reverse-charge-calculator.html">VAT Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPF 10-DNS-Lookup Limit Checker &amp; RFC 7208 PermError Debugger</title>
+  <meta name="description" content="Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/spf-lookup-limit-checker.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="SPF 10-DNS-Lookup Limit Checker &amp; RFC 7208 PermError Debugger">
+  <meta property="og:description" content="Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/spf-lookup-limit-checker.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SPF 10-DNS-Lookup Limit Checker &amp; RFC 7208 PermError Debugger">
+  <meta name="twitter:description" content="Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SPF 10-DNS-Lookup Limit Checker & RFC 7208 PermError Debugger","description":"Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (>10 lookups), +all hazards, deprecated ptr tags, and >255B TXT splits.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-lookup-limit-checker.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, Interactive Tools"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does this checker estimate nested SPF lookups offline?","acceptedAnswer":{"@type":"Answer","text":"It uses a built-in table of known recursive lookup weights for major ESPs (`_spf.google.com` = 4, `mail.zendesk.com` = 3, `spf.protection.outlook.com` = 2, `spf.hubspotemail.net` = 2, `mailgun.org` = 2, `amazonses.com` = 1) so you get instant feedback without external DNS queries."}},{"@type":"Question","name":"What triggers an SPF PermError?","acceptedAnswer":{"@type":"Answer","text":"Exceeding 10 DNS-querying mechanisms (`include`, `a`, `mx`, `ptr`, `exists`, `redirect`), publishing two `v=spf1` records on the same host, or exceeding 2 void (NXDOMAIN) lookups."}},{"@type":"Question","name":"Why does the checker warn at 8 or 9 lookups?","acceptedAnswer":{"@type":"Answer","text":"Cloud email providers occasionally add a new nested `_netblocks` include without warning. Leaving 2 lookups of headroom protects your production email from sudden PermError outages."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"Interactive Tools","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"SPF Lookup Checker","item":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-lookup-limit-checker.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="active">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">Interactive Tools</a> <span>/</span> <span>SPF Lookup Checker</span></nav>
+    
+    <section class="hero">
+      <h1>SPF 10-DNS-Lookup Limit Checker &amp; Parser</h1>
+      <p class="hero-lead">Audit any `v=spf1` TXT record offline. Automatically expands known provider lookup weights (Google Workspace = 4, Zendesk = 3, M365 = 2, HubSpot = 2) to catch `PermError` before you publish.</p>
+      <div class="pill-row"><span class="pill pill-green">RFC 7208 Audit</span><span class="pill pill-green">Nested Weight Estimator</span><span class="pill pill-green">Zero-CDN Offline</span></div>
+    </section>
+
+    
+    <section class="panel" data-tool="spf-checker">
+      <h2>Interactive SPF 10-DNS-Lookup Limit Checker</h2>
+      <div class="field">
+        <label for="spf-raw-input">Paste or Edit SPF TXT Record (<code>v=spf1 ...</code>)</label>
+        <textarea id="spf-raw-input" spellcheck="false">v=spf1 include:_spf.google.com include:amazonses.com include:spf.mtasv.net ~all</textarea>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:amazonses.com ~all">Sample: Google + SES (5L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:mail.zendesk.com include:spf.hubspotemail.net include:mailgun.org -all">Sample: PermError (13L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 ip4:203.0.113.10/32 include:_spf.mx.cloudflare.net -all">Sample: Zero-Bloat IP + CF (1L)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="spf-copy-json">Copy Audit JSON</button>
+      </div>
+      <div class="kpi-grid" id="spf-checker-kpis"></div>
+      <ul class="alert-list" id="spf-checker-alerts"></ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Type</th><th>Direct</th><th>Est. Total</th><th>Notes</th></tr></thead>
+          <tbody id="spf-checker-table"></tbody>
+        </table>
+      </div>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="spf-lookup-limit-checker" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — DiffRadar + Gumroad</span>
+        <h3>Track DNS Console Changes, Status Pages &amp; Vendor Docs Automatically</h3>
+        <p>Use our DiffRadar Chrome Extension to watch cloud provider policy updates and grab our Indie Infra &amp; Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Gumroad Tools &amp; Kits →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Run SPF Lookup Checker</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>How does this checker estimate nested SPF lookups offline?</h3>
+          <p>It uses a built-in table of known recursive lookup weights for major ESPs (`_spf.google.com` = 4, `mail.zendesk.com` = 3, `spf.protection.outlook.com` = 2, `spf.hubspotemail.net` = 2, `mailgun.org` = 2, `amazonses.com` = 1) so you get instant feedback without external DNS queries.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What triggers an SPF PermError?</h3>
+          <p>Exceeding 10 DNS-querying mechanisms (`include`, `a`, `mx`, `ptr`, `exists`, `redirect`), publishing two `v=spf1` records on the same host, or exceeding 2 void (NXDOMAIN) lookups.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Why does the checker warn at 8 or 9 lookups?</h3>
+          <p>Cloud email providers occasionally add a new nested `_netblocks` include without warning. Leaving 2 lookups of headroom protects your production email from sudden PermError outages.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="spf-10-dns-lookup-limit-fix.html">
+              <span class="card-cat">SPF &amp; DKIM</span>
+              <h3 class="card-title">Fix 10-Lookup Limit</h3>
+              <p class="card-desc">4 proven engineering fixes for SPF PermError (&gt;10 DNS lookups): subdomain isolation, removing DKIM-only ESP includes, pruning dead SaaS tools, and safe SPF flattening.</p>
+            </a>
+            <a class="card" href="spf-record-syntax-cheatsheet.html">
+              <span class="card-cat">SPF &amp; DKIM</span>
+              <h3 class="card-title">SPF Syntax</h3>
+              <p class="card-desc">Complete RFC 7208 SPF syntax reference: qualifiers (+, -, ~, ?), mechanisms (include, ip4, ip6, a, mx, exists, redirect), lookup costs, and common mistakes.</p>
+            </a>
+            <a class="card" href="spf-dmarc-record-builder.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF/DMARC Builder</h3>
+              <p class="card-desc">Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive JavaScript Regex Tester, Capture Group Debugger &amp; Pattern Library | DevCalc Hub</title>
+  <meta name="description" content="Test JavaScript RegExp patterns live with named/numbered capture groups, token explanations, and one-click developer presets (SemVer, ISO 8601, UUID, IPv4, Email, URL).">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/regex-debugger-cheat-sheet.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interactive JavaScript Regex Tester, Capture Group Debugger &amp; Pattern Library | DevCalc Hub">
+  <meta property="og:description" content="Test JavaScript RegExp patterns live with named/numbered capture groups, token explanations, and one-click developer presets (SemVer, ISO 8601, UUID, IPv4, Email, URL).">
+  <meta property="og:url" content="https://devcalchub.pages.dev/regex-debugger-cheat-sheet.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Interactive JavaScript Regex Tester, Capture Group Debugger &amp; Pattern Library | DevCalc Hub">
+  <meta name="twitter:description" content="Test JavaScript RegExp patterns live with named/numbered capture groups, token explanations, and one-click developer presets (SemVer, ISO 8601, UUID, IPv4, Email, URL).">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Interactive JavaScript Regex Tester & Pattern Library",
+  "description": "Test JavaScript RegExp patterns live with named/numbered capture groups, token explanations, and one-click developer presets (SemVer, ISO 8601, UUID, IPv4, Email, URL).",
+  "url": "https://devcalchub.pages.dev/regex-debugger-cheat-sheet.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which regex flavor does this tester use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It executes your browser's native ECMAScript RegExp engine, so named capture groups (?<name>...), lookbehinds, and Unicode property escapes match Node.js and V8 behavior exactly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does it prevent infinite loops on zero-length matches?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When a global regex matches an empty string, the debugger advances lastIndex by 1 and caps iterations at 500 matches so your tab never freezes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I load common production patterns with one click?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — use the Developer Pattern Library buttons above the input to load SemVer, ISO 8601, UUID v4, IPv4, Email, or URL patterns immediately."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "JS Regex Debugger",
+      "item": "https://devcalchub.pages.dev/regex-debugger-cheat-sheet.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="regex-debugger">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>Code &amp; API</span><span>/</span><strong>JS Regex Debugger</strong>
+    </nav>
+    <section class="hero">
+      <h1>Interactive JavaScript Regex Tester &amp; Pattern Library</h1>
+      <p class="lead">Debug ES2024 JavaScript regular expressions offline with instant match positions, named capture groups, and battle-tested presets.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel">
+          <h2>Developer Pattern Library</h2>
+          <div class="actions-row" id="regex-library" style="margin-bottom:14px;"></div>
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;"><label for="re-pattern">Pattern</label><input id="re-pattern" type="text" value="(?<user>[a-zA-Z0-9._%+-]+)@(?<domain>[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})" style="font-family:var(--font-mono);"></div>
+            <div class="field"><label for="re-flags">Flags</label><input id="re-flags" type="text" value="g" style="font-family:var(--font-mono);"></div>
+          </div>
+          <div class="field">
+            <label for="re-text">Test String</label>
+            <textarea id="re-text" style="min-height:110px;">Send invoices to billing@acme.io or dev-ops@startup.co.uk before Friday.</textarea>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy JS Regex Literal</button>
+          </div>
+          <div id="re-error" style="margin-top:10px;"></div>
+        </section>
+        <section class="panel">
+          <h2>Matches (<span id="re-count">0</span>)</h2>
+          <div id="re-explain" class="trust-pills" style="margin-bottom:14px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Match</th><th>Span</th><th>Capture Groups</th></tr></thead>
+              <tbody id="re-matches"></tbody>
+            </table>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="regex-debugger-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (regex-debugger-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Developer Automation Kits</span>
+        <h3>Automate Repetitive Parsing &amp; Data Extraction Workflows</h3>
+        <p>Explore our Python &amp; TypeScript automation script bundles on Gumroad — built for engineers who hate writing boilerplate parsers.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Scripts on Gumroad →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>Which regex flavor does this tester use?</summary>
+        <p>It executes your browser&#x27;s native ECMAScript RegExp engine, so named capture groups (?&lt;name&gt;...), lookbehinds, and Unicode property escapes match Node.js and V8 behavior exactly.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>How does it prevent infinite loops on zero-length matches?</summary>
+        <p>When a global regex matches an empty string, the debugger advances lastIndex by 1 and caps iterations at 500 matches so your tab never freezes.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Can I load common production patterns with one click?</summary>
+        <p>Yes — use the Developer Pattern Library buttons above the input to load SemVer, ISO 8601, UUID v4, IPv4, Email, or URL patterns immediately.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./cron-schedule-inspector.html">Cron Inspector →</a>
+      <a href="./json-to-typescript-zod.html">JSON → TS &amp; Zod →</a>
+      <a href="./env-secret-leak-checker.html">.env Secret Scanner →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ai-hardware-bench-calc.pages.dev/sitemap.xml

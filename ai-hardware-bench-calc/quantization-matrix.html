@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GGUF vs EXL2 vs FP8 Quantization Matrix: BPW, Perplexity &amp; VRAM | AI Hardware Bench Calc</title>
+  <meta name="description" content="Compare 14 LLM quantization formats (GGUF Q2_K to Q8_0, IQ4_XS, EXL2 3.0-6.0bpw, FP8, FP16) by bits-per-weight, perplexity delta, VRAM usage, and decode tok/s.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/quantization-matrix.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="GGUF vs EXL2 vs FP8 Quantization Matrix: BPW, Perplexity &amp; VRAM | AI Hardware Bench Calc">
+  <meta property="og:description" content="Compare 14 LLM quantization formats (GGUF Q2_K to Q8_0, IQ4_XS, EXL2 3.0-6.0bpw, FP8, FP16) by bits-per-weight, perplexity delta, VRAM usage, and decode tok/s.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/quantization-matrix.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GGUF vs EXL2 Quantization Matrix","url":"https://ai-hardware-bench-calc.pages.dev/quantization-matrix.html","description":"Compare 14 LLM quantization formats (GGUF Q2_K to Q8_0, IQ4_XS, EXL2 3.0-6.0bpw, FP8, FP16) by bits-per-weight, perplexity delta, VRAM usage, and decode tok/s.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best overall GGUF quantization for local LLMs?","acceptedAnswer":{"@type":"Answer","text":"Q4_K_M (4.85 bpw) is the community gold standard (~0.05 perplexity delta). If you have spare VRAM and do strict coding or JSON tool-calling, upgrade to Q5_K_M or Q6_K."}},{"@type":"Question","name":"When should I use IQ4_XS instead of Q4_K_M?","acceptedAnswer":{"@type":"Answer","text":"IQ4_XS uses an importance matrix (imatrix) at 4.25 bpw, saving ~12% VRAM over Q4_K_M. It is ideal when Q4_K_M barely overflows a 16GB, 24GB, or 32GB GPU."}},{"@type":"Question","name":"When is EXL2 better than GGUF?","acceptedAnswer":{"@type":"Answer","text":"EXL2 (ExLlamaV2) is strictly for NVIDIA CUDA GPUs when the full model fits in VRAM. It lets you dial fractional bits-per-weight (e.g., 4.25bpw) and usually runs 10-15% faster than GGUF."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"Quantization Matrix","item":"https://ai-hardware-bench-calc.pages.dev/quantization-matrix.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html" class="active">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>Quantization Matrix</strong></nav>
+    
+<section class="hero">
+  <h1>GGUF vs EXL2 vs FP8 Quantization Matrix</h1>
+  <p class="lead">Compare all 14 quantization formats by bits-per-weight (BPW), perplexity degradation, VRAM footprint, and real decode speed on any GPU or Apple Silicon rig.</p>
+</section>
+
+<section class="panel">
+  <h2>Interactive Quantization Fit &amp; Speed Comparator</h2>
+  <p class="muted">Select your hardware and model to see which quantizations fit 100% in VRAM and how fast each runs.</p>
+  <div data-widget="quant-matrix"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="quant-matrix-mid" aria-label="Advertisement slot">AdSense Slot (quant-matrix-mid) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+
+<section class="panel">
+  <h2>Reference Quantization Specifications (14 Formats)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Quantization</th>
+          <th>Format</th>
+          <th class="num">Avg BPW</th>
+          <th class="num">PPL Delta</th>
+          <th>Quality Tier</th>
+          <th>Engineering Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+  <td><strong>GGUF Q2_K</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">3.35</td>
+  <td class="num">+0.6700</td>
+  <td>Experimental</td>
+  <td>Extreme compression; noticeable reasoning loss.</td>
+</tr>
+<tr>
+  <td><strong>GGUF IQ3_XS (imatrix)</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">3.30</td>
+  <td class="num">+0.2600</td>
+  <td>Compact</td>
+  <td>Importance-matrix 3-bit; much better than Q2_K at similar VRAM.</td>
+</tr>
+<tr>
+  <td><strong>GGUF Q3_K_M</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">3.91</td>
+  <td class="num">+0.2400</td>
+  <td>Usable</td>
+  <td>Fits 70B models on 40-48GB rigs with generous context.</td>
+</tr>
+<tr>
+  <td><strong>GGUF IQ4_XS (imatrix)</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">4.25</td>
+  <td class="num">+0.1100</td>
+  <td>Sweet Spot (Tight)</td>
+  <td>Best 4-bit imatrix option when Q4_K_M barely overflows VRAM.</td>
+</tr>
+<tr>
+  <td><strong>GGUF Q4_K_M</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">4.85</td>
+  <td class="num">+0.0500</td>
+  <td>Gold Standard</td>
+  <td>Community default: ~99% FP16 quality at ~30% memory footprint.</td>
+</tr>
+<tr>
+  <td><strong>GGUF Q5_K_M</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">5.69</td>
+  <td class="num">+0.0140</td>
+  <td>Near-Lossless</td>
+  <td>Top pick for coding, strict JSON output, and tool-calling.</td>
+</tr>
+<tr>
+  <td><strong>GGUF Q6_K</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">6.57</td>
+  <td class="num">+0.0040</td>
+  <td>Virtually Lossless</td>
+  <td>Indistinguishable from FP16 on almost all evals.</td>
+</tr>
+<tr>
+  <td><strong>GGUF Q8_0</strong></td>
+  <td><span class="badge badge-info">GGUF</span></td>
+  <td class="num">8.50</td>
+  <td class="num">+0.0004</td>
+  <td>Reference 8-bit</td>
+  <td>Zero measurable perplexity loss; halves memory vs FP16.</td>
+</tr>
+<tr>
+  <td><strong>EXL2 3.0 bpw</strong></td>
+  <td><span class="badge badge-info">EXL2</span></td>
+  <td class="num">3.05</td>
+  <td class="num">+0.2900</td>
+  <td>EXL2 Compact</td>
+  <td>Fast NVIDIA CUDA kernels; squeezes 70B onto 32GB at short context.</td>
+</tr>
+<tr>
+  <td><strong>EXL2 4.0 bpw</strong></td>
+  <td><span class="badge badge-info">EXL2</span></td>
+  <td class="num">4.05</td>
+  <td class="num">+0.0800</td>
+  <td>EXL2 Sweet Spot</td>
+  <td>Fastest 4-bit CUDA format for 70B on 48GB NVIDIA workstations.</td>
+</tr>
+<tr>
+  <td><strong>EXL2 5.0 bpw</strong></td>
+  <td><span class="badge badge-info">EXL2</span></td>
+  <td class="num">5.05</td>
+  <td class="num">+0.0250</td>
+  <td>EXL2 High Fidelity</td>
+  <td>~10-15% higher decode tok/s than GGUF on NVIDIA GPUs.</td>
+</tr>
+<tr>
+  <td><strong>EXL2 6.0 bpw</strong></td>
+  <td><span class="badge badge-info">EXL2</span></td>
+  <td class="num">6.05</td>
+  <td class="num">+0.0070</td>
+  <td>EXL2 Near-Lossless</td>
+  <td>Optimal quality-to-speed format on 24GB-64GB CUDA rigs.</td>
+</tr>
+<tr>
+  <td><strong>FP8 (vLLM / TRT-LLM)</strong></td>
+  <td><span class="badge badge-info">FP8</span></td>
+  <td class="num">8.20</td>
+  <td class="num">+0.0010</td>
+  <td>Datacenter FP8</td>
+  <td>Native FP8 Tensor Cores on Ada, Hopper &amp; Blackwell GPUs.</td>
+</tr>
+<tr>
+  <td><strong>FP16 / BF16</strong></td>
+  <td><span class="badge badge-info">FP16</span></td>
+  <td class="num">16.00</td>
+  <td class="num">+0.0000</td>
+  <td>Full Precision</td>
+  <td>Unquantized baseline weights for fine-tuning and evals.</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">Chrome Extension</span>
+    <h3>Feed Clean Web Context to Your Local LLM with Page2MCP for Chrome</h3>
+    <p>Extract structured docs, Hugging Face model cards, and benchmark specs straight from Chrome into MCP-ready context for your local coding agents.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Chrome Extensions &amp; Kits -&gt;</a>
+</section>
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>What is the best overall GGUF quantization for local LLMs?</h3>
+    <p>Q4_K_M (4.85 bpw) is the community gold standard (~0.05 perplexity delta). If you have spare VRAM and do strict coding or JSON tool-calling, upgrade to Q5_K_M or Q6_K.</p>
+  </article>
+  <article class="faq-item">
+    <h3>When should I use IQ4_XS instead of Q4_K_M?</h3>
+    <p>IQ4_XS uses an importance matrix (imatrix) at 4.25 bpw, saving ~12% VRAM over Q4_K_M. It is ideal when Q4_K_M barely overflows a 16GB, 24GB, or 32GB GPU.</p>
+  </article>
+  <article class="faq-item">
+    <h3>When is EXL2 better than GGUF?</h3>
+    <p>EXL2 (ExLlamaV2) is strictly for NVIDIA CUDA GPUs when the full model fits in VRAM. It lets you dial fractional bits-per-weight (e.g., 4.25bpw) and usually runs 10-15% faster than GGUF.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

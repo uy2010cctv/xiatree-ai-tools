@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resend Custom Domain DNS Setup: SPF, DKIM, DMARC &amp; Return-Path Guide</title>
+  <meta name="description" content="Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/resend-dns-spf-dkim-dmarc.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="Resend Custom Domain DNS Setup: SPF, DKIM, DMARC &amp; Return-Path Guide">
+  <meta property="og:description" content="Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/resend-dns-spf-dkim-dmarc.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Resend Custom Domain DNS Setup: SPF, DKIM, DMARC &amp; Return-Path Guide">
+  <meta name="twitter:description" content="Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Resend Custom Domain DNS Setup: SPF, DKIM, DMARC & Return-Path Guide","description":"Exact DNS records for Resend transactional email (send subdomain MX/TXT SPF, resend._domainkey DKIM, and root DMARC) with Cloudflare, Route 53, and Vercel DNS tips.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/resend-dns-spf-dkim-dmarc.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, Provider Guides"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need include:amazonses.com on my root @ SPF record for Resend?","acceptedAnswer":{"@type":"Answer","text":"No! Resend uses `send.<yourdomain>` as the Envelope Sender (Return-Path), so SPF is checked against `send.<yourdomain>`, not your root `@` record."}},{"@type":"Question","name":"Should I verify a subdomain like mail.yourdomain.com in Resend?","acceptedAnswer":{"@type":"Answer","text":"Yes, for high-volume newsletters or marketing blasts, using a subdomain like `updates.yourdomain.com` isolates sender reputation from your core corporate domain."}},{"@type":"Question","name":"Why is Resend stuck on 'Pending' after adding DNS records?","acceptedAnswer":{"@type":"Answer","text":"Check for double-domain typos (`resend._domainkey.example.com.example.com`), remove surrounding quotes if your DNS UI adds them automatically, and verify via `dig TXT resend._domainkey.yourdomain.com`."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"Provider Guides","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"Resend DNS","item":"https://ssl-tls-dns-cheatsheet.pages.dev/resend-dns-spf-dkim-dmarc.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">Provider Guides</a> <span>/</span> <span>Resend DNS</span></nav>
+    
+    <section class="hero">
+      <h1>Resend Custom Domain DNS Setup (SPF, DKIM &amp; DMARC)</h1>
+      <p class="hero-lead">Verify your custom domain in Resend in under 5 minutes without consuming your root apex SPF 10-lookup budget.</p>
+      <div class="pill-row"><span class="pill pill-accent">Subdomain: send.&lt;domain&gt;</span><span class="pill pill-accent">DKIM: resend._domainkey</span><span class="pill pill-accent">Zero Root SPF Bloat</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>send</code></td>
+              <td><strong>MX</strong></td>
+              <td><code id="rec-0">feedback-smtp.us-east-1.amazonses.com (Priority 10)</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>3600</td>
+              <td>Dedicated Return-Path MX for bounce handling</td>
+            </tr>
+            <tr>
+              <td><code>send</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-1">v=spf1 include:amazonses.com ~all</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>3600</td>
+              <td>Isolated SPF on send.&lt;domain&gt; — keeps root @ SPF clean</td>
+            </tr>
+            <tr>
+              <td><code>resend._domainkey</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-2">p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQ...</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>3600</td>
+              <td>Copy exact public key from Resend Dashboard -&gt; Domains</td>
+            </tr>
+            <tr>
+              <td><code>_dmarc</code></td>
+              <td><strong>TXT</strong></td>
+              <td><code id="rec-3">v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc@yourdomain.com;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-3">Copy</button></td>
+              <td>3600</td>
+              <td>Relaxed alignment passes both root From: and send.&lt;domain&gt; Return-Path</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="google_workspace,resend">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="resend-dns-spf-dkim-dmarc" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>In Resend Dashboard -&gt; Domains -&gt; Add Domain, pick your closest AWS region (`us-east-1`, `eu-west-1`, `sa-east-1`, `ap-northeast-1`).</li><li>Publish the `send` MX record and `send` TXT SPF record (`v=spf1 include:amazonses.com ~all`) — note that some registrars expect `send` while BIND expects `send.yourdomain.com.`.</li><li>Publish `resend._domainkey` TXT record with exact key string (no extra quotes inside Cloudflare/Vercel UI).</li><li>Keep DMARC `aspf=r` (relaxed) so `From: hello@yourdomain.com` aligns with `Return-Path: bounce@send.yourdomain.com`.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Do **not** append `.yourdomain.com` twice in Cloudflare/Namecheap/GoDaddy host fields (`send.yourdomain.com.yourdomain.com` is the #1 verification failure).</li><li class="alert-item alert-warn">If you set DMARC `aspf=s` (strict), `send.yourdomain.com` will fail SPF alignment against root `From: user@yourdomain.com` — rely on relaxed alignment (`aspf=r`) and DKIM alignment.</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains SQL Explain Lens + Gumroad</span>
+        <h3>Shipping Production SaaS? Harden Your Email Auth &amp; Database Queries Together</h3>
+        <p>Inspect slow queries inside IntelliJ/DataGrip with SQL Explain Lens and accelerate launches with our Gumroad developer workflow bundles.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit Gumroad Store →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Open SPF/DMARC Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Do I need include:amazonses.com on my root @ SPF record for Resend?</h3>
+          <p>No! Resend uses `send.&lt;yourdomain&gt;` as the Envelope Sender (Return-Path), so SPF is checked against `send.&lt;yourdomain&gt;`, not your root `@` record.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Should I verify a subdomain like mail.yourdomain.com in Resend?</h3>
+          <p>Yes, for high-volume newsletters or marketing blasts, using a subdomain like `updates.yourdomain.com` isolates sender reputation from your core corporate domain.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>Why is Resend stuck on &#x27;Pending&#x27; after adding DNS records?</h3>
+          <p>Check for double-domain typos (`resend._domainkey.example.com.example.com`), remove surrounding quotes if your DNS UI adds them automatically, and verify via `dig TXT resend._domainkey.yourdomain.com`.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="amazon-ses-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Amazon SES</h3>
+              <p class="card-desc">Step-by-step Amazon SES domain identity verification: 3 Easy DKIM CNAME records, Custom MAIL FROM subdomain SPF/MX records, and DMARC alignment in Route 53 or Cloudflare.</p>
+            </a>
+            <a class="card" href="cloudflare-email-dns-records.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Cloudflare DNS</h3>
+              <p class="card-desc">Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.</p>
+            </a>
+            <a class="card" href="dmarc-alignment-spf-dkim-relaxed-strict.html">
+              <span class="card-cat">DMARC &amp; BIMI</span>
+              <h3 class="card-title">DMARC Alignment</h3>
+              <p class="card-desc">Clear visual breakdown of DMARC identifier alignment for SPF (Return-Path vs From:) and DKIM (d= tag vs From:) in relaxed (r) vs strict (s) modes.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

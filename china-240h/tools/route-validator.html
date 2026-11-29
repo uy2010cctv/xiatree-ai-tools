@@ -1,0 +1,2382 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>240-Hour Transit Layover &amp; Multi-City Route Validator | China / Ten Days</title>
+<meta name="description" content="Validate A→China→C third-country routing, exact midnight-next-day 240h clock math and cross-province permitted areas."><link rel="canonical" href="https://example.com/china-transit/tools/route-validator.html"><meta name="robots" content="index, follow">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="China / Ten Days"><meta property="og:title" content="240-Hour Transit Layover &amp; Multi-City Route Validator"><meta property="og:description" content="Validate A→China→C third-country routing, exact midnight-next-day 240h clock math and cross-province permitted areas."><meta property="og:url" content="https://example.com/china-transit/tools/route-validator.html"><meta property="og:image" content="https://example.com/china-transit/assets/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Three connected stops: origin, mainland China, onward destination"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#b72a1d">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://example.com/china-transit/index.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tools",
+      "item": "https://example.com/china-transit/tools.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "240-Hour Transit Layover \u0026 Multi-City Route Validator",
+      "item": "https://example.com/china-transit/tools/route-validator.html"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "When does the 240-hour China transit clock officially start?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The 240-hour stay period starts at 00:00 (midnight) on the calendar day following your entry into mainland China. For example, arriving on December 1 at 14:30 starts the 240-hour clock on December 2 at 00:00, giving you until December 11 at 23:59 (10 full days plus arrival-day hours), subject to the deadline stamped on your temporary entry permit."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I enter through one province (e.g. Shanghai PVG) and exit through another (e.g. Beijing PEK)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Under the 240-hour visa-free transit policy, cross-province travel is permitted across the 24 designated provincial-level regions, provided every city you visit is inside the allowed areas (six provinces—Sichuan, Yunnan, Guangxi, Heilongjiang, Shanxi and Jiangxi—are limited to specific named cities)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do Hong Kong, Macau and Taiwan count as valid third regions in the Route Validator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Hong Kong, Macau and Taiwan are treated as separate third regions for the A → mainland China → C transit route test. Your immediate inbound region (A) must still differ from your immediate onward region (C)."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "240-Hour Transit Layover \u0026 Multi-City Route Validator",
+  "description": "Validate A→China→C third-country routing, exact midnight-next-day 240h clock math and cross-province permitted areas.",
+  "url": "https://example.com/china-transit/tools/route-validator.html",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Any web browser with JavaScript",
+  "browserRequirements": "JavaScript enabled",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Third-country/region (A→China→C) validation including HK/MO/TW",
+    "Exact 240-hour clock calculator starting 00:00 next day",
+    "Cross-province and named-area boundary validator",
+    "Contextual Trip.com \u0026 eSIM booking recommendations"
+  ]
+}
+</script>
+<script defer src="../assets/tools.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../index.html">China <span>/</span> Ten Days</a><nav aria-label="Main navigation"><a href="../ports.html">Airports</a><a href="../itineraries.html">Itineraries</a><a href="../passports.html">Passports</a><a href="../practical-guides.html">Travel essentials</a><a href="../tools.html">Free tools</a></nav></div></header><div class="wrap meta-bar"><span>240-hour transit · 57 eligible passports · 65 ports</span><a href="../sources.html">Sources checked 2026-11-28</a></div><main class="wrap" id="main"><div class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">/</span> <a href="../tools.html">Tools</a> <span aria-hidden="true">/</span> <span>240-Hour Transit Layover &amp; Multi-City Route Validator</span></div><header class="page-intro"><p class="eyebrow">Free tool · policy snapshot 2026-11-28</p><h1>240-Hour Transit Layover &amp; Multi-City Route Validator</h1><p class="lead">Enter your origin, entry port, planned cities/provinces, exit port, onward destination and timestamps for an instant pass/fail check on third-country rules, exact midnight-next-day 240-hour clock math and cross-province permitted areas.</p></header><noscript><div class="notice">Enable JavaScript for instant route and 240-hour clock validation, or review the <a href="../ports.html#all-ports">complete port &amp; area table</a> manually.</div></noscript><div class="tool-layout"><form class="tool-form" id="route-validator-form"><div class="field"><label for="rv-passport">Passport nationality</label><select id="rv-passport" name="passport"><option value="AL">Albania</option><option value="AR">Argentina</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BA">Bosnia and Herzegovina</option><option value="BR">Brazil</option><option value="BN">Brunei</option><option value="BG">Bulgaria</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="HR">Croatia</option><option value="CY">Cyprus</option><option value="CZ">Czech Republic</option><option value="DK">Denmark</option><option value="EE">Estonia</option><option value="FI">Finland</option><option value="FR">France</option><option value="DE">Germany</option><option value="GR">Greece</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="ID">Indonesia</option><option value="IE">Ireland</option><option value="IT">Italy</option><option value="JP">Japan</option><option value="KG">Kyrgyzstan</option><option value="LV">Latvia</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MT">Malta</option><option value="MX">Mexico</option><option value="MC">Monaco</option><option value="ME">Montenegro</option><option value="NL">Netherlands</option><option value="NZ">New Zealand</option><option value="MK">North Macedonia</option><option value="NO">Norway</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="QA">Qatar</option><option value="RO">Romania</option><option value="RU">Russia</option><option value="RS">Serbia</option><option value="SG">Singapore</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US" selected>United States</option><option value="VN">Vietnam</option><option value="IN">India (not on this transit list)</option><option value="OTHER">Other passport (not listed)</option></select></div><div class="field"><label for="rv-origin">Origin country / region immediately before China (A)</label><select id="rv-origin" name="origin" aria-describedby="rv-origin-help"><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AO">Angola</option><option value="AG">Antigua and Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BT">Bhutan</option><option value="BO">Bolivia</option><option value="BA">Bosnia and Herzegovina</option><option value="BW">Botswana</option><option value="BR">Brazil</option><option value="BN">Brunei</option><option value="BG">Bulgaria</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="CO">Colombia</option><option value="CR">Costa Rica</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CY">Cyprus</option><option value="CZ">Czech Republic</option><option value="DK">Denmark</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="EE">Estonia</option><option value="ET">Ethiopia</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GR">Greece</option><option value="GD">Grenada</option><option value="GT">Guatemala</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IR">Iran</option><option value="IQ">Iraq</option><option value="IE">Ireland</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Laos</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macau</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MU">Mauritius</option><option value="MX">Mexico</option><option value="FM">Micronesia</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MA">Morocco</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NG">Nigeria</option><option value="MK">North Macedonia</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="QA">Qatar</option><option value="RO">Romania</option><option value="RU">Russia</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SG">Singapore</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="SR">Suriname</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="TW">Taiwan</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TO">Tonga</option><option value="TT">Trinidad and Tobago</option><option value="TN">Tunisia</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="TR">Türkiye</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US" selected>United States</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VE">Venezuela</option><option value="VN">Vietnam</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option></select><p class="small" id="rv-origin-help">The immediate departure country/region before mainland entry (Hong Kong, Macau &amp; Taiwan count as separate regions).</p></div><div class="field"><label for="rv-entry">Mainland China entry port</label><select id="rv-entry" name="entry" aria-describedby="rv-entry-help"><optgroup label="Beijing"><option value="PEK">PEK · Beijing Capital International Airport</option><option value="PKX">PKX · Beijing Daxing International Airport</option></optgroup><optgroup label="Tianjin"><option value="TSN">TSN · Tianjin Binhai International Airport</option><option value="TIANJIN-SEA">TIANJIN-SEA · Tianjin Port (Passenger)</option></optgroup><optgroup label="Hebei"><option value="SJW">SJW · Shijiazhuang Zhengding International Airport</option><option value="QINHUANGDAO-SEA">QINHUANGDAO-SEA · Qinhuangdao Port (Passenger)</option></optgroup><optgroup label="Liaoning"><option value="SHE">SHE · Shenyang Taoxian International Airport</option><option value="DLC">DLC · Dalian Zhoushuizi International Airport</option><option value="DALIAN-SEA">DALIAN-SEA · Dalian Port (Passenger)</option></optgroup><optgroup label="Heilongjiang"><option value="HRB">HRB · Harbin Taiping International Airport</option></optgroup><optgroup label="Shanghai"><option value="SHA">SHA · Shanghai Hongqiao International Airport</option><option value="PVG" selected>PVG · Shanghai Pudong International Airport</option><option value="SHANGHAI-SEA">SHANGHAI-SEA · Shanghai Port (Passenger)</option></optgroup><optgroup label="Jiangsu"><option value="NKG">NKG · Nanjing Lukou International Airport</option><option value="WUX">WUX · Sunan Shuofang International Airport</option><option value="YTY">YTY · Yangzhou Taizhou International Airport</option><option value="LIANYUNGANG-SEA">LIANYUNGANG-SEA · Lianyungang Port (Passenger)</option></optgroup><optgroup label="Zhejiang"><option value="HGH">HGH · Hangzhou Xiaoshan International Airport</option><option value="NGB">NGB · Ningbo Lishe International Airport</option><option value="WNZ">WNZ · Wenzhou Longwan International Airport</option><option value="YIW">YIW · Yiwu Airport</option><option value="WENZHOU-SEA">WENZHOU-SEA · Wenzhou Port (Passenger)</option><option value="ZHOUSHAN-SEA">ZHOUSHAN-SEA · Zhoushan Port (Passenger)</option></optgroup><optgroup label="Anhui"><option value="HFE">HFE · Hefei Xinqiao International Airport</option><option value="TXN">TXN · Huangshan Tunxi International Airport</option></optgroup><optgroup label="Fujian"><option value="FOC">FOC · Fuzhou Changle International Airport</option><option value="XMN">XMN · Xiamen Gaoqi International Airport</option><option value="JJN">JJN · Quanzhou Jinjiang International Airport</option><option value="WUS">WUS · Wuyishan Airport</option><option value="XIAMEN-SEA">XIAMEN-SEA · Xiamen Port (Passenger)</option></optgroup><optgroup label="Shandong"><option value="TNA">TNA · Jinan Yaoqiang International Airport</option><option value="TAO">TAO · Qingdao Jiaodong International Airport</option><option value="YNT">YNT · Yantai Penglai International Airport</option><option value="WEH">WEH · Weihai Dashuipo International Airport</option><option value="QINGDAO-SEA">QINGDAO-SEA · Qingdao Port (Passenger)</option></optgroup><optgroup label="Henan"><option value="CGO">CGO · Zhengzhou Xinzheng International Airport</option></optgroup><optgroup label="Hubei"><option value="WUH">WUH · Wuhan Tianhe International Airport</option></optgroup><optgroup label="Hunan"><option value="CSX">CSX · Changsha Huanghua International Airport</option><option value="DYG">DYG · Zhangjiajie Hehua International Airport</option></optgroup><optgroup label="Guangdong"><option value="CAN">CAN · Guangzhou Baiyun International Airport</option><option value="SZX">SZX · Shenzhen Bao’an International Airport</option><option value="SWA">SWA · Jieyang Chaoshan International Airport</option><option value="NANSHA-SEA">NANSHA-SEA · Nansha Port (Passenger)</option><option value="SHEKOU-SEA">SHEKOU-SEA · Shekou Port (Passenger)</option><option value="PAZHOU-FERRY">PAZHOU-FERRY · Guangzhou Pazhou Ferry Terminal</option><option value="ZHONGSHAN-SEA">ZHONGSHAN-SEA · Zhongshan Port (Passenger)</option><option value="HENGQIN">HENGQIN · Hengqin Port</option><option value="HZMB">HZMB · Hong Kong-Zhuhai-Macao Bridge Port</option><option value="WEST-KOWLOON">WEST-KOWLOON · West Kowloon Station Port (Guangzhou-Shenzhen-Hong Kong Express Rail Link)</option></optgroup><optgroup label="Hainan"><option value="HAK">HAK · Haikou Meilan International Airport</option><option value="SYX">SYX · Sanya Phoenix International Airport</option></optgroup><optgroup label="Chongqing"><option value="CKG">CKG · Chongqing Jiangbei International Airport</option></optgroup><optgroup label="Sichuan"><option value="CTU">CTU · Chengdu Shuangliu International Airport</option><option value="TFU">TFU · Chengdu Tianfu International Airport</option></optgroup><optgroup label="Guizhou"><option value="KWE">KWE · Guiyang Longdongbao International Airport</option></optgroup><optgroup label="Yunnan"><option value="KMG">KMG · Kunming Changshui International Airport</option><option value="LJG">LJG · Lijiang Sanyi International Airport</option><option value="MOHAN-RAIL">MOHAN-RAIL · Mohan Railway Port</option></optgroup><optgroup label="Shaanxi"><option value="XIY">XIY · Xi’an Xianyang International Airport</option></optgroup><optgroup label="Shanxi"><option value="TYN">TYN · Taiyuan Wusu International Airport</option></optgroup><optgroup label="Jiangxi"><option value="KHN">KHN · Nanchang Changbei International Airport</option></optgroup><optgroup label="Guangxi"><option value="NNG">NNG · Nanning Wuxu International Airport</option><option value="KWL">KWL · Guilin Liangjiang International Airport</option><option value="BHY">BHY · Beihai Fucheng Airport</option><option value="BEIHAI-SEA">BEIHAI-SEA · Beihai Port (Passenger)</option></optgroup></select><p class="small" id="rv-entry-help">Must be one of the 65 designated 240-hour entry ports.</p></div><div class="field"><label for="rv-stop-1">Planned city / province stop 1 (optional)</label><select id="rv-stop-1" name="stop1" aria-describedby="rv-stop-1-help"><option value="">None / stay in entry/exit region</option><optgroup label="Whole-province / municipality regions (permitted)"><option value="Beijing">Beijing (whole region permitted)</option><option value="Tianjin">Tianjin (whole region permitted)</option><option value="Hebei">Hebei (whole region permitted)</option><option value="Liaoning">Liaoning (whole region permitted)</option><option value="Shanghai">Shanghai (whole region permitted)</option><option value="Jiangsu">Jiangsu (whole region permitted)</option><option value="Zhejiang" selected>Zhejiang (whole region permitted)</option><option value="Anhui">Anhui (whole region permitted)</option><option value="Fujian">Fujian (whole region permitted)</option><option value="Shandong">Shandong (whole region permitted)</option><option value="Henan">Henan (whole region permitted)</option><option value="Hubei">Hubei (whole region permitted)</option><option value="Hunan">Hunan (whole region permitted)</option><option value="Guangdong">Guangdong (whole region permitted)</option><option value="Hainan">Hainan (whole region permitted)</option><option value="Chongqing">Chongqing (whole region permitted)</option><option value="Guizhou">Guizhou (whole region permitted)</option><option value="Shaanxi">Shaanxi (whole region permitted)</option></optgroup><optgroup label="Named-area cities (permitted within restricted provinces)"><option value="Heilongjiang::Harbin">Harbin, Heilongjiang (permitted named area)</option><option value="Sichuan::Chengdu">Chengdu, Sichuan (permitted named area)</option><option value="Sichuan::Zigong">Zigong, Sichuan (permitted named area)</option><option value="Sichuan::Luzhou">Luzhou, Sichuan (permitted named area)</option><option value="Sichuan::Deyang">Deyang, Sichuan (permitted named area)</option><option value="Sichuan::Suining">Suining, Sichuan (permitted named area)</option><option value="Sichuan::Neijiang">Neijiang, Sichuan (permitted named area)</option><option value="Sichuan::Leshan">Leshan, Sichuan (permitted named area)</option><option value="Sichuan::Yibin">Yibin, Sichuan (permitted named area)</option><option value="Sichuan::Ya’an">Ya’an, Sichuan (permitted named area)</option><option value="Sichuan::Meishan">Meishan, Sichuan (permitted named area)</option><option value="Sichuan::Ziyang">Ziyang, Sichuan (permitted named area)</option><option value="Yunnan::Kunming">Kunming, Yunnan (permitted named area)</option><option value="Yunnan::Yuxi">Yuxi, Yunnan (permitted named area)</option><option value="Yunnan::Chuxiong">Chuxiong, Yunnan (permitted named area)</option><option value="Yunnan::Honghe">Honghe, Yunnan (permitted named area)</option><option value="Yunnan::Wenshan">Wenshan, Yunnan (permitted named area)</option><option value="Yunnan::Pu’er">Pu’er, Yunnan (permitted named area)</option><option value="Yunnan::Xishuangbanna">Xishuangbanna, Yunnan (permitted named area)</option><option value="Yunnan::Dali">Dali, Yunnan (permitted named area)</option><option value="Yunnan::Lijiang">Lijiang, Yunnan (permitted named area)</option><option value="Shanxi::Taiyuan">Taiyuan, Shanxi (permitted named area)</option><option value="Shanxi::Datong">Datong, Shanxi (permitted named area)</option><option value="Jiangxi::Nanchang">Nanchang, Jiangxi (permitted named area)</option><option value="Jiangxi::Jingdezhen">Jingdezhen, Jiangxi (permitted named area)</option><option value="Guangxi::Nanning">Nanning, Guangxi (permitted named area)</option><option value="Guangxi::Liuzhou">Liuzhou, Guangxi (permitted named area)</option><option value="Guangxi::Guilin">Guilin, Guangxi (permitted named area)</option><option value="Guangxi::Wuzhou">Wuzhou, Guangxi (permitted named area)</option><option value="Guangxi::Beihai">Beihai, Guangxi (permitted named area)</option><option value="Guangxi::Fangchenggang">Fangchenggang, Guangxi (permitted named area)</option><option value="Guangxi::Qinzhou">Qinzhou, Guangxi (permitted named area)</option><option value="Guangxi::Guigang">Guigang, Guangxi (permitted named area)</option><option value="Guangxi::Yulin">Yulin, Guangxi (permitted named area)</option><option value="Guangxi::Hezhou">Hezhou, Guangxi (permitted named area)</option><option value="Guangxi::Hechi">Hechi, Guangxi (permitted named area)</option><option value="Guangxi::Laibin">Laibin, Guangxi (permitted named area)</option></optgroup><optgroup label="Outside 240-hour permitted area (not allowed)"><option value="OUTSIDE::Tibet (Lhasa)">Tibet (Lhasa) (outside 240h area)</option><option value="OUTSIDE::Xinjiang (Urumqi)">Xinjiang (Urumqi) (outside 240h area)</option><option value="OUTSIDE::Inner Mongolia (Hohhot)">Inner Mongolia (Hohhot) (outside 240h area)</option><option value="OUTSIDE::Qinghai (Xining)">Qinghai (Xining) (outside 240h area)</option><option value="OUTSIDE::Gansu (Lanzhou)">Gansu (Lanzhou) (outside 240h area)</option><option value="OUTSIDE::Jiuzhaigou (Sichuan — outside named areas)">Jiuzhaigou (Sichuan — outside named areas) (outside 240h area)</option><option value="OUTSIDE::Shangri-La (Yunnan — outside named areas)">Shangri-La (Yunnan — outside named areas) (outside 240h area)</option></optgroup></select><p class="small" id="rv-stop-1-help">Check cross-province travel or named-area restrictions.</p></div><div class="field"><label for="rv-stop-2">Planned city / province stop 2 (optional)</label><select id="rv-stop-2" name="stop2"><option value="">None / stay in entry/exit region</option><optgroup label="Whole-province / municipality regions (permitted)"><option value="Beijing">Beijing (whole region permitted)</option><option value="Tianjin">Tianjin (whole region permitted)</option><option value="Hebei">Hebei (whole region permitted)</option><option value="Liaoning">Liaoning (whole region permitted)</option><option value="Shanghai">Shanghai (whole region permitted)</option><option value="Jiangsu">Jiangsu (whole region permitted)</option><option value="Zhejiang">Zhejiang (whole region permitted)</option><option value="Anhui">Anhui (whole region permitted)</option><option value="Fujian">Fujian (whole region permitted)</option><option value="Shandong">Shandong (whole region permitted)</option><option value="Henan">Henan (whole region permitted)</option><option value="Hubei">Hubei (whole region permitted)</option><option value="Hunan">Hunan (whole region permitted)</option><option value="Guangdong">Guangdong (whole region permitted)</option><option value="Hainan">Hainan (whole region permitted)</option><option value="Chongqing">Chongqing (whole region permitted)</option><option value="Guizhou">Guizhou (whole region permitted)</option><option value="Shaanxi" selected>Shaanxi (whole region permitted)</option></optgroup><optgroup label="Named-area cities (permitted within restricted provinces)"><option value="Heilongjiang::Harbin">Harbin, Heilongjiang (permitted named area)</option><option value="Sichuan::Chengdu">Chengdu, Sichuan (permitted named area)</option><option value="Sichuan::Zigong">Zigong, Sichuan (permitted named area)</option><option value="Sichuan::Luzhou">Luzhou, Sichuan (permitted named area)</option><option value="Sichuan::Deyang">Deyang, Sichuan (permitted named area)</option><option value="Sichuan::Suining">Suining, Sichuan (permitted named area)</option><option value="Sichuan::Neijiang">Neijiang, Sichuan (permitted named area)</option><option value="Sichuan::Leshan">Leshan, Sichuan (permitted named area)</option><option value="Sichuan::Yibin">Yibin, Sichuan (permitted named area)</option><option value="Sichuan::Ya’an">Ya’an, Sichuan (permitted named area)</option><option value="Sichuan::Meishan">Meishan, Sichuan (permitted named area)</option><option value="Sichuan::Ziyang">Ziyang, Sichuan (permitted named area)</option><option value="Yunnan::Kunming">Kunming, Yunnan (permitted named area)</option><option value="Yunnan::Yuxi">Yuxi, Yunnan (permitted named area)</option><option value="Yunnan::Chuxiong">Chuxiong, Yunnan (permitted named area)</option><option value="Yunnan::Honghe">Honghe, Yunnan (permitted named area)</option><option value="Yunnan::Wenshan">Wenshan, Yunnan (permitted named area)</option><option value="Yunnan::Pu’er">Pu’er, Yunnan (permitted named area)</option><option value="Yunnan::Xishuangbanna">Xishuangbanna, Yunnan (permitted named area)</option><option value="Yunnan::Dali">Dali, Yunnan (permitted named area)</option><option value="Yunnan::Lijiang">Lijiang, Yunnan (permitted named area)</option><option value="Shanxi::Taiyuan">Taiyuan, Shanxi (permitted named area)</option><option value="Shanxi::Datong">Datong, Shanxi (permitted named area)</option><option value="Jiangxi::Nanchang">Nanchang, Jiangxi (permitted named area)</option><option value="Jiangxi::Jingdezhen">Jingdezhen, Jiangxi (permitted named area)</option><option value="Guangxi::Nanning">Nanning, Guangxi (permitted named area)</option><option value="Guangxi::Liuzhou">Liuzhou, Guangxi (permitted named area)</option><option value="Guangxi::Guilin">Guilin, Guangxi (permitted named area)</option><option value="Guangxi::Wuzhou">Wuzhou, Guangxi (permitted named area)</option><option value="Guangxi::Beihai">Beihai, Guangxi (permitted named area)</option><option value="Guangxi::Fangchenggang">Fangchenggang, Guangxi (permitted named area)</option><option value="Guangxi::Qinzhou">Qinzhou, Guangxi (permitted named area)</option><option value="Guangxi::Guigang">Guigang, Guangxi (permitted named area)</option><option value="Guangxi::Yulin">Yulin, Guangxi (permitted named area)</option><option value="Guangxi::Hezhou">Hezhou, Guangxi (permitted named area)</option><option value="Guangxi::Hechi">Hechi, Guangxi (permitted named area)</option><option value="Guangxi::Laibin">Laibin, Guangxi (permitted named area)</option></optgroup><optgroup label="Outside 240-hour permitted area (not allowed)"><option value="OUTSIDE::Tibet (Lhasa)">Tibet (Lhasa) (outside 240h area)</option><option value="OUTSIDE::Xinjiang (Urumqi)">Xinjiang (Urumqi) (outside 240h area)</option><option value="OUTSIDE::Inner Mongolia (Hohhot)">Inner Mongolia (Hohhot) (outside 240h area)</option><option value="OUTSIDE::Qinghai (Xining)">Qinghai (Xining) (outside 240h area)</option><option value="OUTSIDE::Gansu (Lanzhou)">Gansu (Lanzhou) (outside 240h area)</option><option value="OUTSIDE::Jiuzhaigou (Sichuan — outside named areas)">Jiuzhaigou (Sichuan — outside named areas) (outside 240h area)</option><option value="OUTSIDE::Shangri-La (Yunnan — outside named areas)">Shangri-La (Yunnan — outside named areas) (outside 240h area)</option></optgroup></select></div><div class="field"><label for="rv-stop-3">Planned city / province stop 3 (optional)</label><select id="rv-stop-3" name="stop3"><option value="">None / stay in entry/exit region</option><optgroup label="Whole-province / municipality regions (permitted)"><option value="Beijing">Beijing (whole region permitted)</option><option value="Tianjin">Tianjin (whole region permitted)</option><option value="Hebei">Hebei (whole region permitted)</option><option value="Liaoning">Liaoning (whole region permitted)</option><option value="Shanghai">Shanghai (whole region permitted)</option><option value="Jiangsu">Jiangsu (whole region permitted)</option><option value="Zhejiang">Zhejiang (whole region permitted)</option><option value="Anhui">Anhui (whole region permitted)</option><option value="Fujian">Fujian (whole region permitted)</option><option value="Shandong">Shandong (whole region permitted)</option><option value="Henan">Henan (whole region permitted)</option><option value="Hubei">Hubei (whole region permitted)</option><option value="Hunan">Hunan (whole region permitted)</option><option value="Guangdong">Guangdong (whole region permitted)</option><option value="Hainan">Hainan (whole region permitted)</option><option value="Chongqing">Chongqing (whole region permitted)</option><option value="Guizhou">Guizhou (whole region permitted)</option><option value="Shaanxi">Shaanxi (whole region permitted)</option></optgroup><optgroup label="Named-area cities (permitted within restricted provinces)"><option value="Heilongjiang::Harbin">Harbin, Heilongjiang (permitted named area)</option><option value="Sichuan::Chengdu">Chengdu, Sichuan (permitted named area)</option><option value="Sichuan::Zigong">Zigong, Sichuan (permitted named area)</option><option value="Sichuan::Luzhou">Luzhou, Sichuan (permitted named area)</option><option value="Sichuan::Deyang">Deyang, Sichuan (permitted named area)</option><option value="Sichuan::Suining">Suining, Sichuan (permitted named area)</option><option value="Sichuan::Neijiang">Neijiang, Sichuan (permitted named area)</option><option value="Sichuan::Leshan">Leshan, Sichuan (permitted named area)</option><option value="Sichuan::Yibin">Yibin, Sichuan (permitted named area)</option><option value="Sichuan::Ya’an">Ya’an, Sichuan (permitted named area)</option><option value="Sichuan::Meishan">Meishan, Sichuan (permitted named area)</option><option value="Sichuan::Ziyang">Ziyang, Sichuan (permitted named area)</option><option value="Yunnan::Kunming">Kunming, Yunnan (permitted named area)</option><option value="Yunnan::Yuxi">Yuxi, Yunnan (permitted named area)</option><option value="Yunnan::Chuxiong">Chuxiong, Yunnan (permitted named area)</option><option value="Yunnan::Honghe">Honghe, Yunnan (permitted named area)</option><option value="Yunnan::Wenshan">Wenshan, Yunnan (permitted named area)</option><option value="Yunnan::Pu’er">Pu’er, Yunnan (permitted named area)</option><option value="Yunnan::Xishuangbanna">Xishuangbanna, Yunnan (permitted named area)</option><option value="Yunnan::Dali">Dali, Yunnan (permitted named area)</option><option value="Yunnan::Lijiang">Lijiang, Yunnan (permitted named area)</option><option value="Shanxi::Taiyuan">Taiyuan, Shanxi (permitted named area)</option><option value="Shanxi::Datong">Datong, Shanxi (permitted named area)</option><option value="Jiangxi::Nanchang">Nanchang, Jiangxi (permitted named area)</option><option value="Jiangxi::Jingdezhen">Jingdezhen, Jiangxi (permitted named area)</option><option value="Guangxi::Nanning">Nanning, Guangxi (permitted named area)</option><option value="Guangxi::Liuzhou">Liuzhou, Guangxi (permitted named area)</option><option value="Guangxi::Guilin">Guilin, Guangxi (permitted named area)</option><option value="Guangxi::Wuzhou">Wuzhou, Guangxi (permitted named area)</option><option value="Guangxi::Beihai">Beihai, Guangxi (permitted named area)</option><option value="Guangxi::Fangchenggang">Fangchenggang, Guangxi (permitted named area)</option><option value="Guangxi::Qinzhou">Qinzhou, Guangxi (permitted named area)</option><option value="Guangxi::Guigang">Guigang, Guangxi (permitted named area)</option><option value="Guangxi::Yulin">Yulin, Guangxi (permitted named area)</option><option value="Guangxi::Hezhou">Hezhou, Guangxi (permitted named area)</option><option value="Guangxi::Hechi">Hechi, Guangxi (permitted named area)</option><option value="Guangxi::Laibin">Laibin, Guangxi (permitted named area)</option></optgroup><optgroup label="Outside 240-hour permitted area (not allowed)"><option value="OUTSIDE::Tibet (Lhasa)">Tibet (Lhasa) (outside 240h area)</option><option value="OUTSIDE::Xinjiang (Urumqi)">Xinjiang (Urumqi) (outside 240h area)</option><option value="OUTSIDE::Inner Mongolia (Hohhot)">Inner Mongolia (Hohhot) (outside 240h area)</option><option value="OUTSIDE::Qinghai (Xining)">Qinghai (Xining) (outside 240h area)</option><option value="OUTSIDE::Gansu (Lanzhou)">Gansu (Lanzhou) (outside 240h area)</option><option value="OUTSIDE::Jiuzhaigou (Sichuan — outside named areas)">Jiuzhaigou (Sichuan — outside named areas) (outside 240h area)</option><option value="OUTSIDE::Shangri-La (Yunnan — outside named areas)">Shangri-La (Yunnan — outside named areas) (outside 240h area)</option></optgroup></select></div><div class="field"><label for="rv-exit">Mainland China exit port</label><select id="rv-exit" name="exit" aria-describedby="rv-exit-help"><optgroup label="Beijing"><option value="PEK" selected>PEK · Beijing Capital International Airport</option><option value="PKX">PKX · Beijing Daxing International Airport</option></optgroup><optgroup label="Tianjin"><option value="TSN">TSN · Tianjin Binhai International Airport</option><option value="TIANJIN-SEA">TIANJIN-SEA · Tianjin Port (Passenger)</option></optgroup><optgroup label="Hebei"><option value="SJW">SJW · Shijiazhuang Zhengding International Airport</option><option value="QINHUANGDAO-SEA">QINHUANGDAO-SEA · Qinhuangdao Port (Passenger)</option></optgroup><optgroup label="Liaoning"><option value="SHE">SHE · Shenyang Taoxian International Airport</option><option value="DLC">DLC · Dalian Zhoushuizi International Airport</option><option value="DALIAN-SEA">DALIAN-SEA · Dalian Port (Passenger)</option></optgroup><optgroup label="Heilongjiang"><option value="HRB">HRB · Harbin Taiping International Airport</option></optgroup><optgroup label="Shanghai"><option value="SHA">SHA · Shanghai Hongqiao International Airport</option><option value="PVG">PVG · Shanghai Pudong International Airport</option><option value="SHANGHAI-SEA">SHANGHAI-SEA · Shanghai Port (Passenger)</option></optgroup><optgroup label="Jiangsu"><option value="NKG">NKG · Nanjing Lukou International Airport</option><option value="WUX">WUX · Sunan Shuofang International Airport</option><option value="YTY">YTY · Yangzhou Taizhou International Airport</option><option value="LIANYUNGANG-SEA">LIANYUNGANG-SEA · Lianyungang Port (Passenger)</option></optgroup><optgroup label="Zhejiang"><option value="HGH">HGH · Hangzhou Xiaoshan International Airport</option><option value="NGB">NGB · Ningbo Lishe International Airport</option><option value="WNZ">WNZ · Wenzhou Longwan International Airport</option><option value="YIW">YIW · Yiwu Airport</option><option value="WENZHOU-SEA">WENZHOU-SEA · Wenzhou Port (Passenger)</option><option value="ZHOUSHAN-SEA">ZHOUSHAN-SEA · Zhoushan Port (Passenger)</option></optgroup><optgroup label="Anhui"><option value="HFE">HFE · Hefei Xinqiao International Airport</option><option value="TXN">TXN · Huangshan Tunxi International Airport</option></optgroup><optgroup label="Fujian"><option value="FOC">FOC · Fuzhou Changle International Airport</option><option value="XMN">XMN · Xiamen Gaoqi International Airport</option><option value="JJN">JJN · Quanzhou Jinjiang International Airport</option><option value="WUS">WUS · Wuyishan Airport</option><option value="XIAMEN-SEA">XIAMEN-SEA · Xiamen Port (Passenger)</option></optgroup><optgroup label="Shandong"><option value="TNA">TNA · Jinan Yaoqiang International Airport</option><option value="TAO">TAO · Qingdao Jiaodong International Airport</option><option value="YNT">YNT · Yantai Penglai International Airport</option><option value="WEH">WEH · Weihai Dashuipo International Airport</option><option value="QINGDAO-SEA">QINGDAO-SEA · Qingdao Port (Passenger)</option></optgroup><optgroup label="Henan"><option value="CGO">CGO · Zhengzhou Xinzheng International Airport</option></optgroup><optgroup label="Hubei"><option value="WUH">WUH · Wuhan Tianhe International Airport</option></optgroup><optgroup label="Hunan"><option value="CSX">CSX · Changsha Huanghua International Airport</option><option value="DYG">DYG · Zhangjiajie Hehua International Airport</option></optgroup><optgroup label="Guangdong"><option value="CAN">CAN · Guangzhou Baiyun International Airport</option><option value="SZX">SZX · Shenzhen Bao’an International Airport</option><option value="SWA">SWA · Jieyang Chaoshan International Airport</option><option value="NANSHA-SEA">NANSHA-SEA · Nansha Port (Passenger)</option><option value="SHEKOU-SEA">SHEKOU-SEA · Shekou Port (Passenger)</option><option value="PAZHOU-FERRY">PAZHOU-FERRY · Guangzhou Pazhou Ferry Terminal</option><option value="ZHONGSHAN-SEA">ZHONGSHAN-SEA · Zhongshan Port (Passenger)</option><option value="HENGQIN">HENGQIN · Hengqin Port</option><option value="HZMB">HZMB · Hong Kong-Zhuhai-Macao Bridge Port</option><option value="WEST-KOWLOON">WEST-KOWLOON · West Kowloon Station Port (Guangzhou-Shenzhen-Hong Kong Express Rail Link)</option></optgroup><optgroup label="Hainan"><option value="HAK">HAK · Haikou Meilan International Airport</option><option value="SYX">SYX · Sanya Phoenix International Airport</option></optgroup><optgroup label="Chongqing"><option value="CKG">CKG · Chongqing Jiangbei International Airport</option></optgroup><optgroup label="Sichuan"><option value="CTU">CTU · Chengdu Shuangliu International Airport</option><option value="TFU">TFU · Chengdu Tianfu International Airport</option></optgroup><optgroup label="Guizhou"><option value="KWE">KWE · Guiyang Longdongbao International Airport</option></optgroup><optgroup label="Yunnan"><option value="KMG">KMG · Kunming Changshui International Airport</option><option value="LJG">LJG · Lijiang Sanyi International Airport</option><option value="MOHAN-RAIL">MOHAN-RAIL · Mohan Railway Port</option></optgroup><optgroup label="Shaanxi"><option value="XIY">XIY · Xi’an Xianyang International Airport</option></optgroup><optgroup label="Shanxi"><option value="TYN">TYN · Taiyuan Wusu International Airport</option></optgroup><optgroup label="Jiangxi"><option value="KHN">KHN · Nanchang Changbei International Airport</option></optgroup><optgroup label="Guangxi"><option value="NNG">NNG · Nanning Wuxu International Airport</option><option value="KWL">KWL · Guilin Liangjiang International Airport</option><option value="BHY">BHY · Beihai Fucheng Airport</option><option value="BEIHAI-SEA">BEIHAI-SEA · Beihai Port (Passenger)</option></optgroup></select><p class="small" id="rv-exit-help">Cross-province entry and exit across the 24 permitted regions is allowed under the 240-hour policy.</p></div><div class="field"><label for="rv-destination">Next destination country / region immediately after China (C)</label><select id="rv-destination" name="destination" aria-describedby="rv-destination-help"><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="AO">Angola</option><option value="AG">Antigua and Barbuda</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahamas</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="BY">Belarus</option><option value="BE">Belgium</option><option value="BZ">Belize</option><option value="BT">Bhutan</option><option value="BO">Bolivia</option><option value="BA">Bosnia and Herzegovina</option><option value="BW">Botswana</option><option value="BR">Brazil</option><option value="BN">Brunei</option><option value="BG">Bulgaria</option><option value="KH">Cambodia</option><option value="CM">Cameroon</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="CO">Colombia</option><option value="CR">Costa Rica</option><option value="HR">Croatia</option><option value="CU">Cuba</option><option value="CY">Cyprus</option><option value="CZ">Czech Republic</option><option value="DK">Denmark</option><option value="DM">Dominica</option><option value="DO">Dominican Republic</option><option value="EC">Ecuador</option><option value="EG">Egypt</option><option value="SV">El Salvador</option><option value="EE">Estonia</option><option value="ET">Ethiopia</option><option value="FJ">Fiji</option><option value="FI">Finland</option><option value="FR">France</option><option value="GE">Georgia</option><option value="DE">Germany</option><option value="GH">Ghana</option><option value="GR">Greece</option><option value="GD">Grenada</option><option value="GT">Guatemala</option><option value="GY">Guyana</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK" selected>Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IR">Iran</option><option value="IQ">Iraq</option><option value="IE">Ireland</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JM">Jamaica</option><option value="JP">Japan</option><option value="JO">Jordan</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KI">Kiribati</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Laos</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MO">Macau</option><option value="MY">Malaysia</option><option value="MV">Maldives</option><option value="MT">Malta</option><option value="MH">Marshall Islands</option><option value="MU">Mauritius</option><option value="MX">Mexico</option><option value="FM">Micronesia</option><option value="MC">Monaco</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MA">Morocco</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NL">Netherlands</option><option value="NZ">New Zealand</option><option value="NI">Nicaragua</option><option value="NG">Nigeria</option><option value="MK">North Macedonia</option><option value="NO">Norway</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PW">Palau</option><option value="PA">Panama</option><option value="PG">Papua New Guinea</option><option value="PY">Paraguay</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="QA">Qatar</option><option value="RO">Romania</option><option value="RU">Russia</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="SA">Saudi Arabia</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SG">Singapore</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SB">Solomon Islands</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="LK">Sri Lanka</option><option value="SR">Suriname</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="TW">Taiwan</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania</option><option value="TH">Thailand</option><option value="TL">Timor-Leste</option><option value="TO">Tonga</option><option value="TT">Trinidad and Tobago</option><option value="TN">Tunisia</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="TR">Türkiye</option><option value="UG">Uganda</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VE">Venezuela</option><option value="VN">Vietnam</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option></select><p class="small" id="rv-destination-help">Must differ from immediate origin A. Hong Kong, Macau and Taiwan count as third regions.</p></div><div class="field"><label for="rv-arrival">Arrival date &amp; time in China (CST, UTC+8)</label><input id="rv-arrival" name="arrival" type="datetime-local" value="2026-12-01T14:30" required aria-describedby="rv-arrival-help"><p class="small" id="rv-arrival-help">The 240-hour clock begins at 00:00 the day after arrival.</p></div><div class="field"><label for="rv-departure">Departure date &amp; time from China (CST, UTC+8)</label><input id="rv-departure" name="departure" type="datetime-local" value="2026-12-10T20:00" required aria-describedby="rv-departure-help"><p class="small" id="rv-departure-help">Must be on or before the 240-hour deadline (and before the deadline stamped on your entry permit).</p></div><button type="submit">Validate route &amp; 240h clock</button><p class="small">All calculations run locally in your browser. No personal data is stored or sent.</p></form><div id="route-validator-result" class="result" role="status" aria-live="polite" aria-atomic="true"><h2>Enter your itinerary details</h2><p>Your three-part pass/fail validation appears here.</p></div></div><section id="sources"><h2>Sources and scope</h2><p class="small">Source review: 2026-11-28. Policy facts come from the linked authorities. Suggested days, hotel areas and transfer buffers are editorial planning advice; transport availability and prices must be checked for your dates.</p><ul class="source-list"><li><a href="https://en.nia.gov.cn/n147418/n147463/c183412/content.html" target="_blank" rel="noopener">NIA: Visa-Free Transit Policies</a><p>Published 2026-08-20. Current 57-country list; 65 ports; permitted areas in 24 provincial-level regions. Port appendix is an image; corroborated with the embassy text and November announcement.</p></li><li><a href="https://en.nia.gov.cn/n147418/n147468/c217849/content.html" target="_blank" rel="noopener">NIA: Kyrgyzstan and Vietnam added</a><p>Published 2026-08-20. The latest two passport additions; 57 countries, unchanged 65 ports.</p></li><li><a href="https://en.nia.gov.cn/n147418/n147468/c187308/content.html" target="_blank" rel="noopener">NIA: November 2025 entry-port expansion and conditions</a><p>Published 2025-11-03. Five Guangdong entry ports effective November 5, 2025; three-month document validity, confirmed onward tickets, clock starts the following midnight.</p></li><li><a href="https://id.china-embassy.gov.cn/indo/zytz/202506/t20250618_11652496.htm" target="_blank" rel="noopener">Chinese Embassy in Indonesia: transit conditions and port table</a><p>Published 2025-06-13. Text table of the underlying 60 ports and restricted stay areas; dated list superseded by the later five ports and two nationality additions.</p></li><li><a href="https://www.highspeed.mtr.com.hk/res/pdf/China-240-Hr-Visa-Free-Transit-EN.pdf" target="_blank" rel="noopener">MTR High Speed Rail: China 240-hour transit guide</a><p>Published 2026-02. Independent carrier guidance on A/mainland/C routing, Hong Kong/Macao/Taiwan, West Kowloon and confirmed onward travel. PDF text index available; screenshots not readable through the tool.</p></li></ul><p><a href="../sources.html">Read the full evidence and update policy</a>.</p></section><section class="cta" aria-label="Booking options"><p class="eyebrow">Put the practical pieces in place</p><h2>Plan your multi-city transit. Then book.</h2><p>Check flexible hotel terms, confirm your onward journey and compare a data plan before departure.</p><div class="actions"><a class="button" href="https://www.trip.com/flights/?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="trip_flights" data-affiliate-placement="route_validator">Search China transit flights on Trip.com</a><a class="button secondary" href="https://www.trip.com/hotels/?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="trip_hotels" data-affiliate-placement="route_validator">Find hotels on Trip.com</a><a class="button secondary" href="https://www.trip.com/trains/china/?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="trip_trains" data-affiliate-placement="route_validator">Compare China train tickets</a><a class="button secondary" href="https://www.klook.com/en-US/cou-4-china/?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="klook" data-affiliate-placement="route_validator">Browse China transfers &amp; tours on Klook</a><a class="button secondary" href="https://www.airalo.com/china-esim?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="airalo" data-affiliate-placement="route_validator">See Airalo China plans</a><a class="button secondary" href="https://esim.holafly.com/esim-china/?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="holafly" data-affiliate-placement="route_validator">See Holafly China plans</a><a class="button secondary" href="https://www.nomadesim.com/china-eSIM?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=route_validator" target="_blank" rel="sponsored noopener" data-affiliate-provider="nomad" data-affiliate-placement="route_validator">See Nomad China plans</a></div><p class="small">Affiliate disclosure: we may earn a commission from qualifying bookings through these links. Compare the final price and terms; a recommendation is not an admission or connectivity guarantee. <a href="../affiliate-disclosure.html">How links work</a>.</p></section><section class="faq" id="faq"><h2>Questions before you go</h2><details><summary>When does the 240-hour China transit clock officially start?</summary><p>The 240-hour stay period starts at 00:00 (midnight) on the calendar day following your entry into mainland China. For example, arriving on December 1 at 14:30 starts the 240-hour clock on December 2 at 00:00, giving you until December 11 at 23:59 (10 full days plus arrival-day hours), subject to the deadline stamped on your temporary entry permit.</p></details><details><summary>Can I enter through one province (e.g. Shanghai PVG) and exit through another (e.g. Beijing PEK)?</summary><p>Yes. Under the 240-hour visa-free transit policy, cross-province travel is permitted across the 24 designated provincial-level regions, provided every city you visit is inside the allowed areas (six provinces—Sichuan, Yunnan, Guangxi, Heilongjiang, Shanxi and Jiangxi—are limited to specific named cities).</p></details><details><summary>Do Hong Kong, Macau and Taiwan count as valid third regions in the Route Validator?</summary><p>Yes. Hong Kong, Macau and Taiwan are treated as separate third regions for the A → mainland China → C transit route test. Your immediate inbound region (A) must still differ from your immediate onward region (C).</p></details></section></main><footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="../index.html">China <span>/</span> Ten Days</a><p>A clearer route into your first China trip.</p><p class="small">Independent travel planning. Source review 2026-11-28. The airline and immigration authorities determine boarding and entry.</p></div><div><div class="footer-links"><a href="../sources.html">Sources &amp; updates</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../affiliate-disclosure.html">Affiliate disclosure</a></div><p class="small">We may earn a commission from qualifying partner bookings. Unconfigured partner links go to the provider’s public website.</p><a class="button secondary" href="https://www.trip.com/hotels/?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=footer" target="_blank" rel="sponsored noopener" data-affiliate-provider="trip_hotels" data-affiliate-placement="footer">Find hotels on Trip.com</a> <a class="button secondary" href="https://www.airalo.com/china-esim?utm_source=china_ten_days&amp;utm_medium=referral&amp;utm_campaign=W3-CNTRAVEL-01&amp;utm_content=footer" target="_blank" rel="sponsored noopener" data-affiliate-provider="airalo" data-affiliate-placement="footer">See Airalo China plans</a></div></div></footer><script type="application/json" id="site-data">
+{
+  "eligibility": {
+    "policy": "China 240-hour visa-free transit",
+    "checked_at": "2026-11-28",
+    "policy_effective_at": "2026-08-20",
+    "max_hours": 240,
+    "max_days": 10,
+    "minimum_passport_validity_months": 3,
+    "eligible_countries": [
+      {
+        "code": "AL",
+        "name": "Albania",
+        "continent": "Europe"
+      },
+      {
+        "code": "AR",
+        "name": "Argentina",
+        "continent": "Americas"
+      },
+      {
+        "code": "AU",
+        "name": "Australia",
+        "continent": "Oceania"
+      },
+      {
+        "code": "AT",
+        "name": "Austria",
+        "continent": "Europe"
+      },
+      {
+        "code": "BY",
+        "name": "Belarus",
+        "continent": "Europe"
+      },
+      {
+        "code": "BE",
+        "name": "Belgium",
+        "continent": "Europe"
+      },
+      {
+        "code": "BA",
+        "name": "Bosnia and Herzegovina",
+        "continent": "Europe"
+      },
+      {
+        "code": "BR",
+        "name": "Brazil",
+        "continent": "Americas"
+      },
+      {
+        "code": "BN",
+        "name": "Brunei",
+        "continent": "Asia"
+      },
+      {
+        "code": "BG",
+        "name": "Bulgaria",
+        "continent": "Europe"
+      },
+      {
+        "code": "CA",
+        "name": "Canada",
+        "continent": "Americas"
+      },
+      {
+        "code": "CL",
+        "name": "Chile",
+        "continent": "Americas"
+      },
+      {
+        "code": "HR",
+        "name": "Croatia",
+        "continent": "Europe"
+      },
+      {
+        "code": "CY",
+        "name": "Cyprus",
+        "continent": "Europe"
+      },
+      {
+        "code": "CZ",
+        "name": "Czech Republic",
+        "continent": "Europe"
+      },
+      {
+        "code": "DK",
+        "name": "Denmark",
+        "continent": "Europe"
+      },
+      {
+        "code": "EE",
+        "name": "Estonia",
+        "continent": "Europe"
+      },
+      {
+        "code": "FI",
+        "name": "Finland",
+        "continent": "Europe"
+      },
+      {
+        "code": "FR",
+        "name": "France",
+        "continent": "Europe"
+      },
+      {
+        "code": "DE",
+        "name": "Germany",
+        "continent": "Europe"
+      },
+      {
+        "code": "GR",
+        "name": "Greece",
+        "continent": "Europe"
+      },
+      {
+        "code": "HU",
+        "name": "Hungary",
+        "continent": "Europe"
+      },
+      {
+        "code": "IS",
+        "name": "Iceland",
+        "continent": "Europe"
+      },
+      {
+        "code": "ID",
+        "name": "Indonesia",
+        "continent": "Asia"
+      },
+      {
+        "code": "IE",
+        "name": "Ireland",
+        "continent": "Europe"
+      },
+      {
+        "code": "IT",
+        "name": "Italy",
+        "continent": "Europe"
+      },
+      {
+        "code": "JP",
+        "name": "Japan",
+        "continent": "Asia"
+      },
+      {
+        "code": "KG",
+        "name": "Kyrgyzstan",
+        "continent": "Asia"
+      },
+      {
+        "code": "LV",
+        "name": "Latvia",
+        "continent": "Europe"
+      },
+      {
+        "code": "LT",
+        "name": "Lithuania",
+        "continent": "Europe"
+      },
+      {
+        "code": "LU",
+        "name": "Luxembourg",
+        "continent": "Europe"
+      },
+      {
+        "code": "MT",
+        "name": "Malta",
+        "continent": "Europe"
+      },
+      {
+        "code": "MX",
+        "name": "Mexico",
+        "continent": "Americas"
+      },
+      {
+        "code": "MC",
+        "name": "Monaco",
+        "continent": "Europe"
+      },
+      {
+        "code": "ME",
+        "name": "Montenegro",
+        "continent": "Europe"
+      },
+      {
+        "code": "NL",
+        "name": "Netherlands",
+        "continent": "Europe"
+      },
+      {
+        "code": "NZ",
+        "name": "New Zealand",
+        "continent": "Oceania"
+      },
+      {
+        "code": "MK",
+        "name": "North Macedonia",
+        "continent": "Europe"
+      },
+      {
+        "code": "NO",
+        "name": "Norway",
+        "continent": "Europe"
+      },
+      {
+        "code": "PL",
+        "name": "Poland",
+        "continent": "Europe"
+      },
+      {
+        "code": "PT",
+        "name": "Portugal",
+        "continent": "Europe"
+      },
+      {
+        "code": "QA",
+        "name": "Qatar",
+        "continent": "Asia"
+      },
+      {
+        "code": "RO",
+        "name": "Romania",
+        "continent": "Europe"
+      },
+      {
+        "code": "RU",
+        "name": "Russia",
+        "continent": "Europe"
+      },
+      {
+        "code": "RS",
+        "name": "Serbia",
+        "continent": "Europe"
+      },
+      {
+        "code": "SG",
+        "name": "Singapore",
+        "continent": "Asia"
+      },
+      {
+        "code": "SK",
+        "name": "Slovakia",
+        "continent": "Europe"
+      },
+      {
+        "code": "SI",
+        "name": "Slovenia",
+        "continent": "Europe"
+      },
+      {
+        "code": "KR",
+        "name": "South Korea",
+        "continent": "Asia"
+      },
+      {
+        "code": "ES",
+        "name": "Spain",
+        "continent": "Europe"
+      },
+      {
+        "code": "SE",
+        "name": "Sweden",
+        "continent": "Europe"
+      },
+      {
+        "code": "CH",
+        "name": "Switzerland",
+        "continent": "Europe"
+      },
+      {
+        "code": "UA",
+        "name": "Ukraine",
+        "continent": "Europe"
+      },
+      {
+        "code": "AE",
+        "name": "United Arab Emirates",
+        "continent": "Asia"
+      },
+      {
+        "code": "GB",
+        "name": "United Kingdom",
+        "continent": "Europe"
+      },
+      {
+        "code": "US",
+        "name": "United States",
+        "continent": "Americas"
+      },
+      {
+        "code": "VN",
+        "name": "Vietnam",
+        "continent": "Asia"
+      }
+    ],
+    "regions": [
+      {
+        "code": "AL",
+        "name": "Albania"
+      },
+      {
+        "code": "DZ",
+        "name": "Algeria"
+      },
+      {
+        "code": "AO",
+        "name": "Angola"
+      },
+      {
+        "code": "AG",
+        "name": "Antigua and Barbuda"
+      },
+      {
+        "code": "AR",
+        "name": "Argentina"
+      },
+      {
+        "code": "AM",
+        "name": "Armenia"
+      },
+      {
+        "code": "AU",
+        "name": "Australia"
+      },
+      {
+        "code": "AT",
+        "name": "Austria"
+      },
+      {
+        "code": "AZ",
+        "name": "Azerbaijan"
+      },
+      {
+        "code": "BS",
+        "name": "Bahamas"
+      },
+      {
+        "code": "BH",
+        "name": "Bahrain"
+      },
+      {
+        "code": "BD",
+        "name": "Bangladesh"
+      },
+      {
+        "code": "BB",
+        "name": "Barbados"
+      },
+      {
+        "code": "BY",
+        "name": "Belarus"
+      },
+      {
+        "code": "BE",
+        "name": "Belgium"
+      },
+      {
+        "code": "BZ",
+        "name": "Belize"
+      },
+      {
+        "code": "BT",
+        "name": "Bhutan"
+      },
+      {
+        "code": "BO",
+        "name": "Bolivia"
+      },
+      {
+        "code": "BA",
+        "name": "Bosnia and Herzegovina"
+      },
+      {
+        "code": "BW",
+        "name": "Botswana"
+      },
+      {
+        "code": "BR",
+        "name": "Brazil"
+      },
+      {
+        "code": "BN",
+        "name": "Brunei"
+      },
+      {
+        "code": "BG",
+        "name": "Bulgaria"
+      },
+      {
+        "code": "KH",
+        "name": "Cambodia"
+      },
+      {
+        "code": "CM",
+        "name": "Cameroon"
+      },
+      {
+        "code": "CA",
+        "name": "Canada"
+      },
+      {
+        "code": "CL",
+        "name": "Chile"
+      },
+      {
+        "code": "CO",
+        "name": "Colombia"
+      },
+      {
+        "code": "CR",
+        "name": "Costa Rica"
+      },
+      {
+        "code": "HR",
+        "name": "Croatia"
+      },
+      {
+        "code": "CU",
+        "name": "Cuba"
+      },
+      {
+        "code": "CY",
+        "name": "Cyprus"
+      },
+      {
+        "code": "CZ",
+        "name": "Czech Republic"
+      },
+      {
+        "code": "DK",
+        "name": "Denmark"
+      },
+      {
+        "code": "DM",
+        "name": "Dominica"
+      },
+      {
+        "code": "DO",
+        "name": "Dominican Republic"
+      },
+      {
+        "code": "EC",
+        "name": "Ecuador"
+      },
+      {
+        "code": "EG",
+        "name": "Egypt"
+      },
+      {
+        "code": "SV",
+        "name": "El Salvador"
+      },
+      {
+        "code": "EE",
+        "name": "Estonia"
+      },
+      {
+        "code": "ET",
+        "name": "Ethiopia"
+      },
+      {
+        "code": "FJ",
+        "name": "Fiji"
+      },
+      {
+        "code": "FI",
+        "name": "Finland"
+      },
+      {
+        "code": "FR",
+        "name": "France"
+      },
+      {
+        "code": "GE",
+        "name": "Georgia"
+      },
+      {
+        "code": "DE",
+        "name": "Germany"
+      },
+      {
+        "code": "GH",
+        "name": "Ghana"
+      },
+      {
+        "code": "GR",
+        "name": "Greece"
+      },
+      {
+        "code": "GD",
+        "name": "Grenada"
+      },
+      {
+        "code": "GT",
+        "name": "Guatemala"
+      },
+      {
+        "code": "GY",
+        "name": "Guyana"
+      },
+      {
+        "code": "HT",
+        "name": "Haiti"
+      },
+      {
+        "code": "HN",
+        "name": "Honduras"
+      },
+      {
+        "code": "HK",
+        "name": "Hong Kong"
+      },
+      {
+        "code": "HU",
+        "name": "Hungary"
+      },
+      {
+        "code": "IS",
+        "name": "Iceland"
+      },
+      {
+        "code": "IN",
+        "name": "India"
+      },
+      {
+        "code": "ID",
+        "name": "Indonesia"
+      },
+      {
+        "code": "IR",
+        "name": "Iran"
+      },
+      {
+        "code": "IQ",
+        "name": "Iraq"
+      },
+      {
+        "code": "IE",
+        "name": "Ireland"
+      },
+      {
+        "code": "IL",
+        "name": "Israel"
+      },
+      {
+        "code": "IT",
+        "name": "Italy"
+      },
+      {
+        "code": "JM",
+        "name": "Jamaica"
+      },
+      {
+        "code": "JP",
+        "name": "Japan"
+      },
+      {
+        "code": "JO",
+        "name": "Jordan"
+      },
+      {
+        "code": "KZ",
+        "name": "Kazakhstan"
+      },
+      {
+        "code": "KE",
+        "name": "Kenya"
+      },
+      {
+        "code": "KI",
+        "name": "Kiribati"
+      },
+      {
+        "code": "KW",
+        "name": "Kuwait"
+      },
+      {
+        "code": "KG",
+        "name": "Kyrgyzstan"
+      },
+      {
+        "code": "LA",
+        "name": "Laos"
+      },
+      {
+        "code": "LV",
+        "name": "Latvia"
+      },
+      {
+        "code": "LB",
+        "name": "Lebanon"
+      },
+      {
+        "code": "LT",
+        "name": "Lithuania"
+      },
+      {
+        "code": "LU",
+        "name": "Luxembourg"
+      },
+      {
+        "code": "MO",
+        "name": "Macau"
+      },
+      {
+        "code": "MY",
+        "name": "Malaysia"
+      },
+      {
+        "code": "MV",
+        "name": "Maldives"
+      },
+      {
+        "code": "MT",
+        "name": "Malta"
+      },
+      {
+        "code": "MH",
+        "name": "Marshall Islands"
+      },
+      {
+        "code": "MU",
+        "name": "Mauritius"
+      },
+      {
+        "code": "MX",
+        "name": "Mexico"
+      },
+      {
+        "code": "FM",
+        "name": "Micronesia"
+      },
+      {
+        "code": "MC",
+        "name": "Monaco"
+      },
+      {
+        "code": "MN",
+        "name": "Mongolia"
+      },
+      {
+        "code": "ME",
+        "name": "Montenegro"
+      },
+      {
+        "code": "MA",
+        "name": "Morocco"
+      },
+      {
+        "code": "MM",
+        "name": "Myanmar"
+      },
+      {
+        "code": "NA",
+        "name": "Namibia"
+      },
+      {
+        "code": "NR",
+        "name": "Nauru"
+      },
+      {
+        "code": "NP",
+        "name": "Nepal"
+      },
+      {
+        "code": "NL",
+        "name": "Netherlands"
+      },
+      {
+        "code": "NZ",
+        "name": "New Zealand"
+      },
+      {
+        "code": "NI",
+        "name": "Nicaragua"
+      },
+      {
+        "code": "NG",
+        "name": "Nigeria"
+      },
+      {
+        "code": "MK",
+        "name": "North Macedonia"
+      },
+      {
+        "code": "NO",
+        "name": "Norway"
+      },
+      {
+        "code": "OM",
+        "name": "Oman"
+      },
+      {
+        "code": "PK",
+        "name": "Pakistan"
+      },
+      {
+        "code": "PW",
+        "name": "Palau"
+      },
+      {
+        "code": "PA",
+        "name": "Panama"
+      },
+      {
+        "code": "PG",
+        "name": "Papua New Guinea"
+      },
+      {
+        "code": "PY",
+        "name": "Paraguay"
+      },
+      {
+        "code": "PE",
+        "name": "Peru"
+      },
+      {
+        "code": "PH",
+        "name": "Philippines"
+      },
+      {
+        "code": "PL",
+        "name": "Poland"
+      },
+      {
+        "code": "PT",
+        "name": "Portugal"
+      },
+      {
+        "code": "QA",
+        "name": "Qatar"
+      },
+      {
+        "code": "RO",
+        "name": "Romania"
+      },
+      {
+        "code": "RU",
+        "name": "Russia"
+      },
+      {
+        "code": "KN",
+        "name": "Saint Kitts and Nevis"
+      },
+      {
+        "code": "LC",
+        "name": "Saint Lucia"
+      },
+      {
+        "code": "VC",
+        "name": "Saint Vincent and the Grenadines"
+      },
+      {
+        "code": "WS",
+        "name": "Samoa"
+      },
+      {
+        "code": "SA",
+        "name": "Saudi Arabia"
+      },
+      {
+        "code": "SN",
+        "name": "Senegal"
+      },
+      {
+        "code": "RS",
+        "name": "Serbia"
+      },
+      {
+        "code": "SC",
+        "name": "Seychelles"
+      },
+      {
+        "code": "SG",
+        "name": "Singapore"
+      },
+      {
+        "code": "SK",
+        "name": "Slovakia"
+      },
+      {
+        "code": "SI",
+        "name": "Slovenia"
+      },
+      {
+        "code": "SB",
+        "name": "Solomon Islands"
+      },
+      {
+        "code": "ZA",
+        "name": "South Africa"
+      },
+      {
+        "code": "KR",
+        "name": "South Korea"
+      },
+      {
+        "code": "ES",
+        "name": "Spain"
+      },
+      {
+        "code": "LK",
+        "name": "Sri Lanka"
+      },
+      {
+        "code": "SR",
+        "name": "Suriname"
+      },
+      {
+        "code": "SE",
+        "name": "Sweden"
+      },
+      {
+        "code": "CH",
+        "name": "Switzerland"
+      },
+      {
+        "code": "TW",
+        "name": "Taiwan"
+      },
+      {
+        "code": "TJ",
+        "name": "Tajikistan"
+      },
+      {
+        "code": "TZ",
+        "name": "Tanzania"
+      },
+      {
+        "code": "TH",
+        "name": "Thailand"
+      },
+      {
+        "code": "TL",
+        "name": "Timor-Leste"
+      },
+      {
+        "code": "TO",
+        "name": "Tonga"
+      },
+      {
+        "code": "TT",
+        "name": "Trinidad and Tobago"
+      },
+      {
+        "code": "TN",
+        "name": "Tunisia"
+      },
+      {
+        "code": "TM",
+        "name": "Turkmenistan"
+      },
+      {
+        "code": "TV",
+        "name": "Tuvalu"
+      },
+      {
+        "code": "TR",
+        "name": "Türkiye"
+      },
+      {
+        "code": "UG",
+        "name": "Uganda"
+      },
+      {
+        "code": "UA",
+        "name": "Ukraine"
+      },
+      {
+        "code": "AE",
+        "name": "United Arab Emirates"
+      },
+      {
+        "code": "GB",
+        "name": "United Kingdom"
+      },
+      {
+        "code": "US",
+        "name": "United States"
+      },
+      {
+        "code": "UY",
+        "name": "Uruguay"
+      },
+      {
+        "code": "UZ",
+        "name": "Uzbekistan"
+      },
+      {
+        "code": "VU",
+        "name": "Vanuatu"
+      },
+      {
+        "code": "VE",
+        "name": "Venezuela"
+      },
+      {
+        "code": "VN",
+        "name": "Vietnam"
+      },
+      {
+        "code": "ZM",
+        "name": "Zambia"
+      },
+      {
+        "code": "ZW",
+        "name": "Zimbabwe"
+      }
+    ],
+    "special_third_regions": [
+      "HK",
+      "MO",
+      "TW"
+    ],
+    "region_list_note": "Common international travel origins/destinations are listed; an unlisted region requires a manual policy check. Dependent territories must not be assumed to be separate transit regions.",
+    "provinces": [
+      {
+        "name": "Beijing",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Beijing"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Tianjin",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Tianjin"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Hebei",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Hebei"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Liaoning",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Liaoning"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Heilongjiang",
+        "scope": "named_areas",
+        "allowed_areas": [
+          "Harbin"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Shanghai",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Shanghai"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Jiangsu",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Jiangsu"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Zhejiang",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Zhejiang"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Anhui",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Anhui"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Fujian",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Fujian"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Shandong",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Shandong"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Henan",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Henan"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Hubei",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Hubei"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Hunan",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Hunan"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Guangdong",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Guangdong"
+        ],
+        "exit_note": "Exit is permitted through any open port in Guangdong; confirm the exact passenger service and onward evidence with the carrier."
+      },
+      {
+        "name": "Hainan",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Hainan"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Chongqing",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Chongqing"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Sichuan",
+        "scope": "named_areas",
+        "allowed_areas": [
+          "Chengdu",
+          "Zigong",
+          "Luzhou",
+          "Deyang",
+          "Suining",
+          "Neijiang",
+          "Leshan",
+          "Yibin",
+          "Ya’an",
+          "Meishan",
+          "Ziyang"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Guizhou",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Guizhou"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Yunnan",
+        "scope": "named_areas",
+        "allowed_areas": [
+          "Kunming",
+          "Yuxi",
+          "Chuxiong",
+          "Honghe",
+          "Wenshan",
+          "Pu’er",
+          "Xishuangbanna",
+          "Dali",
+          "Lijiang"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Shaanxi",
+        "scope": "whole_province_or_municipality",
+        "allowed_areas": [
+          "Shaanxi"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Shanxi",
+        "scope": "named_areas",
+        "allowed_areas": [
+          "Taiyuan",
+          "Datong"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Jiangxi",
+        "scope": "named_areas",
+        "allowed_areas": [
+          "Nanchang",
+          "Jingdezhen"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      },
+      {
+        "name": "Guangxi",
+        "scope": "named_areas",
+        "allowed_areas": [
+          "Nanning",
+          "Liuzhou",
+          "Guilin",
+          "Wuzhou",
+          "Beihai",
+          "Fangchenggang",
+          "Qinzhou",
+          "Guigang",
+          "Yulin",
+          "Hezhou",
+          "Hechi",
+          "Laibin"
+        ],
+        "exit_note": "Use a designated exit port and confirm the booked international service."
+      }
+    ],
+    "ports": [
+      {
+        "id": "PEK",
+        "iata": "PEK",
+        "name": "Beijing Capital International Airport",
+        "city": "Beijing",
+        "province": "Beijing",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "PKX",
+        "iata": "PKX",
+        "name": "Beijing Daxing International Airport",
+        "city": "Beijing",
+        "province": "Beijing",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TSN",
+        "iata": "TSN",
+        "name": "Tianjin Binhai International Airport",
+        "city": "Tianjin",
+        "province": "Tianjin",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TIANJIN-SEA",
+        "iata": null,
+        "name": "Tianjin Port (Passenger)",
+        "city": "Tianjin",
+        "province": "Tianjin",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SJW",
+        "iata": "SJW",
+        "name": "Shijiazhuang Zhengding International Airport",
+        "city": "Shijiazhuang",
+        "province": "Hebei",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "QINHUANGDAO-SEA",
+        "iata": null,
+        "name": "Qinhuangdao Port (Passenger)",
+        "city": "Qinhuangdao",
+        "province": "Hebei",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SHE",
+        "iata": "SHE",
+        "name": "Shenyang Taoxian International Airport",
+        "city": "Shenyang",
+        "province": "Liaoning",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "DLC",
+        "iata": "DLC",
+        "name": "Dalian Zhoushuizi International Airport",
+        "city": "Dalian",
+        "province": "Liaoning",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "DALIAN-SEA",
+        "iata": null,
+        "name": "Dalian Port (Passenger)",
+        "city": "Dalian",
+        "province": "Liaoning",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "HRB",
+        "iata": "HRB",
+        "name": "Harbin Taiping International Airport",
+        "city": "Harbin",
+        "province": "Heilongjiang",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SHA",
+        "iata": "SHA",
+        "name": "Shanghai Hongqiao International Airport",
+        "city": "Shanghai",
+        "province": "Shanghai",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "PVG",
+        "iata": "PVG",
+        "name": "Shanghai Pudong International Airport",
+        "city": "Shanghai",
+        "province": "Shanghai",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SHANGHAI-SEA",
+        "iata": null,
+        "name": "Shanghai Port (Passenger)",
+        "city": "Shanghai",
+        "province": "Shanghai",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "NKG",
+        "iata": "NKG",
+        "name": "Nanjing Lukou International Airport",
+        "city": "Nanjing",
+        "province": "Jiangsu",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WUX",
+        "iata": "WUX",
+        "name": "Sunan Shuofang International Airport",
+        "city": "Wuxi",
+        "province": "Jiangsu",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "YTY",
+        "iata": "YTY",
+        "name": "Yangzhou Taizhou International Airport",
+        "city": "Yangzhou",
+        "province": "Jiangsu",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "LIANYUNGANG-SEA",
+        "iata": null,
+        "name": "Lianyungang Port (Passenger)",
+        "city": "Lianyungang",
+        "province": "Jiangsu",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "HGH",
+        "iata": "HGH",
+        "name": "Hangzhou Xiaoshan International Airport",
+        "city": "Hangzhou",
+        "province": "Zhejiang",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "NGB",
+        "iata": "NGB",
+        "name": "Ningbo Lishe International Airport",
+        "city": "Ningbo",
+        "province": "Zhejiang",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WNZ",
+        "iata": "WNZ",
+        "name": "Wenzhou Longwan International Airport",
+        "city": "Wenzhou",
+        "province": "Zhejiang",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "YIW",
+        "iata": "YIW",
+        "name": "Yiwu Airport",
+        "city": "Yiwu",
+        "province": "Zhejiang",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WENZHOU-SEA",
+        "iata": null,
+        "name": "Wenzhou Port (Passenger)",
+        "city": "Wenzhou",
+        "province": "Zhejiang",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "ZHOUSHAN-SEA",
+        "iata": null,
+        "name": "Zhoushan Port (Passenger)",
+        "city": "Zhoushan",
+        "province": "Zhejiang",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "HFE",
+        "iata": "HFE",
+        "name": "Hefei Xinqiao International Airport",
+        "city": "Hefei",
+        "province": "Anhui",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TXN",
+        "iata": "TXN",
+        "name": "Huangshan Tunxi International Airport",
+        "city": "Huangshan",
+        "province": "Anhui",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "FOC",
+        "iata": "FOC",
+        "name": "Fuzhou Changle International Airport",
+        "city": "Fuzhou",
+        "province": "Fujian",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "XMN",
+        "iata": "XMN",
+        "name": "Xiamen Gaoqi International Airport",
+        "city": "Xiamen",
+        "province": "Fujian",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "JJN",
+        "iata": "JJN",
+        "name": "Quanzhou Jinjiang International Airport",
+        "city": "Quanzhou",
+        "province": "Fujian",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WUS",
+        "iata": "WUS",
+        "name": "Wuyishan Airport",
+        "city": "Wuyishan",
+        "province": "Fujian",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "XIAMEN-SEA",
+        "iata": null,
+        "name": "Xiamen Port (Passenger)",
+        "city": "Xiamen",
+        "province": "Fujian",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TNA",
+        "iata": "TNA",
+        "name": "Jinan Yaoqiang International Airport",
+        "city": "Jinan",
+        "province": "Shandong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TAO",
+        "iata": "TAO",
+        "name": "Qingdao Jiaodong International Airport",
+        "city": "Qingdao",
+        "province": "Shandong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "YNT",
+        "iata": "YNT",
+        "name": "Yantai Penglai International Airport",
+        "city": "Yantai",
+        "province": "Shandong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WEH",
+        "iata": "WEH",
+        "name": "Weihai Dashuipo International Airport",
+        "city": "Weihai",
+        "province": "Shandong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "QINGDAO-SEA",
+        "iata": null,
+        "name": "Qingdao Port (Passenger)",
+        "city": "Qingdao",
+        "province": "Shandong",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "CGO",
+        "iata": "CGO",
+        "name": "Zhengzhou Xinzheng International Airport",
+        "city": "Zhengzhou",
+        "province": "Henan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WUH",
+        "iata": "WUH",
+        "name": "Wuhan Tianhe International Airport",
+        "city": "Wuhan",
+        "province": "Hubei",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "CSX",
+        "iata": "CSX",
+        "name": "Changsha Huanghua International Airport",
+        "city": "Changsha",
+        "province": "Hunan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "DYG",
+        "iata": "DYG",
+        "name": "Zhangjiajie Hehua International Airport",
+        "city": "Zhangjiajie",
+        "province": "Hunan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "CAN",
+        "iata": "CAN",
+        "name": "Guangzhou Baiyun International Airport",
+        "city": "Guangzhou",
+        "province": "Guangdong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SZX",
+        "iata": "SZX",
+        "name": "Shenzhen Bao’an International Airport",
+        "city": "Shenzhen",
+        "province": "Guangdong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SWA",
+        "iata": "SWA",
+        "name": "Jieyang Chaoshan International Airport",
+        "city": "Jieyang",
+        "province": "Guangdong",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "NANSHA-SEA",
+        "iata": null,
+        "name": "Nansha Port (Passenger)",
+        "city": "Guangzhou",
+        "province": "Guangdong",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SHEKOU-SEA",
+        "iata": null,
+        "name": "Shekou Port (Passenger)",
+        "city": "Shenzhen",
+        "province": "Guangdong",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "PAZHOU-FERRY",
+        "iata": null,
+        "name": "Guangzhou Pazhou Ferry Terminal",
+        "city": "Guangzhou",
+        "province": "Guangdong",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "nia-ports"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "ZHONGSHAN-SEA",
+        "iata": null,
+        "name": "Zhongshan Port (Passenger)",
+        "city": "Zhongshan",
+        "province": "Guangdong",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "nia-ports"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "HENGQIN",
+        "iata": null,
+        "name": "Hengqin Port",
+        "city": "Zhuhai",
+        "province": "Guangdong",
+        "type": "land",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "nia-ports"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "HZMB",
+        "iata": null,
+        "name": "Hong Kong-Zhuhai-Macao Bridge Port",
+        "city": "Zhuhai",
+        "province": "Guangdong",
+        "type": "land",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "nia-ports"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "WEST-KOWLOON",
+        "iata": null,
+        "name": "West Kowloon Station Port (Guangzhou-Shenzhen-Hong Kong Express Rail Link)",
+        "city": "Hong Kong",
+        "province": "Guangdong",
+        "type": "rail",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "nia-ports"
+        ],
+        "note": "Mainland immigration clearance is at the West Kowloon mainland port area in Hong Kong."
+      },
+      {
+        "id": "HAK",
+        "iata": "HAK",
+        "name": "Haikou Meilan International Airport",
+        "city": "Haikou",
+        "province": "Hainan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "SYX",
+        "iata": "SYX",
+        "name": "Sanya Phoenix International Airport",
+        "city": "Sanya",
+        "province": "Hainan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "CKG",
+        "iata": "CKG",
+        "name": "Chongqing Jiangbei International Airport",
+        "city": "Chongqing",
+        "province": "Chongqing",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "CTU",
+        "iata": "CTU",
+        "name": "Chengdu Shuangliu International Airport",
+        "city": "Chengdu",
+        "province": "Sichuan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TFU",
+        "iata": "TFU",
+        "name": "Chengdu Tianfu International Airport",
+        "city": "Chengdu",
+        "province": "Sichuan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "KWE",
+        "iata": "KWE",
+        "name": "Guiyang Longdongbao International Airport",
+        "city": "Guiyang",
+        "province": "Guizhou",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "KMG",
+        "iata": "KMG",
+        "name": "Kunming Changshui International Airport",
+        "city": "Kunming",
+        "province": "Yunnan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "LJG",
+        "iata": "LJG",
+        "name": "Lijiang Sanyi International Airport",
+        "city": "Lijiang",
+        "province": "Yunnan",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "MOHAN-RAIL",
+        "iata": null,
+        "name": "Mohan Railway Port",
+        "city": "Mohan",
+        "province": "Yunnan",
+        "type": "rail",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "XIY",
+        "iata": "XIY",
+        "name": "Xi’an Xianyang International Airport",
+        "city": "Xi’an",
+        "province": "Shaanxi",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "TYN",
+        "iata": "TYN",
+        "name": "Taiyuan Wusu International Airport",
+        "city": "Taiyuan",
+        "province": "Shanxi",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "KHN",
+        "iata": "KHN",
+        "name": "Nanchang Changbei International Airport",
+        "city": "Nanchang",
+        "province": "Jiangxi",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "NNG",
+        "iata": "NNG",
+        "name": "Nanning Wuxu International Airport",
+        "city": "Nanning",
+        "province": "Guangxi",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "KWL",
+        "iata": "KWL",
+        "name": "Guilin Liangjiang International Airport",
+        "city": "Guilin",
+        "province": "Guangxi",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "BHY",
+        "iata": "BHY",
+        "name": "Beihai Fucheng Airport",
+        "city": "Beihai",
+        "province": "Guangxi",
+        "type": "airport",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      },
+      {
+        "id": "BEIHAI-SEA",
+        "iata": null,
+        "name": "Beihai Port (Passenger)",
+        "city": "Beihai",
+        "province": "Guangxi",
+        "type": "sea",
+        "entry_eligible": true,
+        "source_ids": [
+          "nia-current",
+          "embassy-table"
+        ],
+        "note": "Policy eligibility does not establish availability of international passenger services on your date."
+      }
+    ],
+    "rules": {
+      "route": "The country or region immediately before mainland entry (A) must differ from the country or region immediately after mainland departure (C). Passport nationality is a separate test.",
+      "special_regions": "Hong Kong, Macau (Macao), and Taiwan count as valid third regions for this transit policy. This is a transit-routing distinction, not a nationality claim.",
+      "clock": "The allowance starts at 00:00 on the day after entry. Follow the departure deadline recorded by immigration; this tool uses whole planning days and does not calculate a legal timestamp.",
+      "onward": "Hold confirmed onward transport with a fixed date and seat, plus any documents needed to enter C. An unbooked intention or domestic train booking is insufficient.",
+      "areas": "Cross-province travel is allowed only within the permitted areas of the 24 regions. Six provinces have named-area restrictions.",
+      "purpose": "Tourism, visits and qualifying business activities; work, study and journalism need appropriate approval and visas.",
+      "decision": "Airline document checks and immigration admission remain separate decisions. The checker cannot assess individual entry restrictions, previous violations or travel-document exceptions."
+    },
+    "sources": [
+      {
+        "id": "nia-current",
+        "title": "NIA: Visa-Free Transit Policies",
+        "url": "https://en.nia.gov.cn/n147418/n147463/c183412/content.html",
+        "published": "2026-08-20",
+        "checked": "2026-11-28",
+        "supports": "Current 57-country list; 65 ports; permitted areas in 24 provincial-level regions. Port appendix is an image; corroborated with the embassy text and November announcement."
+      },
+      {
+        "id": "nia-additions",
+        "title": "NIA: Kyrgyzstan and Vietnam added",
+        "url": "https://en.nia.gov.cn/n147418/n147468/c217849/content.html",
+        "published": "2026-08-20",
+        "checked": "2026-11-28",
+        "supports": "The latest two passport additions; 57 countries, unchanged 65 ports."
+      },
+      {
+        "id": "nia-ports",
+        "title": "NIA: November 2025 entry-port expansion and conditions",
+        "url": "https://en.nia.gov.cn/n147418/n147468/c187308/content.html",
+        "published": "2025-11-03",
+        "checked": "2026-11-28",
+        "supports": "Five Guangdong entry ports effective November 5, 2025; three-month document validity, confirmed onward tickets, clock starts the following midnight."
+      },
+      {
+        "id": "embassy-table",
+        "title": "Chinese Embassy in Indonesia: transit conditions and port table",
+        "url": "https://id.china-embassy.gov.cn/indo/zytz/202506/t20250618_11652496.htm",
+        "published": "2025-06-13",
+        "checked": "2026-11-28",
+        "supports": "Text table of the underlying 60 ports and restricted stay areas; dated list superseded by the later five ports and two nationality additions."
+      },
+      {
+        "id": "gov-expansion",
+        "title": "State Council / NIA: 240-hour policy expansion",
+        "url": "https://english.www.gov.cn/news/202412/17/content_WS6760ead6c6d0868f4e8ee0c1.html",
+        "published": "2024-12-17",
+        "checked": "2026-11-28",
+        "supports": "Cross-province travel only inside approved areas; new provinces and port additions."
+      },
+      {
+        "id": "mtr",
+        "title": "MTR High Speed Rail: China 240-hour transit guide",
+        "url": "https://www.highspeed.mtr.com.hk/res/pdf/China-240-Hr-Visa-Free-Transit-EN.pdf",
+        "published": "2026-02",
+        "checked": "2026-11-28",
+        "supports": "Independent carrier guidance on A/mainland/C routing, Hong Kong/Macao/Taiwan, West Kowloon and confirmed onward travel. PDF text index available; screenshots not readable through the tool."
+      },
+      {
+        "id": "payment",
+        "title": "Government guide: mobile payments and daily life",
+        "url": "https://tianjin.chinatax.gov.cn/uploadFiles/file/20250103/20250103141158_787.pdf",
+        "published": "2024 edition",
+        "checked": "2026-11-28",
+        "supports": "Baseline international-card rule: at most RMB200 exempt; above RMB200 3% of the entire amount; hotel registration, train ID and payment setup."
+      },
+      {
+        "id": "wechat-promo",
+        "title": "Beijing government: WeChat international-card benefits",
+        "url": "https://english.beijing.gov.cn/travellinginbeijing/essentials/inboundtourismfacilitationmeasures/202603/t20260326_4566766.html",
+        "published": "2026-03-26",
+        "checked": "2026-11-28",
+        "supports": "Corroborates small-payment fee waivers; describes a time-limited first-card offer. Do not hardcode its older 60-day promotion as current."
+      },
+      {
+        "id": "tencent",
+        "title": "Tencent: inbound payment initiatives for APEC 2026",
+        "url": "https://www.tencent.com/en-us/articles/2202338.html",
+        "published": "2026-05",
+        "checked": "2026-11-28",
+        "supports": "Search index reports a newer 90-day first-card waiver on spending up to RMB1000 daily; direct page returned no readable body, so current offer terms are NOT treated as fully verified."
+      },
+      {
+        "id": "airalo",
+        "title": "Airalo: choosing a China eSIM",
+        "url": "https://www.airalo.com/blog/best-esim-for-china",
+        "published": "2026",
+        "checked": "2026-11-28",
+        "supports": "Provider claim of overseas-app access on its mobile data. Provider claim, not independent performance testing."
+      },
+      {
+        "id": "holafly",
+        "title": "Holafly: China eSIM plan and terms",
+        "url": "https://esim.holafly.com/esim-china/",
+        "published": "undated live page",
+        "checked": "2026-11-28",
+        "supports": "Unlimited-data marketing, compatibility and current package terms. Fair-use, tethering and exact prices must be checked for the purchased plan."
+      },
+      {
+        "id": "nomad",
+        "title": "Nomad: China eSIM plans",
+        "url": "https://www.nomadesim.com/china-eSIM",
+        "published": "undated live page",
+        "checked": "2026-11-28",
+        "supports": "Current fixed-data and unlimited product types; validity periods differ by package. Calculator values remain illustrative, not a live quote."
+      }
+    ]
+  },
+  "providers": {
+    "trip_flights": {
+      "name": "Trip.com flights",
+      "url": "https://www.trip.com/flights/?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "Search China transit flights on Trip.com"
+    },
+    "trip_hotels": {
+      "name": "Trip.com hotels",
+      "url": "https://www.trip.com/hotels/?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "Find hotels on Trip.com"
+    },
+    "trip_trains": {
+      "name": "Trip.com trains",
+      "url": "https://www.trip.com/trains/china/?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "Compare China train tickets"
+    },
+    "airalo": {
+      "name": "Airalo",
+      "url": "https://www.airalo.com/china-esim?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "See Airalo China plans"
+    },
+    "holafly": {
+      "name": "Holafly",
+      "url": "https://esim.holafly.com/esim-china/?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "See Holafly China plans"
+    },
+    "nomad": {
+      "name": "Nomad",
+      "url": "https://www.nomadesim.com/china-eSIM?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "See Nomad China plans"
+    },
+    "trip_esim": {
+      "name": "Trip.com eSIM",
+      "url": "https://www.trip.com/things-to-do/?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "Search China eSIMs on Trip.com"
+    },
+    "klook": {
+      "name": "Klook",
+      "url": "https://www.klook.com/en-US/cou-4-china/?utm_source=china_ten_days\u0026utm_medium=referral\u0026utm_campaign=W3-CNTRAVEL-01",
+      "cta": "Browse China transfers \u0026 tours on Klook"
+    }
+  },
+  "connectivity": {
+    "currency": "USD",
+    "price_status": "illustrative_not_live",
+    "reviewed_at": "2026-11-28",
+    "disclaimer": "Illustrative USD planning models, not verified provider quotes or promised packages. Taxes, promotions, fair-use limits, hotspot allowances and plan availability vary. Compare the actual checkout before buying.",
+    "providers": [
+      {
+        "key": "airalo",
+        "name": "Airalo",
+        "model": "fixed",
+        "plans": [
+          {
+            "gb": 1,
+            "days": 7,
+            "usd": 4
+          },
+          {
+            "gb": 3,
+            "days": 30,
+            "usd": 10.5
+          },
+          {
+            "gb": 5,
+            "days": 30,
+            "usd": 15
+          },
+          {
+            "gb": 10,
+            "days": 30,
+            "usd": 25
+          },
+          {
+            "gb": 20,
+            "days": 30,
+            "usd": 40
+          }
+        ],
+        "note": "Illustrative fixed-data bundles. Model assumes sequential re-purchases are possible; check actual add-on/activation terms."
+      },
+      {
+        "key": "holafly",
+        "name": "Holafly",
+        "model": "daily",
+        "usd_per_day": 4.5,
+        "note": "Illustrative unlimited-data daily budget. Unlimited does not mean unrestricted high speed or hotspot; fair-use terms apply."
+      },
+      {
+        "key": "nomad",
+        "name": "Nomad",
+        "model": "fixed",
+        "plans": [
+          {
+            "gb": 1,
+            "days": 7,
+            "usd": 5
+          },
+          {
+            "gb": 3,
+            "days": 30,
+            "usd": 10
+          },
+          {
+            "gb": 5,
+            "days": 30,
+            "usd": 14
+          },
+          {
+            "gb": 10,
+            "days": 30,
+            "usd": 23
+          },
+          {
+            "gb": 20,
+            "days": 30,
+            "usd": 35
+          }
+        ],
+        "note": "Illustrative fixed-data bundles; network, regional coverage and add-on terms depend on the chosen product."
+      },
+      {
+        "key": "trip_esim",
+        "name": "Trip.com eSIM",
+        "model": "daily_quota",
+        "daily_gb": 1,
+        "usd_per_day": 1.5,
+        "note": "Illustrative marketplace daily-quota budget. Model assumes multiple packages can cover higher usage; actual plans may differ. Verify overseas-app access on the specific listing."
+      }
+    ]
+  }
+}
+</script></body></html>

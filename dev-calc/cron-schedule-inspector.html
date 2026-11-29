@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cron Expression Humanizer &amp; Next 10 UTC / Local Execution Predictor | DevCalc Hub</title>
+  <meta name="description" content="Decode any 5-field UNIX, Kubernetes, or GitHub Actions cron expression into plain English and preview the next 10 exact UTC and local run timestamps.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/cron-schedule-inspector.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cron Expression Humanizer &amp; Next 10 UTC / Local Execution Predictor | DevCalc Hub">
+  <meta property="og:description" content="Decode any 5-field UNIX, Kubernetes, or GitHub Actions cron expression into plain English and preview the next 10 exact UTC and local run timestamps.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/cron-schedule-inspector.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cron Expression Humanizer &amp; Next 10 UTC / Local Execution Predictor | DevCalc Hub">
+  <meta name="twitter:description" content="Decode any 5-field UNIX, Kubernetes, or GitHub Actions cron expression into plain English and preview the next 10 exact UTC and local run timestamps.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Cron Expression Humanizer & Next 10 Run Predictor",
+  "description": "Decode any 5-field UNIX, Kubernetes, or GitHub Actions cron expression into plain English and preview the next 10 exact UTC and local run timestamps.",
+  "url": "https://devcalchub.pages.dev/cron-schedule-inspector.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What cron syntax does this inspector support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It supports standard 5-field UNIX cron (minute, hour, day-of-month, month, day-of-week), step values (*/15), ranges (1-5), lists, named months/days (MON-FRI, JAN-DEC), and macros (@hourly, @daily, @weekly, @monthly)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are both day-of-month and day-of-week evaluated when neither is '*'?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Following standard Vixie cron semantics, when both day-of-month and day-of-week are restricted, a date matches if EITHER condition is satisfied."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What timezone do GitHub Actions and Kubernetes CronJobs use by default?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GitHub Actions schedules always run in UTC, and Kubernetes CronJobs default to the controller-manager timezone (typically UTC unless spec.timeZone is set)."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cron Inspector",
+      "item": "https://devcalchub.pages.dev/cron-schedule-inspector.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="cron-schedule">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>DevOps &amp; Backend</span><span>/</span><strong>Cron Inspector</strong>
+    </nav>
+    <section class="hero">
+      <h1>Cron Expression Humanizer &amp; Next 10 Run Predictor</h1>
+      <p class="lead">Verify GitHub Actions, Kubernetes CronJobs, and Linux crontab schedules offline with exact UTC and local browser timestamps.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel">
+          <h2>Cron Expression (5-Field UTC)</h2>
+          <div class="field">
+            <label for="cron-expr">Expression (min hour dom month dow)</label>
+            <input id="cron-expr" type="text" value="*/15 9-17 * * 1-5" style="font-family:var(--font-mono);font-size:1.05rem;">
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn" data-cron-preset="*/15 * * * *">Every 15m</button>
+            <button type="button" class="btn" data-cron-preset="0 9 * * 1-5">Weekdays 09:00</button>
+            <button type="button" class="btn" data-cron-preset="0 0 * * 0">Weekly Sun</button>
+            <button type="button" class="btn" data-cron-preset="0 2 1 * *">Monthly 1st 02:00</button>
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy Schedule</button>
+          </div>
+          <div id="cron-error" style="margin-top:12px;"></div>
+        </section>
+        <section class="panel">
+          <h2>Human-Readable Schedule</h2>
+          <p id="cron-human" style="font-size:1.2rem;font-weight:700;color:var(--green);margin:0 0 16px;"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Run</th><th>UTC ISO-8601</th><th>Your Local Time</th></tr></thead>
+              <tbody id="cron-runs"></tbody>
+            </table>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="cron-schedule-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (cron-schedule-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Chrome Extension — DiffRadar</span>
+        <h3>Monitor Competitor Pages &amp; API Changes on a Schedule with DiffRadar</h3>
+        <p>Need automated visual and DOM change alerts without writing brittle cron scrapers? Check out our Chrome Store &amp; Gumroad developer tools.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Dev Tools →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>What cron syntax does this inspector support?</summary>
+        <p>It supports standard 5-field UNIX cron (minute, hour, day-of-month, month, day-of-week), step values (*/15), ranges (1-5), lists, named months/days (MON-FRI, JAN-DEC), and macros (@hourly, @daily, @weekly, @monthly).</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>How are both day-of-month and day-of-week evaluated when neither is &#x27;*&#x27;?</summary>
+        <p>Following standard Vixie cron semantics, when both day-of-month and day-of-week are restricted, a date matches if EITHER condition is satisfied.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>What timezone do GitHub Actions and Kubernetes CronJobs use by default?</summary>
+        <p>GitHub Actions schedules always run in UTC, and Kubernetes CronJobs default to the controller-manager timezone (typically UTC unless spec.timeZone is set).</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./regex-debugger-cheat-sheet.html">JS Regex Debugger →</a>
+      <a href="./env-secret-leak-checker.html">.env Secret Scanner →</a>
+      <a href="./sql-index-advisor.html">SQL Index Advisor →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

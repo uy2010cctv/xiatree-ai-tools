@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive 50-State US Sales Tax Economic Nexus Threshold Calculator | US Sales Tax Nexus Hub</title>
+  <meta name="description" content="Calculate multi-state US economic nexus thresholds, B2B/B2C SaaS taxability, and estimated annual sales tax exposure across all 50 states in one browser-local dashboard.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://us-sales-tax-nexus-calc.pages.dev/multi-state-nexus-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="US Sales Tax Nexus Hub">
+  <meta property="og:title" content="Interactive 50-State US Sales Tax Economic Nexus Threshold Calculator | US Sales Tax Nexus Hub">
+  <meta property="og:description" content="Calculate multi-state US economic nexus thresholds, B2B/B2C SaaS taxability, and estimated annual sales tax exposure across all 50 states in one browser-local dashboard.">
+  <meta property="og:url" content="https://us-sales-tax-nexus-calc.pages.dev/multi-state-nexus-calculator.html">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "US 50-State Multi-State Economic Nexus Threshold Calculator",
+  "description": "Calculate multi-state US economic nexus thresholds, B2B/B2C SaaS taxability, and estimated annual sales tax exposure across all 50 states in one browser-local dashboard.",
+  "url": "https://us-sales-tax-nexus-calc.pages.dev/multi-state-nexus-calculator.html",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does the Multi-State Economic Nexus Calculator handle OR vs AND state thresholds?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "States with OR logic (such as Georgia, New Jersey, and Hawaii) trigger nexus when either sales OR transactions reach the threshold. States with AND logic (New York and Connecticut) require both dollar and transaction counts to be met simultaneously."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do Texas, Connecticut, and Iowa show different SaaS tax rates for B2B vs B2C?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Texas grants a statutory 20% exemption on SaaS data processing (80% taxable base). Connecticut taxes B2B computer/data processing SaaS at 1% vs 6.35% for B2C. Iowa exempts B2B SaaS used exclusively by commercial enterprises while taxing B2C SaaS."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my revenue data uploaded to any server when using this calculator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. All 50-state threshold calculations, CSV exports, and JSON reports run 100% client-side in your browser with zero external API calls or tracking."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://us-sales-tax-nexus-calc.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Multi-State Calculator",
+      "item": "https://us-sales-tax-nexus-calc.pages.dev/multi-state-nexus-calculator.html"
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span>US Sales Tax Nexus Hub</span>
+        <span class="brand-badge">50-STATE</span>
+      </a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="./index.html">50-State Directory</a>
+        <a href="./multi-state-nexus-calculator.html" class="active">Multi-State Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">W-8BEN &amp; Dev Kits ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><strong>Multi-State Economic Nexus Calculator</strong>
+    </nav>
+    <section class="hero">
+      <h1>Interactive Multi-State US Sales Tax Nexus Threshold Calculator</h1>
+      <p class="lead">Model your revenue and transaction counts across any combination of the 50 US states. Instantly identify triggered nexus states, approaching thresholds (≥75%), SaaS B2B/B2C taxability, and export clean CSV or JSON reports.</p>
+      <div class="trust-pills">
+        <span class="pill">All 50 US States</span>
+        <span class="pill">SaaS · Digital · Tangible</span>
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">CSV &amp; JSON Export</span>
+      </div>
+    </section>
+
+    <section class="panel" id="multi-calc-root">
+      <h2>1. Configure Product &amp; Load Sample Preset</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="mc-product">Product Category</label>
+          <select id="mc-product">
+            <option value="saas" selected>SaaS / Cloud Software</option>
+            <option value="digital_goods">Digital Goods / Downloads</option>
+            <option value="tangible">Tangible Personal Property</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mc-customer">Customer Segment</label>
+          <select id="mc-customer">
+            <option value="b2b" selected>B2B (Business Customers)</option>
+            <option value="b2c">B2C (Consumer Customers)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mc-add-state">Add Another US State</label>
+          <div style="display:flex;gap:8px;">
+            <select id="mc-add-state"></select>
+            <button type="button" class="btn btn-primary" id="mc-add-btn" style="white-space:nowrap;">+ Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <span style="font-size:0.84rem;color:var(--muted);">Presets:</span>
+        <button type="button" class="btn btn-sm" data-preset="bootstrapped_saas">Bootstrapped B2B SaaS ($680K)</button>
+        <button type="button" class="btn btn-sm" data-preset="indie_digital">Indie Digital Products ($290K)</button>
+        <button type="button" class="btn btn-sm" data-preset="ecommerce_scale">DTC E-Commerce ($1.45M)</button>
+      </div>
+
+      <h3 style="margin-top:20px;">2. Enter Annual Sales &amp; Transaction Volume per State</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>State</th><th>Annual Sales (USD)</th><th>Transactions / Yr</th><th>Action</th></tr>
+          </thead>
+          <tbody id="mc-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Multi-State Economic Nexus &amp; Exposure Summary</h2>
+      <div class="kpi-grid" id="mc-kpis"></div>
+      <div class="actions-row" style="margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="mc-copy-md">Copy Markdown Table</button>
+        <button type="button" class="btn" id="mc-export-csv">Export CSV</button>
+        <button type="button" class="btn" id="mc-export-json">Export JSON</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>State</th>
+              <th>Annual Sales</th>
+              <th>Txns</th>
+              <th>Threshold Rule</th>
+              <th>Progress</th>
+              <th>Nexus Status</th>
+              <th>Taxability</th>
+              <th>Est. Annual Tax</th>
+            </tr>
+          </thead>
+          <tbody id="mc-results-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="multi-state-calc-mid" aria-label="Advertisement">
+      <!-- Google AdSense placeholder (ca-pub-5247368851445913 / multi-state-calc-mid): zero external CDN requests until approved -->
+      <span>Sponsored Tax &amp; SaaS Compliance Slot · Publisher ID ca-pub-5247368851445913</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">W-8BEN Studio + Indie Founder Suite</span>
+        <h3>Operating a Global SaaS or Billing US Clients? Get W-8BEN Studio &amp; Invoice Templates</h3>
+        <p>Streamline US client onboarding with our W-8BEN Studio &amp; Invoice Pack on Gumroad — plus JetBrains plugins (EnvGuard, SQL Explain Lens) and Chrome extensions (DiffRadar, Page2MCP, HAR-to-Playwright).</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit Gumroad Store →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>How does the Multi-State Economic Nexus Calculator handle OR vs AND state thresholds?</summary>
+        <p>States with OR logic (such as Georgia, New Jersey, and Hawaii) trigger nexus when either sales OR transactions reach the threshold. States with AND logic (New York and Connecticut) require both dollar and transaction counts to be met simultaneously.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why do Texas, Connecticut, and Iowa show different SaaS tax rates for B2B vs B2C?</summary>
+        <p>Texas grants a statutory 20% exemption on SaaS data processing (80% taxable base). Connecticut taxes B2B computer/data processing SaaS at 1% vs 6.35% for B2C. Iowa exempts B2B SaaS used exclusively by commercial enterprises while taxing B2C SaaS.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Is my revenue data uploaded to any server when using this calculator?</summary>
+        <p>No. All 50-state threshold calculations, CSV exports, and JSON reports run 100% client-side in your browser with zero external API calls or tracking.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>US Sales Tax Nexus Hub</strong> — 100% browser-local US economic nexus &amp; SaaS taxability guides.
+        <div class="disclaimer">Educational reference only — not legal or CPA tax advice. Verify current statutes with each state Department of Revenue before filing.</div>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">50-State Guide</a>
+        <a href="./multi-state-nexus-calculator.html">Multi-State Calculator</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

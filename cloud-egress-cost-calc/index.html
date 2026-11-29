@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Storage &amp; Egress Cost Calculator (AWS S3, R2, B2, GCS, Azure, Bunny CDN)</title>
+  <meta name="description" content="Free 100% browser-local cloud storage and bandwidth egress TCO comparator across AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="Cloud Storage &amp; Egress Cost Calculator (AWS S3, R2, B2, GCS, Azure, Bunny CDN)">
+  <meta property="og:description" content="Free 100% browser-local cloud storage and bandwidth egress TCO comparator across AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cloud Storage &amp; Egress Cost Calculator (AWS S3, R2, B2, GCS, Azure, Bunny CDN)">
+  <meta name="twitter:description" content="Free 100% browser-local cloud storage and bandwidth egress TCO comparator across AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Cloud Egress Cost Calc","url":"https://cloud-egress-cost-calc.pages.dev/","description":"Free 100% browser-local cloud storage and bandwidth egress TCO comparator across AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Cloud Egress Cost Calc","url":"https://cloud-egress-cost-calc.pages.dev/","description":"Free 100% browser-local cloud storage and bandwidth egress TCO comparator across AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Cloud Storage & Egress Comparison Guides","numberOfItems":14,"itemListElement":[{"@type":"ListItem","position":1,"name":"Full Cloud Egress TCO Calculator","url":"https://cloud-egress-cost-calc.pages.dev/cloud-egress-calculator.html"},{"@type":"ListItem","position":2,"name":"6-Provider Cloud Pricing Matrix","url":"https://cloud-egress-cost-calc.pages.dev/provider-pricing-matrix.html"},{"@type":"ListItem","position":3,"name":"AWS S3 vs Cloudflare R2","url":"https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-cloudflare-r2.html"},{"@type":"ListItem","position":4,"name":"AWS S3 vs Backblaze B2","url":"https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-backblaze-b2.html"},{"@type":"ListItem","position":5,"name":"Cloudflare R2 vs Backblaze B2","url":"https://cloud-egress-cost-calc.pages.dev/cloudflare-r2-vs-backblaze-b2.html"},{"@type":"ListItem","position":6,"name":"AWS S3 vs GCS vs Azure Blob","url":"https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-gcs-azure-blob.html"},{"@type":"ListItem","position":7,"name":"AWS S3 vs Bunny CDN","url":"https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-bunny-cdn-storage.html"},{"@type":"ListItem","position":8,"name":"GCS vs Cloudflare R2","url":"https://cloud-egress-cost-calc.pages.dev/gcs-vs-cloudflare-r2.html"},{"@type":"ListItem","position":9,"name":"Azure Blob vs Cloudflare R2","url":"https://cloud-egress-cost-calc.pages.dev/azure-blob-vs-cloudflare-r2.html"},{"@type":"ListItem","position":10,"name":"Video / HLS Streaming TCO","url":"https://cloud-egress-cost-calc.pages.dev/video-streaming-egress-cost-calculator.html"},{"@type":"ListItem","position":11,"name":"SaaS User Uploads TCO","url":"https://cloud-egress-cost-calc.pages.dev/saas-user-uploads-storage-tco.html"},{"@type":"ListItem","position":12,"name":"AI/ML Datasets & Weights","url":"https://cloud-egress-cost-calc.pages.dev/ai-ml-dataset-checkpoint-storage-cost.html"},{"@type":"ListItem","position":13,"name":"Static Site & Image CDN","url":"https://cloud-egress-cost-calc.pages.dev/static-site-assets-cdn-egress-cost.html"},{"@type":"ListItem","position":14,"name":"DB Backups & DR Archives","url":"https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which cloud object storage provider has zero egress fees?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare R2 offers $0.00/GB unlimited internet egress on all buckets. Backblaze B2 also offers free egress up to 3x stored volume (or $0/GB via Bandwidth Alliance partners like Cloudflare and Fastly)."}},{"@type":"Question","name":"Why is cloud egress so expensive on AWS S3, GCS, and Azure Blob?","acceptedAnswer":{"@type":"Answer","text":"Hyperscalers price public internet egress between $0.087/GB and $0.12/GB after a 100 GB free tier. For read-heavy web apps, SaaS media, or video streaming, egress routinely accounts for 85% to 97% of the total bill."}},{"@type":"Question","name":"Does this calculator send my infrastructure numbers to any server?","acceptedAnswer":{"@type":"Answer","text":"No. All storage, egress, and 12-month growth calculations execute locally inside your browser using zero external scripts or analytics."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="active">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    
+    <section class="hero">
+      <h1>Cloud Storage &amp; Bandwidth Egress TCO Comparator</h1>
+      <p class="lead">Stop overpaying $0.09-$0.12/GB in hyperscaler egress fees. Compare exact monthly and annual bills across <strong>AWS S3</strong>, <strong>Cloudflare R2</strong>, <strong>Backblaze B2</strong>, <strong>Google Cloud Storage</strong>, <strong>Azure Blob</strong>, and <strong>Bunny CDN</strong> in real time.</p>
+      <div class="trust-pills">
+        <span class="pill">6 Major Providers</span>
+        <span class="pill">12 Provider &amp; Workload Guides</span>
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero External CDNs</span>
+        <span class="pill">CSV / Markdown / JSON Export</span>
+      </div>
+    </section>
+
+    
+    <div data-egress-calc data-focus-providers="">
+      <section class="panel" id="calculator">
+        <h2>Interactive Cloud Storage &amp; Egress TCO Calculator</h2>
+        <p class="sub">Adjust storage, monthly egress, API operations, and CDN cache hit ratio. Runs 100% locally in your browser.</p>
+        
+        <div class="preset-row" aria-label="Workload presets">
+          <button type="button" class="preset-btn" data-preset="saas-media">SaaS Uploads (2 TB / 15 TB)</button>
+          <button type="button" class="preset-btn" data-preset="video-vod">Video / HLS (10 TB / 120 TB)</button>
+          <button type="button" class="preset-btn" data-preset="ai-datasets">AI Checkpoints (25 TB / 60 TB)</button>
+          <button type="button" class="preset-btn" data-preset="static-cdn">Static CDN (500 GB / 25 TB)</button>
+          <button type="button" class="preset-btn" data-preset="db-backups">DB Backups (50 TB / 5 TB)</button>
+        </div>
+        
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-storage">Stored Data (GB)</label>
+            <input id="calc-storage" type="number" min="0" step="100" value="2000">
+          </div>
+          <div class="field">
+            <label for="calc-egress">Monthly Egress Bandwidth (GB)</label>
+            <input id="calc-egress" type="number" min="0" step="500" value="20000">
+          </div>
+          <div class="field">
+            <label for="calc-class-a">Class A Ops / Writes (Millions/mo)</label>
+            <input id="calc-class-a" type="number" min="0" step="0.5" value="2">
+          </div>
+          <div class="field">
+            <label for="calc-class-b">Class B Ops / Reads (Millions/mo)</label>
+            <input id="calc-class-b" type="number" min="0" step="1" value="40">
+          </div>
+          <div class="field">
+            <label for="calc-cache">External CDN Cache Hit Rate (%)</label>
+            <input id="calc-cache" type="number" min="0" max="99" step="5" value="0">
+          </div>
+          <div class="field">
+            <label for="calc-growth">Monthly Growth Rate (%)</label>
+            <input id="calc-growth" type="number" min="0" max="100" step="1" value="5">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input id="calc-b2-alliance" type="checkbox"> Backblaze B2 via Bandwidth Alliance ($0 egress via Cloudflare/Fastly)</label>
+          <label><input id="calc-bunny-vol" type="checkbox"> Bunny CDN Volume Tier ($0.005/GB flat egress)</label>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-primary" id="btn-copy-md">Copy Markdown Table</button>
+          <button type="button" class="btn" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+          <span class="status-note" id="calc-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>6-Provider Monthly &amp; Annual TCO Ranking</h2>
+        <div class="kpi-grid" id="calc-kpis"></div>
+        <div class="bar-chart" id="calc-bars" aria-label="Monthly cost comparison bars"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th class="num">Storage</th>
+                <th class="num">Egress</th>
+                <th class="num">Ops</th>
+                <th class="num">Monthly Total</th>
+                <th class="num">Annual Total</th>
+                <th class="num">vs AWS S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="calc-breakeven-note"></div>
+      </section>
+      
+    </div>
+    
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="home-mid" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / home-mid) — Zero external requests until publisher activation</span>
+    </aside>
+    
+
+    <section id="guides">
+      <h2>12 Provider &amp; Workload Egress Comparison Guides</h2>
+      <div class="filter-bar">
+        <input type="search" id="guide-search" class="search-input" placeholder="Filter by provider or workload (e.g., R2, B2, video, AI, backups, GCS)..." aria-label="Filter guides">
+        <button type="button" class="cat-btn active" data-cat-filter="all">All (12)</button>
+        <button type="button" class="cat-btn" data-cat-filter="Provider Comparison">Provider Matchups (7)</button>
+        <button type="button" class="cat-btn" data-cat-filter="Workload Guide">Workload Guides (5)</button>
+      </div>
+      <div class="guide-grid">
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="aws-s3-vs-cloudflare-r2.html">AWS S3 vs Cloudflare R2</a></h3>
+            <p>Compare AWS S3 Standard ($0.09/GB egress) against Cloudflare R2 ($0 egress) for any storage, bandwidth, and Class A/B request workload.</p>
+          </div>
+          <a class="card-link" href="aws-s3-vs-cloudflare-r2.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="aws-s3-vs-backblaze-b2.html">AWS S3 vs Backblaze B2</a></h3>
+            <p>Calculate exact savings switching from AWS S3 ($0.023/GB storage, $0.09/GB egress) to Backblaze B2 ($0.006/GB storage, 3x free egress).</p>
+          </div>
+          <a class="card-link" href="aws-s3-vs-backblaze-b2.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="cloudflare-r2-vs-backblaze-b2.html">Cloudflare R2 vs Backblaze B2</a></h3>
+            <p>Compare Cloudflare R2 ($0.015/GB, $0 egress) vs Backblaze B2 ($0.006/GB, 3x free egress) and find the exact egress-to-storage breakeven point.</p>
+          </div>
+          <a class="card-link" href="cloudflare-r2-vs-backblaze-b2.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="aws-s3-vs-gcs-azure-blob.html">AWS S3 vs GCS vs Azure Blob</a></h3>
+            <p>Side-by-side hyperscaler storage and internet egress cost comparison across AWS S3, Google Cloud Storage (GCS), and Azure Blob Hot LRS.</p>
+          </div>
+          <a class="card-link" href="aws-s3-vs-gcs-azure-blob.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="aws-s3-vs-bunny-cdn-storage.html">AWS S3 vs Bunny CDN</a></h3>
+            <p>Compare AWS S3 internet egress against Bunny Storage ($0.01/GB) + Bunny CDN ($0.01/GB Standard or $0.005/GB Volume Tier) with $0 request fees.</p>
+          </div>
+          <a class="card-link" href="aws-s3-vs-bunny-cdn-storage.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="gcs-vs-cloudflare-r2.html">GCS vs Cloudflare R2</a></h3>
+            <p>Model how much you save moving public buckets from Google Cloud Storage ($0.12/GB NA/EU egress) to Cloudflare R2 ($0 egress).</p>
+          </div>
+          <a class="card-link" href="gcs-vs-cloudflare-r2.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Provider Comparison">
+          <div>
+            <div class="cat-tag">Provider Comparison</div>
+            <h3><a href="azure-blob-vs-cloudflare-r2.html">Azure Blob vs Cloudflare R2</a></h3>
+            <p>Compare Azure Blob Hot LRS ($0.087/GB egress, $6.50/1M writes) against Cloudflare R2 ($0 egress, $4.50/1M writes) for SaaS and enterprise apps.</p>
+          </div>
+          <a class="card-link" href="azure-blob-vs-cloudflare-r2.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Workload Guide">
+          <div>
+            <div class="cat-tag">Workload Guide</div>
+            <h3><a href="video-streaming-egress-cost-calculator.html">Video / HLS Streaming TCO</a></h3>
+            <p>Estimate monthly bandwidth egress costs for HLS/DASH video streaming, online courses, and UGC video platforms across AWS S3, Cloudflare R2, Bunny CDN, and B2.</p>
+          </div>
+          <a class="card-link" href="video-streaming-egress-cost-calculator.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Workload Guide">
+          <div>
+            <div class="cat-tag">Workload Guide</div>
+            <h3><a href="saas-user-uploads-storage-tco.html">SaaS User Uploads TCO</a></h3>
+            <p>Model object storage, presigned upload, and image/PDF download egress costs for multi-tenant SaaS apps across S3, R2, B2, GCS, Azure, and Bunny.</p>
+          </div>
+          <a class="card-link" href="saas-user-uploads-storage-tco.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Workload Guide">
+          <div>
+            <div class="cat-tag">Workload Guide</div>
+            <h3><a href="ai-ml-dataset-checkpoint-storage-cost.html">AI/ML Datasets &amp; Weights</a></h3>
+            <p>Calculate cloud storage and cross-cloud GPU pull egress costs for LLM weights, LoRA adapters, and training datasets across R2, B2, S3, and GCS.</p>
+          </div>
+          <a class="card-link" href="ai-ml-dataset-checkpoint-storage-cost.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Workload Guide">
+          <div>
+            <div class="cat-tag">Workload Guide</div>
+            <h3><a href="static-site-assets-cdn-egress-cost.html">Static Site &amp; Image CDN</a></h3>
+            <p>Compare monthly CDN bandwidth and GET request costs for static sites, JS bundles, and e-commerce product images across R2, Bunny CDN, S3, and B2.</p>
+          </div>
+          <a class="card-link" href="static-site-assets-cdn-egress-cost.html">Open interactive comparison -></a>
+        </article>
+        
+        <article class="guide-card" data-category="Workload Guide">
+          <div>
+            <div class="cat-tag">Workload Guide</div>
+            <h3><a href="database-backup-archive-storage-tco.html">DB Backups &amp; DR Archives</a></h3>
+            <p>Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.</p>
+          </div>
+          <a class="card-link" href="database-backup-archive-storage-tco.html">Open interactive comparison -></a>
+        </article>
+        
+      </div>
+    </section>
+
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">JetBrains IDE Plugin</span>
+            <h3>Managing Multi-Cloud S3, R2 &amp; B2 Keys? Try EnvGuard for JetBrains</h3>
+            <p>Catch leaked AWS_SECRET_ACCESS_KEY, R2 tokens, and misconfigured .env files directly inside IntelliJ IDEA, PyCharm, and WebStorm before git push.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get JetBrains Plugins &amp; Kits -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Which cloud object storage provider has zero egress fees?</summary>
+          <p>Cloudflare R2 offers $0.00/GB unlimited internet egress on all buckets. Backblaze B2 also offers free egress up to 3x stored volume (or $0/GB via Bandwidth Alliance partners like Cloudflare and Fastly).</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Why is cloud egress so expensive on AWS S3, GCS, and Azure Blob?</summary>
+          <p>Hyperscalers price public internet egress between $0.087/GB and $0.12/GB after a 100 GB free tier. For read-heavy web apps, SaaS media, or video streaming, egress routinely accounts for 85% to 97% of the total bill.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Does this calculator send my infrastructure numbers to any server?</summary>
+          <p>No. All storage, egress, and 12-month growth calculations execute locally inside your browser using zero external scripts or analytics.</p>
+        </details>
+        </div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

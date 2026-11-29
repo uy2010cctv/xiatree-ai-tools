@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive SPF, DKIM, DMARC &amp; CAA DNS Record Builder (BIND &amp; Cloudflare Ready)</title>
+  <meta name="description" content="Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/spf-dmarc-record-builder.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="Interactive SPF, DKIM, DMARC &amp; CAA DNS Record Builder (BIND &amp; Cloudflare Ready)">
+  <meta property="og:description" content="Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/spf-dmarc-record-builder.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Interactive SPF, DKIM, DMARC &amp; CAA DNS Record Builder (BIND &amp; Cloudflare Ready)">
+  <meta name="twitter:description" content="Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Interactive SPF, DKIM, DMARC & CAA DNS Record Builder (BIND & Cloudflare Ready)","description":"Generate copy-ready SPF, DMARC, DKIM, and CAA DNS records offline in your browser with automatic 10-lookup validation and 1-click BIND zone export.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-dmarc-record-builder.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, Interactive Tools"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this DNS record builder send my domain or email addresses to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Everything executes 100% locally in your browser using pure client-side JavaScript with zero tracking or API calls."}},{"@type":"Question","name":"How do I paste the generated records into Cloudflare, Route 53, or Namecheap?","acceptedAnswer":{"@type":"Answer","text":"Use `@` as the Host/Name for root SPF and CAA records, `_dmarc` for DMARC, and `<selector>._domainkey` for DKIM. Always keep Cloudflare Proxy set to DNS Only (grey cloud) for email CNAMEs."}},{"@type":"Question","name":"What if my combined providers exceed 10 SPF lookups?","acceptedAnswer":{"@type":"Answer","text":"The live lookup counter will immediately warn you so you can move transactional senders (Resend, SES, Postmark, SendGrid) onto dedicated subdomains or CNAME Return-Paths."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"Interactive Tools","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"SPF/DMARC Builder","item":"https://ssl-tls-dns-cheatsheet.pages.dev/spf-dmarc-record-builder.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="active">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">Interactive Tools</a> <span>/</span> <span>SPF/DMARC Builder</span></nav>
+    
+    <section class="hero">
+      <h1>Interactive SPF, DKIM, DMARC &amp; CAA DNS Record Builder</h1>
+      <p class="hero-lead">Select your email providers (Google Workspace, Microsoft 365, Resend, Amazon SES, Cloudflare, Postmark, SendGrid, Stripe, Zendesk) and generate RFC-compliant DNS records + BIND zone files offline.</p>
+      <div class="pill-row"><span class="pill pill-green">100% Client-Side</span><span class="pill pill-green">Live Lookup Counter</span><span class="pill pill-green">BIND Zone Export</span></div>
+    </section>
+
+    
+    <section class="panel" data-tool="record-builder" data-default-providers="google_workspace,resend,cloudflare_routing">
+      <h2>Interactive SPF, DKIM, DMARC &amp; CAA Record Builder</h2>
+      <div class="form-grid">
+        <div class="field"><label for="rb-domain">Your Domain</label><input id="rb-domain" type="text" value="example.com"></div>
+        <div class="field"><label for="rb-spf-policy">SPF Policy</label>
+          <select id="rb-spf-policy">
+            <option value="~all" selected>~all (SoftFail — Recommended w/ DMARC)</option>
+            <option value="-all">-all (HardFail — Strict)</option>
+            <option value="?all">?all (Neutral — Testing Only)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-policy">DMARC Policy (p=)</label>
+          <select id="rb-dmarc-policy">
+            <option value="none">p=none (Phase 1 Monitor)</option>
+            <option value="quarantine" selected>p=quarantine (Phase 2 Spam)</option>
+            <option value="reject">p=reject (Phase 3 Block)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dmarc-rua">DMARC Report Email (rua=)</label><input id="rb-dmarc-rua" type="email" value="dmarc@example.com"></div>
+        <div class="field"><label for="rb-adkim">DKIM Alignment (adkim)</label>
+          <select id="rb-adkim">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-aspf">SPF Alignment (aspf)</label>
+          <select id="rb-aspf">
+            <option value="r" selected>r (Relaxed — Recommended)</option>
+            <option value="s">s (Strict Exact Match)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rb-dkim-selector">DKIM Selector</label><input id="rb-dkim-selector" type="text" value="google"></div>
+        <div class="field"><label for="rb-caa-issuer">SSL/TLS CAA Issuer</label>
+          <select id="rb-caa-issuer">
+            <option value="letsencrypt.org" selected>letsencrypt.org (Let's Encrypt)</option>
+            <option value="pki.goog">pki.goog (Google Trust / Cloudflare)</option>
+            <option value="amazon.com">amazon.com (AWS ACM)</option>
+            <option value="digicert.com">digicert.com (DigiCert)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Select Email Providers (Lookup Weight Shown)</h3>
+      <div class="checkbox-grid" id="rb-providers"></div>
+
+      <div class="form-grid">
+        <div class="field"><label for="rb-custom-includes">Extra Custom Includes (comma-separated)</label><input id="rb-custom-includes" type="text" placeholder="spf.custom-esp.com"></div>
+        <div class="field"><label for="rb-ipv4">Dedicated IPv4 / CIDRs (0 lookups, comma-separated)</label><input id="rb-ipv4" type="text" placeholder="203.0.113.10/32"></div>
+      </div>
+
+      <div class="kpi-grid" id="rb-kpis"></div>
+      <ul class="alert-list" id="rb-alerts"></ul>
+
+      <div class="code-header">
+        <span class="code-label">1. SPF TXT Record (Host: @)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-spf">Copy SPF</button>
+      </div>
+      <pre class="code-box" id="rb-out-spf"></pre>
+
+      <div class="code-header">
+        <span class="code-label">2. DMARC TXT Record (Host: _dmarc)</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dmarc">Copy DMARC</button>
+      </div>
+      <pre class="code-box" id="rb-out-dmarc"></pre>
+
+      <div class="code-header">
+        <span class="code-label">3. DKIM TXT Record Template</span>
+        <button type="button" class="btn btn-sm" data-copy-target="rb-out-dkim">Copy DKIM</button>
+      </div>
+      <pre class="code-box" id="rb-out-dkim"></pre>
+
+      <div class="code-header">
+        <span class="code-label">4. Complete BIND Zone Snippet (SPF + DMARC + CAA)</span>
+        <div class="actions-row" style="margin-top:0;">
+          <button type="button" class="btn btn-sm" data-copy-target="rb-out-zone">Copy Zone</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rb-export-zone">Download .zone File</button>
+        </div>
+      </div>
+      <pre class="code-box" id="rb-out-zone"></pre>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="spf-dmarc-record-builder" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">JetBrains Plugin + Gumroad</span>
+        <h3>Never Commit SMTP Passwords, DKIM Private Keys, or API Secrets to Git</h3>
+        <p>EnvGuard for JetBrains IDEs scans .env, YAML, and DNS config files locally before commit — paired with our DevOps &amp; AI Automation Kits on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Developer Kits on Gumroad →</a>
+        <a class="btn" href="spf-dmarc-record-builder.html">Try Interactive Record Builder</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Does this DNS record builder send my domain or email addresses to a server?</h3>
+          <p>No. Everything executes 100% locally in your browser using pure client-side JavaScript with zero tracking or API calls.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>How do I paste the generated records into Cloudflare, Route 53, or Namecheap?</h3>
+          <p>Use `@` as the Host/Name for root SPF and CAA records, `_dmarc` for DMARC, and `&lt;selector&gt;._domainkey` for DKIM. Always keep Cloudflare Proxy set to DNS Only (grey cloud) for email CNAMEs.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What if my combined providers exceed 10 SPF lookups?</h3>
+          <p>The live lookup counter will immediately warn you so you can move transactional senders (Resend, SES, Postmark, SendGrid) onto dedicated subdomains or CNAME Return-Paths.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="spf-lookup-limit-checker.html">
+              <span class="card-cat">Interactive Tools</span>
+              <h3 class="card-title">SPF Lookup Checker</h3>
+              <p class="card-desc">Paste any v=spf1 record to count direct and estimated nested DNS lookups, detect PermError (&gt;10 lookups), +all hazards, deprecated ptr tags, and &gt;255B TXT splits.</p>
+            </a>
+            <a class="card" href="google-workspace-spf-dkim-dmarc.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Google Workspace</h3>
+              <p class="card-desc">Copy-ready SPF (include:_spf.google.com), 2048-bit DKIM, and DMARC TXT records for Google Workspace with lookup-weight audit and Gmail verification steps.</p>
+            </a>
+            <a class="card" href="cloudflare-email-dns-records.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Cloudflare DNS</h3>
+              <p class="card-desc">Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelance Statement of Work (SOW) &amp; W-8BEN Clause Generator</title>
+  <meta name="description" content="Generate copy-ready freelance Statement of Work clauses for milestones, retainers, revision limits, change orders, late fees, kill fees, IP transfer, and W-8BEN tax compliance.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://freelance-contract-calc.pages.dev/sow-clause-generator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Freelance Contract Calc">
+  <meta property="og:title" content="Freelance Statement of Work (SOW) &amp; W-8BEN Clause Generator">
+  <meta property="og:description" content="Generate copy-ready freelance Statement of Work clauses for milestones, retainers, revision limits, change orders, late fees, kill fees, IP transfer, and W-8BEN tax compliance.">
+  <meta property="og:url" content="https://freelance-contract-calc.pages.dev/sow-clause-generator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Freelance Statement of Work (SOW) &amp; W-8BEN Clause Generator">
+  <meta name="twitter:description" content="Generate copy-ready freelance Statement of Work clauses for milestones, retainers, revision limits, change orders, late fees, kill fees, IP transfer, and W-8BEN tax compliance.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Freelance Statement of Work (SOW) & W-8BEN Clause Generator", "url": "https://freelance-contract-calc.pages.dev/sow-clause-generator.html", "description": "Generate copy-ready freelance Statement of Work clauses for milestones, retainers, revision limits, change orders, late fees, kill fees, IP transfer, and W-8BEN tax compliance.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (Browser-based, 100% client-side)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this SOW generator send my client names or project fees to a server?", "acceptedAnswer": {"@type": "Answer", "text": "Never. All SOW text assembly happens strictly inside your browser memory using local JavaScript. You can copy or download the plain-text file with zero network requests."}}, {"@type": "Question", "name": "Why does the generator include an optional IRS Form W-8BEN compliance clause?", "acceptedAnswer": {"@type": "Answer", "text": "Non-US contractors billing US companies frequently experience payment holds or unexpected wire deductions. Including W-8BEN delivery and SWIFT OUR wire-fee language upfront prevents accounts-payable delays."}}, {"@type": "Question", "name": "Is the generated SOW template a substitute for legal counsel?", "acceptedAnswer": {"@type": "Answer", "text": "No. It provides practical, industry-standard commercial drafting clauses for informational purposes. Have a qualified attorney review contracts for high-value or regulated engagements."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://freelance-contract-calc.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "SOW Clause Generator", "item": "https://freelance-contract-calc.pages.dev/sow-clause-generator.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">FC</span>
+        <span>Freelance Contract Calc</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Hub</a>
+        <a href="freelance-rate-retainer-calculator.html">Calculators</a>
+        <a href="sow-clause-generator.html" class="active">SOW Generator</a>
+        <a href="international-contractor-w8ben-billing-guide.html">W-8BEN Guide</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">SOW Clause Generator</span></nav>
+    <section class="hero">
+      <span class="hero-badge">Instant Offline Contract Drafting</span>
+      <h1>Statement of Work (SOW) Clause Generator</h1>
+      <p class="lead">Customize deliverables, payment schedules, revision caps, change orders, late fees, kill fees, IP-on-full-payment, and cross-border W-8BEN compliance—then copy or export as a clean text file.</p>
+    </section>
+
+    <section class="card" id="sow-generator-app">
+      <div class="calc-grid">
+        <div>
+          <div class="form-grid">
+            <div class="field"><label for="sow-provider">Provider / Studio Name</label><input id="sow-provider" type="text" value="Acme Independent Studio LLC" data-sow-input></div>
+            <div class="field"><label for="sow-client">Client Legal Name</label><input id="sow-client" type="text" value="Northstar SaaS Inc." data-sow-input></div>
+            <div class="field"><label for="sow-title">Project Title</label><input id="sow-title" type="text" value="Product Design &amp; Frontend Sprint" data-sow-input></div>
+            <div class="field">
+              <label for="sow-currency">Currency</label>
+              <select id="sow-currency" data-sow-input>
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sow-model">Billing Model</label>
+              <select id="sow-model" data-sow-input>
+                <option value="fixed_milestone" selected>Fixed-Fee Milestone</option>
+                <option value="retainer">Monthly Retainer</option>
+                <option value="time_and_materials">Time &amp; Materials Cap</option>
+              </select>
+            </div>
+            <div class="field"><label for="sow-fee">Total / Monthly Fee</label><input id="sow-fee" type="number" min="0" step="500" value="12000" data-sow-input></div>
+            <div class="field"><label for="sow-deposit">Upfront Deposit (%)</label><input id="sow-deposit" type="number" min="0" max="100" step="5" value="50" data-sow-input></div>
+            <div class="field"><label for="sow-terms">Payment Terms (Net Days)</label><input id="sow-terms" type="number" min="0" max="120" step="5" value="15" data-sow-input></div>
+            <div class="field"><label for="sow-revisions">Included Revision Rounds</label><input id="sow-revisions" type="number" min="0" max="10" step="1" value="2" data-sow-input></div>
+            <div class="field"><label for="sow-late-pct">Late Fee (% / Month)</label><input id="sow-late-pct" type="number" min="0" max="10" step="0.25" value="1.5" data-sow-input></div>
+            <div class="field"><label for="sow-kill-pct">Kill Fee (% of Remaining)</label><input id="sow-kill-pct" type="number" min="0" max="100" step="5" value="25" data-sow-input></div>
+            <div class="field">
+              <label for="sow-ip">IP Ownership Mode</label>
+              <select id="sow-ip" data-sow-input>
+                <option value="on_full_payment" selected>Transfer Upon 100% Full Payment</option>
+                <option value="work_for_hire">Work-for-Hire (w/ Background IP Carve-Out)</option>
+                <option value="license_only">Perpetual Commercial License Only</option>
+              </select>
+            </div>
+            <div class="field"><label for="sow-start">Start Date</label><input id="sow-start" type="text" value="2026-12-01" data-sow-input></div>
+            <div class="field"><label for="sow-end">Target End Date</label><input id="sow-end" type="text" value="2027-01-15" data-sow-input></div>
+          </div>
+          <div class="field" style="margin-top: 14px;">
+            <label for="sow-deliverables">Deliverables (one per line)</label>
+            <textarea id="sow-deliverables" data-sow-input>Technical discovery specification &amp; architecture diagram
+Interactive production UI components &amp; responsive CSS
+Automated test suite &amp; handoff documentation</textarea>
+          </div>
+          <label class="checkbox-row">
+            <input id="sow-w8ben" type="checkbox" checked data-sow-input>
+            <span>Include Cross-Border Tax &amp; IRS Form W-8BEN + SWIFT OUR Wire-Fee Clause</span>
+          </label>
+        </div>
+
+        <div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" id="sow-copy-btn">Copy Clauses</button>
+            <button type="button" class="btn btn-secondary" id="sow-download-btn">Download .txt</button>
+            <span class="badge badge-compliance" id="sow-section-count">9 clauses generated</span>
+          </div>
+          <div class="status-note" id="sow-status"></div>
+          <pre class="output-box" id="sow-output" aria-live="polite"></pre>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="sow-generator-mid" aria-label="Advertisement">
+      <!-- Google AdSense placeholder (ca-pub-5247368851445913 / sow-generator-mid): zero external CDN requests until activated -->
+      <span>Sponsored Freelance Finance &amp; Contract Tools Slot · Publisher ID ca-pub-5247368851445913</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">CROSS-BORDER FREELANCER KIT</span>
+        <h3>W-8BEN Studio — Offline IRS Tax Treaty &amp; Cross-Border Billing Kit</h3>
+        <p>Billing US or international clients? Generate error-free IRS Form W-8BEN packets, treaty withholding worksheets, and client-ready invoicing templates 100% offline. Available alongside our JetBrains &amp; Chrome developer plugins on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get W-8BEN Studio →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>Does this SOW generator send my client names or project fees to a server?</summary>
+        <p>Never. All SOW text assembly happens strictly inside your browser memory using local JavaScript. You can copy or download the plain-text file with zero network requests.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does the generator include an optional IRS Form W-8BEN compliance clause?</summary>
+        <p>Non-US contractors billing US companies frequently experience payment holds or unexpected wire deductions. Including W-8BEN delivery and SWIFT OUR wire-fee language upfront prevents accounts-payable delays.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Is the generated SOW template a substitute for legal counsel?</summary>
+        <p>No. It provides practical, industry-standard commercial drafting clauses for informational purposes. Have a qualified attorney review contracts for high-value or regulated engagements.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Freelance Contract Calc</strong> — Global Freelance Rate, Retainer, Late-Fee, Kill-Fee &amp; SOW Hub. 100% client-side, zero-CDN, no tracking.
+      </div>
+      <div class="footer-links">
+        <a href="freelance-rate-retainer-calculator.html">Calculators</a>
+        <a href="sow-clause-generator.html">SOW Generator</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">W-8BEN Studio &amp; Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

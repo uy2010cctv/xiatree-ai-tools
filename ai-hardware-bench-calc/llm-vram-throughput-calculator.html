@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive LLM VRAM, KV-Cache &amp; tok/s Calculator (GGUF / EXL2 / FP8) | AI Hardware Bench Calc</title>
+  <meta name="description" content="Calculate exact local LLM VRAM usage, KV cache quantization savings (FP16/Q8_0/Q4_0), decode tok/s, prefill speed, and electricity cost across 16 GPUs and Apple Silicon.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/llm-vram-throughput-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Hardware Bench Calc">
+  <meta property="og:title" content="Interactive LLM VRAM, KV-Cache &amp; tok/s Calculator (GGUF / EXL2 / FP8) | AI Hardware Bench Calc">
+  <meta property="og:description" content="Calculate exact local LLM VRAM usage, KV cache quantization savings (FP16/Q8_0/Q4_0), decode tok/s, prefill speed, and electricity cost across 16 GPUs and Apple Silicon.">
+  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/llm-vram-throughput-calculator.html">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LLM VRAM & Throughput Calculator","url":"https://ai-hardware-bench-calc.pages.dev/llm-vram-throughput-calculator.html","description":"Calculate exact local LLM VRAM usage, KV cache quantization savings (FP16/Q8_0/Q4_0), decode tok/s, prefill speed, and electricity cost across 16 GPUs and Apple Silicon.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is KV cache VRAM calculated?","acceptedAnswer":{"@type":"Answer","text":"For standard Grouped-Query Attention (GQA) models, KV cache bytes equal 2 * layers * kv_heads * head_dim * bytes_per_element * context_length * batch_size. DeepSeek-R1 uses Multi-Head Latent Attention (MLA), shrinking KV cache to ~0.07 MB/token."}},{"@type":"Question","name":"How much VRAM does Q8_0 or Q4_0 KV cache save?","acceptedAnswer":{"@type":"Answer","text":"Quantizing the KV cache from FP16 to Q8_0 cuts KV memory by ~47% with negligible quality impact, while Q4_0 cuts KV memory by ~72% for 64K-128K contexts."}},{"@type":"Question","name":"Why does partial CPU offload drop tok/s so sharply?","acceptedAnswer":{"@type":"Answer","text":"When model layers spill from 1,000+ GB/s GPU VRAM into ~50-80 GB/s DDR5 system RAM over PCIe, sequential token generation becomes bottlenecked by the slowest offloaded layers."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"VRAM & tok/s Calculator","item":"https://ai-hardware-bench-calc.pages.dev/llm-vram-throughput-calculator.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">AI Hardware Bench Calc <span class="brand-badge">VRAM + tok/s</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Hardware Matrix</a>
+        <a href="llm-vram-throughput-calculator.html" class="active">VRAM &amp; tok/s Calculator</a>
+        <a href="quantization-matrix.html">GGUF vs EXL2 Matrix</a>
+        <a href="about.html">Methodology</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>VRAM &amp; tok/s Calculator</strong></nav>
+    
+<section class="hero">
+  <h1>Interactive GGUF / EXL2 VRAM, KV-Cache &amp; tok/s Calculator</h1>
+  <p class="lead">Model exact memory footprints, concurrent batch throughput, prompt prefill speeds, and electricity cost per 1M tokens across 16 GPUs and Apple Silicon machines.</p>
+</section>
+
+<section class="panel">
+  <div data-widget="vram-estimator" data-mode="full" data-default-hardware="dual-rtx-4090-48gb" data-default-model="llama-3.3-70b" data-default-quant="Q4_K_M" data-default-context="8192"></div>
+</section>
+
+<aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="calculator-mid" aria-label="Advertisement slot">AdSense Slot (calculator-mid) · Publisher <code>ca-pub-5247368851445913</code> · Zero-CDN Static Placeholder</aside>
+<section class="cta-card" aria-label="Recommended developer toolkit">
+  <div class="cta-copy">
+    <span class="cta-badge">JetBrains IDE Plugin</span>
+    <h3>Switching Between Local Ollama, vLLM &amp; Cloud API Keys? Try EnvGuard for JetBrains</h3>
+    <p>Prevent accidental leaks of OPENAI_API_KEY, HF_TOKEN, and GPU cluster credentials inside PyCharm, IntelliJ IDEA, and WebStorm before git push.</p>
+  </div>
+  <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore JetBrains Plugins &amp; Kits -&gt;</a>
+</section>
+<section class="panel" aria-label="Frequently Asked Questions">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+  <article class="faq-item">
+    <h3>How is KV cache VRAM calculated?</h3>
+    <p>For standard Grouped-Query Attention (GQA) models, KV cache bytes equal 2 * layers * kv_heads * head_dim * bytes_per_element * context_length * batch_size. DeepSeek-R1 uses Multi-Head Latent Attention (MLA), shrinking KV cache to ~0.07 MB/token.</p>
+  </article>
+  <article class="faq-item">
+    <h3>How much VRAM does Q8_0 or Q4_0 KV cache save?</h3>
+    <p>Quantizing the KV cache from FP16 to Q8_0 cuts KV memory by ~47% with negligible quality impact, while Q4_0 cuts KV memory by ~72% for 64K-128K contexts.</p>
+  </article>
+  <article class="faq-item">
+    <h3>Why does partial CPU offload drop tok/s so sharply?</h3>
+    <p>When model layers spill from 1,000+ GB/s GPU VRAM into ~50-80 GB/s DDR5 system RAM over PCIe, sequential token generation becomes bottlenecked by the slowest offloaded layers.</p>
+  </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Hardware Bench Calc</strong> — Zero-CDN local LLM hardware sizing &amp; quantization hub.<br>
+        All calculations run 100% client-side in your browser. Last updated 2026-11-29.
+      </div>
+      <div class="footer-links">
+        <a href="llm-vram-throughput-calculator.html">Calculator</a>
+        <a href="quantization-matrix.html">Quant Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Developer Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

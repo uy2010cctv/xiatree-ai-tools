@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline JWT Decoder, Claims Inspector &amp; Expiration Checker (Zero Network) | DevCalc Hub</title>
+  <meta name="description" content="Decode JSON Web Tokens (JWT) 100% offline in your browser. Inspect header, payload, exp/iat/nbf timestamps, and catch alg:none or missing-expiry security risks.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/jwt-decoder-inspector.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Offline JWT Decoder, Claims Inspector &amp; Expiration Checker (Zero Network) | DevCalc Hub">
+  <meta property="og:description" content="Decode JSON Web Tokens (JWT) 100% offline in your browser. Inspect header, payload, exp/iat/nbf timestamps, and catch alg:none or missing-expiry security risks.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/jwt-decoder-inspector.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Offline JWT Decoder, Claims Inspector &amp; Expiration Checker (Zero Network) | DevCalc Hub">
+  <meta name="twitter:description" content="Decode JSON Web Tokens (JWT) 100% offline in your browser. Inspect header, payload, exp/iat/nbf timestamps, and catch alg:none or missing-expiry security risks.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Offline JWT Decoder, Claims Inspector & Expiration Checker",
+  "description": "Decode JSON Web Tokens (JWT) 100% offline in your browser. Inspect header, payload, exp/iat/nbf timestamps, and catch alg:none or missing-expiry security risks.",
+  "url": "https://devcalchub.pages.dev/jwt-decoder-inspector.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does decoding a JWT verify its cryptographic signature?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Decoding Base64URL header and payload segments only reveals the claims. Signature verification requires the server's HMAC secret or JWKS public key."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is alg: 'none' flagged as CRITICAL?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Historically, JWT libraries that accepted alg: 'none' allowed attackers to forge arbitrary admin payloads without a valid signature. Always enforce an explicit algorithm allowlist on your backend."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are my JWTs logged or sent over the network?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Never. All Base64URL decoding and claim checks execute purely in client-side JavaScript."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Offline JWT Decoder",
+      "item": "https://devcalchub.pages.dev/jwt-decoder-inspector.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="jwt-decoder">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>Security &amp; IDE</span><span>/</span><strong>Offline JWT Decoder</strong>
+    </nav>
+    <section class="hero">
+      <h1>Offline JWT Decoder, Claims Inspector &amp; Expiration Checker</h1>
+      <p class="lead">Inspect JWT headers, payloads, and expiration status without ever sending sensitive auth tokens to a third-party server.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel">
+          <h2>Encoded JWT</h2>
+          <div class="field">
+            <label for="jwt-input">Paste JWT (optional "Bearer " prefix supported)</label>
+            <textarea id="jwt-input" style="min-height:95px;">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfNDJhYmMiLCJlbWFpbCI6ImRldkBleGFtcGxlLmNvbSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTczMjg1MDAwMCwiZXhwIjoxODkzNDU2MDAwfQ.demo_signature_segment_only</textarea>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy Payload JSON</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Status &amp; Security Checks</h2>
+          <div id="jwt-status" style="margin-bottom:10px;"></div>
+          <div id="jwt-warnings" style="margin-bottom:14px;"></div>
+          <div class="two-col">
+            <div><h3>Header</h3><pre class="code-out" id="jwt-header"></pre></div>
+            <div><h3>Payload</h3><pre class="code-out" id="jwt-payload"></pre></div>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="jwt-decoder-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (jwt-decoder-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Chrome Extension — DiffRadar</span>
+        <h3>Debugging Auth Headers &amp; API Payload Regressions?</h3>
+        <p>Pair offline JWT inspection with our developer extensions and JetBrains security plugins to catch breaking API changes and leaked tokens early.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Developer Suite →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>Does decoding a JWT verify its cryptographic signature?</summary>
+        <p>No. Decoding Base64URL header and payload segments only reveals the claims. Signature verification requires the server&#x27;s HMAC secret or JWKS public key.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why is alg: &#x27;none&#x27; flagged as CRITICAL?</summary>
+        <p>Historically, JWT libraries that accepted alg: &#x27;none&#x27; allowed attackers to forge arbitrary admin payloads without a valid signature. Always enforce an explicit algorithm allowlist on your backend.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Are my JWTs logged or sent over the network?</summary>
+        <p>Never. All Base64URL decoding and claim checks execute purely in client-side JavaScript.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./env-secret-leak-checker.html">.env Secret Scanner →</a>
+      <a href="./har-to-curl-playwright.html">HAR → cURL &amp; Playwright →</a>
+      <a href="./json-to-typescript-zod.html">JSON → TS &amp; Zod →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

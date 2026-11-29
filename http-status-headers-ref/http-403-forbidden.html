@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 403 Forbidden — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 403 Forbidden (RFC 9110 §15.5.4). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-403-forbidden.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 403 Forbidden — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 403 Forbidden (RFC 9110 §15.5.4). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-403-forbidden.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 403 Forbidden — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 403 Forbidden (RFC 9110 §15.5.4). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 403 Forbidden Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-403-forbidden.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does Cloudflare return 403 to my webhook or API client?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check Security > Events in the Cloudflare dashboard by Ray ID. Whitelist the caller IP or add a WAF Skip rule for verified webhook paths."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does AWS S3 return 403 instead of 404 for missing files?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When the IAM role lacks `s3:ListBucket` permission, S3 intentionally returns 403 AccessDenied for non-existent keys to avoid leaking object existence."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I fix Nginx 403 Forbidden on a static site?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Verify `root` points to the right folder, `index index.html;` is set, and every parent directory has execute (`+x`) permission for the `www-data`/`nginx` user."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 403 Forbidden",
+      "item": "https://http-status-headers-ref.pages.dev/http-403-forbidden.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 403 Forbidden</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 403 · 4XX</span>
+        <span class="pill">RFC 9110 §15.5.4</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: No (permission/WAF issue)</span>
+      </div>
+      <h1>HTTP 403 Forbidden: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 403 Forbidden means the server understood your request and refused to fulfill it. In modern cloud stacks, 403 is most often triggered by Cloudflare WAF rules, AWS S3 bucket policies, Nginx file permissions, or missing index files.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 403</h2>
+      <ul>
+        <li>Cloudflare WAF / Bot Fight Mode blocking automated curl, Python requests, or webhook user-agents.</li>
+<li>Nginx `403 Forbidden` due to missing `index index.html;`, disabled `autoindex`, or unreadable directory permissions (`chmod 755` / `644`).</li>
+<li>AWS S3 / CloudFront returning `403 AccessDenied` when an object does not exist and `s3:ListBucket` is not granted, or Origin Access Control (OAC) is misconfigured.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx Index &amp; Permission Check + Cloudflare WAF Audit</h2>
+      <pre class="code-block"><code>server {
+    root /var/www/site/dist;
+    index index.html;
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+# Ensure nginx worker user can traverse directories:
+# chmod 755 /var/www/site/dist &amp;&amp; chmod 644 /var/www/site/dist/*</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS -A &#x27;Mozilla/5.0&#x27; https://example.com/protected-route</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 403)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="403">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-403" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-403) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains Plugin &amp; Security Bundle</span>
+        <h3>Prevent Secret Leaks &amp; Misconfigured Auth Headers in IntelliJ / WebStorm</h3>
+        <p>JetBrains EnvGuard scans .env files, JWT secrets, and API keys before commit—paired with our Production Security Checklists on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore JetBrains EnvGuard &amp; Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why does Cloudflare return 403 to my webhook or API client?</h3><p>Check Security &gt; Events in the Cloudflare dashboard by Ray ID. Whitelist the caller IP or add a WAF Skip rule for verified webhook paths.</p></article>
+<article class="faq-item"><h3>Why does AWS S3 return 403 instead of 404 for missing files?</h3><p>When the IAM role lacks `s3:ListBucket` permission, S3 intentionally returns 403 AccessDenied for non-existent keys to avoid leaking object existence.</p></article>
+<article class="faq-item"><h3>How do I fix Nginx 403 Forbidden on a static site?</h3><p>Verify `root` points to the right folder, `index index.html;` is set, and every parent directory has execute (`+x`) permission for the `www-data`/`nginx` user.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-401-unauthorized.html">HTTP 401 Unauthorized →</a>
+<a class="related-link" href="http-404-not-found.html">HTTP 404 Not Found →</a>
+<a class="related-link" href="http-429-too-many-requests.html">HTTP 429 Too Many Requests →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

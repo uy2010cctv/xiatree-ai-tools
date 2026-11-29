@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Cloud Egress Cost Calc — Methodology &amp; Zero-Tracking Architecture</title>
+  <meta name="description" content="Learn how Cloud Egress Cost Calc models tiered cloud storage, internet egress, Class A/B operations, and 12-month growth across 6 cloud providers.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="About Cloud Egress Cost Calc — Methodology &amp; Zero-Tracking Architecture">
+  <meta property="og:description" content="Learn how Cloud Egress Cost Calc models tiered cloud storage, internet egress, Class A/B operations, and 12-month growth across 6 cloud providers.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/about.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About Cloud Egress Cost Calc — Methodology &amp; Zero-Tracking Architecture">
+  <meta name="twitter:description" content="Learn how Cloud Egress Cost Calc models tiered cloud storage, internet egress, Class A/B operations, and 12-month growth across 6 cloud providers.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"About Cloud Egress Cost Calc — Methodology & Zero-Tracking Architecture","url":"https://cloud-egress-cost-calc.pages.dev/about.html","description":"Learn how Cloud Egress Cost Calc models tiered cloud storage, internet egress, Class A/B operations, and 12-month growth across 6 cloud providers."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How often are cloud storage pricing tables verified?","acceptedAnswer":{"@type":"Answer","text":"We review published US/NA-EU standard list rates for AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN on a regular release cycle and version-control the pure ESM pricing engine."}},{"@type":"Question","name":"Why is this site built with zero external CDNs?","acceptedAnswer":{"@type":"Answer","text":"By shipping zero third-party scripts, fonts, or tracking pixels, every page loads instantaneously and works reliably even in locked-down enterprise networks."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"About","item":"https://cloud-egress-cost-calc.pages.dev/about.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html" class="active">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>About</strong></nav>
+    
+    <section class="hero">
+      <h1>About Cloud Egress Cost Calc</h1>
+      <p class="lead">Built for infrastructure engineers, FinOps teams, and indie SaaS founders who want transparent, reproducible cloud storage and bandwidth egress math without sales forms or gated spreadsheets.</p>
+    </section>
+
+    <section class="panel prose">
+      <h2>Pricing Methodology</h2>
+      <ul>
+        <li><strong>Progressive Tiering:</strong> Storage and egress tiers for AWS S3, GCS, and Azure Blob are computed progressively per gigabyte, including 100 GB monthly free internet egress allowances.</li>
+        <li><strong>Free Allowances &amp; Policies:</strong> Cloudflare R2 honors 10 GB free storage, 1M free Class A, 10M free Class B, and $0 egress. Backblaze B2 models the 3x stored-volume free egress allowance plus optional Bandwidth Alliance zero-egress routing.</li>
+        <li><strong>Deterministic Pure ESM Engine:</strong> All math lives in an open, unit-tested JavaScript module running 100% locally in your browser.</li>
+      </ul>
+    </section>
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="about-mid" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / about-mid) — Zero external requests until publisher activation</span>
+    </aside>
+    
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">JetBrains IDE Plugin</span>
+            <h3>Managing Multi-Cloud S3, R2 &amp; B2 Keys? Try EnvGuard for JetBrains</h3>
+            <p>Catch leaked AWS_SECRET_ACCESS_KEY, R2 tokens, and misconfigured .env files directly inside IntelliJ IDEA, PyCharm, and WebStorm before git push.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get JetBrains Plugins &amp; Kits -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How often are cloud storage pricing tables verified?</summary>
+          <p>We review published US/NA-EU standard list rates for AWS S3, Cloudflare R2, Backblaze B2, GCS, Azure Blob, and Bunny CDN on a regular release cycle and version-control the pure ESM pricing engine.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Why is this site built with zero external CDNs?</summary>
+          <p>By shipping zero third-party scripts, fonts, or tracking pixels, every page loads instantaneously and works reliably even in locked-down enterprise networks.</p>
+        </details>
+        </div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  
+</body>
+</html>

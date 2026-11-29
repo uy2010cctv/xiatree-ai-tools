@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 451 Unavailable For Legal Reasons — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 451 Unavailable For Legal Reasons (RFC 7725 §3). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-451-unavailable-for-legal-reasons.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 451 Unavailable For Legal Reasons — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 451 Unavailable For Legal Reasons (RFC 7725 §3). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-451-unavailable-for-legal-reasons.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 451 Unavailable For Legal Reasons — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 451 Unavailable For Legal Reasons (RFC 7725 §3). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 451 Unavailable For Legal Reasons Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-451-unavailable-for-legal-reasons.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What Link header should be included with HTTP 451?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RFC 7725 recommends `Link: <URL>; rel=\"blocked-by\"` identifying the entity implementing the block."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Google Search handle HTTP 451?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Google treats 451 similarly to 404/410 and removes the blocked URL from search results in affected regions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I use 403 or 451 for regional legal blocks?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use 451 when the restriction is specifically due to legal or regulatory requirements; use 403 for general authorization or WAF blocks."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 451 Unavailable For Legal Reasons",
+      "item": "https://http-status-headers-ref.pages.dev/http-451-unavailable-for-legal-reasons.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 451 Unavailable For Legal Reasons</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 451 · 4XX</span>
+        <span class="pill">RFC 7725 §3</span>
+        <span class="pill">Cacheable: Yes (by default)</span>
+        <span class="pill">Retryable: No</span>
+      </div>
+      <h1>HTTP 451 Unavailable For Legal Reasons: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 451 Unavailable For Legal Reasons indicates a resource is blocked due to a legal demand, court order, DMCA takedown, or regional regulatory restriction (such as GDPR/sanctions geo-blocking).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 451</h2>
+      <ul>
+        <li>Geo-fencing rules at Cloudflare Workers or WAF blocking traffic from embargoed or restricted jurisdictions.</li>
+<li>DMCA copyright takedown requiring a transparent legal notice instead of a misleading 404.</li>
+<li>Regulatory compliance gate where access is restricted until age/jurisdiction verification.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Cloudflare Worker / Nginx 451 Response with Link Header</h2>
+      <pre class="code-block"><code>location /restricted-content {
+    add_header Link &quot;&lt;https://example.com/legal-notice&gt;; rel=&quot;blocked-by&quot;&quot; always;
+    return 451 &quot;Unavailable for legal reasons in your region.&quot;;
+}</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS https://example.com/restricted-content</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 451)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="451">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-451" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-451) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension + AI Workflow Kit</span>
+        <h3>Automate Web Audits with Page2MCP Chrome Extension &amp; DiffRadar</h3>
+        <p>Extract structured page diagnostics, compare header regressions with DiffRadar, and ship faster with our Chrome &amp; JetBrains developer tools on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit LichenKris on Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>What Link header should be included with HTTP 451?</h3><p>RFC 7725 recommends `Link: &lt;URL&gt;; rel=&quot;blocked-by&quot;` identifying the entity implementing the block.</p></article>
+<article class="faq-item"><h3>How does Google Search handle HTTP 451?</h3><p>Google treats 451 similarly to 404/410 and removes the blocked URL from search results in affected regions.</p></article>
+<article class="faq-item"><h3>Should I use 403 or 451 for regional legal blocks?</h3><p>Use 451 when the restriction is specifically due to legal or regulatory requirements; use 403 for general authorization or WAF blocks.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-403-forbidden.html">HTTP 403 Forbidden →</a>
+<a class="related-link" href="http-404-not-found.html">HTTP 404 Not Found →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

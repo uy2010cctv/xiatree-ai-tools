@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM GPU VRAM, KV-Cache &amp; Cloud Rental TCO Calculator (H100, A100, L40S, RTX 4090) | DevCalc Hub</title>
+  <meta name="description" content="Calculate exact GPU VRAM requirements including weights, FP16 KV-cache, and CUDA overhead for FP16/INT8/INT4 models, plus H100/A100/4090 monthly cloud TCO.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://devcalchub.pages.dev/gpu-vram-inference-calculator.html">
+  <meta property="og:site_name" content="DevCalc Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LLM GPU VRAM, KV-Cache &amp; Cloud Rental TCO Calculator (H100, A100, L40S, RTX 4090) | DevCalc Hub">
+  <meta property="og:description" content="Calculate exact GPU VRAM requirements including weights, FP16 KV-cache, and CUDA overhead for FP16/INT8/INT4 models, plus H100/A100/4090 monthly cloud TCO.">
+  <meta property="og:url" content="https://devcalchub.pages.dev/gpu-vram-inference-calculator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LLM GPU VRAM, KV-Cache &amp; Cloud Rental TCO Calculator (H100, A100, L40S, RTX 4090) | DevCalc Hub">
+  <meta name="twitter:description" content="Calculate exact GPU VRAM requirements including weights, FP16 KV-cache, and CUDA overhead for FP16/INT8/INT4 models, plus H100/A100/4090 monthly cloud TCO.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LLM GPU VRAM, KV-Cache & Cloud Rental TCO Calculator",
+  "description": "Calculate exact GPU VRAM requirements including weights, FP16 KV-cache, and CUDA overhead for FP16/INT8/INT4 models, plus H100/A100/4090 monthly cloud TCO.",
+  "url": "https://devcalchub.pages.dev/gpu-vram-inference-calculator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does KV-cache grow so fast with long context windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "KV-cache memory scales linearly with sequence length, concurrent batch size, and layer count. Serving 32K+ context at high concurrency can exceed model weight VRAM."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much VRAM does a 70B model need in INT4 vs FP16?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A 70B parameter model needs roughly 130+ GiB for weights alone in FP16 (typically 2x H100/A100 80GB), whereas INT4 quantization brings weights down to ~38–42 GiB, fitting on a single 80GB GPU with room for KV-cache."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the 92% GPU memory safety cap mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We reserve 8% headroom per GPU for PyTorch allocator fragmentation and NCCL communication buffers so your cluster sizing avoids OOM crashes."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://devcalchub.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "GPU VRAM & TCO",
+      "item": "https://devcalchub.pages.dev/gpu-vram-inference-calculator.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">DevCalc Hub <span class="brand-badge">12 TOOLS</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html" class="">All Tools</a>
+        <a href="./llm-api-pricing-calculator.html">LLM Pricing</a>
+        <a href="./env-secret-leak-checker.html">.env Scanner</a>
+        <a href="./sql-index-advisor.html">SQL Advisor</a>
+        <a href="./about.html" class="">About</a>
+        <a href="./privacy.html" class="">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" data-tool="gpu-vram-inference">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="./index.html">Home</a><span>/</span><span>AI &amp; Infra</span><span>/</span><strong>GPU VRAM &amp; TCO</strong>
+    </nav>
+    <section class="hero">
+      <h1>LLM GPU VRAM, KV-Cache &amp; Cloud Rental TCO Calculator</h1>
+      <p class="lead">Size self-hosted open-weight LLMs (7B to 405B) across FP16, INT8, and INT4 quantization and compare monthly rental TCO across H100, A100, L40S, and RTX 4090.</p>
+      <div class="trust-pills">
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">Zero Data Uploaded</span>
+        <span class="pill">Instant Export</span>
+      </div>
+    </section>
+
+        <section class="panel" id="tool-inputs">
+          <h2>Model &amp; Cluster Configuration</h2>
+          <div class="form-grid">
+            <div class="field"><label for="gpu-params">Model Parameters (Billions)</label><input id="gpu-params" type="number" step="0.5" min="1" value="70"></div>
+            <div class="field"><label for="gpu-quant">Weight Quantization</label>
+              <select id="gpu-quant">
+                <option value="fp16">FP16 / BF16 (2.0 B/param)</option>
+                <option value="int8">INT8 / FP8 (1.05 B/param)</option>
+                <option value="int4" selected>INT4 / AWQ / GGUF Q4 (0.58 B/param)</option>
+              </select>
+            </div>
+            <div class="field"><label for="gpu-ctx">Context Length (Tokens)</label><input id="gpu-ctx" type="number" min="512" step="512" value="8192"></div>
+            <div class="field"><label for="gpu-batch">Concurrent Batch Size</label><input id="gpu-batch" type="number" min="1" value="4"></div>
+            <div class="field"><label for="gpu-type">Target Cloud GPU</label><select id="gpu-type"></select></div>
+            <div class="field"><label for="gpu-hours">Hours / Day Online</label><input id="gpu-hours" type="number" min="1" max="24" value="24"></div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy">Copy JSON Report</button>
+            <button type="button" class="btn" id="btn-export">Export JSON</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>VRAM Sizing &amp; Cloud GPU Comparison</h2>
+          <div class="kpi-grid" id="gpu-kpis"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>GPU SKU</th><th>Cluster Size</th><th>VRAM Util</th><th>Hourly</th><th>Monthly TCO</th></tr></thead>
+              <tbody id="gpu-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+        
+    <aside class="ad-slot" data-ad-slot="gpu-vram-inference-mid" aria-label="Advertisement">
+      <!-- AdSense drop-in placeholder (gpu-vram-inference-mid): replace with <ins class="adsbygoogle"> once approved -->
+      <span>Sponsored Utility Slot · Supports free offline developer tools</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">Indie Infra Bundle</span>
+        <h3>Self-Hosting vs API? Get Our Production AI Infra &amp; Automation Kits</h3>
+        <p>Download ready-to-deploy vLLM sizing checklists, Python automation scripts, and cost-benchmark spreadsheets from our Gumroad store.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse Developer Kits →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>Why does KV-cache grow so fast with long context windows?</summary>
+        <p>KV-cache memory scales linearly with sequence length, concurrent batch size, and layer count. Serving 32K+ context at high concurrency can exceed model weight VRAM.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>How much VRAM does a 70B model need in INT4 vs FP16?</summary>
+        <p>A 70B parameter model needs roughly 130+ GiB for weights alone in FP16 (typically 2x H100/A100 80GB), whereas INT4 quantization brings weights down to ~38–42 GiB, fitting on a single 80GB GPU with room for KV-cache.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>What does the 92% GPU memory safety cap mean?</summary>
+        <p>We reserve 8% headroom per GPU for PyTorch allocator fragmentation and NCCL communication buffers so your cluster sizing avoids OOM crashes.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Related Developer Tools</h2>
+      <div class="related-links">
+      <a href="./llm-api-pricing-calculator.html">LLM API Pricing →</a>
+      <a href="./markdown-token-estimator.html">Prompt Token Counter →</a>
+      <a href="./saas-mrr-churn-projector.html">SaaS MRR Projector →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>DevCalc Hub</strong> — 100% browser-local developer &amp; indie-hacker utilities. Zero backend, zero tracking.
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Tools</a>
+        <a href="./about.html">About</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Store</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="./assets/ui.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP Status Codes &amp; Security Headers Fix Hub — 28 RFC/Cloudflare Guides + CSP/HSTS/CORS Builders</title>
+  <meta name="description" content="Instant browser-local HTTP status code troubleshooting guides (200–524), interactive CSP, HSTS, and CORS header generators, response header auditor, and Nginx/Cloudflare config builder.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP Status Codes &amp; Security Headers Fix Hub — 28 RFC/Cloudflare Guides + CSP/HSTS/CORS Builders">
+  <meta property="og:description" content="Instant browser-local HTTP status code troubleshooting guides (200–524), interactive CSP, HSTS, and CORS header generators, response header auditor, and Nginx/Cloudflare config builder.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP Status Codes &amp; Security Headers Fix Hub — 28 RFC/Cloudflare Guides + CSP/HSTS/CORS Builders">
+  <meta name="twitter:description" content="Instant browser-local HTTP status code troubleshooting guides (200–524), interactive CSP, HSTS, and CORS header generators, response header auditor, and Nginx/Cloudflare config builder.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "HTTP Status & Headers Fix Hub",
+  "url": "https://http-status-headers-ref.pages.dev/",
+  "description": "Instant browser-local HTTP status code troubleshooting guides (200–524), interactive CSP, HSTS, and CORS header generators, response header auditor, and Nginx/Cloudflare config builder."
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "HTTP Status Codes & Security Header Tools",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "200 OK",
+      "url": "https://http-status-headers-ref.pages.dev/http-200-ok.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "204 No Content",
+      "url": "https://http-status-headers-ref.pages.dev/http-204-no-content.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "301 Moved Permanently",
+      "url": "https://http-status-headers-ref.pages.dev/http-301-moved-permanently.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "302 Found",
+      "url": "https://http-status-headers-ref.pages.dev/http-302-found.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "304 Not Modified",
+      "url": "https://http-status-headers-ref.pages.dev/http-304-not-modified.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "307 Temporary Redirect",
+      "url": "https://http-status-headers-ref.pages.dev/http-307-temporary-redirect.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "308 Permanent Redirect",
+      "url": "https://http-status-headers-ref.pages.dev/http-308-permanent-redirect.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "400 Bad Request",
+      "url": "https://http-status-headers-ref.pages.dev/http-400-bad-request.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "401 Unauthorized",
+      "url": "https://http-status-headers-ref.pages.dev/http-401-unauthorized.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "403 Forbidden",
+      "url": "https://http-status-headers-ref.pages.dev/http-403-forbidden.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 11,
+      "name": "404 Not Found",
+      "url": "https://http-status-headers-ref.pages.dev/http-404-not-found.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 12,
+      "name": "405 Method Not Allowed",
+      "url": "https://http-status-headers-ref.pages.dev/http-405-method-not-allowed.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 13,
+      "name": "408 Request Timeout",
+      "url": "https://http-status-headers-ref.pages.dev/http-408-request-timeout.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 14,
+      "name": "409 Conflict",
+      "url": "https://http-status-headers-ref.pages.dev/http-409-conflict.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 15,
+      "name": "413 Content Too Large",
+      "url": "https://http-status-headers-ref.pages.dev/http-413-content-too-large.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 16,
+      "name": "415 Unsupported Media Type",
+      "url": "https://http-status-headers-ref.pages.dev/http-415-unsupported-media-type.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 17,
+      "name": "422 Unprocessable Content",
+      "url": "https://http-status-headers-ref.pages.dev/http-422-unprocessable-content.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 18,
+      "name": "429 Too Many Requests",
+      "url": "https://http-status-headers-ref.pages.dev/http-429-too-many-requests.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 19,
+      "name": "431 Request Header Fields Too Large",
+      "url": "https://http-status-headers-ref.pages.dev/http-431-request-header-fields-too-large.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 20,
+      "name": "451 Unavailable For Legal Reasons",
+      "url": "https://http-status-headers-ref.pages.dev/http-451-unavailable-for-legal-reasons.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 21,
+      "name": "500 Internal Server Error",
+      "url": "https://http-status-headers-ref.pages.dev/http-500-internal-server-error.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 22,
+      "name": "502 Bad Gateway",
+      "url": "https://http-status-headers-ref.pages.dev/http-502-bad-gateway.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 23,
+      "name": "503 Service Unavailable",
+      "url": "https://http-status-headers-ref.pages.dev/http-503-service-unavailable.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 24,
+      "name": "504 Gateway Timeout",
+      "url": "https://http-status-headers-ref.pages.dev/http-504-gateway-timeout.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 25,
+      "name": "520 Web Server Returned an Unknown Error",
+      "url": "https://http-status-headers-ref.pages.dev/http-520-cloudflare-unknown-error.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 26,
+      "name": "521 Web Server Is Down",
+      "url": "https://http-status-headers-ref.pages.dev/http-521-cloudflare-web-server-down.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 27,
+      "name": "522 Connection Timed Out",
+      "url": "https://http-status-headers-ref.pages.dev/http-522-cloudflare-connection-timed-out.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 28,
+      "name": "524 A Timeout Occurred",
+      "url": "https://http-status-headers-ref.pages.dev/http-524-cloudflare-timeout-occurred.html"
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Are the CSP, HSTS, CORS, and header audit tools 100% client-side?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Every calculation, config snippet, and raw header audit runs locally in your browser via pure ES modules with zero backend API calls."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which HTTP status codes are covered in this hub?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We cover 28 high-impact HTTP status codes across 2xx, 3xx, 4xx, and 5xx—including RFC 9110 standards plus Cloudflare edge errors 520, 521, 522, and 524."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I export Nginx and Cloudflare Worker security configs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Open the Nginx & Cloudflare Config Builder to generate drop-in configs for Nginx, Cloudflare Workers, Cloudflare Pages _headers, Apache, and Caddy."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="active">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <section class="hero">
+      <h1>HTTP Status Codes &amp; Security Headers Fix Hub</h1>
+      <p class="lead">Production-tested fix guides for 28 HTTP &amp; Cloudflare status codes plus instant browser-local CSP, HSTS, CORS, and Nginx/Cloudflare config builders.</p>
+      <div class="trust-pills">
+        <span class="pill">36 Static Pages</span>
+        <span class="pill">Zero External CDNs</span>
+        <span class="pill">100% Browser-Local</span>
+        <span class="pill">RFC 9110 + Cloudflare Edge</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Security Header &amp; Server Config Tools</h2>
+      <div class="grid-cards">
+        <a class="card" href="csp-header-generator.html">
+          <div class="card-top"><span class="code-badge code-3xx">TOOL</span><span class="pill">Interactive</span></div>
+          <h3>CSP Generator: Content-Security-Policy (CSP) Header Generator</h3>
+          <p>Build a strict, XSS-resistant Content-Security-Policy header with nonces, strict-dynamic, frame-ancestors, and instant A+ security grading—100% browser-local.</p>
+        </a>
+<a class="card" href="hsts-header-generator.html">
+          <div class="card-top"><span class="code-badge code-3xx">TOOL</span><span class="pill">Interactive</span></div>
+          <h3>HSTS Generator: HSTS Header Generator &amp; Preload Validator</h3>
+          <p>Generate Strict-Transport-Security headers, validate hstspreload.org eligibility (max-age, includeSubDomains, preload), and avoid HTTPS lockout mistakes.</p>
+        </a>
+<a class="card" href="cors-header-generator.html">
+          <div class="card-top"><span class="code-badge code-3xx">TOOL</span><span class="pill">Interactive</span></div>
+          <h3>CORS Generator: CORS Header Generator &amp; Preflight Validator</h3>
+          <p>Generate valid CORS response headers, catch fatal wildcard-plus-credentials browser errors, and configure OPTIONS 204 preflight caching.</p>
+        </a>
+<a class="card" href="nginx-cloudflare-config-builder.html">
+          <div class="card-top"><span class="code-badge code-3xx">TOOL</span><span class="pill">Interactive</span></div>
+          <h3>Nginx &amp; CF Builder: Nginx, Cloudflare Workers &amp; Edge Security Config Builder</h3>
+          <p>Generate copy-paste production configs for Nginx, Cloudflare Workers, Cloudflare Pages _headers, Apache .htaccess, and Caddy with HSTS, CSP, CORS, and upstream timeouts.</p>
+        </a>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="home-top" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · home-top) — Zero external requests until publisher activation.</aside>
+
+    <section class="panel">
+      <h2>28 HTTP Status Code Deep Fix Guides</h2>
+      <div class="filter-bar">
+        <input id="status-search" class="search-input" type="text" placeholder="Search by code, name, or keyword (e.g. 502, CORS, 429, Cloudflare 524)...">
+        <button type="button" class="cat-btn active" data-filter-class="all">All (28)</button>
+        <button type="button" class="cat-btn" data-filter-class="2xx">2xx (2)</button>
+        <button type="button" class="cat-btn" data-filter-class="3xx">3xx (5)</button>
+        <button type="button" class="cat-btn" data-filter-class="4xx">4xx (13)</button>
+        <button type="button" class="cat-btn" data-filter-class="5xx">5xx (8)</button>
+      </div>
+      <div class="grid-cards" id="status-grid">
+        <a class="card" href="http-200-ok.html">
+          <div class="card-top">
+            <span class="code-badge code-2xx">200</span>
+            <span class="pill pill-2xx">RFC 9110 §15.3.1</span>
+          </div>
+          <h3>200 OK</h3>
+          <p>HTTP 200 OK confirms a successful request. In production APIs and CDNs, the real engineering work is pairing 200 responses with proper Cache-Control, ETag, Brotli compression, and security headers.</p>
+        </a>
+<a class="card" href="http-204-no-content.html">
+          <div class="card-top">
+            <span class="code-badge code-2xx">204</span>
+            <span class="pill pill-2xx">RFC 9110 §15.3.5</span>
+          </div>
+          <h3>204 No Content</h3>
+          <p>HTTP 204 No Content signals success with an intentionally empty response body. It is the gold standard for CORS OPTIONS preflight responses, DELETE operations, and beacon endpoints.</p>
+        </a>
+<a class="card" href="http-301-moved-permanently.html">
+          <div class="card-top">
+            <span class="code-badge code-3xx">301</span>
+            <span class="pill pill-3xx">RFC 9110 §15.4.2</span>
+          </div>
+          <h3>301 Moved Permanently</h3>
+          <p>HTTP 301 Moved Permanently tells browsers and search engines a URL has permanently moved. Misconfigured 301 rules cause infinite HTTPS redirect loops, dropped POST payloads, and sticky browser caches.</p>
+        </a>
+<a class="card" href="http-302-found.html">
+          <div class="card-top">
+            <span class="code-badge code-3xx">302</span>
+            <span class="pill pill-3xx">RFC 9110 §15.4.3</span>
+          </div>
+          <h3>302 Found</h3>
+          <p>HTTP 302 Found indicates a temporary redirect, commonly used for OAuth login flows, A/B routing, and geo-redirects. Unlike 307, browsers historically rewrite POST to GET when following a 302.</p>
+        </a>
+<a class="card" href="http-304-not-modified.html">
+          <div class="card-top">
+            <span class="code-badge code-3xx">304</span>
+            <span class="pill pill-3xx">RFC 9110 §15.4.5</span>
+          </div>
+          <h3>304 Not Modified</h3>
+          <p>HTTP 304 Not Modified saves bandwidth by confirming the client&#x27;s cached copy matches the server&#x27;s current ETag or Last-Modified timestamp. Misconfigured ETags across load-balanced servers defeat 304 revalidation.</p>
+        </a>
+<a class="card" href="http-307-temporary-redirect.html">
+          <div class="card-top">
+            <span class="code-badge code-3xx">307</span>
+            <span class="pill pill-3xx">RFC 9110 §15.4.8</span>
+          </div>
+          <h3>307 Temporary Redirect</h3>
+          <p>HTTP 307 Temporary Redirect guarantees the HTTP method and request body remain unchanged when redirected. You will also see `307 Internal Redirect` in Chrome DevTools when HSTS upgrades HTTP to HTTPS locally.</p>
+        </a>
+<a class="card" href="http-308-permanent-redirect.html">
+          <div class="card-top">
+            <span class="code-badge code-3xx">308</span>
+            <span class="pill pill-3xx">RFC 9110 §15.4.9</span>
+          </div>
+          <h3>308 Permanent Redirect</h3>
+          <p>HTTP 308 Permanent Redirect is the strict counterpart to 301: it signals a permanent move while forbidding clients from changing POST/PUT/DELETE into GET.</p>
+        </a>
+<a class="card" href="http-400-bad-request.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">400</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.1</span>
+          </div>
+          <h3>400 Bad Request</h3>
+          <p>HTTP 400 Bad Request means the server rejected the request due to malformed syntax, invalid JSON, an invalid Host header, corrupted cookies, or sending plain HTTP to an HTTPS port.</p>
+        </a>
+<a class="card" href="http-401-unauthorized.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">401</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.2</span>
+          </div>
+          <h3>401 Unauthorized</h3>
+          <p>HTTP 401 Unauthorized indicates missing, expired, or invalid authentication credentials. Despite the name, 401 is about authentication (who you are), whereas 403 is about authorization (what you can do).</p>
+        </a>
+<a class="card" href="http-403-forbidden.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">403</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.4</span>
+          </div>
+          <h3>403 Forbidden</h3>
+          <p>HTTP 403 Forbidden means the server understood your request and refused to fulfill it. In modern cloud stacks, 403 is most often triggered by Cloudflare WAF rules, AWS S3 bucket policies, Nginx file permissions, or missing index files.</p>
+        </a>
+<a class="card" href="http-404-not-found.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">404</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.5</span>
+          </div>
+          <h3>404 Not Found</h3>
+          <p>HTTP 404 Not Found means the server cannot map the requested URI to a resource. Beyond deleted pages, the #1 developer cause is refreshing a client-side React/Vue/Next SPA route without a server fallback.</p>
+        </a>
+<a class="card" href="http-405-method-not-allowed.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">405</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.6</span>
+          </div>
+          <h3>405 Method Not Allowed</h3>
+          <p>HTTP 405 Method Not Allowed occurs when the target URL exists but rejects the HTTP verb (such as sending POST to a static Nginx asset or OPTIONS to a backend without CORS preflight handling).</p>
+        </a>
+<a class="card" href="http-408-request-timeout.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">408</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.9</span>
+          </div>
+          <h3>408 Request Timeout</h3>
+          <p>HTTP 408 Request Timeout means the server closed an idle connection because the client did not finish transmitting the full request headers or body within the timeout window.</p>
+        </a>
+<a class="card" href="http-409-conflict.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">409</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.10</span>
+          </div>
+          <h3>409 Conflict</h3>
+          <p>HTTP 409 Conflict indicates the request could not be completed because of a conflict with the current state of the target resource—such as duplicate unique keys, stale optimistic-lock versions, or concurrent edits.</p>
+        </a>
+<a class="card" href="http-413-content-too-large.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">413</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.14</span>
+          </div>
+          <h3>413 Content Too Large</h3>
+          <p>HTTP 413 Content Too Large (formerly Payload Too Large) occurs when an upload or JSON body exceeds the configured limit in Nginx (default 1MB!), Express/Fastify, AWS API Gateway, or Cloudflare (100MB Free/Pro).</p>
+        </a>
+<a class="card" href="http-415-unsupported-media-type.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">415</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.16</span>
+          </div>
+          <h3>415 Unsupported Media Type</h3>
+          <p>HTTP 415 Unsupported Media Type means the server refused the payload because the request&#x27;s `Content-Type` or `Content-Encoding` header is not supported by the endpoint.</p>
+        </a>
+<a class="card" href="http-422-unprocessable-content.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">422</span>
+            <span class="pill pill-4xx">RFC 9110 §15.5.21</span>
+          </div>
+          <h3>422 Unprocessable Content</h3>
+          <p>HTTP 422 Unprocessable Content means the server understood the Content-Type and parsed the syntax (valid JSON), but the payload failed semantic or schema validation (e.g., invalid email, negative quantity, Zod/Pydantic error).</p>
+        </a>
+<a class="card" href="http-429-too-many-requests.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">429</span>
+            <span class="pill pill-4xx">RFC 6585 §4</span>
+          </div>
+          <h3>429 Too Many Requests</h3>
+          <p>HTTP 429 Too Many Requests signals that the client exceeded an API or WAF rate limit. Proper 429 handling combines server-side `Retry-After` / `RateLimit-*` headers with client-side exponential backoff and jitter.</p>
+        </a>
+<a class="card" href="http-431-request-header-fields-too-large.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">431</span>
+            <span class="pill pill-4xx">RFC 6585 §5</span>
+          </div>
+          <h3>431 Request Header Fields Too Large</h3>
+          <p>HTTP 431 Request Header Fields Too Large means one or more request headers (almost always `Cookie` or a bloated JWT `Authorization` header) exceeded the server&#x27;s header size limit—commonly 16KB in Node.js or 8KB in Nginx.</p>
+        </a>
+<a class="card" href="http-451-unavailable-for-legal-reasons.html">
+          <div class="card-top">
+            <span class="code-badge code-4xx">451</span>
+            <span class="pill pill-4xx">RFC 7725 §3</span>
+          </div>
+          <h3>451 Unavailable For Legal Reasons</h3>
+          <p>HTTP 451 Unavailable For Legal Reasons indicates a resource is blocked due to a legal demand, court order, DMCA takedown, or regional regulatory restriction (such as GDPR/sanctions geo-blocking).</p>
+        </a>
+<a class="card" href="http-500-internal-server-error.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">500</span>
+            <span class="pill pill-5xx">RFC 9110 §15.6.1</span>
+          </div>
+          <h3>500 Internal Server Error</h3>
+          <p>HTTP 500 Internal Server Error is the catch-all server crash code. Fast triage means correlating the request ID with application stack traces, missing environment variables, database connection errors, or broken `.htaccess` syntax.</p>
+        </a>
+<a class="card" href="http-502-bad-gateway.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">502</span>
+            <span class="pill pill-5xx">RFC 9110 §15.6.3</span>
+          </div>
+          <h3>502 Bad Gateway</h3>
+          <p>HTTP 502 Bad Gateway means a reverse proxy (Nginx, Cloudflare, AWS ALB) could not get a valid HTTP response from the upstream application server—usually because the app crashed, closed the socket, or sent headers larger than `proxy_buffer_size`.</p>
+        </a>
+<a class="card" href="http-503-service-unavailable.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">503</span>
+            <span class="pill pill-5xx">RFC 9110 §15.6.4</span>
+          </div>
+          <h3>503 Service Unavailable</h3>
+          <p>HTTP 503 Service Unavailable signals that the server is temporarily overloaded or down for planned maintenance. Returning a proper `Retry-After` header protects your SEO rankings and prevents retry storms.</p>
+        </a>
+<a class="card" href="http-504-gateway-timeout.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">504</span>
+            <span class="pill pill-5xx">RFC 9110 §15.6.5</span>
+          </div>
+          <h3>504 Gateway Timeout</h3>
+          <p>HTTP 504 Gateway Timeout means your reverse proxy or load balancer connected to the upstream server, but the upstream did not finish responding before `proxy_read_timeout` (default 60s in Nginx/AWS ALB) expired.</p>
+        </a>
+<a class="card" href="http-520-cloudflare-unknown-error.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">520</span>
+            <span class="pill pill-5xx">Cloudflare Edge</span>
+          </div>
+          <h3>520 Web Server Returned an Unknown Error</h3>
+          <p>Cloudflare Error 520 is a catch-all edge error triggered when your origin web server returns an empty response, resets the TCP connection unexpectedly, or sends invalid/oversized (&gt;16KB) HTTP response headers.</p>
+        </a>
+<a class="card" href="http-521-cloudflare-web-server-down.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">521</span>
+            <span class="pill pill-5xx">Cloudflare Edge</span>
+          </div>
+          <h3>521 Web Server Is Down</h3>
+          <p>Cloudflare Error 521 means your origin server actively refused Cloudflare&#x27;s TCP connection (`ECONNREFUSED`). Either Nginx/Apache/Caddy is stopped, not listening on port 443, or a firewall is actively rejecting Cloudflare IPs.</p>
+        </a>
+<a class="card" href="http-522-cloudflare-connection-timed-out.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">522</span>
+            <span class="pill pill-5xx">Cloudflare Edge</span>
+          </div>
+          <h3>522 Connection Timed Out</h3>
+          <p>Cloudflare Error 522 occurs when Cloudflare attempts to open a TCP connection to your origin server and receives no ACK before the 15-second handshake timeout (or 90-second read timeout).</p>
+        </a>
+<a class="card" href="http-524-cloudflare-timeout-occurred.html">
+          <div class="card-top">
+            <span class="code-badge code-5xx">524</span>
+            <span class="pill pill-5xx">Cloudflare Edge</span>
+          </div>
+          <h3>524 A Timeout Occurred</h3>
+          <p>Cloudflare Error 524 means Cloudflare successfully connected to your origin server, but the origin did not return an HTTP response within Cloudflare&#x27;s 100-second proxy read timeout.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Instant HTTP Response Header Security Auditor</h2>
+      <p style="color:var(--muted);margin-top:0;">Paste output from <code>curl -I https://your-domain.com</code> below to grade your HSTS, CSP, clickjacking, and CORS posture locally.</p>
+      <div class="field">
+        <label for="audit-input">Raw HTTP Response Headers</label>
+        <textarea id="audit-input">HTTP/2 200
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+content-security-policy: default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; frame-ancestors &#x27;none&#x27;
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+permissions-policy: camera=(), microphone=()</textarea>
+      </div>
+      <div id="audit-output"></div>
+    </section>
+
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension &amp; Gumroad Kit</span>
+        <h3>Debugging Broken API Requests? Convert HAR Captures to Playwright &amp; cURL Instantly</h3>
+        <p>Use our HAR-to-Playwright Chrome Extension and API Debugging Kit on Gumroad to turn failed 4xx/5xx browser traces into reproducible tests in one click.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get HAR-to-Playwright &amp; Dev Kits →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Are the CSP, HSTS, CORS, and header audit tools 100% client-side?</h3><p>Yes. Every calculation, config snippet, and raw header audit runs locally in your browser via pure ES modules with zero backend API calls.</p></article>
+<article class="faq-item"><h3>Which HTTP status codes are covered in this hub?</h3><p>We cover 28 high-impact HTTP status codes across 2xx, 3xx, 4xx, and 5xx—including RFC 9110 standards plus Cloudflare edge errors 520, 521, 522, and 524.</p></article>
+<article class="faq-item"><h3>Can I export Nginx and Cloudflare Worker security configs?</h3><p>Yes. Open the Nginx &amp; Cloudflare Config Builder to generate drop-in configs for Nginx, Cloudflare Workers, Cloudflare Pages _headers, Apache, and Caddy.</p></article>
+      </div>
+    </section>
+    
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

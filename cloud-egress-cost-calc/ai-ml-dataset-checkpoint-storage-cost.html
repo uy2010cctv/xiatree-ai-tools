@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI/ML Dataset, LoRA &amp; Model Checkpoint Storage + Egress Cost Calculator</title>
+  <meta name="description" content="Calculate cloud storage and cross-cloud GPU pull egress costs for LLM weights, LoRA adapters, and training datasets across R2, B2, S3, and GCS.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/ai-ml-dataset-checkpoint-storage-cost.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="AI/ML Dataset, LoRA &amp; Model Checkpoint Storage + Egress Cost Calculator">
+  <meta property="og:description" content="Calculate cloud storage and cross-cloud GPU pull egress costs for LLM weights, LoRA adapters, and training datasets across R2, B2, S3, and GCS.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/ai-ml-dataset-checkpoint-storage-cost.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI/ML Dataset, LoRA &amp; Model Checkpoint Storage + Egress Cost Calculator">
+  <meta name="twitter:description" content="Calculate cloud storage and cross-cloud GPU pull egress costs for LLM weights, LoRA adapters, and training datasets across R2, B2, S3, and GCS.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI / ML Dataset & Model Checkpoint Storage + Egress TCO","url":"https://cloud-egress-cost-calc.pages.dev/ai-ml-dataset-checkpoint-storage-cost.html","description":"Calculate cloud storage and cross-cloud GPU pull egress costs for LLM weights, LoRA adapters, and training datasets across R2, B2, S3, and GCS.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do multi-cloud GPU clusters get hit with huge S3/GCS egress bills?","acceptedAnswer":{"@type":"Answer","text":"Spot GPU providers like RunPod, Lambda Labs, and Vast.ai sit outside AWS/GCP networks, so every container startup that pulls model weights or datasets from S3/GCS pays full internet egress ($0.09-$0.12/GB)."}},{"@type":"Question","name":"Is Cloudflare R2 fast enough for loading LLM weights onto GPUs?","acceptedAnswer":{"@type":"Answer","text":"Yes. With parallel multipart range downloads (e.g., s5cmd or hf_transfer-style concurrency), R2 saturates multi-gigabit GPU host NICs with zero egress cost."}},{"@type":"Question","name":"Should I store raw training datasets on R2 or Backblaze B2?","acceptedAnswer":{"@type":"Answer","text":"If your training jobs read the dataset <= 3 times per month, Backblaze B2 ($0.006/GB) is 60% cheaper than R2 ($0.015/GB). If inference pods pull weights constantly (>3.9x/mo), choose R2."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"AI/ML Datasets & Weights","item":"https://cloud-egress-cost-calc.pages.dev/ai-ml-dataset-checkpoint-storage-cost.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>AI/ML Datasets &amp; Weights</strong></nav>
+    
+    <section class="hero">
+      <h1>AI / ML Dataset &amp; Model Checkpoint Storage + Egress TCO</h1>
+      <p class="lead">Pulling 40 GB to 140 GB model weights across spot GPU clusters (RunPod, Lambda, Vast.ai, CoreWeave) triggers massive cross-cloud egress bills on AWS S3 and GCS. Compare zero-egress alternatives.</p>
+      <div class="trust-pills">
+        <span class="pill">Workload Guide</span>
+        <span class="pill">Pre-Loaded Workload</span>
+        <span class="pill">100% Client-Side</span>
+      </div>
+    </section>
+
+    
+    <div data-egress-calc data-focus-providers="cloudflare-r2,backblaze-b2,gcs,aws-s3">
+      <section class="panel" id="calculator">
+        <h2>Interactive Cloud Storage &amp; Egress TCO Calculator</h2>
+        <p class="sub">Adjust storage, monthly egress, API operations, and CDN cache hit ratio. Runs 100% locally in your browser.</p>
+        
+        <div class="preset-row" aria-label="Workload presets">
+          <button type="button" class="preset-btn" data-preset="saas-media">SaaS Uploads (2 TB / 15 TB)</button>
+          <button type="button" class="preset-btn" data-preset="video-vod">Video / HLS (10 TB / 120 TB)</button>
+          <button type="button" class="preset-btn" data-preset="ai-datasets">AI Checkpoints (25 TB / 60 TB)</button>
+          <button type="button" class="preset-btn" data-preset="static-cdn">Static CDN (500 GB / 25 TB)</button>
+          <button type="button" class="preset-btn" data-preset="db-backups">DB Backups (50 TB / 5 TB)</button>
+        </div>
+        
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-storage">Stored Data (GB)</label>
+            <input id="calc-storage" type="number" min="0" step="100" value="25000">
+          </div>
+          <div class="field">
+            <label for="calc-egress">Monthly Egress Bandwidth (GB)</label>
+            <input id="calc-egress" type="number" min="0" step="500" value="60000">
+          </div>
+          <div class="field">
+            <label for="calc-class-a">Class A Ops / Writes (Millions/mo)</label>
+            <input id="calc-class-a" type="number" min="0" step="0.5" value="0.5">
+          </div>
+          <div class="field">
+            <label for="calc-class-b">Class B Ops / Reads (Millions/mo)</label>
+            <input id="calc-class-b" type="number" min="0" step="1" value="15">
+          </div>
+          <div class="field">
+            <label for="calc-cache">External CDN Cache Hit Rate (%)</label>
+            <input id="calc-cache" type="number" min="0" max="99" step="5" value="0">
+          </div>
+          <div class="field">
+            <label for="calc-growth">Monthly Growth Rate (%)</label>
+            <input id="calc-growth" type="number" min="0" max="100" step="1" value="12">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input id="calc-b2-alliance" type="checkbox"> Backblaze B2 via Bandwidth Alliance ($0 egress via Cloudflare/Fastly)</label>
+          <label><input id="calc-bunny-vol" type="checkbox"> Bunny CDN Volume Tier ($0.005/GB flat egress)</label>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-primary" id="btn-copy-md">Copy Markdown Table</button>
+          <button type="button" class="btn" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+          <span class="status-note" id="calc-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>6-Provider Monthly &amp; Annual TCO Ranking</h2>
+        <div class="kpi-grid" id="calc-kpis"></div>
+        <div class="bar-chart" id="calc-bars" aria-label="Monthly cost comparison bars"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th class="num">Storage</th>
+                <th class="num">Egress</th>
+                <th class="num">Ops</th>
+                <th class="num">Monthly Total</th>
+                <th class="num">Annual Total</th>
+                <th class="num">vs AWS S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="calc-breakeven-note"></div>
+      </section>
+      
+      <section class="panel">
+        <h2>12-Month Growth &amp; Cumulative Savings Projection</h2>
+        <p class="sub">Models compound monthly storage &amp; bandwidth growth comparing the lowest-cost provider against AWS S3 Standard.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Milestone</th>
+                <th class="num">Storage</th>
+                <th class="num">Monthly Egress</th>
+                <th class="num">Best Provider / Mo</th>
+                <th class="num">AWS S3 / Mo</th>
+                <th class="num">Cumulative Savings vs S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-projection-body"></tbody>
+          </table>
+        </div>
+      </section>
+        
+    </div>
+    
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-ai-ml-dataset-checkpoint-storage-cost" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / guide-ai-ml-dataset-checkpoint-storage-cost) — Zero external requests until publisher activation</span>
+    </aside>
+    
+
+    <section class="panel prose">
+      <h2>FinOps &amp; Architecture Takeaways</h2>
+      <ul><li>Every time an autoscaling GPU pod cold-starts and downloads a 70B FP16 checkpoint (~140 GB) from AWS S3 to an external GPU cloud, you pay ~$12.60 in egress per single pod boot.</li><li>Storing weights on Cloudflare R2 eliminates cross-cloud GPU pull fees completely ($0/GB), letting you chase the cheapest spot H100/A100 capacity anywhere.</li><li>For massive cold training corpora (50+ TB) pulled fewer than 3 times per month, Backblaze B2 ($0.006/GB + 3x free egress) delivers the absolute lowest TCO.</li><li>Shard large datasets into 100 MB - 1 GB Parquet/WebDataset chunks to minimize Class A/B request overhead and maximize parallel download throughput.</li></ul>
+    </section>
+
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Chrome Extension</span>
+            <h3>Building AI Workflows? Try Page2MCP for Chrome</h3>
+            <p>Capture structured docs, cloud pricing tables, and web specs from Chrome directly into MCP-ready context for your AI coding agents.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Chrome &amp; AI Tools -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Why do multi-cloud GPU clusters get hit with huge S3/GCS egress bills?</summary>
+          <p>Spot GPU providers like RunPod, Lambda Labs, and Vast.ai sit outside AWS/GCP networks, so every container startup that pulls model weights or datasets from S3/GCS pays full internet egress ($0.09-$0.12/GB).</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Is Cloudflare R2 fast enough for loading LLM weights onto GPUs?</summary>
+          <p>Yes. With parallel multipart range downloads (e.g., s5cmd or hf_transfer-style concurrency), R2 saturates multi-gigabit GPU host NICs with zero egress cost.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Should I store raw training datasets on R2 or Backblaze B2?</summary>
+          <p>If your training jobs read the dataset &lt;= 3 times per month, Backblaze B2 ($0.006/GB) is 60% cheaper than R2 ($0.015/GB). If inference pods pull weights constantly (&gt;3.9x/mo), choose R2.</p>
+        </details>
+        </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Egress Comparisons</h2>
+      <div class="related-links">
+        <a class="related-chip" href="cloudflare-r2-vs-backblaze-b2.html">Cloudflare R2 vs Backblaze B2 -></a><a class="related-chip" href="gcs-vs-cloudflare-r2.html">GCS vs Cloudflare R2 -></a><a class="related-chip" href="aws-s3-vs-cloudflare-r2.html">AWS S3 vs Cloudflare R2 -></a>
+        <a class="related-chip" href="provider-pricing-matrix.html">Full 6-Provider Pricing Matrix -></a>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

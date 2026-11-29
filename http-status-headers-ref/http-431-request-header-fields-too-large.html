@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 431 Request Header Fields Too Large — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 431 Request Header Fields Too Large (RFC 6585 §5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-431-request-header-fields-too-large.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 431 Request Header Fields Too Large — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 431 Request Header Fields Too Large (RFC 6585 §5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-431-request-header-fields-too-large.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 431 Request Header Fields Too Large — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 431 Request Header Fields Too Large (RFC 6585 §5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 431 Request Header Fields Too Large Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-431-request-header-fields-too-large.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why do I get 431 on localhost in Next.js or Vite?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Multiple local apps on `localhost` share cookies across ports! Clear cookies for `localhost` in DevTools or raise `--max-http-header-size`."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Node.js's default maximum HTTP header size?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Node.js defaults to 16KB (16384 bytes) total for all request headers combined to mitigate DoS attacks."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I permanently prevent 431 in production?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keep JWTs under 2KB by storing session state server-side (Redis/DB) and referencing only a compact opaque session ID in the cookie."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 431 Request Header Fields Too Large",
+      "item": "https://http-status-headers-ref.pages.dev/http-431-request-header-fields-too-large.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 431 Request Header Fields Too Large</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 431 · 4XX</span>
+        <span class="pill">RFC 6585 §5</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: No (shrink cookies/headers)</span>
+      </div>
+      <h1>HTTP 431 Request Header Fields Too Large: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 431 Request Header Fields Too Large means one or more request headers (almost always `Cookie` or a bloated JWT `Authorization` header) exceeded the server&#x27;s header size limit—commonly 16KB in Node.js or 8KB in Nginx.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 431</h2>
+      <ul>
+        <li>Accumulated OAuth/NextAuth/analytics cookies on `localhost` or a parent domain exceed Node.js&#x27;s default 16KB `--max-http-header-size`.</li>
+<li>Storing large permission arrays or user profiles inside a JWT bloats the `Authorization` header past proxy limits.</li>
+<li>Webpack/Vite dev server or Reverse Proxy rejecting oversized `Referer` or custom tracing headers.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Node.js &amp; Nginx Header Size Limit Fix for 431</h2>
+      <pre class="code-block"><code># Node.js / Next.js / Vite (raise to 32KB if needed)
+NODE_OPTIONS=&quot;--max-http-header-size=32768&quot; npm start
+
+# Nginx
+large_client_header_buffers 4 32k;</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS -w &#x27;\nRequest size: %{size_request} bytes\n&#x27; https://example.com/</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 431)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="431">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-431" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-431) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains Plugin &amp; Security Bundle</span>
+        <h3>Prevent Secret Leaks &amp; Misconfigured Auth Headers in IntelliJ / WebStorm</h3>
+        <p>JetBrains EnvGuard scans .env files, JWT secrets, and API keys before commit—paired with our Production Security Checklists on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore JetBrains EnvGuard &amp; Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why do I get 431 on localhost in Next.js or Vite?</h3><p>Multiple local apps on `localhost` share cookies across ports! Clear cookies for `localhost` in DevTools or raise `--max-http-header-size`.</p></article>
+<article class="faq-item"><h3>What is Node.js&#x27;s default maximum HTTP header size?</h3><p>Node.js defaults to 16KB (16384 bytes) total for all request headers combined to mitigate DoS attacks.</p></article>
+<article class="faq-item"><h3>How do I permanently prevent 431 in production?</h3><p>Keep JWTs under 2KB by storing session state server-side (Redis/DB) and referencing only a compact opaque session ID in the cookie.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-400-bad-request.html">HTTP 400 Bad Request →</a>
+<a class="related-link" href="http-413-content-too-large.html">HTTP 413 Content Too Large →</a>
+<a class="related-link" href="http-520-cloudflare-unknown-error.html">HTTP 520 Web Server Returned an Unknown Error →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

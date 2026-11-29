@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/</loc><lastmod>2026-11-29</lastmod><priority>1.0</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/llm-vram-throughput-calculator.html</loc><lastmod>2026-11-29</lastmod><priority>0.9</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/quantization-matrix.html</loc><lastmod>2026-11-29</lastmod><priority>0.9</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/rtx-5090-32gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/rtx-4090-24gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/dual-rtx-4090-48gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/dual-rtx-5090-64gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/rtx-3090-24gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/dual-rtx-3090-48gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/rtx-5080-16gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/rtx-4060-ti-16gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/rtx-6000-ada-48gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-ultra-512gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/mac-studio-m4-max-128gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/mac-studio-m2-ultra-192gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/mac-mini-m4-pro-64gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/nvidia-h100-80gb-sxm-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/nvidia-a100-80gb-sxm-local-llm-guide.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/about.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai-hardware-bench-calc.pages.dev/privacy.html</loc><lastmod>2026-11-29</lastmod><priority>0.8</priority></url>
+</urlset>

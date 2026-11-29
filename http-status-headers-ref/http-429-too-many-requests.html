@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 429 Too Many Requests — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 429 Too Many Requests (RFC 6585 §4). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-429-too-many-requests.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 429 Too Many Requests — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 429 Too Many Requests (RFC 6585 §4). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-429-too-many-requests.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 429 Too Many Requests — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 429 Too Many Requests (RFC 6585 §4). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 429 Too Many Requests Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-429-too-many-requests.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does Nginx return 503 instead of 429 by default on rate limits?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nginx historically defaulted `limit_req_status` to 503. Always set `limit_req_status 429;` so clients and monitors distinguish rate limiting from server outages."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How should clients retry a 429 response?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Read the `Retry-After` header (seconds or HTTP-date) first; if absent, apply capped exponential backoff with random full jitter."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why are all my users getting 429 behind Cloudflare?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nginx is rate-limiting Cloudflare's edge IP instead of the visitor IP. Configure `set_real_ip_from` with Cloudflare IP ranges and `real_ip_header CF-Connecting-IP;`."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 429 Too Many Requests",
+      "item": "https://http-status-headers-ref.pages.dev/http-429-too-many-requests.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 429 Too Many Requests</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 429 · 4XX</span>
+        <span class="pill">RFC 6585 §4</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: Yes (honor Retry-After + jitter)</span>
+      </div>
+      <h1>HTTP 429 Too Many Requests: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 429 Too Many Requests signals that the client exceeded an API or WAF rate limit. Proper 429 handling combines server-side `Retry-After` / `RateLimit-*` headers with client-side exponential backoff and jitter.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 429</h2>
+      <ul>
+        <li>Burst traffic exceeding Nginx `limit_req_zone`, Cloudflare Rate Limiting rules, or OpenAI/Stripe/GitHub API quotas.</li>
+<li>Missing `X-Forwarded-For` / `CF-Connecting-IP` real-IP configuration causes all users behind a proxy to share one IP bucket.</li>
+<li>Aggressive client retry loops without jitter create a thundering herd that keeps triggering 429.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx Rate Limit Returning 429 + Retry-After</h2>
+      <pre class="code-block"><code>limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
+server {
+    location /api/ {
+        limit_req zone=api_limit burst=20 nodelay;
+        limit_req_status 429;
+        add_header Retry-After 10 always;
+        proxy_pass http://127.0.0.1:3000;
+    }
+}</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS https://api.example.com/v1/search</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 429)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="429">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-429" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-429) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension + AI Workflow Kit</span>
+        <h3>Automate Web Audits with Page2MCP Chrome Extension &amp; DiffRadar</h3>
+        <p>Extract structured page diagnostics, compare header regressions with DiffRadar, and ship faster with our Chrome &amp; JetBrains developer tools on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit LichenKris on Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>Why does Nginx return 503 instead of 429 by default on rate limits?</h3><p>Nginx historically defaulted `limit_req_status` to 503. Always set `limit_req_status 429;` so clients and monitors distinguish rate limiting from server outages.</p></article>
+<article class="faq-item"><h3>How should clients retry a 429 response?</h3><p>Read the `Retry-After` header (seconds or HTTP-date) first; if absent, apply capped exponential backoff with random full jitter.</p></article>
+<article class="faq-item"><h3>Why are all my users getting 429 behind Cloudflare?</h3><p>Nginx is rate-limiting Cloudflare&#x27;s edge IP instead of the visitor IP. Configure `set_real_ip_from` with Cloudflare IP ranges and `real_ip_header CF-Connecting-IP;`.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-503-service-unavailable.html">HTTP 503 Service Unavailable →</a>
+<a class="related-link" href="http-403-forbidden.html">HTTP 403 Forbidden →</a>
+<a class="related-link" href="nginx-cloudflare-config-builder.html">Nginx &amp; CF Builder →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

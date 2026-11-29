@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelance Day-Rate, Retainer, Scope-Creep, Late-Fee &amp; Kill-Fee Calculator</title>
+  <meta name="description" content="Interactive 5-in-1 freelance calculator: compute sustainable day rates, monthly retainers with rollover caps, scope-creep change orders, US/UK/EU late fees, and kill fees.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://freelance-contract-calc.pages.dev/freelance-rate-retainer-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Freelance Contract Calc">
+  <meta property="og:title" content="Freelance Day-Rate, Retainer, Scope-Creep, Late-Fee &amp; Kill-Fee Calculator">
+  <meta property="og:description" content="Interactive 5-in-1 freelance calculator: compute sustainable day rates, monthly retainers with rollover caps, scope-creep change orders, US/UK/EU late fees, and kill fees.">
+  <meta property="og:url" content="https://freelance-contract-calc.pages.dev/freelance-rate-retainer-calculator.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Freelance Day-Rate, Retainer, Scope-Creep, Late-Fee &amp; Kill-Fee Calculator">
+  <meta name="twitter:description" content="Interactive 5-in-1 freelance calculator: compute sustainable day rates, monthly retainers with rollover caps, scope-creep change orders, US/UK/EU late fees, and kill fees.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Freelance Day-Rate, Retainer, Scope-Creep, Late-Fee & Kill-Fee Calculator", "url": "https://freelance-contract-calc.pages.dev/freelance-rate-retainer-calculator.html", "description": "Interactive 5-in-1 freelance calculator: compute sustainable day rates, monthly retainers with rollover caps, scope-creep change orders, US/UK/EU late fees, and kill fees.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (Browser-based, 100% client-side)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the Day-Rate Calculator account for taxes and unpaid admin time?", "acceptedAnswer": {"@type": "Answer", "text": "It grosses up your target net take-home income by your tax reserve percentage, adds annual business overhead, applies your profit margin and optional FX buffer, and divides strictly by your realistic annual billable hours (working weeks × billable hours per week)."}}, {"@type": "Question", "name": "Why does the Scope-Creep Calculator show 'Effective Rate Without Change Order'?", "acceptedAnswer": {"@type": "Answer", "text": "Seeing how much your realized hourly rate drops when you absorb extra hours for free makes it easy to justify a polite, objective Change Order to your client."}}, {"@type": "Question", "name": "Can I use the Late-Fee Calculator for UK and EU B2B invoices?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Select UK Late Payment Act or EU Directive 2011/7/EU in the jurisdiction dropdown to pre-fill statutory interest benchmarks and add fixed debt recovery fees."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://freelance-contract-calc.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "5-in-1 Calculator", "item": "https://freelance-contract-calc.pages.dev/freelance-rate-retainer-calculator.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">FC</span>
+        <span>Freelance Contract Calc</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <a href="index.html">Hub</a>
+        <a href="freelance-rate-retainer-calculator.html" class="active">Calculators</a>
+        <a href="sow-clause-generator.html">SOW Generator</a>
+        <a href="international-contractor-w8ben-billing-guide.html">W-8BEN Guide</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">5-in-1 Calculator</span></nav>
+    <section class="hero">
+      <span class="hero-badge">Interactive Financial Engine · Zero Server Calls</span>
+      <h1>Freelance Day-Rate, Retainer &amp; Scope-Creep Calculator</h1>
+      <p class="lead">Model your real freelance economics across five interactive calculators—day rate &amp; utilization, monthly retainers, scope-creep change orders, late payment interest, and cancellation kill fees.</p>
+    </section>
+
+    <section class="card" id="freelance-calc-app">
+      <div class="tab-bar" role="tablist" aria-label="Calculator Modes">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab-target="day-rate">1. Day Rate</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="retainer">2. Monthly Retainer</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="scope-creep">3. Scope Creep / Change Order</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="late-fee">4. Late Payment Fee</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="kill-fee">5. Kill Fee</button>
+      </div>
+
+      <!-- Tab 1: Day Rate -->
+      <div class="tab-panel active" data-tab-panel="day-rate">
+        <div class="calc-grid">
+          <div class="form-grid">
+            <div class="field"><label for="dr-currency">Currency</label><select id="dr-currency" data-calc="day-rate">                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option></select></div>
+            <div class="field"><label for="dr-income">Target Annual Net Income</label><input id="dr-income" type="number" min="0" step="1000" value="120000" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-overhead">Annual Overhead (Tools, Insurance)</label><input id="dr-overhead" type="number" min="0" step="500" value="12000" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-tax">Tax Reserve (%)</label><input id="dr-tax" type="number" min="0" max="65" step="1" value="28" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-weeks">Working Weeks / Year</label><input id="dr-weeks" type="number" min="1" max="52" step="1" value="46" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-hours-week">Billable Hours / Week</label><input id="dr-hours-week" type="number" min="1" max="80" step="1" value="25" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-hours-day">Billable Hours / Day</label><input id="dr-hours-day" type="number" min="1" max="16" step="0.5" value="8" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-margin">Studio Profit Margin (%)</label><input id="dr-margin" type="number" min="0" max="100" step="1" value="15" data-calc="day-rate"></div>
+            <div class="field"><label for="dr-fx">Cross-Border FX / Wire Buffer (%)</label><input id="dr-fx" type="number" min="0" max="20" step="0.5" value="2.5" data-calc="day-rate"></div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi kpi-accent"><div class="kpi-label">Recommended Day Rate</div><div class="kpi-value" id="dr-out-day">$0.00</div></div>
+              <div class="kpi kpi-ok"><div class="kpi-label">Hourly Rate</div><div class="kpi-value" id="dr-out-hourly">$0.00</div></div>
+              <div class="kpi"><div class="kpi-label">Weekly Rate</div><div class="kpi-value" id="dr-out-weekly">$0.00</div></div>
+              <div class="kpi"><div class="kpi-label">Annual Gross Target</div><div class="kpi-value" id="dr-out-gross">$0.00</div></div>
+              <div class="kpi"><div class="kpi-label">Billable Utilization</div><div class="kpi-value" id="dr-out-util">0%</div></div>
+              <div class="kpi"><div class="kpi-label">Annual Billable Hours</div><div class="kpi-value" id="dr-out-billable-hrs">0 hrs/yr</div></div>
+            </div>
+            <p class="status-note">Related guide: <a href="freelance-day-rate-guide.html">Freelance Day Rate &amp; Utilization Playbook →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Retainer -->
+      <div class="tab-panel" data-tab-panel="retainer">
+        <div class="calc-grid">
+          <div class="form-grid">
+            <div class="field"><label for="rt-currency">Currency</label><select id="rt-currency" data-calc="retainer">                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option></select></div>
+            <div class="field"><label for="rt-rate">Standard Hourly Rate</label><input id="rt-rate" type="number" min="1" step="5" value="140" data-calc="retainer"></div>
+            <div class="field"><label for="rt-hours">Reserved Monthly Hours</label><input id="rt-hours" type="number" min="1" step="5" value="40" data-calc="retainer"></div>
+            <div class="field"><label for="rt-months">Commitment Term (Months)</label><input id="rt-months" type="number" min="1" max="36" step="1" value="6" data-calc="retainer"></div>
+            <div class="field"><label for="rt-discount">Commitment Discount (%)</label><input id="rt-discount" type="number" min="0" max="40" step="1" value="10" data-calc="retainer"></div>
+            <div class="field"><label for="rt-rollover">Max Rollover Cap (%)</label><input id="rt-rollover" type="number" min="0" max="100" step="5" value="15" data-calc="retainer"></div>
+            <div class="field"><label for="rt-overage-mult">Overage Multiplier (e.g. 1.2)</label><input id="rt-overage-mult" type="number" min="1" max="3" step="0.05" value="1.2" data-calc="retainer"></div>
+            <div class="field"><label for="rt-overage-hrs">Simulated Overage Hours</label><input id="rt-overage-hrs" type="number" min="0" step="1" value="5" data-calc="retainer"></div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi kpi-accent"><div class="kpi-label">Monthly Retainer Fee</div><div class="kpi-value" id="rt-out-monthly">$0.00</div></div>
+              <div class="kpi kpi-ok"><div class="kpi-label">Effective Retainer Rate</div><div class="kpi-value" id="rt-out-eff-rate">$0.00/hr</div></div>
+              <div class="kpi"><div class="kpi-label">Total Contract Value</div><div class="kpi-value" id="rt-out-tcv">$0.00</div></div>
+              <div class="kpi"><div class="kpi-label">Client Monthly Savings</div><div class="kpi-value" id="rt-out-savings">$0.00/mo</div></div>
+              <div class="kpi"><div class="kpi-label">Max Rollover Hours</div><div class="kpi-value" id="rt-out-rollover">0 hrs</div></div>
+              <div class="kpi kpi-warn"><div class="kpi-label">Month Total w/ Overage</div><div class="kpi-value" id="rt-out-with-overage">$0.00</div></div>
+            </div>
+            <p class="status-note">Related guide: <a href="monthly-retainer-pricing-guide.html">Monthly Retainer &amp; Rollover Cap Guide →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Scope Creep -->
+      <div class="tab-panel" data-tab-panel="scope-creep">
+        <div class="calc-grid">
+          <div class="form-grid">
+            <div class="field"><label for="sc-currency">Currency</label><select id="sc-currency" data-calc="scope-creep">                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option></select></div>
+            <div class="field"><label for="sc-orig-budget">Original SOW Budget</label><input id="sc-orig-budget" type="number" min="0" step="500" value="12000" data-calc="scope-creep"></div>
+            <div class="field"><label for="sc-orig-hours">Original Estimated Hours</label><input id="sc-orig-hours" type="number" min="1" step="5" value="80" data-calc="scope-creep"></div>
+            <div class="field"><label for="sc-extra-hours">Out-of-Scope Extra Hours</label><input id="sc-extra-hours" type="number" min="0" step="1" value="20" data-calc="scope-creep"></div>
+            <div class="field"><label for="sc-hourly-override">Change Rate Override (Optional)</label><input id="sc-hourly-override" type="number" min="0" step="5" placeholder="Auto = Budget / Hours" data-calc="scope-creep"></div>
+            <div class="field">
+              <label for="sc-urgency">Urgency Multiplier</label>
+              <select id="sc-urgency" data-calc="scope-creep">
+                <option value="standard">Standard Queue (1.0x)</option>
+                <option value="priority" selected>Priority Mid-Sprint (1.25x)</option>
+                <option value="rush">Rush / Compressed (1.5x)</option>
+                <option value="emergency">Weekend / Emergency (2.0x)</option>
+              </select>
+            </div>
+            <div class="field"><label for="sc-pm-pct">PM &amp; QA Overhead (%)</label><input id="sc-pm-pct" type="number" min="0" max="50" step="1" value="10" data-calc="scope-creep"></div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi kpi-accent"><div class="kpi-label">Change Order Total</div><div class="kpi-value" id="sc-out-co-total">$0.00</div></div>
+              <div class="kpi kpi-ok"><div class="kpi-label">Revised Project Total</div><div class="kpi-value" id="sc-out-revised">$0.00</div></div>
+              <div class="kpi"><div class="kpi-label">Change Hourly Rate</div><div class="kpi-value" id="sc-out-eff-rate">$0.00/hr</div></div>
+              <div class="kpi"><div class="kpi-label">Budget Increase</div><div class="kpi-value" id="sc-out-increase">+0%</div></div>
+              <div class="kpi kpi-warn"><div class="kpi-label">Rate If Absorbed Free</div><div class="kpi-value" id="sc-out-no-co">$0.00/hr</div></div>
+              <div class="kpi kpi-warn"><div class="kpi-label">Hourly Erosion Avoided</div><div class="kpi-value" id="sc-out-erosion">-$0.00/hr</div></div>
+            </div>
+            <p class="status-note">Related guide: <a href="scope-creep-change-order-guide.html">Scope Creep &amp; Change Order Playbook →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Late Payment Fee -->
+      <div class="tab-panel" data-tab-panel="late-fee">
+        <div class="calc-grid">
+          <div class="form-grid">
+            <div class="field"><label for="lf-currency">Currency</label><select id="lf-currency" data-calc="late-fee">                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option></select></div>
+            <div class="field">
+              <label for="lf-jurisdiction">Jurisdiction Benchmark</label>
+              <select id="lf-jurisdiction" data-calc="late-fee">
+                <option value="us_general" selected>US Commercial (1.5%/mo)</option>
+                <option value="uk_late_payment">UK Late Payment Act (BoE + 8%)</option>
+                <option value="eu_late_payment">EU Directive 2011/7/EU (ECB + 8%)</option>
+                <option value="custom">Custom Contract Terms</option>
+              </select>
+            </div>
+            <div class="field"><label for="lf-amount">Overdue Invoice Amount</label><input id="lf-amount" type="number" min="0" step="100" value="5000" data-calc="late-fee"></div>
+            <div class="field"><label for="lf-days">Days Past Due Date</label><input id="lf-days" type="number" min="0" step="1" value="45" data-calc="late-fee"></div>
+            <div class="field"><label for="lf-grace">Grace Period (Days)</label><input id="lf-grace" type="number" min="0" step="1" value="5" data-calc="late-fee"></div>
+            <div class="field"><label for="lf-monthly-pct">Monthly Interest Rate (%)</label><input id="lf-monthly-pct" type="number" min="0" max="10" step="0.05" value="1.5" data-calc="late-fee"></div>
+            <div class="field"><label for="lf-flat-fee">Fixed Recovery / Admin Fee</label><input id="lf-flat-fee" type="number" min="0" step="10" value="0" data-calc="late-fee"></div>
+            <div class="field">
+              <label for="lf-compounding">Interest Method</label>
+              <select id="lf-compounding" data-calc="late-fee">
+                <option value="simple" selected>Simple Interest</option>
+                <option value="monthly">Monthly Compounding</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi kpi-warn"><div class="kpi-label">Total Late Fee</div><div class="kpi-value" id="lf-out-fee">$0.00</div></div>
+              <div class="kpi kpi-accent"><div class="kpi-label">Updated Total Due</div><div class="kpi-value" id="lf-out-total">$0.00</div></div>
+              <div class="kpi"><div class="kpi-label">Billable Overdue Days</div><div class="kpi-value" id="lf-out-billable-days">0 days</div></div>
+              <div class="kpi"><div class="kpi-label">Annualized Rate</div><div class="kpi-value" id="lf-out-apr">0% APR</div></div>
+            </div>
+            <p class="formula-box" id="lf-out-note"></p>
+            <p class="status-note">Related guide: <a href="late-payment-fee-interest-guide.html">Late Payment Fee &amp; Interest Guide →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Kill Fee -->
+      <div class="tab-panel" data-tab-panel="kill-fee">
+        <div class="calc-grid">
+          <div class="form-grid">
+            <div class="field"><label for="kf-currency">Currency</label><select id="kf-currency" data-calc="kill-fee">                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option></select></div>
+            <div class="field"><label for="kf-total">Total Contract Value</label><input id="kf-total" type="number" min="0" step="500" value="15000" data-calc="kill-fee"></div>
+            <div class="field"><label for="kf-deposit">Deposits / Payments Received</label><input id="kf-deposit" type="number" min="0" step="500" value="5000" data-calc="kill-fee"></div>
+            <div class="field"><label for="kf-completed">Work Completed (%)</label><input id="kf-completed" type="number" min="0" max="100" step="5" value="40" data-calc="kill-fee"></div>
+            <div class="field"><label for="kf-pct">Kill Fee Rate (%)</label><input id="kf-pct" type="number" min="0" max="100" step="5" value="25" data-calc="kill-fee"></div>
+            <div class="field">
+              <label for="kf-model">Kill Fee Formula</label>
+              <select id="kf-model" data-calc="kill-fee">
+                <option value="remaining_pct" selected>Earned Work + % of Remaining Balance</option>
+                <option value="flat_pct">Earned Work + % of Total Contract</option>
+                <option value="milestone_earned">Earned Work Only (No Kill Fee)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-label">Earned Work Value</div><div class="kpi-value" id="kf-out-earned">$0.00</div></div>
+              <div class="kpi kpi-warn"><div class="kpi-label">Kill Fee Amount</div><div class="kpi-value" id="kf-out-kill-fee">$0.00</div></div>
+              <div class="kpi kpi-accent"><div class="kpi-label">Total Payable</div><div class="kpi-value" id="kf-out-payable">$0.00</div></div>
+              <div class="kpi kpi-ok"><div class="kpi-label">Net Balance Due / (Refund)</div><div class="kpi-value" id="kf-out-balance">$0.00</div></div>
+            </div>
+            <p class="formula-box" id="kf-out-action"></p>
+            <p class="status-note">Related guide: <a href="kill-fee-cancellation-clause-guide.html">Kill Fee &amp; Cancellation Playbook →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="calculator-mid-banner" aria-label="Advertisement">
+      <!-- Google AdSense placeholder (ca-pub-5247368851445913 / calculator-mid-banner): zero external CDN requests until activated -->
+      <span>Sponsored Freelance Finance &amp; Contract Tools Slot · Publisher ID ca-pub-5247368851445913</span>
+    </aside>
+    <section class="cta-card">
+      <div>
+        <span class="badge badge-medium">JETBRAINS + CHROME DEV SUITE</span>
+        <h3>Ship Client Sprints Faster with W-8BEN Studio, JetBrains EnvGuard &amp; SQL Explain Lens</h3>
+        <p>Protect client API keys in IntelliJ/PyCharm with EnvGuard, optimize production databases with SQL Explain Lens, capture QA traces with HAR-to-Playwright, and standardize cross-border contractor tax forms with W-8BEN Studio.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Dev &amp; Tax Suite →</a>
+    </section>
+    <section class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item" open>
+        <summary>How does the Day-Rate Calculator account for taxes and unpaid admin time?</summary>
+        <p>It grosses up your target net take-home income by your tax reserve percentage, adds annual business overhead, applies your profit margin and optional FX buffer, and divides strictly by your realistic annual billable hours (working weeks × billable hours per week).</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Why does the Scope-Creep Calculator show &#x27;Effective Rate Without Change Order&#x27;?</summary>
+        <p>Seeing how much your realized hourly rate drops when you absorb extra hours for free makes it easy to justify a polite, objective Change Order to your client.</p>
+      </details>
+      <details class="faq-item" open>
+        <summary>Can I use the Late-Fee Calculator for UK and EU B2B invoices?</summary>
+        <p>Yes. Select UK Late Payment Act or EU Directive 2011/7/EU in the jurisdiction dropdown to pre-fill statutory interest benchmarks and add fixed debt recovery fees.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Freelance Contract Calc</strong> — Global Freelance Rate, Retainer, Late-Fee, Kill-Fee &amp; SOW Hub. 100% client-side, zero-CDN, no tracking.
+      </div>
+      <div class="footer-links">
+        <a href="freelance-rate-retainer-calculator.html">Calculators</a>
+        <a href="sow-clause-generator.html">SOW Generator</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">W-8BEN Studio &amp; Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

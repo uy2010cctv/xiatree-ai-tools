@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database Backup, Snapshot &amp; Disaster Recovery Storage TCO Calculator</title>
+  <meta name="description" content="Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cloud Egress Cost Calc">
+  <meta property="og:title" content="Database Backup, Snapshot &amp; Disaster Recovery Storage TCO Calculator">
+  <meta property="og:description" content="Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.">
+  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Database Backup, Snapshot &amp; Disaster Recovery Storage TCO Calculator">
+  <meta name="twitter:description" content="Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Database Backup, Snapshot & DR Archive Storage TCO","url":"https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html","description":"Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Backblaze B2 so popular for database backups and restic/WAL-G?","acceptedAnswer":{"@type":"Answer","text":"B2 combines $0.006/GB storage, $0 upload (Class A) fees, Object Lock (ransomware immutability), and 3x stored volume free egress so full DR restores cost $0."}},{"@type":"Question","name":"How does Backblaze B2 compare to AWS S3 Glacier for backups?","acceptedAnswer":{"@type":"Answer","text":"S3 Glacier Deep Archive is cheaper per GB (~$0.00099/GB) for multi-year compliance archives, but charges retrieval fees, 12-48 hour restore delays, and 180-day minimum storage penalties. B2 is instant-access with zero retrieval fees."}},{"@type":"Question","name":"Should I store backups in the same cloud account as my production database?","acceptedAnswer":{"@type":"Answer","text":"No. Storing immutable off-cloud backups in a separate provider (e.g., AWS RDS -> Backblaze B2 or R2) protects against compromised root credentials and regional outages."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"DB Backups & DR Archives","item":"https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>Cloud Egress Cost Calc</span>
+        <span class="brand-badge">6 CLOUDS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="cloud-egress-calculator.html">TCO Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="aws-s3-vs-cloudflare-r2.html">S3 vs R2</a>
+        <a href="cloudflare-r2-vs-backblaze-b2.html">R2 vs B2</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><strong>DB Backups &amp; DR Archives</strong></nav>
+    
+    <section class="hero">
+      <h1>Database Backup, Snapshot &amp; DR Archive Storage TCO</h1>
+      <p class="lead">Database backups and WAL archives are storage-heavy and egress-light — until disaster recovery strikes. Compare monthly retention bills and full-restore egress shock across 6 providers.</p>
+      <div class="trust-pills">
+        <span class="pill">Workload Guide</span>
+        <span class="pill">Pre-Loaded Workload</span>
+        <span class="pill">100% Client-Side</span>
+      </div>
+    </section>
+
+    
+    <div data-egress-calc data-focus-providers="backblaze-b2,cloudflare-r2,aws-s3">
+      <section class="panel" id="calculator">
+        <h2>Interactive Cloud Storage &amp; Egress TCO Calculator</h2>
+        <p class="sub">Adjust storage, monthly egress, API operations, and CDN cache hit ratio. Runs 100% locally in your browser.</p>
+        
+        <div class="preset-row" aria-label="Workload presets">
+          <button type="button" class="preset-btn" data-preset="saas-media">SaaS Uploads (2 TB / 15 TB)</button>
+          <button type="button" class="preset-btn" data-preset="video-vod">Video / HLS (10 TB / 120 TB)</button>
+          <button type="button" class="preset-btn" data-preset="ai-datasets">AI Checkpoints (25 TB / 60 TB)</button>
+          <button type="button" class="preset-btn" data-preset="static-cdn">Static CDN (500 GB / 25 TB)</button>
+          <button type="button" class="preset-btn" data-preset="db-backups">DB Backups (50 TB / 5 TB)</button>
+        </div>
+        
+        <div class="form-grid">
+          <div class="field">
+            <label for="calc-storage">Stored Data (GB)</label>
+            <input id="calc-storage" type="number" min="0" step="100" value="50000">
+          </div>
+          <div class="field">
+            <label for="calc-egress">Monthly Egress Bandwidth (GB)</label>
+            <input id="calc-egress" type="number" min="0" step="500" value="5000">
+          </div>
+          <div class="field">
+            <label for="calc-class-a">Class A Ops / Writes (Millions/mo)</label>
+            <input id="calc-class-a" type="number" min="0" step="0.5" value="0.4">
+          </div>
+          <div class="field">
+            <label for="calc-class-b">Class B Ops / Reads (Millions/mo)</label>
+            <input id="calc-class-b" type="number" min="0" step="1" value="2">
+          </div>
+          <div class="field">
+            <label for="calc-cache">External CDN Cache Hit Rate (%)</label>
+            <input id="calc-cache" type="number" min="0" max="99" step="5" value="0">
+          </div>
+          <div class="field">
+            <label for="calc-growth">Monthly Growth Rate (%)</label>
+            <input id="calc-growth" type="number" min="0" max="100" step="1" value="6">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input id="calc-b2-alliance" type="checkbox"> Backblaze B2 via Bandwidth Alliance ($0 egress via Cloudflare/Fastly)</label>
+          <label><input id="calc-bunny-vol" type="checkbox"> Bunny CDN Volume Tier ($0.005/GB flat egress)</label>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn btn-primary" id="btn-copy-md">Copy Markdown Table</button>
+          <button type="button" class="btn" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+          <span class="status-note" id="calc-status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>6-Provider Monthly &amp; Annual TCO Ranking</h2>
+        <div class="kpi-grid" id="calc-kpis"></div>
+        <div class="bar-chart" id="calc-bars" aria-label="Monthly cost comparison bars"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th class="num">Storage</th>
+                <th class="num">Egress</th>
+                <th class="num">Ops</th>
+                <th class="num">Monthly Total</th>
+                <th class="num">Annual Total</th>
+                <th class="num">vs AWS S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout" id="calc-breakeven-note"></div>
+      </section>
+      
+      <section class="panel">
+        <h2>12-Month Growth &amp; Cumulative Savings Projection</h2>
+        <p class="sub">Models compound monthly storage &amp; bandwidth growth comparing the lowest-cost provider against AWS S3 Standard.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Milestone</th>
+                <th class="num">Storage</th>
+                <th class="num">Monthly Egress</th>
+                <th class="num">Best Provider / Mo</th>
+                <th class="num">AWS S3 / Mo</th>
+                <th class="num">Cumulative Savings vs S3</th>
+              </tr>
+            </thead>
+            <tbody id="calc-projection-body"></tbody>
+          </table>
+        </div>
+      </section>
+        
+    </div>
+    
+
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="guide-database-backup-archive-storage-tco" aria-label="Advertisement slot">
+      <span>AdSense Slot Placeholder (ca-pub-5247368851445913 / guide-database-backup-archive-storage-tco) — Zero external requests until publisher activation</span>
+    </aside>
+    
+
+    <section class="panel prose">
+      <h2>FinOps &amp; Architecture Takeaways</h2>
+      <ul><li>At 50 TB of backups and 5 TB/mo of test restores, Backblaze B2 costs ~$300/mo ($0.006/GB storage, $0 egress within 3x stored volume) vs ~$1,590/mo on AWS S3 Standard.</li><li>Backblaze B2 charges $0 for Class A uploads (PUTs), making continuous PostgreSQL WAL archiving (pgBackRest / WAL-G) virtually free on request fees.</li><li>Always test disaster-recovery restores monthly: a 50 TB emergency restore out of AWS S3 Standard costs ~$4,300 in one-time egress, whereas restoring from B2 or R2 is $0.</li><li>Use zstd compression on pg_dump/WAL streams to shrink stored backup footprints by 60-75% before upload.</li></ul>
+    </section>
+
+    <section class="cta-grid" aria-label="Recommended developer tools">
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">JetBrains IDE Plugin</span>
+            <h3>Optimizing Database Backups &amp; Queries? Try SQL Explain Lens</h3>
+            <p>Inspect PostgreSQL &amp; MySQL query plans inline inside JetBrains IDEs to cut database I/O, snapshot bloat, and cloud compute overhead.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">View JetBrains Developer Tools -&gt;</a>
+          </div>
+        </div>
+        
+        <div class="cta-card">
+          <div>
+            <span class="cta-badge">Gumroad Developer Kits</span>
+            <h3>Cut Cloud &amp; AI Bills with Our Production Infra Playbooks</h3>
+            <p>Get ready-to-deploy FinOps calculators, AI Agent Production Workflow Kits, and developer automation packs built for lean engineering teams.</p>
+          </div>
+          <div>
+            <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Explore Kits on Gumroad -&gt;</a>
+          </div>
+        </div>
+        </section>
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Why is Backblaze B2 so popular for database backups and restic/WAL-G?</summary>
+          <p>B2 combines $0.006/GB storage, $0 upload (Class A) fees, Object Lock (ransomware immutability), and 3x stored volume free egress so full DR restores cost $0.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>How does Backblaze B2 compare to AWS S3 Glacier for backups?</summary>
+          <p>S3 Glacier Deep Archive is cheaper per GB (~$0.00099/GB) for multi-year compliance archives, but charges retrieval fees, 12-48 hour restore delays, and 180-day minimum storage penalties. B2 is instant-access with zero retrieval fees.</p>
+        </details>
+        
+        <details class="faq-item" open>
+          <summary>Should I store backups in the same cloud account as my production database?</summary>
+          <p>No. Storing immutable off-cloud backups in a separate provider (e.g., AWS RDS -&gt; Backblaze B2 or R2) protects against compromised root credentials and regional outages.</p>
+        </details>
+        </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Egress Comparisons</h2>
+      <div class="related-links">
+        <a class="related-chip" href="aws-s3-vs-backblaze-b2.html">AWS S3 vs Backblaze B2 -></a><a class="related-chip" href="cloudflare-r2-vs-backblaze-b2.html">Cloudflare R2 vs Backblaze B2 -></a><a class="related-chip" href="saas-user-uploads-storage-tco.html">SaaS User Uploads TCO -></a>
+        <a class="related-chip" href="provider-pricing-matrix.html">Full 6-Provider Pricing Matrix -></a>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Cloud Egress Cost Calc</strong> — 100% browser-local FinOps &amp; Cloud Egress TCO comparator.<br>
+        Zero backend telemetry, zero external CDN dependencies. Published list pricing in USD.
+      </div>
+      <div class="nav-links">
+        <a href="cloud-egress-calculator.html">Calculator</a>
+        <a href="provider-pricing-matrix.html">Pricing Matrix</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

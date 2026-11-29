@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eu-vat-invoice-kit.pages.dev/sitemap.xml

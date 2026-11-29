@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 400 Bad Request — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 400 Bad Request (RFC 9110 §15.5.1). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-400-bad-request.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 400 Bad Request — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 400 Bad Request (RFC 9110 §15.5.1). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-400-bad-request.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 400 Bad Request — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 400 Bad Request (RFC 9110 §15.5.1). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 400 Bad Request Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-400-bad-request.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I fix 'Request Header Or Cookie Too Large' 400 in Nginx?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Clear bloated cookies for the domain and raise `large_client_header_buffers 4 32k;` in your Nginx `http` or `server` block."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When should I return 400 vs 422?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use 400 for malformed syntax (invalid JSON, bad headers, missing required query params) and 422 when JSON parses cleanly but fails business or schema validation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does Cloudflare return 400 Bad Request on WebSockets?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ensure WebSockets are enabled in Cloudflare Network settings and that `Upgrade` and `Connection` headers are forwarded properly."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 400 Bad Request",
+      "item": "https://http-status-headers-ref.pages.dev/http-400-bad-request.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 400 Bad Request</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-4xx">HTTP 400 · 4XX</span>
+        <span class="pill">RFC 9110 §15.5.1</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: No (fix client request)</span>
+      </div>
+      <h1>HTTP 400 Bad Request: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 400 Bad Request means the server rejected the request due to malformed syntax, invalid JSON, an invalid Host header, corrupted cookies, or sending plain HTTP to an HTTPS port.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 400</h2>
+      <ul>
+        <li>Nginx `400 Bad Request: Request Header Or Cookie Too Large` caused by bloated session/SSO cookies exceeding 8KB.</li>
+<li>Nginx `400 The plain HTTP request was sent to HTTPS port` when proxy_pass targets port 443 with `http://` instead of `https://`.</li>
+<li>Malformed JSON payloads, unescaped URL characters, or invalid `Host` headers rejected by Django `ALLOWED_HOSTS` or Envoy.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx Header Buffer &amp; Proxy Scheme Fix for 400</h2>
+      <pre class="code-block"><code>server {
+    listen 443 ssl http2;
+    large_client_header_buffers 4 32k;
+    location /api/ {
+        proxy_pass https://backend_upstream;
+        proxy_set_header Host $host;
+    }
+}</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS -X POST -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;id&quot;:123}&#x27; https://api.example.com/v1/orders</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 400)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="400">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-400" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-400) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension &amp; Gumroad Kit</span>
+        <h3>Debugging Broken API Requests? Convert HAR Captures to Playwright &amp; cURL Instantly</h3>
+        <p>Use our HAR-to-Playwright Chrome Extension and API Debugging Kit on Gumroad to turn failed 4xx/5xx browser traces into reproducible tests in one click.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get HAR-to-Playwright &amp; Dev Kits →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>How do I fix &#x27;Request Header Or Cookie Too Large&#x27; 400 in Nginx?</h3><p>Clear bloated cookies for the domain and raise `large_client_header_buffers 4 32k;` in your Nginx `http` or `server` block.</p></article>
+<article class="faq-item"><h3>When should I return 400 vs 422?</h3><p>Use 400 for malformed syntax (invalid JSON, bad headers, missing required query params) and 422 when JSON parses cleanly but fails business or schema validation.</p></article>
+<article class="faq-item"><h3>Why does Cloudflare return 400 Bad Request on WebSockets?</h3><p>Ensure WebSockets are enabled in Cloudflare Network settings and that `Upgrade` and `Connection` headers are forwarded properly.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-422-unprocessable-content.html">HTTP 422 Unprocessable Content →</a>
+<a class="related-link" href="http-431-request-header-fields-too-large.html">HTTP 431 Request Header Fields Too Large →</a>
+<a class="related-link" href="http-415-unsupported-media-type.html">HTTP 415 Unsupported Media Type →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

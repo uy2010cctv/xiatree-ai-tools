@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 520 Web Server Returned an Unknown Error — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 520 Web Server Returned an Unknown Error (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-520-cloudflare-unknown-error.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 520 Web Server Returned an Unknown Error — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 520 Web Server Returned an Unknown Error (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-520-cloudflare-unknown-error.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 520 Web Server Returned an Unknown Error — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 520 Web Server Returned an Unknown Error (Cloudflare Edge). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 520 Web Server Returned an Unknown Error Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-520-cloudflare-unknown-error.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I pinpoint the cause of Cloudflare 520?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use `curl --resolve yourdomain.com:443:ORIGIN_IP https://yourdomain.com/` to test the origin directly and check origin error logs at the exact timestamp of the Cloudflare Ray ID."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can oversized cookies cause Cloudflare 520?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. If your origin emits response headers exceeding Cloudflare's 16KB header limit (e.g., dozens of `Set-Cookie` headers), Cloudflare aborts with 520."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does enabling HTTP/2 to origin help with 520?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Checking SSL/TLS Full (Strict) and ensuring clean HTTP/1.1 or HTTP/2 framing on Nginx/Caddy eliminates most malformed-response 520s."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 520 Web Server Returned an Unknown Error",
+      "item": "https://http-status-headers-ref.pages.dev/http-520-cloudflare-unknown-error.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 520 Web Server Returned an Unknown Error</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-5xx">HTTP 520 · 5XX</span>
+        <span class="pill">Cloudflare Edge</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: Yes (with backoff)</span>
+      </div>
+      <h1>HTTP 520 Web Server Returned an Unknown Error: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">Cloudflare Error 520 is a catch-all edge error triggered when your origin web server returns an empty response, resets the TCP connection unexpectedly, or sends invalid/oversized (&gt;16KB) HTTP response headers.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 520</h2>
+      <ul>
+        <li>Origin application crashed mid-request and sent a TCP RST or empty reply to Cloudflare.</li>
+<li>Origin response headers (often multiple `Set-Cookie` or debug headers) exceeded Cloudflare&#x27;s 16KB single-header / 32KB total limit.</li>
+<li>Origin returned malformed HTTP response lines or missing `Content-Length` / broken chunked encoding.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Diagnose Origin Directly (Bypassing Cloudflare) &amp; Trim Headers</h2>
+      <pre class="code-block"><code># 1. Hit origin IP directly with Host header to inspect raw response:
+curl -i -sS --resolve example.com:443:ORIGIN_IP https://example.com/
+
+# 2. In Nginx, keep response headers compact and disable debug leaks:
+server_tokens off;
+fastcgi_hide_header X-Powered-By;
+proxy_hide_header X-Powered-By;</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS --resolve example.com:443:203.0.113.10 https://example.com/</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 520)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="520">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-520" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-520) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">Chrome Extension + AI Workflow Kit</span>
+        <h3>Automate Web Audits with Page2MCP Chrome Extension &amp; DiffRadar</h3>
+        <p>Extract structured page diagnostics, compare header regressions with DiffRadar, and ship faster with our Chrome &amp; JetBrains developer tools on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Visit LichenKris on Gumroad →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>How do I pinpoint the cause of Cloudflare 520?</h3><p>Use `curl --resolve yourdomain.com:443:ORIGIN_IP https://yourdomain.com/` to test the origin directly and check origin error logs at the exact timestamp of the Cloudflare Ray ID.</p></article>
+<article class="faq-item"><h3>Can oversized cookies cause Cloudflare 520?</h3><p>Yes. If your origin emits response headers exceeding Cloudflare&#x27;s 16KB header limit (e.g., dozens of `Set-Cookie` headers), Cloudflare aborts with 520.</p></article>
+<article class="faq-item"><h3>Does enabling HTTP/2 to origin help with 520?</h3><p>Checking SSL/TLS Full (Strict) and ensuring clean HTTP/1.1 or HTTP/2 framing on Nginx/Caddy eliminates most malformed-response 520s.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-521-cloudflare-web-server-down.html">HTTP 521 Web Server Is Down →</a>
+<a class="related-link" href="http-522-cloudflare-connection-timed-out.html">HTTP 522 Connection Timed Out →</a>
+<a class="related-link" href="http-502-bad-gateway.html">HTTP 502 Bad Gateway →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

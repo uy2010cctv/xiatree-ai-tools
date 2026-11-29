@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP 504 Gateway Timeout — Root Causes, Nginx &amp; Cloudflare Fix Guide</title>
+  <meta name="description" content="How to diagnose and fix HTTP 504 Gateway Timeout (RFC 9110 §15.6.5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://http-status-headers-ref.pages.dev/http-504-gateway-timeout.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HTTP Status &amp; Headers Fix Hub">
+  <meta property="og:title" content="HTTP 504 Gateway Timeout — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta property="og:description" content="How to diagnose and fix HTTP 504 Gateway Timeout (RFC 9110 §15.6.5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <meta property="og:url" content="https://http-status-headers-ref.pages.dev/http-504-gateway-timeout.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP 504 Gateway Timeout — Root Causes, Nginx &amp; Cloudflare Fix Guide">
+  <meta name="twitter:description" content="How to diagnose and fix HTTP 504 Gateway Timeout (RFC 9110 §15.6.5). Includes root causes, copy-paste Nginx/Cloudflare config snippets, curl verification, and FAQ.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "HTTP 504 Gateway Timeout Diagnoser & Fix Guide",
+  "url": "https://http-status-headers-ref.pages.dev/http-504-gateway-timeout.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser-Local)",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the default Nginx proxy_read_timeout?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "60 seconds. Note that `proxy_read_timeout` measures the interval between two successive read operations, not the entire response duration."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I just raise timeouts to 600s to fix 504?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only as a short-term workaround. Long synchronous requests tie up worker threads and still fail behind Cloudflare's 100s limit—move heavy work to an async queue returning 202 Accepted."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I diagnose which layer caused a 504?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Measure `time_starttransfer` with curl: 60s usually points to Nginx/ALB, 29s points to AWS API Gateway, and 100s points to Cloudflare 524."
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://http-status-headers-ref.pages.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "HTTP 504 Gateway Timeout",
+      "item": "https://http-status-headers-ref.pages.dev/http-504-gateway-timeout.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>HTTP Status &amp; Headers Fix Hub</span>
+        <span class="brand-badge">RFC 9110</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="">Status Codes</a><a href="csp-header-generator.html" class="">CSP Generator</a><a href="hsts-header-generator.html" class="">HSTS Generator</a><a href="cors-header-generator.html" class="">CORS Generator</a><a href="nginx-cloudflare-config-builder.html" class="">Nginx &amp; CF Builder</a><a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span>/</span><span>HTTP 504 Gateway Timeout</span>
+    </nav>
+    <section class="hero">
+      <div class="trust-pills" style="margin-bottom:10px;">
+        <span class="pill pill-5xx">HTTP 504 · 5XX</span>
+        <span class="pill">RFC 9110 §15.6.5</span>
+        <span class="pill">Cacheable: No</span>
+        <span class="pill">Retryable: Yes (idempotent only)</span>
+      </div>
+      <h1>HTTP 504 Gateway Timeout: Root Causes &amp; Production Fix Guide</h1>
+      <p class="lead">HTTP 504 Gateway Timeout means your reverse proxy or load balancer connected to the upstream server, but the upstream did not finish responding before `proxy_read_timeout` (default 60s in Nginx/AWS ALB) expired.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Top Root Causes of HTTP 504</h2>
+      <ul>
+        <li>Slow SQL queries (missing index, table lock) or synchronous third-party API calls blocking the request thread past 60 seconds.</li>
+<li>Nginx `proxy_read_timeout` (default 60s) or AWS ALB idle timeout (default 60s) expiring during report/PDF generation or LLM streaming.</li>
+<li>Deadlocked worker pool where upstream accepts TCP connections into the backlog but never writes HTTP headers.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Nginx Timeout Tuning &amp; Async Job Pattern for 504</h2>
+      <pre class="code-block"><code>location /api/reports/ {
+    proxy_connect_timeout 15s;
+    proxy_send_timeout 180s;
+    proxy_read_timeout 180s;
+    proxy_pass http://127.0.0.1:3000;
+}
+# Better long-term fix: return 202 Accepted + job_id and poll /jobs/:id</code></pre>
+      <h3>Verify with cURL</h3>
+      <pre class="code-block"><code>curl -i -sS -w &#x27;\nTTFB: %{time_starttransfer}s Total: %{time_total}s\n&#x27; https://api.example.com/api/reports/export</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Interactive Stack Diagnoser (HTTP 504)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="diag-stack">Select Your Stack / Proxy Layer</label>
+          <select id="diag-stack" data-status-code="504">
+            <option value="nginx">Nginx / Reverse Proxy</option>
+            <option value="cloudflare">Cloudflare Edge / WAF</option>
+            <option value="node">Node.js / Express / API App</option>
+          </select>
+        </div>
+      </div>
+      <div id="diag-output"></div>
+    </section>
+
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="status-504" aria-label="Advertisement Placeholder">AdSense Slot Ready (ca-pub-5247368851445913 · status-504) — Zero external requests until publisher activation.</aside>
+    
+    <aside class="cta-card">
+      <div>
+        <span class="cta-badge">JetBrains SQL Explain Lens</span>
+        <h3>Slow Queries Triggering 504 / 524 Timeouts? Profile SQL Plans Inside Your IDE</h3>
+        <p>JetBrains SQL Explain Lens highlights full table scans and missing indexes before they stall your Nginx/Cloudflare origin. Grab our DevOps &amp; IDE kits on Gumroad.</p>
+      </div>
+      <a class="cta-btn" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Browse JetBrains &amp; Gumroad Tools →</a>
+    </aside>
+    
+    
+    <section class="panel">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item"><h3>What is the default Nginx proxy_read_timeout?</h3><p>60 seconds. Note that `proxy_read_timeout` measures the interval between two successive read operations, not the entire response duration.</p></article>
+<article class="faq-item"><h3>Should I just raise timeouts to 600s to fix 504?</h3><p>Only as a short-term workaround. Long synchronous requests tie up worker threads and still fail behind Cloudflare&#x27;s 100s limit—move heavy work to an async queue returning 202 Accepted.</p></article>
+<article class="faq-item"><h3>How do I diagnose which layer caused a 504?</h3><p>Measure `time_starttransfer` with curl: 60s usually points to Nginx/ALB, 29s points to AWS API Gateway, and 100s points to Cloudflare 524.</p></article>
+      </div>
+    </section>
+    
+
+    <section class="panel">
+      <h2>Related Status Guides &amp; Header Tools</h2>
+      <div class="related-grid">
+        <a class="related-link" href="http-524-cloudflare-timeout-occurred.html">HTTP 524 A Timeout Occurred →</a>
+<a class="related-link" href="http-502-bad-gateway.html">HTTP 502 Bad Gateway →</a>
+<a class="related-link" href="http-408-request-timeout.html">HTTP 408 Request Timeout →</a>
+      </div>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 HTTP Status &amp; Headers Fix Hub · 100% Browser-Local · Zero External CDN Requests</div>
+      <div class="nav-links">
+        <a href="index.html">Directory</a>
+        <a href="nginx-cloudflare-config-builder.html">Config Builder</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>

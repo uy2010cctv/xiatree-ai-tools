@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSL/TLS 1.3, HSTS Preload &amp; DNSSEC Security Headers Cheatsheet (Nginx/Caddy)</title>
+  <meta name="description" content="Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ssl-tls-dns-cheatsheet.pages.dev/ssl-tls-cipher-hsts-dnssec-cheatsheet.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DNS &amp; Email Auth Cheatsheet">
+  <meta property="og:title" content="SSL/TLS 1.3, HSTS Preload &amp; DNSSEC Security Headers Cheatsheet (Nginx/Caddy)">
+  <meta property="og:description" content="Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.">
+  <meta property="og:url" content="https://ssl-tls-dns-cheatsheet.pages.dev/ssl-tls-cipher-hsts-dnssec-cheatsheet.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSL/TLS 1.3, HSTS Preload &amp; DNSSEC Security Headers Cheatsheet (Nginx/Caddy)">
+  <meta name="twitter:description" content="Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SSL/TLS 1.3, HSTS Preload & DNSSEC Security Headers Cheatsheet (Nginx/Caddy)","description":"Production-ready TLS 1.3 cipher suites, Strict-Transport-Security (HSTS) preload header, OCSP stapling, and DNSSEC verification commands.","url":"https://ssl-tls-dns-cheatsheet.pages.dev/ssl-tls-cipher-hsts-dnssec-cheatsheet.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"SPF, DKIM, DMARC, DNS, SSL, TLS, SSL/TLS & DNSSEC"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is TLS 1.2 still safe to keep enabled alongside TLS 1.3?","acceptedAnswer":{"@type":"Answer","text":"Yes. Keep TLS 1.2 enabled with strong ECDHE + AES-GCM / ChaCha20 ciphers for legacy webhook/IoT clients while preferring TLS 1.3 for modern browsers."}},{"@type":"Question","name":"What happens if I switch DNS providers with DNSSEC enabled?","acceptedAnswer":{"@type":"Answer","text":"If the old DS record remains at your registrar after changing nameservers, validating resolvers (1.1.1.1, 8.8.8.8) will return `SERVFAIL` and your site + email will go offline. Always remove DS first."}},{"@type":"Question","name":"How do I check my certificate chain and expiry from the terminal?","acceptedAnswer":{"@type":"Answer","text":"Run `echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -noout -dates -issuer`."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":2,"name":"SSL/TLS & DNSSEC","item":"https://ssl-tls-dns-cheatsheet.pages.dev/"},{"@type":"ListItem","position":3,"name":"TLS 1.3, HSTS & DNSSEC","item":"https://ssl-tls-dns-cheatsheet.pages.dev/ssl-tls-cipher-hsts-dnssec-cheatsheet.html"}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span>DNS &amp; Email Auth Cheatsheet</span>
+        <span class="brand-badge">SPF / DKIM / DMARC / TLS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">All 16 Guides</a>
+        <a href="spf-dmarc-record-builder.html" class="">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html" class="">SPF 10-Lookup Checker</a>
+        <a href="google-workspace-spf-dkim-dmarc.html" class="">Google Workspace</a>
+        <a href="cloudflare-email-dns-records.html" class="">Cloudflare</a>
+        <a href="about.html" class="">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html">SSL/TLS &amp; DNSSEC</a> <span>/</span> <span>TLS 1.3, HSTS &amp; DNSSEC</span></nav>
+    
+    <section class="hero">
+      <h1>SSL/TLS 1.3, HSTS Preload &amp; DNSSEC Cheatsheet</h1>
+      <p class="hero-lead">Hardened transport security defaults for modern web apps and APIs — copy-ready Nginx/Caddy configs, HSTS preload checklist, and `dig`/`openssl` diagnostic one-liners.</p>
+      <div class="pill-row"><span class="pill pill-accent">TLS 1.3 / 1.2</span><span class="pill pill-accent">HSTS Preload</span><span class="pill pill-accent">DNSSEC + dig CLI</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Copy-Ready DNS Records &amp; Configuration</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Host / Name</th><th>Type</th><th>Value</th><th>TTL</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>HSTS Header</code></td>
+              <td><strong>HTTP</strong></td>
+              <td><code id="rec-0">Strict-Transport-Security: max-age=63072000; includeSubDomains; preload</code> <button type="button" class="btn btn-sm" data-copy-target="rec-0">Copy</button></td>
+              <td>N/A</td>
+              <td>2-year max-age required for hstspreload.org submission</td>
+            </tr>
+            <tr>
+              <td><code>TLS Protocols</code></td>
+              <td><strong>Nginx</strong></td>
+              <td><code id="rec-1">ssl_protocols TLSv1.2 TLSv1.3;</code> <button type="button" class="btn btn-sm" data-copy-target="rec-1">Copy</button></td>
+              <td>N/A</td>
+              <td>Disable legacy SSLv3, TLS 1.0, and TLS 1.1</td>
+            </tr>
+            <tr>
+              <td><code>DNSSEC Check</code></td>
+              <td><strong>CLI</strong></td>
+              <td><code id="rec-2">dig +dnssec +short yourdomain.com DS</code> <button type="button" class="btn btn-sm" data-copy-target="rec-2">Copy</button></td>
+              <td>N/A</td>
+              <td>Verify DS record exists at parent TLD zone</td>
+            </tr>
+            <tr>
+              <td><code>TLS Probe</code></td>
+              <td><strong>CLI</strong></td>
+              <td><code id="rec-3">openssl s_client -connect yourdomain.com:443 -servername yourdomain.com -tls1_3</code> <button type="button" class="btn btn-sm" data-copy-target="rec-3">Copy</button></td>
+              <td>N/A</td>
+              <td>Confirm TLS 1.3 handshake and full certificate chain</td>
+            </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section class="panel" data-tool="spf-checker">
+      <h2>Interactive SPF 10-DNS-Lookup Limit Checker</h2>
+      <div class="field">
+        <label for="spf-raw-input">Paste or Edit SPF TXT Record (<code>v=spf1 ...</code>)</label>
+        <textarea id="spf-raw-input" spellcheck="false">v=spf1 include:_spf.google.com include:_spf.mx.cloudflare.net -all</textarea>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:amazonses.com ~all">Sample: Google + SES (5L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 include:_spf.google.com include:spf.protection.outlook.com include:mail.zendesk.com include:spf.hubspotemail.net include:mailgun.org -all">Sample: PermError (13L)</button>
+        <button type="button" class="btn btn-sm" data-spf-sample="v=spf1 ip4:203.0.113.10/32 include:_spf.mx.cloudflare.net -all">Sample: Zero-Bloat IP + CF (1L)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="spf-copy-json">Copy Audit JSON</button>
+      </div>
+      <div class="kpi-grid" id="spf-checker-kpis"></div>
+      <ul class="alert-list" id="spf-checker-alerts"></ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mechanism</th><th>Type</th><th>Direct</th><th>Est. Total</th><th>Notes</th></tr></thead>
+          <tbody id="spf-checker-table"></tbody>
+        </table>
+      </div>
+    </section>
+    
+    
+    <aside class="ad-slot" data-ad-client="ca-pub-5247368851445913" data-ad-slot="ssl-tls-cipher-hsts-dnssec-cheatsheet" aria-label="Advertisement slot">
+      <div class="ad-slot-label">Sponsored Slot · Publisher ca-pub-5247368851445913 · Zero External Requests in Offline Build</div>
+    </aside>
+    
+
+    <section class="panel">
+      <h2>Step-by-Step Deployment Checklist</h2>
+      <ol><li>Disable TLS 1.0 and TLS 1.1 across load balancers, CDNs, and origin servers; prefer **TLS 1.3** with AEAD ciphers (`TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`).</li><li>Roll out HSTS gradually: start with `max-age=300`, verify all subdomains support HTTPS, then raise to `max-age=63072000; includeSubDomains; preload`.</li><li>Enable **DNSSEC** at your authoritative DNS host (Cloudflare, Route 53, NS1) and upload the DS record to your registrar so DNS responses cannot be spoofed.</li><li>Pair HTTPS transport security with CAA records (`caa-record-ssl-tls-certificate-authority.html`) and MTA-STS for email.</li></ol>
+      <h3>Common Pitfalls to Avoid</h3>
+      <ul class="alert-list"><li class="alert-item alert-warn">Submitting your domain to the Chrome HSTS Preload list with `includeSubDomains` is effectively permanent (months to remove) — confirm every internal/staging subdomain has valid HTTPS first.</li><li class="alert-item alert-warn">Changing nameservers without disabling DNSSEC (removing the DS record at your registrar) first causes total domain resolution failure (`SERVFAIL`).</li></ul>
+    </section>
+
+    
+    <section class="cta-card" aria-label="Developer tools recommendation">
+      <div class="cta-copy">
+        <span class="cta-badge">Chrome Extension — Page2MCP + Gumroad</span>
+        <h3>Turn Docs &amp; DNS Dashboards into Structured Context for Your AI Coding Agents</h3>
+        <p>Capture clean Markdown and MCP-ready context with our Page2MCP Chrome Extension and AI Agent Production Workflow Kit on Gumroad.</p>
+      </div>
+      <div class="cta-links">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Get AI &amp; Dev Kits on Gumroad →</a>
+        <a class="btn" href="spf-lookup-limit-checker.html">Check SPF 10-Lookup Limit</a>
+      </div>
+    </section>
+    
+    
+    <section class="panel" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>Is TLS 1.2 still safe to keep enabled alongside TLS 1.3?</h3>
+          <p>Yes. Keep TLS 1.2 enabled with strong ECDHE + AES-GCM / ChaCha20 ciphers for legacy webhook/IoT clients while preferring TLS 1.3 for modern browsers.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>What happens if I switch DNS providers with DNSSEC enabled?</h3>
+          <p>If the old DS record remains at your registrar after changing nameservers, validating resolvers (1.1.1.1, 8.8.8.8) will return `SERVFAIL` and your site + email will go offline. Always remove DS first.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3>How do I check my certificate chain and expiry from the terminal?</h3>
+          <p>Run `echo | openssl s_client -servername example.com -connect example.com:443 2&gt;/dev/null | openssl x509 -noout -dates -issuer`.</p>
+        </article></div>
+    </section>
+    
+    
+    <section class="panel">
+      <h2>Related DNS &amp; Email Auth Guides</h2>
+      <div class="related-grid">
+            <a class="card" href="caa-record-ssl-tls-certificate-authority.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">CAA Records</h3>
+              <p class="card-desc">Restrict which Certificate Authorities can issue SSL/TLS certificates for your domain using RFC 8659 CAA records (issue, issuewild, iodef).</p>
+            </a>
+            <a class="card" href="mta-sts-tls-rpt-email-encryption.html">
+              <span class="card-cat">SSL/TLS &amp; DNSSEC</span>
+              <h3 class="card-title">MTA-STS &amp; TLS-RPT</h3>
+              <p class="card-desc">Prevent SMTP downgrade attacks and man-in-the-middle interception using _mta-sts, _smtp._tls (TLS-RPT), and https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt.</p>
+            </a>
+            <a class="card" href="cloudflare-email-dns-records.html">
+              <span class="card-cat">Provider Guides</span>
+              <h3 class="card-title">Cloudflare DNS</h3>
+              <p class="card-desc">Configure SPF, DKIM CNAMEs, DMARC, and Cloudflare Email Routing without breaking mail delivery. Includes orange-cloud proxy rules and Email Security DNS wizard tips.</p>
+            </a></div>
+    </section>
+    
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DNS &amp; Email Auth Cheatsheet</strong> — Zero-CDN, 100% browser-local SPF, DKIM, DMARC, CAA &amp; TLS reference hub.
+      </div>
+      <div class="footer-links">
+        <a href="spf-dmarc-record-builder.html">Record Builder</a>
+        <a href="spf-lookup-limit-checker.html">SPF Checker</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener noreferrer">Gumroad Dev Kits</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/ui.mjs"></script>
+</body>
+</html>
