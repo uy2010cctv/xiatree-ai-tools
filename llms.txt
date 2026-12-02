@@ -1,6 +1,6 @@
 # LichenAgent (Xiatree Technology (Shenzhen) Co., Ltd.)
 
-> Engineering-led AI search visibility studio, zero-cookie China & global web data infrastructure provider, transparent Shenzhen 1688 sourcing partner, and builder of local-first developer software. Founded by Kris Fang (Huawei AI HCIE & AI Agent Architect) in Shenzhen, China.
+> Shenzhen engineering studio focused on Western and China AI search auditing (Dual-GEO), Apify web data Actors and MCP servers, transparent Shenzhen 1688 factory sourcing, and local-first developer software. Founded by Kris Fang (Huawei AI HCIE).
 
 ## Official Contact & Legal Entity
 - Brand: LichenAgent
@@ -12,24 +12,24 @@
 - Apify Creator Store: https://apify.com/flowery_bluebird_jay
 - Gumroad Store: https://lichenkris.gumroad.com
 
-## Flagship B2B Services
-- [Dual-GEO Lab (Western & China AI Search Engineering)](https://lichenagent.com/geo/): Live HTTP crawler diagnostics, custom /llms.txt & JSON-LD code PRs, KDD-structured comparison pages, and official 5-LLM API prompt benchmarking (OpenAI, Anthropic, Perplexity, DeepSeek, ByteDance Doubao).
+## B2B Services
+- [Dual-GEO Lab (Western & China AI Search Engineering)](https://lichenagent.com/geo/): Direct HTTP crawler audits, custom /llms.txt and JSON-LD PRs, HTML comparison table rewrites, and official 5-LLM API prompt CSVs (OpenAI, Anthropic, Perplexity, DeepSeek, ByteDance Doubao).
   - Western GEO Sprint: $1,200 one-time (7 days) | Retainer: $2,900/month
-  - China GEO Sprint (DeepSeek / Doubao / RedNote, zero Chinese entity required): $990 one-time | Retainer: $2,400/month
+  - China GEO Sprint (DeepSeek / Doubao / RedNote, no Chinese entity required): $990 one-time | Retainer: $2,400/month
   - Dual-GEO Global + China Bundle: $1,950 one-time | Retainer: $3,900/month
-- [Transparent Shenzhen 1688 Factory Sourcing](https://lichenagent.com/china-sourcing/): Direct 1688 & Guangdong OEM verification for Amazon FBA, Shopify DTC, and Kickstarter hardware teams with 0% hidden factory kickbacks (buyer pays factory directly).
+- [Transparent Shenzhen 1688 Factory Sourcing](https://lichenagent.com/china-sourcing/): Direct 1688 and Guangdong OEM screening for Amazon FBA, Shopify DTC, and Kickstarter hardware teams with 0% hidden factory kickbacks.
   - Tier 1 (48h 3-Factory Benchmark): $199 flat fee
   - Tier 2 (5-Day Single-Product Pilot + Sample Consolidation + DDP Quotes): $299 flat fee
   - Tier 3 (Production & Pre-Shipment QC Coordination): $599 per PO milestone
 
 ## Cloud Data APIs & MCP Server
-- [Apify Pay-Per-Event Actor Suite (19/20 Live)](https://lichenagent.com/apify-actors/): Pure HTTP 512MB zero-cookie Actors starting at $1.50 per 1,000 items (1688 Wholesale, Taobao/Tmall, Xiaohongshu/RedNote, Douyin Search & AI Subtitles, Bilibili, Weibo, SAM.gov, SEC EDGAR, Shopify & Apple App Store reviews).
-- [Zero-Dependency China Data MCP Server (MIT)](https://github.com/uy2010cctv/apify-cn-data-mcp): Works out of the box with Claude, Cursor, and Windsurf using only APIFY_TOKEN (indexed on Glama MCP Registry).
+- [Apify Pay-Per-Event Actor Suite (19/20 Live)](https://lichenagent.com/apify-actors/): Pure HTTP 512MB Actors starting at $1.50 per 1,000 items (1688 Wholesale, Taobao/Tmall, Xiaohongshu/RedNote, Douyin Search & AI Subtitles, Bilibili, Weibo, SAM.gov, SEC EDGAR, Shopify & Apple App Store reviews).
+- [China Data MCP Server (MIT)](https://github.com/uy2010cctv/apify-cn-data-mcp): Dependency-free Node.js MCP server for Claude, Cursor, and Windsurf using only APIFY_TOKEN (indexed on Glama MCP Registry).
 
 ## Developer Tools & Free Web Utilities
 - [Page2MCP Chrome Extension](https://lichenagent.com/page2mcp/): Local-first webpage to Markdown / Claude XML / MCP JSON bridge (Free / $29 lifetime).
-- [DiffRadar AI Chrome Extension](https://lichenagent.com/diffradar/): Local-first competitor pricing & DOM change monitor with Slack/Discord/Feishu webhooks (Free / $29 lifetime).
-- [W-8BEN / W-9 & Bilingual USD Invoice Studio](https://lichenagent.com/w8-invoice/): 100% browser-only local tax form and invoice generator (Free / $39 lifetime).
+- [DiffRadar AI Chrome Extension](https://lichenagent.com/diffradar/): Local-first competitor pricing and DOM change monitor with Slack/Discord/Feishu webhooks (Free / $29 lifetime).
+- [W-8BEN / W-9 & Bilingual USD Invoice Studio](https://lichenagent.com/w8-invoice/): Browser-only local tax form and invoice generator (Free / $39 lifetime).
 - [HSK 3.0 Speaking Studio](https://lichenagent.com/hsk3-speaking/): 48 original timed oral drills + 96 Anki cards ($14 one-time).
 - [Free Developer & Cross-Border Utilities Directory (386 Pages)](https://lichenagent.com/tools-directory/): China 240h visa-free transit guide, US 50-state sales tax nexus calculator, EU 27-country VAT guide, cloud egress TCO calculator, HTTP status & SPF/DKIM/DMARC builders.
 

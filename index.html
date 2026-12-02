@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LichenAgent — AI Search Engineering (GEO), China Data APIs &amp; Local-First Dev Tools</title>
-<meta name="description" content="LichenAgent by Xiatree Technology (Shenzhen): Dual-GEO AI search visibility engineering, transparent 1688 Shenzhen factory sourcing, 20 Apify Pay-Per-Event data Actors &amp; MCP servers, and local-first Chrome/Edge/JetBrains developer tools.">
+<title>LichenAgent — AI Search Engineering, China Data APIs &amp; Local-First Tools</title>
+<meta name="description" content="LichenAgent (Xiatree Technology, Shenzhen): technical AI search audits (Western and China GEO), 1688 direct factory sourcing, Apify web data Actors, and local-first browser and IDE tools.">
 <link rel="canonical" href="https://lichenagent.com/">
-<meta property="og:title" content="LichenAgent — AI Search Engineering, China Data APIs &amp; Local-First Dev Tools">
-<meta property="og:description" content="Engineering-led AI search visibility (Western + China GEO), transparent Shenzhen 1688 sourcing, Apify data infrastructure, and local-first developer tools by Xiatree Technology.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta property="og:title" content="LichenAgent — AI Search Engineering, China Data APIs &amp; Local-First Tools">
+<meta property="og:description" content="Small Shenzhen engineering studio building Dual-GEO AI search audits, China web data APIs, transparent 1688 sourcing, and local-first developer tools.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lichenagent.com/">
 <script type="application/ld+json">
@@ -17,8 +19,8 @@
   "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
   "url": "https://lichenagent.com/",
   "email": "kris@lichenagent.com",
-  "description": "Engineering-led studio building Western & China AI search visibility systems (Dual-GEO), zero-cookie Apify data pipelines & MCP servers, transparent Shenzhen 1688 sourcing, and local-first developer tools.",
-  "founder": {"@type": "Person", "name": "Kris Fang", "jobTitle": "Huawei AI HCIE & AI Agent Architect"},
+  "description": "Shenzhen engineering studio building Western and China AI search audits (Dual-GEO), Apify web data Actors and MCP servers, transparent Shenzhen 1688 sourcing, and local-first developer tools.",
+  "founder": {"@type": "Person", "name": "Kris Fang", "jobTitle": "Founder, Xiatree Technology (Shenzhen) Co., Ltd."},
   "address": {"@type": "PostalAddress", "addressLocality": "Shenzhen", "addressRegion": "Guangdong", "addressCountry": "CN"},
   "sameAs": [
     "https://x.com/krisjdec",
@@ -29,156 +31,401 @@
 }
 </script>
 <style>
-:root{--bg:#0b0f17;--panel:#121826;--border:#232d42;--text:#e2e8f0;--muted:#94a3b8;--cyan:#38bdf8;--amber:#f59e0b;--green:#4ade80;}
+:root{
+  --canvas:#FAFAF9;
+  --surface:#FFFFFF;
+  --border:#E4E6E3;
+  --border-soft:#EFEFED;
+  --ink:#161917;
+  --muted:#5A625E;
+  --subtle:#7A827E;
+  --lichen:#1F6B4F;
+  --lichen-hover:#17523C;
+  --lichen-tint:#EDF5F1;
+  --signal:#B45309;
+  --signal-bg:#FEF3C7;
+}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;}
-.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 80px;}
-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:16px;}
-.logo{font-size:21px;font-weight:800;color:#fff;text-decoration:none;} .logo span{color:var(--cyan);}
-nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px;}
-nav a:hover{color:#fff;}
-.pill{display:inline-block;padding:5px 14px;border-radius:999px;border:1px solid var(--border);color:var(--cyan);font-size:12px;font-weight:700;margin-bottom:14px;background:rgba(56,189,248,.08);}
-h1{font-size:40px;line-height:1.18;color:#fff;margin-bottom:14px;letter-spacing:-0.02em;}
-.lead{font-size:17px;color:var(--muted);max-width:780px;margin-bottom:30px;}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:42px;}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
-.stat .v{font-size:22px;font-weight:800;color:#fff;}
-.stat .k{font-size:12px;color:var(--muted);margin-top:2px;}
-h2{font-size:18px;color:var(--amber);margin:38px 0 16px;letter-spacing:.4px;text-transform:uppercase;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:18px;}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px;}
-.card.hl{border-color:var(--cyan);}
-.card h3{color:#fff;font-size:18px;}
-.card p{color:var(--muted);font-size:14px;flex:1;}
-.price{font-size:19px;font-weight:800;color:var(--cyan);}
-.price.g{color:var(--green);}
-.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
-.btn{display:inline-block;padding:9px 15px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;background:var(--cyan);color:#0b0f17;}
-.btn.sec{background:#1e293b;color:#e2e8f0;border:1px solid var(--border);}
-.btn.gold{background:var(--amber);color:#0b0f17;}
-.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:16px;}
-table{width:100%;border-collapse:collapse;font-size:13.5px;}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);}
-th{color:#94a3b8;font-size:12px;text-transform:uppercase;}
-footer{border-top:1px solid var(--border);padding-top:24px;margin-top:56px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
-footer a{color:var(--muted);text-decoration:none;margin-right:16px;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  font-size:15.5px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+.mono,code{
+  font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums;
+}
+code{
+  font-size:0.88em;
+  background:#F2F3F0;
+  color:var(--ink);
+  padding:2px 6px;
+  border-radius:4px;
+}
+a{color:var(--lichen);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 24px 88px;}
+header.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:56px;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  color:var(--ink);
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-0.03em;
+  text-decoration:none;
+}
+.brand:hover{text-decoration:none;}
+.brand .mark{width:24px;height:24px;display:block;flex-shrink:0;}
+.nav-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+.nav-links a{color:var(--muted);font-size:14px;font-weight:500;}
+.nav-links a:hover,.nav-links a.active{color:var(--ink);text-decoration:none;}
+.eyebrow{
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--lichen);
+  margin-bottom:12px;
+}
+h1{
+  font-size:clamp(30px,4vw,42px);
+  font-weight:600;
+  line-height:1.15;
+  letter-spacing:-0.028em;
+  color:var(--ink);
+  margin-bottom:16px;
+}
+h2{
+  font-size:21px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  margin:56px 0 10px;
+}
+h3{
+  font-size:16.5px;
+  font-weight:600;
+  letter-spacing:-0.015em;
+  color:var(--ink);
+  margin-bottom:8px;
+}
+.lead{font-size:16.5px;color:var(--muted);max-width:60ch;margin-bottom:24px;}
+.section-note{font-size:14.5px;color:var(--muted);margin-bottom:20px;max-width:68ch;}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:10px 18px;
+  border-radius:7px;
+  font-size:14px;
+  font-weight:500;
+  text-decoration:none;
+  transition:background .15s ease,border-color .15s ease;
+}
+.btn:hover{text-decoration:none;}
+.btn-primary{background:var(--lichen);color:#FFFFFF;border:1px solid var(--lichen);}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);}
+.btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--border);}
+.btn-outline:hover{border-color:#BFC5C0;background:#F5F6F4;}
+.hero-split{
+  display:grid;
+  grid-template-columns:1.15fr 0.95fr;
+  gap:36px;
+  align-items:start;
+  margin-bottom:20px;
+}
+.specimen{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+.specimen-head{
+  padding:11px 16px;
+  border-bottom:1px solid var(--border-soft);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11.5px;
+  color:var(--muted);
+  background:#FBFBF9;
+}
+.specimen-body{padding:16px 18px;font-size:12.5px;line-height:1.75;color:#2E3531;}
+.spec-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--border-soft);}
+.spec-row:last-child{border-bottom:none;}
+.pill-tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:500;
+  padding:2px 7px;
+  border-radius:4px;
+  white-space:nowrap;
+}
+.pill-tag.ok{background:var(--lichen-tint);color:var(--lichen);}
+.pill-tag.warn{background:var(--signal-bg);color:var(--signal);}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.card.featured{border-left:3px solid var(--lichen);}
+.card p{font-size:14.5px;color:var(--muted);flex:1;}
+.card ul{padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;}
+.price-line{font-size:14px;font-weight:600;color:var(--ink);padding-top:4px;}
+.card-links{display:flex;gap:14px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-soft);font-size:13.5px;font-weight:500;}
+.table-wrap{
+  overflow-x:auto;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border-soft);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);background:#FBFBF9;}
+.ok{color:var(--lichen);font-weight:600;}
+.warn{color:var(--signal);font-weight:600;}
+.bench-img{width:100%;border-radius:10px;border:1px solid var(--border);margin:12px 0 24px;display:block;background:#FFFFFF;}
+.founder-card{
+  margin-top:56px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:28px;
+  display:grid;
+  grid-template-columns:240px 1fr;
+  gap:28px;
+  align-items:center;
+}
+.founder-photo{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border-radius:8px;
+  display:block;
+  border:1px solid var(--border-soft);
+}
+.founder-avatar-sm{
+  width:56px;
+  height:56px;
+  border-radius:8px;
+  object-fit:cover;
+  border:1px solid var(--border);
+  flex-shrink:0;
+}
+.founder-meta{font-size:13px;color:var(--muted);margin-top:10px;}
+.faq-list{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+.faq{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px;}
+.faq h3{font-size:15.5px;margin-bottom:6px;}
+.faq p{font-size:14.5px;color:var(--muted);}
+footer{
+  border-top:1px solid var(--border);
+  padding-top:24px;
+  margin-top:64px;
+  font-size:13px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+}
+footer a{color:var(--muted);margin-right:16px;}
+footer a:hover{color:var(--ink);}
+@media(max-width:860px){
+  .hero-split,.grid2,.grid3,.founder-card{grid-template-columns:1fr;}
+  header.nav{margin-bottom:36px;}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav>
-    <a class="logo" href="./">LichenAgent <span>by Xiatree Tech</span></a>
-    <div>
-      <a href="geo/">Dual-GEO Lab</a>
+  <header class="nav">
+    <a class="brand" href="./"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/><path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/><path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/></svg><span>LichenAgent</span></a>
+    <nav class="nav-links">
+      <a href="geo/">GEO Audit</a>
       <a href="china-sourcing/">1688 Sourcing</a>
-      <a href="apify-actors/">Apify Actors</a>
-      <a href="tools-directory/">Free Tools (386p)</a>
-      <a href="mailto:kris@lichenagent.com">Contact</a>
+      <a href="apify-actors/">Data APIs</a>
+      <a href="tools-directory/">Utilities</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <section class="hero-split">
+    <div>
+      <div class="eyebrow mono">Shenzhen Engineering Studio &middot; Xiatree Technology</div>
+      <h1>AI search auditing, China data APIs, and local-first developer tools.</h1>
+      <p class="lead">We run a small software and data studio in Shenzhen. We audit how ChatGPT, Perplexity, DeepSeek, and Doubao read commercial websites, maintain 19 live web data Actors on Apify, and build browser and IDE tools that run locally without cloud accounts.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="geo/">Explore GEO Audits</a>
+        <a class="btn btn-outline" href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      </div>
     </div>
-  </nav>
 
-  <div class="pill">Kris Fang (Huawei AI HCIE) · Xiatree Technology (Shenzhen) Co., Ltd.</div>
-  <h1>AI Search Engineering, China Data Infrastructure &amp; Local-First Dev Tools</h1>
-  <p class="lead">LichenAgent is the global engineering brand of <strong style="color:#fff;">Xiatree Technology (Shenzhen) Co., Ltd.</strong> We help global SaaS &amp; DTC teams win AI search visibility (Western + China GEO), source directly from verified Shenzhen/1688 factories, and ship zero-cookie data pipelines &amp; local-first developer software.</p>
+    <aside class="specimen" aria-label="Sample crawl log from Dec 1 2026">
+      <div class="specimen-head mono">
+        <span>field_notes / 18_brand_crawl.json</span>
+        <span>2026-12-01</span>
+      </div>
+      <div class="specimen-body mono">
+        <div class="spec-row">
+          <span>GET /llms.txt (4 Shopify DTC)</span>
+          <span class="pill-tag warn">200 · empty stub</span>
+        </div>
+        <div class="spec-row">
+          <span>robots.txt · ELEGOO</span>
+          <span class="pill-tag warn">Blocks 5 AI bots</span>
+        </div>
+        <div class="spec-row">
+          <span>GET /collections · NuPhy</span>
+          <span class="pill-tag warn">HTTP 429</span>
+        </div>
+        <div class="spec-row">
+          <span>GET /zh · 5 Western DTC</span>
+          <span class="pill-tag warn">0 / 5 present</span>
+        </div>
+        <div class="spec-row">
+          <span>Apify Store Actors</span>
+          <span class="pill-tag ok">19 / 20 live</span>
+        </div>
+        <div class="spec-row">
+          <span>MCP Server · Glama index</span>
+          <span class="pill-tag ok">8 / 8 tools</span>
+        </div>
+      </div>
+    </aside>
+  </section>
 
-  <div class="stats">
-    <div class="stat"><div class="v">Dual-GEO</div><div class="k">ChatGPT · Claude · DeepSeek · Doubao</div></div>
-    <div class="stat"><div class="v">19/20 Live</div><div class="k">Apify PPE Data Actors + MCP</div></div>
-    <div class="stat"><div class="v">11 + 11</div><div class="k">JetBrains &amp; Browser Extensions</div></div>
-    <div class="stat"><div class="v">386 Pages</div><div class="k">Free Engineering &amp; Tax Utilities</div></div>
-  </div>
-
-  <h2>Flagship B2B Engineering &amp; Cross-Border Services</h2>
-  <div class="grid">
-    <div class="card hl">
-      <h3>LichenAgent Dual-GEO Lab (Western + China AI Search)</h3>
-      <p>Live HTTP crawler diagnostics, custom <code>/llms.txt</code> &amp; JSON-LD PRs, KDD spec tables, and official 5-LLM API prompt benchmarks across ChatGPT, Perplexity, Claude, DeepSeek, Doubao &amp; RedNote.</p>
-      <div class="price g">$990–$1,950 Sprint · $2,400–$3,900/mo</div>
-      <div class="links">
-        <a class="btn" href="geo/">Explore Dual-GEO Lab &rarr;</a>
-        <a class="btn sec" href="mailto:kris@lichenagent.com?subject=Complimentary%203-Page%20GEO%20Audit">Request Free 3-Page Audit</a>
+  <h2>B2B Engineering &amp; Cross-Border Services</h2>
+  <p class="section-note">Scoped fixed-fee sprints with clear deliverables, invoiced in USD by Xiatree Technology (Shenzhen) Co., Ltd.</p>
+  <div class="grid2">
+    <div class="card featured">
+      <h3>Dual-GEO Lab (Western + China AI Search)</h3>
+      <p>Direct HTTP crawler audits, custom <code>/llms.txt</code> and JSON-LD pull requests, HTML comparison table rewrites, and official 5-model API citation benchmarks across ChatGPT, Perplexity, Claude, DeepSeek, and Doubao.</p>
+      <div class="price-line mono">$990 – $1,950 sprint &middot; $2,400 – $3,900 / mo</div>
+      <div class="card-links">
+        <a href="geo/">View 18-brand benchmark &amp; pricing &rarr;</a>
+        <a href="mailto:kris@lichenagent.com?subject=3-Page%20GEO%20Audit%20Request">Request 3-page sample</a>
       </div>
     </div>
     <div class="card">
-      <h3>Transparent Shenzhen 1688 Factory Sourcing (0% Kickbacks)</h3>
-      <p>Direct 1688 &amp; Guangdong OEM verification for Amazon FBA, Shopify &amp; Kickstarter teams. Real factory filtering vs trading middlemen, native EXW/DDP quotes, and consolidated sample QC.</p>
-      <div class="price">$199 / $299 / $599 Flat Fee</div>
-      <div class="links">
-        <a class="btn gold" href="china-sourcing/">View Sourcing Pilot &rarr;</a>
-        <a class="btn sec" href="mailto:kris@lichenagent.com?subject=1688%20Sourcing%20Inquiry">Book Pilot</a>
-      </div>
-    </div>
-  </div>
-
-  <h2>Cloud Data Infrastructure (Apify Store + Open-Source MCP)</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Apify Pay-Per-Event Actor Suite (19/20 Live)</h3>
-      <p>Zero-cookie 512MB Actors spanning China e-commerce &amp; social (1688, Taobao/Tmall, Xiaohongshu/RedNote, Douyin Search &amp; AI Subtitles, Bilibili, Weibo) plus US GovCon, SEC EDGAR, Shopify &amp; Apple App Store miners.</p>
-      <div class="price">From $1.50 / 1,000 items (PPE)</div>
-      <div class="links">
-        <a class="btn" href="apify-actors/">Browse Actor Catalog &rarr;</a>
-        <a class="btn sec" href="https://apify.com/flowery_bluebird_jay" target="_blank" rel="noopener">Apify Store</a>
-        <a class="btn sec" href="https://github.com/uy2010cctv/apify-cn-data-mcp" target="_blank" rel="noopener">Free MCP Server</a>
-        <a class="btn sec" href="https://glama.ai/mcp/servers/uy2010cctv/apify-cn-data-mcp" target="_blank" rel="noopener">Glama Directory</a>
-      </div>
-    </div>
-  </div>
-
-  <h2>Developer Extensions, IDE Plugins &amp; Local-First Software</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Page2MCP — Web to Markdown &amp; AI Context Bridge</h3>
-      <p>One-click convert any webpage or DOM section into clean Markdown, Claude XML, or structured MCP JSON 100% locally in Chrome.</p>
-      <div class="price">Free / $29 Lifetime</div>
-      <div class="links">
-        <a class="btn" href="https://chromewebstore.google.com/detail/hkdhnmknckmghihcanoennfkkgiokcbc" target="_blank" rel="noopener">Install on Chrome &rarr;</a>
-        <a class="btn sec" href="page2mcp/">Details</a>
-        <a class="btn sec" href="https://lichenkris.gumroad.com/l/page2mcp-pro" target="_blank" rel="noopener">Pro Key</a>
-      </div>
-    </div>
-    <div class="card">
-      <h3>DiffRadar AI — Local Competitor Pricing Change Radar</h3>
-      <p>Visually monitor competitor pricing tables right inside Chrome with scheduled local checks and Slack, Discord, or Feishu webhooks.</p>
-      <div class="price">Free / $29 Lifetime</div>
-      <div class="links">
-        <a class="btn gold" href="https://chromewebstore.google.com/detail/apngmmohaddlgffmafacmcckkgabkkce" target="_blank" rel="noopener">Install on Chrome &rarr;</a>
-        <a class="btn sec" href="diffradar/">Details</a>
-        <a class="btn sec" href="https://lichenkris.gumroad.com/l/diffradar-pro" target="_blank" rel="noopener">Pro Key</a>
-      </div>
-    </div>
-    <div class="card">
-      <h3>JetBrains Marketplace Suite (11 Commercial IDE Plugins)</h3>
-      <p>Static analyzers &amp; DevSecOps guards for IntelliJ/PyCharm/WebStorm: Agent Guard MCP Inspector, EnvGuard Secret Shield, OpenAPI Diff Guard, SQL Explain Lens, Regex ReDoS Shield, SBOM Guard &amp; more.</p>
-      <div class="price">Freemium · $19/yr or $29 Lifetime</div>
-      <div class="links">
-        <a class="btn sec" href="https://github.com/uy2010cctv/agent-guard-mcp-inspector" target="_blank" rel="noopener">GitHub Repo</a>
-        <a class="btn sec" href="https://plugins.jetbrains.com/plugin/36572-agent-guard--mcp-inspector" target="_blank" rel="noopener">JetBrains Listing</a>
+      <h3>Transparent Shenzhen 1688 Sourcing</h3>
+      <p>Direct 1688 and Guangdong OEM screening for Amazon FBA, Shopify, and Kickstarter hardware teams. We filter real factories from trading companies, collect native EXW/DDP quotes, and consolidate sample QC with zero factory kickbacks.</p>
+      <div class="price-line mono">$199 / $299 / $599 flat fee</div>
+      <div class="card-links">
+        <a href="china-sourcing/">View sourcing tiers &rarr;</a>
+        <a href="mailto:kris@lichenagent.com?subject=1688%20Sourcing%20Pilot">Book pilot</a>
       </div>
     </div>
   </div>
 
-  <h2>Free Web Apps, Calculators &amp; Digital Kits</h2>
+  <h2>Cloud Data Infrastructure</h2>
+  <p class="section-note">Pay-per-event HTTP scrapers on Apify Store paired with a dependency-free MIT MCP server for Claude Desktop, Cursor, and Windsurf.</p>
+  <div class="card">
+    <h3>Apify Actor Suite (19 of 20 Public) + China Data MCP Server</h3>
+    <p>Covers 1688 wholesale, Taobao and Tmall, Xiaohongshu (RedNote), Douyin search and AI SRT/VTT subtitles, Bilibili danmaku, Weibo trends, plus US federal contract, SEC EDGAR, Shopify, and Apple App Store miners. Runs on 512 MB HTTP workers with no manual cookie setup.</p>
+    <div class="price-line mono">From $1.50 / 1,000 items (free 5-item preview)</div>
+    <div class="card-links">
+      <a href="apify-actors/">Browse catalog &rarr;</a>
+      <a href="https://apify.com/flowery_bluebird_jay" target="_blank" rel="noopener">Apify Store</a>
+      <a href="https://github.com/uy2010cctv/apify-cn-data-mcp" target="_blank" rel="noopener">GitHub MCP Server</a>
+      <a href="https://glama.ai/mcp/servers/uy2010cctv/apify-cn-data-mcp" target="_blank" rel="noopener">Glama Directory</a>
+    </div>
+  </div>
+
+  <h2>Local-First Software &amp; Free Utilities</h2>
+  <p class="section-note">Tools that execute directly in your browser or IDE with no mandatory cloud sync.</p>
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Product / Utility Hub</th><th>Category</th><th>Pricing</th><th>Live Link</th></tr>
+        <tr><th>Project</th><th>What it does</th><th>Pricing</th><th>Links</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>W-8BEN / W-9 &amp; Bilingual USD Invoice Studio</strong></td><td>100% Browser Tax &amp; Billing Web App</td><td>Free / $39 Pro</td><td><a style="color:#38bdf8;" href="w8-invoice/">Launch App &rarr;</a></td></tr>
-        <tr><td><strong>HSK 3.0 Speaking Studio</strong></td><td>48 Original Timed Prompts + 96 Anki Cards</td><td>Free Sample / $14</td><td><a style="color:#38bdf8;" href="hsk3-speaking/">Open Studio &rarr;</a></td></tr>
-        <tr><td><strong>China 240-Hour Visa-Free Transit Guide</strong></td><td>123-Page Passport, Airport &amp; Route Hub</td><td>Free</td><td><a style="color:#38bdf8;" href="china-240h/">Browse Guide &rarr;</a></td></tr>
-        <tr><td><strong>Developer &amp; Cross-Border Tax Utilities Directory</strong></td><td>10 Zero-CDN Micro-Sites (386 Static Pages)</td><td>Free</td><td><a style="color:#38bdf8;" href="tools-directory/">View All 10 Hubs &rarr;</a></td></tr>
-        <tr><td><strong>Gumroad Developer Kits &amp; Cursor/Agent Rule Vaults</strong></td><td>17 Zero-Dependency Digital Kits &amp; Licenses</td><td>$0+ – $69</td><td><a style="color:#38bdf8;" href="https://lichenkris.gumroad.com" target="_blank" rel="noopener">Open Gumroad Store &rarr;</a></td></tr>
+        <tr>
+          <td><strong>Page2MCP</strong></td>
+          <td>Chrome extension converting pages or selected DOM blocks into clean Markdown, Claude XML, or MCP JSON locally.</td>
+          <td class="mono">Free / $29</td>
+          <td><a href="https://chromewebstore.google.com/detail/hkdhnmknckmghihcanoennfkkgiokcbc" target="_blank" rel="noopener">Chrome Store</a> &middot; <a href="page2mcp/">Details</a></td>
+        </tr>
+        <tr>
+          <td><strong>DiffRadar AI</strong></td>
+          <td>Chrome extension tracking competitor pricing tables on a schedule with Slack, Discord, or Feishu webhooks.</td>
+          <td class="mono">Free / $29</td>
+          <td><a href="https://chromewebstore.google.com/detail/apngmmohaddlgffmafacmcckkgabkkce" target="_blank" rel="noopener">Chrome Store</a> &middot; <a href="diffradar/">Details</a></td>
+        </tr>
+        <tr>
+          <td><strong>JetBrains DevSecOps Suite</strong></td>
+          <td>11 static analysis plugins (Agent Guard MCP Inspector, EnvGuard Secret Shield, OpenAPI Diff Guard, SQL Explain Lens, etc.).</td>
+          <td class="mono">$19/yr or $29</td>
+          <td><a href="https://plugins.jetbrains.com/plugin/36572-agent-guard--mcp-inspector" target="_blank" rel="noopener">JetBrains</a> &middot; <a href="https://github.com/uy2010cctv/agent-guard-mcp-inspector" target="_blank" rel="noopener">GitHub</a></td>
+        </tr>
+        <tr>
+          <td><strong>W-8BEN &amp; USD Invoice Studio</strong></td>
+          <td>Browser-only tax form and bilingual USD invoice generator with local print-CSS export.</td>
+          <td class="mono">Free / $39</td>
+          <td><a href="w8-invoice/">Open app</a></td>
+        </tr>
+        <tr>
+          <td><strong>HSK 3.0 Speaking Studio</strong></td>
+          <td>48 original timed oral prompts and 96 Anki review cards for Mandarin learners.</td>
+          <td class="mono">Free / $14</td>
+          <td><a href="hsk3-speaking/">Open studio</a></td>
+        </tr>
+        <tr>
+          <td><strong>Free Cross-Border &amp; Dev Hubs</strong></td>
+          <td>386 static pages: China 240h visa-free transit guide, US nexus and EU VAT references, cloud egress and DNS helpers.</td>
+          <td class="mono">Free</td>
+          <td><a href="tools-directory/">Browse 10 hubs</a></td>
+        </tr>
+        <tr>
+          <td><strong>Developer Kits &amp; Licenses</strong></td>
+          <td>17 self-contained engineering kits and lifetime licenses sold through Gumroad.</td>
+          <td class="mono">$0+ – $69</td>
+          <td><a href="https://lichenkris.gumroad.com" target="_blank" rel="noopener">Gumroad Store</a></td>
+        </tr>
       </tbody>
     </table>
   </div>
 
-  <footer>
-    <div>&copy; 2026 LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd. · Business Contact: <a style="color:#38bdf8;" href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
+  <section id="about" class="founder-card">
+    <img class="founder-photo" src="assets/kris_studio_about.jpg" alt="Kris Fang in Shenzhen studio">
     <div>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms &amp; 14-Day Refund</a>
+      <div class="eyebrow mono">About the Studio</div>
+      <h3>Built in Shenzhen by Kris Fang</h3>
+      <p style="font-size:14.5px;color:var(--muted);margin-bottom:12px;">I am an AI infrastructure engineer (Huawei AI HCIE) running Xiatree Technology (Shenzhen) Co., Ltd. under the LichenAgent studio name. Most of our work sits at the practical boundary between web data pipelines, search crawlability, and small standalone developer software.</p>
+      <p style="font-size:14.5px;color:var(--muted);">If you want a straight technical check on your site's AI search visibility or need clean Chinese platform data without brittle browser scrapers, write directly and I will reply myself.</p>
+      <div class="founder-meta mono">
+        Xiatree Technology (Shenzhen) Co., Ltd. &middot; <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> &middot; <a href="https://x.com/krisjdec" target="_blank" rel="noopener">X @krisjdec</a> &middot; <a href="https://github.com/uy2010cctv" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>&copy; 2026 LichenAgent &middot; Xiatree Technology (Shenzhen) Co., Ltd.</div>
+    <div>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms &amp; Refunds</a>
       <a href="llms.txt">llms.txt</a>
       <a href="sitemap.xml">Sitemap</a>
       <a href="https://x.com/krisjdec" target="_blank" rel="noopener">X @krisjdec</a>

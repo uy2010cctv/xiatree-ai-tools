@@ -2,69 +2,286 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DiffRadar AI — Never Miss a Competitor Pricing or Positioning Change Again | LichenAgent</title>
-<meta name="description" content="100% local-first Chrome extension. Visually pick any competitor pricing grid, run automatic background diff checks right inside Chrome, and push alerts straight to Desktop, Slack, or Discord — zero cloud server required.">
+<title>DiffRadar AI | LichenAgent</title>
+<meta name="description" content="Pick any competitor pricing table visually in Chrome, schedule local background diff checks, and route changes directly to Desktop, Slack, Discord, or Feishu webhooks.">
 <link rel="canonical" href="https://lichenagent.com/diffradar/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0f17;--panel:#121826;--border:#232d42;--text:#e2e8f0;--muted:#94a3b8;--acc:#f59e0b;}
+:root{
+  --canvas:#FAFAF9;
+  --surface:#FFFFFF;
+  --border:#E4E6E3;
+  --border-soft:#EFEFED;
+  --ink:#161917;
+  --muted:#5A625E;
+  --subtle:#7A827E;
+  --lichen:#1F6B4F;
+  --lichen-hover:#17523C;
+  --lichen-tint:#EDF5F1;
+  --signal:#B45309;
+  --signal-bg:#FEF3C7;
+}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;}
-.wrap{max-width:960px;margin:0 auto;padding:44px 24px 80px;}
-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:52px;flex-wrap:wrap;gap:12px;}
-.logo{font-size:20px;font-weight:800;color:#fff;text-decoration:none;} .logo span{color:var(--acc);}
-nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px;}
-nav a:hover{color:#fff;}
-.hero{text-align:center;margin-bottom:52px;}
-.pill{display:inline-block;padding:5px 14px;border-radius:999px;border:1px solid var(--border);color:var(--acc);font-size:12px;font-weight:700;margin-bottom:16px;}
-h1{font-size:40px;line-height:1.2;color:#fff;margin-bottom:16px;}
-.hero p{font-size:17px;color:var(--muted);max-width:700px;margin:0 auto 28px;}
-.cta{display:inline-block;background:var(--acc);color:#0b0f17;font-weight:800;padding:13px 26px;border-radius:10px;text-decoration:none;font-size:15px;}
-.cta.outline{background:transparent;color:var(--text);border:1px solid var(--border);margin-left:10px;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:50px;}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:50px;}
-.card,.plan{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;}
-.plan.highlight{border-color:var(--acc);}
-.card h3,.plan h3{color:#fff;margin-bottom:8px;font-size:18px;}
-.card p,.plan .sub{color:var(--muted);font-size:14px;}
-.price{font-size:34px;font-weight:800;color:var(--acc);margin:10px 0 4px;}
-.plan ul{margin:14px 0 20px;padding-left:18px;color:#cbd5e1;font-size:14px;}
-.plan li{margin-bottom:6px;}
-footer{border-top:1px solid var(--border);padding-top:24px;margin-top:40px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
-footer a{color:var(--muted);margin-right:16px;text-decoration:none;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  font-size:15.5px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+.mono,code{
+  font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums;
+}
+code{
+  font-size:0.88em;
+  background:#F2F3F0;
+  color:var(--ink);
+  padding:2px 6px;
+  border-radius:4px;
+}
+a{color:var(--lichen);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 24px 88px;}
+header.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:56px;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  color:var(--ink);
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-0.03em;
+  text-decoration:none;
+}
+.brand:hover{text-decoration:none;}
+.brand .mark{width:24px;height:24px;display:block;flex-shrink:0;}
+.nav-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+.nav-links a{color:var(--muted);font-size:14px;font-weight:500;}
+.nav-links a:hover,.nav-links a.active{color:var(--ink);text-decoration:none;}
+.eyebrow{
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--lichen);
+  margin-bottom:12px;
+}
+h1{
+  font-size:clamp(30px,4vw,42px);
+  font-weight:600;
+  line-height:1.15;
+  letter-spacing:-0.028em;
+  color:var(--ink);
+  margin-bottom:16px;
+}
+h2{
+  font-size:21px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  margin:56px 0 10px;
+}
+h3{
+  font-size:16.5px;
+  font-weight:600;
+  letter-spacing:-0.015em;
+  color:var(--ink);
+  margin-bottom:8px;
+}
+.lead{font-size:16.5px;color:var(--muted);max-width:60ch;margin-bottom:24px;}
+.section-note{font-size:14.5px;color:var(--muted);margin-bottom:20px;max-width:68ch;}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:10px 18px;
+  border-radius:7px;
+  font-size:14px;
+  font-weight:500;
+  text-decoration:none;
+  transition:background .15s ease,border-color .15s ease;
+}
+.btn:hover{text-decoration:none;}
+.btn-primary{background:var(--lichen);color:#FFFFFF;border:1px solid var(--lichen);}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);}
+.btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--border);}
+.btn-outline:hover{border-color:#BFC5C0;background:#F5F6F4;}
+.hero-split{
+  display:grid;
+  grid-template-columns:1.15fr 0.95fr;
+  gap:36px;
+  align-items:start;
+  margin-bottom:20px;
+}
+.specimen{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+.specimen-head{
+  padding:11px 16px;
+  border-bottom:1px solid var(--border-soft);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11.5px;
+  color:var(--muted);
+  background:#FBFBF9;
+}
+.specimen-body{padding:16px 18px;font-size:12.5px;line-height:1.75;color:#2E3531;}
+.spec-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--border-soft);}
+.spec-row:last-child{border-bottom:none;}
+.pill-tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:500;
+  padding:2px 7px;
+  border-radius:4px;
+  white-space:nowrap;
+}
+.pill-tag.ok{background:var(--lichen-tint);color:var(--lichen);}
+.pill-tag.warn{background:var(--signal-bg);color:var(--signal);}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.card.featured{border-left:3px solid var(--lichen);}
+.card p{font-size:14.5px;color:var(--muted);flex:1;}
+.card ul{padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;}
+.price-line{font-size:14px;font-weight:600;color:var(--ink);padding-top:4px;}
+.card-links{display:flex;gap:14px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-soft);font-size:13.5px;font-weight:500;}
+.table-wrap{
+  overflow-x:auto;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border-soft);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);background:#FBFBF9;}
+.ok{color:var(--lichen);font-weight:600;}
+.warn{color:var(--signal);font-weight:600;}
+.bench-img{width:100%;border-radius:10px;border:1px solid var(--border);margin:12px 0 24px;display:block;background:#FFFFFF;}
+.founder-card{
+  margin-top:56px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:28px;
+  display:grid;
+  grid-template-columns:240px 1fr;
+  gap:28px;
+  align-items:center;
+}
+.founder-photo{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border-radius:8px;
+  display:block;
+  border:1px solid var(--border-soft);
+}
+.founder-avatar-sm{
+  width:56px;
+  height:56px;
+  border-radius:8px;
+  object-fit:cover;
+  border:1px solid var(--border);
+  flex-shrink:0;
+}
+.founder-meta{font-size:13px;color:var(--muted);margin-top:10px;}
+.faq-list{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
+.faq{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px;}
+.faq h3{font-size:15.5px;margin-bottom:6px;}
+.faq p{font-size:14.5px;color:var(--muted);}
+footer{
+  border-top:1px solid var(--border);
+  padding-top:24px;
+  margin-top:64px;
+  font-size:13px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+}
+footer a{color:var(--muted);margin-right:16px;}
+footer a:hover{color:var(--ink);}
+@media(max-width:860px){
+  .hero-split,.grid2,.grid3,.founder-card{grid-template-columns:1fr;}
+  header.nav{margin-bottom:36px;}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav>
-    <a class="logo" href="../">DiffRadar AI <span>MV3</span></a>
-    <div><a href="../">LichenAgent Home</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms &amp; Refunds</a></div>
-  </nav>
-  <section class="hero">
-    <div class="pill">100% Local-First Chrome Extension · Zero Cloud Tracking · LichenAgent</div>
-    <h1>Never Miss a Competitor Pricing or Positioning Change Again</h1>
-    <p>100% local-first Chrome extension. Visually pick any competitor pricing grid, run automatic background diff checks right inside Chrome, and push alerts straight to Desktop, Slack, or Discord — zero cloud server required.</p>
-    <a class="cta" href="https://chromewebstore.google.com/detail/apngmmohaddlgffmafacmcckkgabkkce" target="_blank" rel="noopener">Install on Chrome Web Store &rarr;</a>
-    <a class="cta outline" href="https://lichenkris.gumroad.com/l/diffradar-pro" target="_blank" rel="noopener">Founder Lifetime Key ($29)</a>
-  </section>
-  <section id="features" class="grid"><div class="card"><h3>Visual Element Picker</h3><p>Point and click any pricing tier or hero banner — DiffRadar builds a resilient CSS selector automatically.</p></div><div class="card"><h3>Scheduled Local Checks</h3><p>Runs automatically inside your browser via Chrome Alarms with desktop notifications and unread badge counters.</p></div><div class="card"><h3>Direct Webhooks & BYOK AI</h3><p>Push diffs straight to your own Slack/Discord/Feishu webhook and optionally summarize using your own API key.</p></div></section>
-  <section id="pricing" class="grid2">
-    <div class="plan">
+  <header class="nav">
+    <a class="brand" href="../"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/><path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/><path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/></svg><span>LichenAgent</span></a>
+    <nav class="nav-links">
+      <a href="../">Studio</a>
+      <a href="../geo/">GEO Audit</a>
+      <a href="../apify-actors/">Data APIs</a>
+      <a href="#pricing">Pricing</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+
+  <div class="eyebrow mono">Local-First Chrome Extension · Manifest V3</div>
+  <h1>DiffRadar AI: Local competitor pricing and page-diff alerts in Chrome</h1>
+  <p class="lead">Pick any competitor pricing table visually in Chrome, schedule local background diff checks, and route changes directly to Desktop, Slack, Discord, or Feishu webhooks.</p>
+  <div class="actions" style="margin-bottom:44px;">
+    <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/apngmmohaddlgffmafacmcckkgabkkce" target="_blank" rel="noopener">Install on Chrome Web Store</a>
+    <a class="btn btn-outline" href="https://lichenkris.gumroad.com/l/diffradar-pro" target="_blank" rel="noopener">Founder Lifetime Key ($29)</a>
+  </div>
+
+  <section id="features" class="grid3"><div class="card"><h3>Visual Element Picker</h3><p>Click any pricing card or announcement block and DiffRadar stores a stable selector locally.</p></div><div class="card"><h3>Scheduled Local Checks</h3><p>Runs via Chrome Alarms inside your browser with desktop notifications and badge counts.</p></div><div class="card"><h3>Direct Webhooks & BYOK</h3><p>Posts straight to your webhook endpoints; optional AI diff notes use your own API key.</p></div></section>
+
+  <h2 id="pricing">Simple licensing</h2>
+  <p class="section-note">Core tools stay free in Chrome. Pay once if you need unlimited daily runs or automated webhooks.</p>
+  <section class="grid2">
+    <div class="card">
       <h3>Free</h3>
-      <div class="price">$0</div>
-      <p class="sub">Install free from Chrome Web Store</p>
-      <ul><li>Up to 3 watched competitor URLs</li><li>Visual element picker & resilient CSS selector</li><li>On-demand local line-by-line diff viewer</li></ul>
+      <div class="price-line mono">$0</div>
+      <p>Install directly from the Chrome Web Store with no account signup.</p>
+      <ul><li>Up to 3 watched URLs</li><li>Visual element picker and resilient CSS selector</li><li>On-demand local line-by-line diff viewer</li></ul>
     </div>
-    <div class="plan highlight">
-      <h3>Founder Lifetime License</h3>
-      <div class="price">$29 <span style="font-size:15px;font-weight:500;color:#94a3b8;">one-time</span></div>
-      <p class="sub">Zero recurring subscription · Instant Gumroad license key</p>
-      <ul><li>Up to 100 watched URLs</li><li>Automated Hourly / 6h / Daily background checks</li><li>Desktop + direct Slack / Discord / Feishu webhook alerts</li><li>Optional BYOK AI plain-English diff briefs · 14-day refund</li></ul>
-      <a class="cta" style="width:100%;text-align:center;" href="https://lichenkris.gumroad.com/l/diffradar-pro" target="_blank" rel="noopener">Unlock Lifetime Pro ($29) &rarr;</a>
+    <div class="card featured">
+      <h3>Lifetime Pro</h3>
+      <div class="price-line mono">$29 one-time</div>
+      <p>No subscription. Verified locally with your Gumroad license key.</p>
+      <ul><li>Up to 100 watched URLs</li><li>Scheduled hourly, 6-hour, or daily browser checks</li><li>Direct Slack, Discord, and Feishu webhook delivery</li><li>Optional BYOK plain-English summaries and 14-day refund</li></ul>
+      <div style="margin-top:8px;">
+        <a class="btn btn-primary" href="https://lichenkris.gumroad.com/l/diffradar-pro" target="_blank" rel="noopener">Get Lifetime Key ($29)</a>
+      </div>
     </div>
   </section>
+
   <footer>
-    <div>&copy; 2026 LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd. · Kris Fang (Huawei AI HCIE)</div>
-    <div><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; 14-Day Refund</a><a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
+    <div>LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd.</div>
+    <div><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms &amp; 14-Day Refund</a><a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
   </footer>
 </div>
 </body>
