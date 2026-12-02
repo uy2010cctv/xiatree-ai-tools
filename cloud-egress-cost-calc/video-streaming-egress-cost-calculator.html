@@ -6,19 +6,19 @@
   <title>Video Streaming &amp; HLS VOD Bandwidth Egress Cost Calculator (S3 vs R2 vs Bunny)</title>
   <meta name="description" content="Estimate monthly bandwidth egress costs for HLS/DASH video streaming, online courses, and UGC video platforms across AWS S3, Cloudflare R2, Bunny CDN, and B2.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/video-streaming-egress-cost-calculator.html">
+  <link rel="canonical" href="https://lichenagent.com/cloud-egress-cost-calc/video-streaming-egress-cost-calculator.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cloud Egress Cost Calc">
   <meta property="og:title" content="Video Streaming &amp; HLS VOD Bandwidth Egress Cost Calculator (S3 vs R2 vs Bunny)">
   <meta property="og:description" content="Estimate monthly bandwidth egress costs for HLS/DASH video streaming, online courses, and UGC video platforms across AWS S3, Cloudflare R2, Bunny CDN, and B2.">
-  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/video-streaming-egress-cost-calculator.html">
+  <meta property="og:url" content="https://lichenagent.com/cloud-egress-cost-calc/video-streaming-egress-cost-calculator.html">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Video Streaming &amp; HLS VOD Bandwidth Egress Cost Calculator (S3 vs R2 vs Bunny)">
   <meta name="twitter:description" content="Estimate monthly bandwidth egress costs for HLS/DASH video streaming, online courses, and UGC video platforms across AWS S3, Cloudflare R2, Bunny CDN, and B2.">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Video Streaming & HLS VOD Egress Cost Calculator","url":"https://cloud-egress-cost-calc.pages.dev/video-streaming-egress-cost-calculator.html","description":"Estimate monthly bandwidth egress costs for HLS/DASH video streaming, online courses, and UGC video platforms across AWS S3, Cloudflare R2, Bunny CDN, and B2.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Video Streaming & HLS VOD Egress Cost Calculator","url":"https://lichenagent.com/cloud-egress-cost-calc/video-streaming-egress-cost-calculator.html","description":"Estimate monthly bandwidth egress costs for HLS/DASH video streaming, online courses, and UGC video platforms across AWS S3, Cloudflare R2, Bunny CDN, and B2.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much bandwidth does 1 hour of 1080p HLS video use?","acceptedAnswer":{"@type":"Answer","text":"At a typical 4-6 Mbps adaptive bitrate, 1 hour of 1080p video transfers roughly 1.8 GB to 2.7 GB of egress per viewer."}},{"@type":"Question","name":"Why do HLS video segments spike Class B GET request costs?","acceptedAnswer":{"@type":"Answer","text":"A 60-minute video chunked into 4-second HLS segments generates 900 GET requests per single view. At 100,000 views, that is 90 million GET requests per month."}},{"@type":"Question","name":"Is Bunny CDN or Cloudflare R2 better for video streaming?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare R2 is lowest-cost for raw storage + zero egress; Bunny CDN (with Volume Tier at $0.005/GB or Bunny Stream) adds global PoP routing, token authentication, and built-in transcoding."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"Video / HLS Streaming TCO","item":"https://cloud-egress-cost-calc.pages.dev/video-streaming-egress-cost-calculator.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lichenagent.com/cloud-egress-cost-calc/index.html"},{"@type":"ListItem","position":2,"name":"Video / HLS Streaming TCO","item":"https://lichenagent.com/cloud-egress-cost-calc/video-streaming-egress-cost-calculator.html"}]}</script>
 </head>
 <body>
   <header class="site-header">

@@ -1,103 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/cloud-egress-calculator.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/cloud-egress-calculator.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/provider-pricing-matrix.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/provider-pricing-matrix.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-cloudflare-r2.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/aws-s3-vs-cloudflare-r2.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-backblaze-b2.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/aws-s3-vs-backblaze-b2.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/cloudflare-r2-vs-backblaze-b2.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/cloudflare-r2-vs-backblaze-b2.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-gcs-azure-blob.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/aws-s3-vs-gcs-azure-blob.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/aws-s3-vs-bunny-cdn-storage.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/aws-s3-vs-bunny-cdn-storage.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/gcs-vs-cloudflare-r2.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/gcs-vs-cloudflare-r2.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/azure-blob-vs-cloudflare-r2.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/azure-blob-vs-cloudflare-r2.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/video-streaming-egress-cost-calculator.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/video-streaming-egress-cost-calculator.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/saas-user-uploads-storage-tco.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/saas-user-uploads-storage-tco.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/ai-ml-dataset-checkpoint-storage-cost.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/ai-ml-dataset-checkpoint-storage-cost.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/static-site-assets-cdn-egress-cost.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/static-site-assets-cdn-egress-cost.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/database-backup-archive-storage-tco.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/about.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/about.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://cloud-egress-cost-calc.pages.dev/privacy.html</loc>
+    <loc>https://lichenagent.com/cloud-egress-cost-calc/privacy.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

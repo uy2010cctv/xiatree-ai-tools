@@ -6,19 +6,19 @@
   <title>Database Backup, Snapshot &amp; Disaster Recovery Storage TCO Calculator</title>
   <meta name="description" content="Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html">
+  <link rel="canonical" href="https://lichenagent.com/cloud-egress-cost-calc/database-backup-archive-storage-tco.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Cloud Egress Cost Calc">
   <meta property="og:title" content="Database Backup, Snapshot &amp; Disaster Recovery Storage TCO Calculator">
   <meta property="og:description" content="Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.">
-  <meta property="og:url" content="https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html">
+  <meta property="og:url" content="https://lichenagent.com/cloud-egress-cost-calc/database-backup-archive-storage-tco.html">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Database Backup, Snapshot &amp; Disaster Recovery Storage TCO Calculator">
   <meta name="twitter:description" content="Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Database Backup, Snapshot & DR Archive Storage TCO","url":"https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html","description":"Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Database Backup, Snapshot & DR Archive Storage TCO","url":"https://lichenagent.com/cloud-egress-cost-calc/database-backup-archive-storage-tco.html","description":"Compare storage and restore egress costs for PostgreSQL/MySQL backups, WAL archives, and DR snapshots across Backblaze B2, R2, S3, GCS, and Azure.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Backblaze B2 so popular for database backups and restic/WAL-G?","acceptedAnswer":{"@type":"Answer","text":"B2 combines $0.006/GB storage, $0 upload (Class A) fees, Object Lock (ransomware immutability), and 3x stored volume free egress so full DR restores cost $0."}},{"@type":"Question","name":"How does Backblaze B2 compare to AWS S3 Glacier for backups?","acceptedAnswer":{"@type":"Answer","text":"S3 Glacier Deep Archive is cheaper per GB (~$0.00099/GB) for multi-year compliance archives, but charges retrieval fees, 12-48 hour restore delays, and 180-day minimum storage penalties. B2 is instant-access with zero retrieval fees."}},{"@type":"Question","name":"Should I store backups in the same cloud account as my production database?","acceptedAnswer":{"@type":"Answer","text":"No. Storing immutable off-cloud backups in a separate provider (e.g., AWS RDS -> Backblaze B2 or R2) protects against compromised root credentials and regional outages."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cloud-egress-cost-calc.pages.dev/index.html"},{"@type":"ListItem","position":2,"name":"DB Backups & DR Archives","item":"https://cloud-egress-cost-calc.pages.dev/database-backup-archive-storage-tco.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lichenagent.com/cloud-egress-cost-calc/index.html"},{"@type":"ListItem","position":2,"name":"DB Backups & DR Archives","item":"https://lichenagent.com/cloud-egress-cost-calc/database-backup-archive-storage-tco.html"}]}</script>
 </head>
 <body>
   <header class="site-header">

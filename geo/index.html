@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LichenAgent Dual-GEO Lab — Western &amp; China AI Search Engineering (GEO/AEO)</title>
+<meta name="description" content="Deterministic AI search visibility engineering (GEO/AEO) for B2B SaaS and cross-border DTC brands across ChatGPT, Perplexity, Claude, DeepSeek, ByteDance Doubao &amp; RedNote. Live telemetry audits, zero vanity ranking guarantees.">
+<link rel="canonical" href="https://lichenagent.com/geo/">
+<meta property="og:title" content="LichenAgent Dual-GEO Lab — Western &amp; China AI Search Visibility Engineering">
+<meta property="og:description" content="Live HTTP crawler telemetry, /llms.txt &amp; JSON-LD code PRs, and official 5-LLM API prompt benchmarking across ChatGPT, Claude, Perplexity, DeepSeek &amp; Doubao.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lichenagent.com/geo/">
+<meta property="og:image" content="https://lichenagent.com/geo/18_Brands_GEO_Benchmark_2026.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "LichenAgent (Xiatree Technology (Shenzhen) Co., Ltd.)",
+      "url": "https://lichenagent.com/",
+      "email": "kris@lichenagent.com",
+      "founder": {"@type": "Person", "name": "Kris Fang", "jobTitle": "Founder & AI Infrastructure Architect (Huawei AI HCIE)"},
+      "sameAs": ["https://x.com/krisjdec", "https://github.com/uy2010cctv", "https://apify.com/flowery_bluebird_jay"]
+    },
+    {
+      "@type": "Service",
+      "name": "Dual-GEO AI Search Visibility Engineering (Western GEO + China GEO)",
+      "provider": {"@type": "Organization", "name": "LichenAgent (Xiatree Technology)"},
+      "areaServed": "Global",
+      "serviceType": "Technical GEO / AEO Audit, /llms.txt & Schema Engineering, China DeepSeek/Doubao & RedNote Visibility",
+      "offers": [
+        {"@type": "Offer", "name": "7-Day Western GEO Engineering Sprint", "price": "1200", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "Western GEO Monthly Retainer", "price": "2900", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "7-Day China GEO Sprint (DeepSeek / Doubao / RedNote)", "price": "990", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "China GEO + RedNote Monthly Retainer", "price": "2400", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "Global + China Dual-GEO Sprint", "price": "1950", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "Global + China Dual-GEO Monthly Retainer", "price": "3900", "priceCurrency": "USD"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do you guarantee #1 rankings in ChatGPT, Perplexity, or DeepSeek?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. LLM answers are probabilistic and no ethical vendor can guarantee a #1 slot. Our SOW locks 100% verifiable engineering deliverables: crawler remediation, custom /llms.txt and JSON-LD PRs, KDD-structured comparison pages, and reproducible 50-prompt raw CSV logs from official OpenAI, Anthropic, Perplexity, DeepSeek, and Doubao APIs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do overseas brands need a Chinese legal entity to start the $990 China GEO Sprint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The 7-Day China GEO Sprint delivers a 50-query DeepSeek/Doubao API audit, official Chinese brand glossary, /zh & hreflang code PRs, and 4 compliance-checked RedNote visual card packs with zero Chinese entity lock-in. Client retains 100% ownership of all accounts and assets."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does B2B billing and contracting work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Xiatree Technology (Shenzhen) Co., Ltd. issues standard English SOWs and corporate USD invoices payable via US ACH (PingPong/Epay), SWIFT Wire, or Upwork Escrow. Sprints start at 50% deposit with balance due upon verified delivery."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#0b0f17;--panel:#121826;--border:#232d42;--text:#e2e8f0;--muted:#94a3b8;--cyan:#38bdf8;--green:#4ade80;--amber:#f59e0b;--red:#f87171;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;}
+.wrap{max-width:1060px;margin:0 auto;padding:40px 24px 80px;}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:18px;}
+.logo{font-size:20px;font-weight:800;color:#fff;text-decoration:none;} .logo span{color:var(--cyan);}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px;}
+nav a:hover{color:#fff;}
+.hero{text-align:center;margin-bottom:44px;}
+.pill{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--border);color:var(--cyan);font-size:12px;font-weight:700;margin-bottom:16px;background:rgba(56,189,248,.08);}
+h1{font-size:40px;line-height:1.18;color:#fff;margin-bottom:16px;letter-spacing:-0.02em;}
+.hero p{font-size:17px;color:var(--muted);max-width:800px;margin:0 auto 26px;}
+.ctas{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+.btn-p{display:inline-block;background:var(--cyan);color:#0b0f17;font-weight:800;padding:13px 24px;border-radius:10px;text-decoration:none;font-size:14.5px;}
+.btn-s{display:inline-block;background:#1e293b;color:#f8fafc;font-weight:700;padding:13px 24px;border-radius:10px;text-decoration:none;font-size:14.5px;border:1px solid var(--border);}
+h2{color:#fff;font-size:24px;margin:44px 0 14px;}
+.lead-sm{color:var(--muted);font-size:14.5px;margin-bottom:16px;}
+.bench-img{width:100%;border-radius:14px;border:1px solid var(--border);margin:14px 0 24px;display:block;}
+.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:28px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{padding:12px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+th{color:#94a3b8;font-weight:700;font-size:12px;text-transform:uppercase;}
+.ok{color:var(--green);font-weight:700;} .warn{color:var(--amber);font-weight:700;} .bad{color:var(--red);font-weight:700;}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin:20px 0 36px;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px;}
+.card.hl{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(56,189,248,.25);}
+.card h3{color:#fff;font-size:18px;}
+.card p,.card li{color:#cbd5e1;font-size:14px;}
+.card ul{padding-left:18px;display:flex;flex-direction:column;gap:6px;flex:1;}
+.price{font-size:26px;font-weight:800;color:var(--cyan);}
+.faq{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px;}
+.faq h3{color:#fff;font-size:16px;margin-bottom:6px;}
+.faq p{color:var(--muted);font-size:14px;}
+footer{border-top:1px solid var(--border);padding-top:24px;margin-top:48px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+footer a{color:var(--muted);text-decoration:none;margin-right:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../">LichenAgent <span>Dual-GEO Lab</span></a>
+    <div>
+      <a href="../">Home</a>
+      <a href="#benchmark">18-Brand Benchmark</a>
+      <a href="#pricing">Pricing</a>
+      <a href="../china-sourcing/">1688 Sourcing</a>
+      <a href="../apify-actors/">Apify Data</a>
+      <a href="mailto:kris@lichenagent.com?subject=Complimentary%203-Page%20GEO%20Audit%20Request">Request Free Audit</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="pill">LichenAgent · Xiatree Technology (Shenzhen) · Official 5-LLM API Telemetry · Zero Vanity Promises</div>
+    <h1>Deterministic AI Search Engineering for Both Western &amp; Chinese AI Engines</h1>
+    <p>Most "GEO agencies" spam generic blog posts and sell black-box promises. We are infrastructure engineers who fix the exact technical leaks blocking <strong style="color:#fff;">ChatGPT, Perplexity, Claude, DeepSeek &amp; ByteDance Doubao</strong> from citing your brand — backed by raw crawl telemetry, ship-ready PRs, and reproducible official API CSV logs.</p>
+    <div class="ctas">
+      <a class="btn-p" href="mailto:kris@lichenagent.com?subject=Request%20Complimentary%203-Page%20GEO%20Audit&body=Domain%20to%20audit%3A%20%0ATarget%20market%20(Western%20%2F%20China%20%2F%20Both)%3A%20">Request Free 3-Page Live Telemetry PDF &rarr;</a>
+      <a class="btn-s" href="#pricing">View Transparent USD Pricing</a>
+    </div>
+  </section>
+
+  <h2 id="benchmark">Live 2026 Cross-Border GEO Benchmark (18 Real SaaS &amp; DTC Brands)</h2>
+  <p class="lead-sm">Every metric below was crawled live across public HTTP endpoints, <code>robots.txt</code>, <code>/llms.txt</code>, JSON-LD, HTML spec tables, and non-branded buyer queries — zero mock data.</p>
+  <img class="bench-img" src="18_Brands_GEO_Benchmark_2026.png" alt="18 Real Brands Western and China GEO Telemetry Benchmark 2026">
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Audited Segment</th><th>Key Live Telemetry Finding</th><th>Commercial AI Citation Impact</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Shopify DTC Outbound</strong><br>(ELEGOO, Pecron, Neakasa, Sharge)</td>
+          <td><span class="warn">Fake 200 OK /llms.txt</span> (default 5.7KB boilerplate, 0 specs); ELEGOO explicitly blocks 5 AI crawlers (32/100); NuPhy returns HTTP 429 site-wide (29/100).</td>
+          <td>Pecron 33.3% vs EcoFlow 100%; Sharge 12.5% vs Anker 62.5%; NuPhy 37.5% vs Keychron 87.5%.</td>
+        </tr>
+        <tr>
+          <td><strong>Western B2B SaaS</strong><br>(Fathom, Plane, Better Stack, Help Scout)</td>
+          <td>62% (8/13) lack HTML comparison <code>&lt;table&gt;</code> elements; Better Stack &amp; Plausible return 404 on <code>/llms.txt</code>; Help Scout has 0 JSON-LD on key commercial pages.</td>
+          <td>Fathom 37.5% vs Plausible 87.5%; Folk CRM 37.5% vs HubSpot/Pipedrive 75.0%.</td>
+        </tr>
+        <tr>
+          <td><strong>Western Brands in China AI</strong><br>(YETI, Bellroy, Peak Design, Grovemade, Fellow)</td>
+          <td><span class="bad">5/5 (100%) have zero /zh or hreflang="zh"</span> (avg China GEO 43.0/100); YETI explicitly allows GPTBot/ClaudeBot while blocking Baiduspider.</td>
+          <td>DeepSeek, ByteDance Doubao &amp; RedNote answers are dominated by unauthorized daigou resellers and "cheap alternative" threads.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="pricing">Transparent Service Tiers &amp; Verifiable SOW Deliverables</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Track</th><th>7-Day Engineering Sprint</th><th>Monthly Growth Retainer</th><th>Core Verifiable Deliverables (Zero-Breach SOW)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Track 1 · Western GEO (EN)</strong><br>ChatGPT · Perplexity · Claude</td>
+          <td><strong class="ok">$1,200 one-time</strong></td>
+          <td><strong>$2,900 / mo</strong></td>
+          <td>50-prompt official OpenAI/Anthropic/Perplexity API raw CSV baseline; <code>robots.txt</code> + custom spec <code>/llms.txt</code> + Product/FAQ JSON-LD PRs; top money-page KDD &amp; HTML comparison table rewrites; third-party citation gap sheet.</td>
+        </tr>
+        <tr>
+          <td><strong>Track 2 · China GEO (CN)</strong><br>DeepSeek · Doubao · RedNote · WeChat</td>
+          <td><strong class="ok">$990 one-time</strong><br><span style="color:#94a3b8;font-size:12px;">Zero CN entity needed</span></td>
+          <td><strong>$2,400 / mo</strong></td>
+          <td>50-prompt official DeepSeek/Doubao API audit + CN ecosystem teardown; official CN glossary + <code>/zh</code> &amp; <code>hreflang</code> PRs; compliance-checked RedNote 3:4 visual card kits (client owns accounts; optional paid KOL billed at direct cost).</td>
+        </tr>
+        <tr>
+          <td><strong>Track 3 · Dual-GEO Bundle</strong><br>Global + China Bi-Hemisphere</td>
+          <td><strong class="ok">$1,950 one-time</strong></td>
+          <td><strong>$3,900 / mo</strong></td>
+          <td>Full Western + China engineering stack combined, unified 100-prompt 5-LLM monthly regression dashboard (raw CSV), single bilingual AI infrastructure team in Shenzhen.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="grid3">
+    <div class="card">
+      <h3>1. Engineering First, Zero Fluff</h3>
+      <p>Built by Kris Fang (Huawei AI HCIE &amp; AI Agent Architect). We deliver git-ready PRs, deterministic crawler matrices, and raw API logs — never opaque PDF fluff.</p>
+    </div>
+    <div class="card hl">
+      <h3>2. Zero-Breach SOW Boundaries</h3>
+      <p>We never promise uncontrollable "#1 LLM rankings", never proxy-hold your brand accounts, and never run spammy Reddit/RedNote bots. Every milestone is objective and verifiable.</p>
+    </div>
+    <div class="card">
+      <h3>3. Clean Corporate USD Settlement</h3>
+      <p>Invoiced by Xiatree Technology (Shenzhen) Co., Ltd. via US ACH (PingPong/Epay), SWIFT Wire, or Upwork Escrow. 50% deposit starts delivery within 24 hours.</p>
+    </div>
+  </section>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq">
+    <h3>Do you guarantee #1 mentions in ChatGPT or Perplexity?</h3>
+    <p>No — anyone promising fixed LLM rankings is misleading you. We contract on 100% verifiable engineering work (crawler unblocking, custom <code>/llms.txt</code>, valid JSON-LD, KDD-structured comparison tables, and reproducible 50-prompt raw API CSV benchmarks) that removes technical friction preventing models from citing you.</p>
+  </div>
+  <div class="faq">
+    <h3>Can Western brands run the $990 China GEO Sprint without a Chinese business license?</h3>
+    <p>Yes. The 7-Day China GEO Sprint requires zero Chinese entity or ICP license. If you later expand to an official RedNote/WeChat presence, we guide verification directly under your overseas legal entity so you retain 100% account ownership.</p>
+  </div>
+
+  <footer>
+    <div>&copy; 2026 LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd. · Shenzhen, China</div>
+    <div>
+      <a href="../">Portal Home</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms &amp; Refunds</a>
+      <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      <a href="https://x.com/krisjdec" target="_blank" rel="noopener">X @krisjdec</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

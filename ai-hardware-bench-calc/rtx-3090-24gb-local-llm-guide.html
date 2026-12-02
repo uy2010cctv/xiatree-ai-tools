@@ -6,16 +6,16 @@
   <title>NVIDIA RTX 3090 24GB Local LLM Guide: Best Budget 24GB GPU Matrix | AI Hardware Bench Calc</title>
   <meta name="description" content="Used RTX 3090 24GB local LLM benchmarks: 936 GB/s GDDR6X decode tok/s for 14B Q6_K, 27B/32B IQ4_XS, and why it still dominates $/GB VRAM.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/rtx-3090-24gb-local-llm-guide.html">
+  <link rel="canonical" href="https://lichenagent.com/ai-hardware-bench-calc/rtx-3090-24gb-local-llm-guide.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Hardware Bench Calc">
   <meta property="og:title" content="NVIDIA RTX 3090 24GB Local LLM Guide: Best Budget 24GB GPU Matrix | AI Hardware Bench Calc">
   <meta property="og:description" content="Used RTX 3090 24GB local LLM benchmarks: 936 GB/s GDDR6X decode tok/s for 14B Q6_K, 27B/32B IQ4_XS, and why it still dominates $/GB VRAM.">
-  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/rtx-3090-24gb-local-llm-guide.html">
+  <meta property="og:url" content="https://lichenagent.com/ai-hardware-bench-calc/rtx-3090-24gb-local-llm-guide.html">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA RTX 3090 24GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/rtx-3090-24gb-local-llm-guide.html","description":"Used RTX 3090 24GB local LLM benchmarks: 936 GB/s GDDR6X decode tok/s for 14B Q6_K, 27B/32B IQ4_XS, and why it still dominates $/GB VRAM.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA RTX 3090 24GB Local LLM Calculator","url":"https://lichenagent.com/ai-hardware-bench-calc/rtx-3090-24gb-local-llm-guide.html","description":"Used RTX 3090 24GB local LLM benchmarks: 936 GB/s GDDR6X decode tok/s for 14B Q6_K, 27B/32B IQ4_XS, and why it still dominates $/GB VRAM.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is RTX 3090 nearly as fast as RTX 4090 for token generation?","acceptedAnswer":{"@type":"Answer","text":"Single-user LLM decode is memory-bandwidth bound, and the RTX 3090's 936 GB/s GDDR6X is only 7% below the RTX 4090's 1,008 GB/s."}},{"@type":"Question","name":"Where does RTX 3090 fall behind RTX 4090?","acceptedAnswer":{"@type":"Answer","text":"Long-context prompt processing (prefill) is compute-bound, where RTX 4090's 165 TFLOPS is over 2x faster than RTX 3090's 71 TFLOPS, and RTX 3090 lacks native FP8."}},{"@type":"Question","name":"What power limit works best on RTX 3090 for local LLMs?","acceptedAnswer":{"@type":"Answer","text":"Capping power to 260W-280W via nvidia-smi -pl 270 cuts heat and noise dramatically while retaining ~97% of stock decode tok/s."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"RTX 3090 24GB","item":"https://ai-hardware-bench-calc.pages.dev/rtx-3090-24gb-local-llm-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lichenagent.com/ai-hardware-bench-calc/"},{"@type":"ListItem","position":2,"name":"RTX 3090 24GB","item":"https://lichenagent.com/ai-hardware-bench-calc/rtx-3090-24gb-local-llm-guide.html"}]}</script>
 </head>
 <body>
   <header class="site-header">

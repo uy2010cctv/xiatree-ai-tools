@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/china-240h/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/dev-calc/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/us-sales-tax-nexus-calc/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/eu-vat-invoice-kit/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/cloud-egress-cost-calc/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/http-status-headers-ref/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/crontab-recipes-hub/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/ssl-tls-dns-cheatsheet/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/freelance-contract-calc/sitemap.xml</loc></sitemap>
-  <sitemap><loc>https://uy2010cctv.github.io/xiatree-ai-tools/ai-hardware-bench-calc/sitemap.xml</loc></sitemap>
+  <sitemap><loc>https://lichenagent.com/sitemap-core.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/ai-hardware-bench-calc/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/china-240h/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/cloud-egress-cost-calc/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/crontab-recipes-hub/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/dev-calc/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/eu-vat-invoice-kit/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/freelance-contract-calc/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/http-status-headers-ref/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
+  <sitemap><loc>https://lichenagent.com/us-sales-tax-nexus-calc/sitemap.xml</loc><lastmod>2026-12-02</lastmod></sitemap>
 </sitemapindex>

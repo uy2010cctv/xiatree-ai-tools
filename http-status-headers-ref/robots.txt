@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://http-status-headers-ref.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/http-status-headers-ref/sitemap.xml

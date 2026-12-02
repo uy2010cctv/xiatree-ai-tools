@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://devcalchub.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/dev-calc/sitemap.xml

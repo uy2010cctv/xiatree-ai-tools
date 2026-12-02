@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://ai-hardware-bench-calc.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/ai-hardware-bench-calc/sitemap.xml

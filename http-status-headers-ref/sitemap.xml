@@ -1,177 +1,177 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-200-ok.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-200-ok.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-204-no-content.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-204-no-content.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-301-moved-permanently.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-301-moved-permanently.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-302-found.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-302-found.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-304-not-modified.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-304-not-modified.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-307-temporary-redirect.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-307-temporary-redirect.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-308-permanent-redirect.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-308-permanent-redirect.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-400-bad-request.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-400-bad-request.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-401-unauthorized.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-401-unauthorized.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-403-forbidden.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-403-forbidden.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-404-not-found.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-404-not-found.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-405-method-not-allowed.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-405-method-not-allowed.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-408-request-timeout.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-408-request-timeout.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-409-conflict.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-409-conflict.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-413-content-too-large.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-413-content-too-large.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-415-unsupported-media-type.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-415-unsupported-media-type.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-422-unprocessable-content.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-422-unprocessable-content.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-429-too-many-requests.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-429-too-many-requests.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-431-request-header-fields-too-large.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-431-request-header-fields-too-large.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-451-unavailable-for-legal-reasons.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-451-unavailable-for-legal-reasons.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-500-internal-server-error.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-500-internal-server-error.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-502-bad-gateway.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-502-bad-gateway.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-503-service-unavailable.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-503-service-unavailable.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-504-gateway-timeout.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-504-gateway-timeout.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-520-cloudflare-unknown-error.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-520-cloudflare-unknown-error.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-521-cloudflare-web-server-down.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-521-cloudflare-web-server-down.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-522-cloudflare-connection-timed-out.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-522-cloudflare-connection-timed-out.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/http-524-cloudflare-timeout-occurred.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/http-524-cloudflare-timeout-occurred.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/csp-header-generator.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/csp-header-generator.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/hsts-header-generator.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/hsts-header-generator.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/cors-header-generator.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/cors-header-generator.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/nginx-cloudflare-config-builder.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/nginx-cloudflare-config-builder.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/about.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/about.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://http-status-headers-ref.pages.dev/privacy.html</loc>
+    <loc>https://lichenagent.com/http-status-headers-ref/privacy.html</loc>
     <lastmod>2026-11-29</lastmod>
     <priority>0.5</priority>
   </url>

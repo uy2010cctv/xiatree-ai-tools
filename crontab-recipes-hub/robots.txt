@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://crontab-recipes-hub.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/crontab-recipes-hub/sitemap.xml

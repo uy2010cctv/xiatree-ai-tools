@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
-Sitemap: https://ssl-tls-dns-cheatsheet.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/ssl-tls-dns-cheatsheet/sitemap.xml

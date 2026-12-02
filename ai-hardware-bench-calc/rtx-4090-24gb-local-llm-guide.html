@@ -6,16 +6,16 @@
   <title>NVIDIA RTX 4090 24GB Local LLM Guide: Best Quants, VRAM &amp; tok/s | AI Hardware Bench Calc</title>
   <meta name="description" content="RTX 4090 24GB local LLM VRAM calculator and tok/s guide for Qwen 2.5 32B IQ4_XS, Gemma 3 27B, Qwen 14B Q6_K, and ExLlamaV2 vs llama.cpp tuning.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/rtx-4090-24gb-local-llm-guide.html">
+  <link rel="canonical" href="https://lichenagent.com/ai-hardware-bench-calc/rtx-4090-24gb-local-llm-guide.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Hardware Bench Calc">
   <meta property="og:title" content="NVIDIA RTX 4090 24GB Local LLM Guide: Best Quants, VRAM &amp; tok/s | AI Hardware Bench Calc">
   <meta property="og:description" content="RTX 4090 24GB local LLM VRAM calculator and tok/s guide for Qwen 2.5 32B IQ4_XS, Gemma 3 27B, Qwen 14B Q6_K, and ExLlamaV2 vs llama.cpp tuning.">
-  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/rtx-4090-24gb-local-llm-guide.html">
+  <meta property="og:url" content="https://lichenagent.com/ai-hardware-bench-calc/rtx-4090-24gb-local-llm-guide.html">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA RTX 4090 24GB Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/rtx-4090-24gb-local-llm-guide.html","description":"RTX 4090 24GB local LLM VRAM calculator and tok/s guide for Qwen 2.5 32B IQ4_XS, Gemma 3 27B, Qwen 14B Q6_K, and ExLlamaV2 vs llama.cpp tuning.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA RTX 4090 24GB Local LLM Calculator","url":"https://lichenagent.com/ai-hardware-bench-calc/rtx-4090-24gb-local-llm-guide.html","description":"RTX 4090 24GB local LLM VRAM calculator and tok/s guide for Qwen 2.5 32B IQ4_XS, Gemma 3 27B, Qwen 14B Q6_K, and ExLlamaV2 vs llama.cpp tuning.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the largest model an RTX 4090 24GB can run at full GPU speed?","acceptedAnswer":{"@type":"Answer","text":"A 32B model at Q4_K_M (~18.6GB) or IQ4_XS (~16.3GB) fits 100% in VRAM with 8K-16K Q8_0 KV cache. Anything at 70B Q4 requires dual 24GB GPUs."}},{"@type":"Question","name":"Is EXL2 faster than GGUF on RTX 4090?","acceptedAnswer":{"@type":"Answer","text":"Yes. ExLlamaV2 4.0bpw typically achieves 10-15% higher decode tok/s than GGUF Q4_K_M on RTX 4090 because its CUDA kernels are tuned specifically for pure-GPU execution."}},{"@type":"Question","name":"Should I upgrade from RTX 4090 to RTX 5090 for local LLMs?","acceptedAnswer":{"@type":"Answer","text":"Upgrading yields +33% VRAM (24GB -> 32GB) and +78% memory bandwidth (1,008 -> 1,792 GB/s), unlocking 32B Q6_K and long 64K contexts without KV-cache pressure."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"RTX 4090 24GB","item":"https://ai-hardware-bench-calc.pages.dev/rtx-4090-24gb-local-llm-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lichenagent.com/ai-hardware-bench-calc/"},{"@type":"ListItem","position":2,"name":"RTX 4090 24GB","item":"https://lichenagent.com/ai-hardware-bench-calc/rtx-4090-24gb-local-llm-guide.html"}]}</script>
 </head>
 <body>
   <header class="site-header">

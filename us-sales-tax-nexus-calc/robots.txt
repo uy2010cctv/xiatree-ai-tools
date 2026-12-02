@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://us-sales-tax-nexus-calc.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/us-sales-tax-nexus-calc/sitemap.xml

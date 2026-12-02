@@ -6,16 +6,16 @@
   <title>NVIDIA A100 80GB SXM4 LLM Guide: 2,039 GB/s HBM2e &amp; 70B Q4/Q6 Benchmarks | AI Hardware Bench Calc</title>
   <meta name="description" content="NVIDIA A100 80GB SXM4 LLM VRAM &amp; throughput guide: 2,039 GB/s HBM2e tok/s for Llama 3.3 70B Q4/Q6, Qwen 2.5 32B FP16, and cloud rental comparison vs H100.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/nvidia-a100-80gb-sxm-local-llm-guide.html">
+  <link rel="canonical" href="https://lichenagent.com/ai-hardware-bench-calc/nvidia-a100-80gb-sxm-local-llm-guide.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Hardware Bench Calc">
   <meta property="og:title" content="NVIDIA A100 80GB SXM4 LLM Guide: 2,039 GB/s HBM2e &amp; 70B Q4/Q6 Benchmarks | AI Hardware Bench Calc">
   <meta property="og:description" content="NVIDIA A100 80GB SXM4 LLM VRAM &amp; throughput guide: 2,039 GB/s HBM2e tok/s for Llama 3.3 70B Q4/Q6, Qwen 2.5 32B FP16, and cloud rental comparison vs H100.">
-  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/nvidia-a100-80gb-sxm-local-llm-guide.html">
+  <meta property="og:url" content="https://lichenagent.com/ai-hardware-bench-calc/nvidia-a100-80gb-sxm-local-llm-guide.html">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA A100 80GB SXM4 Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-a100-80gb-sxm-local-llm-guide.html","description":"NVIDIA A100 80GB SXM4 LLM VRAM & throughput guide: 2,039 GB/s HBM2e tok/s for Llama 3.3 70B Q4/Q6, Qwen 2.5 32B FP16, and cloud rental comparison vs H100.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA A100 80GB SXM4 Local LLM Calculator","url":"https://lichenagent.com/ai-hardware-bench-calc/nvidia-a100-80gb-sxm-local-llm-guide.html","description":"NVIDIA A100 80GB SXM4 LLM VRAM & throughput guide: 2,039 GB/s HBM2e tok/s for Llama 3.3 70B Q4/Q6, Qwen 2.5 32B FP16, and cloud rental comparison vs H100.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can A100 80GB run Llama 3.3 70B at Q6_K or Q8_0?","acceptedAnswer":{"@type":"Answer","text":"Q6_K (~54GB weights) fits with 32K+ context inside 76.8GB usable VRAM. Q8_0 (~70GB weights) fits at 8K-16K context with Q8_0 KV cache."}},{"@type":"Question","name":"Does A100 80GB support FP8?","acceptedAnswer":{"@type":"Answer","text":"No. Ampere lacks native FP8 Tensor Cores; use AWQ INT4, Marlin GPTQ, EXL2, or GGUF Q4_K_M–Q6_K instead of FP8 on A100."}},{"@type":"Question","name":"A100 80GB SXM4 vs RTX 5090 32GB?","acceptedAnswer":{"@type":"Answer","text":"A100 80GB has 2.5x the VRAM (unlocking 70B Q6_K and huge KV caches) and 2,039 GB/s HBM2e, while RTX 5090 matches its decode speed on <=32B models at a fraction of the purchase price."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"A100 80GB SXM4","item":"https://ai-hardware-bench-calc.pages.dev/nvidia-a100-80gb-sxm-local-llm-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lichenagent.com/ai-hardware-bench-calc/"},{"@type":"ListItem","position":2,"name":"A100 80GB SXM4","item":"https://lichenagent.com/ai-hardware-bench-calc/nvidia-a100-80gb-sxm-local-llm-guide.html"}]}</script>
 </head>
 <body>
   <header class="site-header">

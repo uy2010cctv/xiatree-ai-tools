@@ -6,16 +6,16 @@
   <title>NVIDIA L40S 48GB PCIe LLM Guide: Enterprise FP8 &amp; 70B AWQ/GGUF Benchmarks | AI Hardware Bench Calc</title>
   <meta name="description" content="NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html">
+  <link rel="canonical" href="https://lichenagent.com/ai-hardware-bench-calc/nvidia-l40s-48gb-local-llm-guide.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Hardware Bench Calc">
   <meta property="og:title" content="NVIDIA L40S 48GB PCIe LLM Guide: Enterprise FP8 &amp; 70B AWQ/GGUF Benchmarks | AI Hardware Bench Calc">
   <meta property="og:description" content="NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.">
-  <meta property="og:url" content="https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html">
+  <meta property="og:url" content="https://lichenagent.com/ai-hardware-bench-calc/nvidia-l40s-48gb-local-llm-guide.html">
   <link rel="stylesheet" href="assets/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA L40S 48GB PCIe Local LLM Calculator","url":"https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html","description":"NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"NVIDIA L40S 48GB PCIe Local LLM Calculator","url":"https://lichenagent.com/ai-hardware-bench-calc/nvidia-l40s-48gb-local-llm-guide.html","description":"NVIDIA L40S 48GB PCIe LLM calculator: 864 GB/s ECC VRAM benchmarks for Qwen 2.5 32B FP8, Llama 3.3 70B Q4/AWQ, and vLLM cost-per-token analysis.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is NVIDIA L40S 48GB good for Llama 3.3 70B?","acceptedAnswer":{"@type":"Answer","text":"Yes at 4-bit (AWQ/EXL2/Q4_K_M ~38-40GB weights), yielding ~16-18 tok/s single-user. For 70B FP8 (~68GB), use 2x L40S (96GB) or 1x H100 80GB."}},{"@type":"Question","name":"Why is L40S prompt prefill so fast despite 864 GB/s bandwidth?","acceptedAnswer":{"@type":"Answer","text":"Prefill is compute-bound, and L40S packs 362 FP16 TFLOPS (733 FP8 TFLOPS with sparsity), chewing through 16K-token RAG prompts in a fraction of a second."}},{"@type":"Question","name":"L40S 48GB vs A100 80GB for 32B models?","acceptedAnswer":{"@type":"Answer","text":"A100 80GB has 2.36x higher memory bandwidth (faster single-user decode), while L40S costs roughly half as much to rent and supports native FP8."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ai-hardware-bench-calc.pages.dev/"},{"@type":"ListItem","position":2,"name":"L40S 48GB PCIe","item":"https://ai-hardware-bench-calc.pages.dev/nvidia-l40s-48gb-local-llm-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://lichenagent.com/ai-hardware-bench-calc/"},{"@type":"ListItem","position":2,"name":"L40S 48GB PCIe","item":"https://lichenagent.com/ai-hardware-bench-calc/nvidia-l40s-48gb-local-llm-guide.html"}]}</script>
 </head>
 <body>
   <header class="site-header">

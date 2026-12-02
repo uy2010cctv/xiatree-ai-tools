@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://freelance-contract-calc.pages.dev/sitemap.xml
+Sitemap: https://lichenagent.com/freelance-contract-calc/sitemap.xml

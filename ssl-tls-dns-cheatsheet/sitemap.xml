@@ -1,127 +1,127 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/google-workspace-spf-dkim-dmarc.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/google-workspace-spf-dkim-dmarc.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/gmail-yahoo-2024-bulk-sender-requirements.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/gmail-yahoo-2024-bulk-sender-requirements.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/cloudflare-email-dns-records.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/cloudflare-email-dns-records.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/resend-dns-spf-dkim-dmarc.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/resend-dns-spf-dkim-dmarc.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/amazon-ses-spf-dkim-dmarc.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/amazon-ses-spf-dkim-dmarc.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/postmark-sendgrid-spf-dkim-dmarc.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/postmark-sendgrid-spf-dkim-dmarc.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/microsoft-365-spf-dkim-dmarc.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/microsoft-365-spf-dkim-dmarc.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/spf-record-syntax-cheatsheet.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/spf-record-syntax-cheatsheet.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/spf-10-dns-lookup-limit-fix.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/spf-10-dns-lookup-limit-fix.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/dkim-record-syntax-key-rotation.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/dkim-record-syntax-key-rotation.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-policy-rollout-none-quarantine-reject.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/dmarc-policy-rollout-none-quarantine-reject.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/dmarc-alignment-spf-dkim-relaxed-strict.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/dmarc-alignment-spf-dkim-relaxed-strict.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/bimi-vmc-dns-record-guide.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/bimi-vmc-dns-record-guide.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/mta-sts-tls-rpt-email-encryption.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/mta-sts-tls-rpt-email-encryption.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/caa-record-ssl-tls-certificate-authority.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/caa-record-ssl-tls-certificate-authority.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/ssl-tls-cipher-hsts-dnssec-cheatsheet.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/ssl-tls-cipher-hsts-dnssec-cheatsheet.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/spf-dmarc-record-builder.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/spf-dmarc-record-builder.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/spf-lookup-limit-checker.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/spf-lookup-limit-checker.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/about.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/about.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ssl-tls-dns-cheatsheet.pages.dev/privacy.html</loc>
+    <loc>https://lichenagent.com/ssl-tls-dns-cheatsheet/privacy.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
