@@ -617,3 +617,93 @@ th {
   gap: 16px;
   flex-wrap: wrap;
 }
+
+/* === LICHENAGENT STUDIO THEME OVERRIDE START === */
+:root {
+  --bg: #FAFAF9 !important;
+  --surface: #FFFFFF !important;
+  --surface-2: #F4F5F2 !important;
+  --border: #E4E6E3 !important;
+  --text: #161917 !important;
+  --muted: #5A625E !important;
+  --accent: #1F6B4F !important;
+  --accent-strong: #17523C !important;
+  --green: #1F6B4F !important;
+  --amber: #B45309 !important;
+  --red: #B91C1C !important;
+}
+html, body {
+  background: #FAFAF9 !important;
+  color: #161917 !important;
+}
+.site-header {
+  background: rgba(250, 250, 249, 0.90) !important;
+  border-bottom: 1px solid #E4E6E3 !important;
+  backdrop-filter: blur(12px) !important;
+}
+.brand { color: #161917 !important; }
+.brand-badge { background: #1F6B4F !important; color: #FFFFFF !important; }
+.nav-links a { color: #5A625E !important; transition: color .18s ease; }
+.nav-links a:hover, .nav-links a.active { color: #161917 !important; }
+.card, .tool-card, .panel, .calc-card, .result-card, .box, .faq-item, .cta-box, .table-wrap {
+  background: #FFFFFF !important;
+  border: 1px solid #E4E6E3 !important;
+  color: #161917 !important;
+  box-shadow: 0 2px 10px -8px rgba(22, 25, 23, 0.08) !important;
+  transition: transform .22s cubic-bezier(0.16, 1, 0.3, 1), border-color .18s ease, box-shadow .22s ease;
+}
+.tool-card:hover, .card:hover {
+  transform: translateY(-2px);
+  border-color: #C4D4CC !important;
+  box-shadow: 0 10px 24px -16px rgba(22, 25, 23, 0.14) !important;
+}
+pre, code, .code-block, .snippet, .output-box {
+  background: #F4F5F2 !important;
+  color: #161917 !important;
+  border-color: #E4E6E3 !important;
+}
+input, select, textarea, .search-input {
+  background: #FFFFFF !important;
+  color: #161917 !important;
+  border: 1px solid #D8DCD8 !important;
+}
+input:focus, select:focus, textarea:focus, .search-input:focus {
+  border-color: #1F6B4F !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 107, 79, 0.12) !important;
+}
+button, .btn, .cat-btn {
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.btn-primary, button.primary, .cat-btn.active {
+  background: #1F6B4F !important;
+  border-color: #1F6B4F !important;
+  color: #FFFFFF !important;
+}
+.btn-primary:hover, button.primary:hover {
+  background: #17523C !important;
+  transform: translateY(-1px);
+}
+.pill, .badge, .tag {
+  background: #EDF5F1 !important;
+  color: #1F6B4F !important;
+  border-color: #CFE0D7 !important;
+}
+table th {
+  background: #F7F8F5 !important;
+  color: #5A625E !important;
+  border-bottom: 1px solid #E4E6E3 !important;
+}
+table td {
+  border-bottom: 1px solid #EFEFED !important;
+  color: #161917 !important;
+}
+.site-footer, footer {
+  background: #FAFAF9 !important;
+  border-top: 1px solid #E4E6E3 !important;
+  color: #5A625E !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+}
+/* === LICHENAGENT STUDIO THEME OVERRIDE END === */

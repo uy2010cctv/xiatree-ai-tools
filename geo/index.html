@@ -39,27 +39,6 @@
         {"@type": "Offer", "name": "Dual-GEO Combined Sprint", "price": "1950", "priceCurrency": "USD"},
         {"@type": "Offer", "name": "Dual-GEO Monthly Retainer", "price": "3900", "priceCurrency": "USD"}
       ]
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Do you guarantee #1 mentions in ChatGPT, Perplexity, or DeepSeek?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. Language model responses are probabilistic and no vendor can guarantee a fixed rank. We contract on verifiable engineering work: unblocking AI crawlers, writing custom /llms.txt and JSON-LD pull requests, refactoring comparison pages, and delivering raw 50-prompt official API CSV logs."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Do overseas brands need a Chinese business license to run the $990 China GEO Sprint?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. The 7-Day China GEO Sprint covers DeepSeek and Doubao API benchmarking, official Chinese brand terminology, /zh and hreflang code PRs, and RedNote visual templates with no Chinese entity required."
-          }
-        }
-      ]
     }
   ]
 }
@@ -68,16 +47,20 @@
 :root{
   --canvas:#FAFAF9;
   --surface:#FFFFFF;
+  --surface-soft:#F6F7F4;
   --border:#E4E6E3;
   --border-soft:#EFEFED;
+  --border-hover:#C4D4CC;
   --ink:#161917;
   --muted:#5A625E;
   --subtle:#7A827E;
   --lichen:#1F6B4F;
   --lichen-hover:#17523C;
+  --lichen-soft:#8BBBA5;
   --lichen-tint:#EDF5F1;
   --signal:#B45309;
   --signal-bg:#FEF3C7;
+  --ease-out:cubic-bezier(0.16, 1, 0.3, 1);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
@@ -88,264 +71,387 @@ body{
   font-size:15.5px;
   line-height:1.68;
   -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
 }
-.mono,code{
+.mono,code,pre{
   font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   font-variant-numeric:tabular-nums;
 }
 code{
-  font-size:0.88em;
+  font-size:0.87em;
   background:#F2F3F0;
   color:var(--ink);
   padding:2px 6px;
   border-radius:4px;
 }
-a{color:var(--lichen);text-decoration:none;}
+a{color:var(--lichen);text-decoration:none;transition:color .18s ease;}
 a:hover{text-decoration:underline;}
-.wrap{max-width:1040px;margin:0 auto;padding:28px 24px 88px;}
+
+/* Top reading progress hairline */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:var(--lichen);z-index:100;
+  transition:width 80ms linear;
+}
+
+/* Sticky frosted navigation bar */
+.nav-shell{
+  position:sticky;top:0;z-index:50;
+  background:rgba(250,250,249,0.86);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent;
+  transition:border-color .22s ease, box-shadow .22s ease;
+}
+.nav-shell.scrolled{
+  border-bottom-color:var(--border);
+  box-shadow:0 4px 20px -14px rgba(22,25,23,0.12);
+}
 header.nav{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
-  flex-wrap:wrap;
-  padding-bottom:20px;
-  border-bottom:1px solid var(--border);
-  margin-bottom:56px;
+  max-width:1080px;margin:0 auto;padding:16px 24px;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
 }
 .brand{
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  color:var(--ink);
-  font-size:17px;
-  font-weight:600;
-  letter-spacing:-0.03em;
-  text-decoration:none;
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--ink);font-size:17px;font-weight:600;letter-spacing:-0.03em;text-decoration:none;
 }
 .brand:hover{text-decoration:none;}
-.brand .mark{width:24px;height:24px;display:block;flex-shrink:0;}
+.brand .mark{width:25px;height:25px;display:block;flex-shrink:0;overflow:visible;}
+.brand .mark path{transition:transform .38s var(--ease-out);}
+.brand:hover .mark .m-top{transform:translate(2.5px,-3px);}
+.brand:hover .mark .m-mid{transform:translate(0.5px,-0.5px);}
+.brand:hover .mark .m-bot{transform:translate(-1.5px,2px);}
 .nav-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
-.nav-links a{color:var(--muted);font-size:14px;font-weight:500;}
+.nav-links a{
+  color:var(--muted);font-size:14px;font-weight:500;position:relative;padding:4px 0;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;
+  background:var(--lichen);transform:scaleX(0);transform-origin:left;
+  transition:transform .24s var(--ease-out);
+}
 .nav-links a:hover,.nav-links a.active{color:var(--ink);text-decoration:none;}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);}
+
+/* Hero architectural subtle dot grid */
+.hero-band{
+  position:relative;
+  background-image:radial-gradient(rgba(22,25,23,0.09) 1px, transparent 1px);
+  background-size:24px 24px;
+  border-bottom:1px solid var(--border-soft);
+}
+.hero-band::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg, rgba(250,250,249,0.25) 0%, rgba(250,250,249,0.88) 78%, var(--canvas) 100%);
+}
+.hero-inner{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:52px 24px 56px;}
+
+.wrap{max-width:1080px;margin:0 auto;padding:12px 24px 92px;}
 .eyebrow{
-  font-size:12px;
-  font-weight:500;
-  letter-spacing:0.06em;
-  text-transform:uppercase;
-  color:var(--lichen);
-  margin-bottom:12px;
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--lichen);margin-bottom:14px;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:999px;background:var(--lichen);
+  box-shadow:0 0 0 0 rgba(31,107,79,0.45);
+  animation:pulse-dot 2.4s infinite;
+}
+@keyframes pulse-dot{
+  0%{box-shadow:0 0 0 0 rgba(31,107,79,0.45);}
+  70%{box-shadow:0 0 0 7px rgba(31,107,79,0);}
+  100%{box-shadow:0 0 0 0 rgba(31,107,79,0);}
 }
 h1{
-  font-size:clamp(30px,4vw,42px);
-  font-weight:600;
-  line-height:1.15;
-  letter-spacing:-0.028em;
-  color:var(--ink);
-  margin-bottom:16px;
+  font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.13;
+  letter-spacing:-0.03em;color:var(--ink);margin-bottom:16px;
 }
 h2{
-  font-size:21px;
-  font-weight:600;
-  letter-spacing:-0.02em;
-  color:var(--ink);
-  margin:56px 0 10px;
+  font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);margin:56px 0 10px;
 }
 h3{
-  font-size:16.5px;
-  font-weight:600;
-  letter-spacing:-0.015em;
-  color:var(--ink);
-  margin-bottom:8px;
+  font-size:16.5px;font-weight:600;letter-spacing:-0.015em;color:var(--ink);margin-bottom:8px;
 }
-.lead{font-size:16.5px;color:var(--muted);max-width:60ch;margin-bottom:24px;}
-.section-note{font-size:14.5px;color:var(--muted);margin-bottom:20px;max-width:68ch;}
+.lead{font-size:16.5px;color:var(--muted);max-width:58ch;margin-bottom:26px;}
+.section-note{font-size:14.5px;color:var(--muted);margin-bottom:22px;max-width:68ch;}
 .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+
 .btn{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:10px 18px;
-  border-radius:7px;
-  font-size:14px;
-  font-weight:500;
-  text-decoration:none;
-  transition:background .15s ease,border-color .15s ease;
+  display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:8px;
+  font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;
+  transition:transform .2s var(--ease-out), background .18s ease, border-color .18s ease, box-shadow .2s ease;
 }
-.btn:hover{text-decoration:none;}
+.btn:hover{text-decoration:none;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
 .btn-primary{background:var(--lichen);color:#FFFFFF;border:1px solid var(--lichen);}
-.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);box-shadow:0 6px 16px -8px rgba(31,107,79,0.55);}
 .btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--border);}
-.btn-outline:hover{border-color:#BFC5C0;background:#F5F6F4;}
+.btn-outline:hover{border-color:var(--border-hover);background:#FFFFFF;box-shadow:0 6px 16px -10px rgba(22,25,23,0.16);}
+.btn-sm{padding:6px 12px;font-size:12.5px;border-radius:6px;}
+
 .hero-split{
-  display:grid;
-  grid-template-columns:1.15fr 0.95fr;
-  gap:36px;
-  align-items:start;
-  margin-bottom:20px;
+  display:grid;grid-template-columns:1.08fr 0.96fr;gap:40px;align-items:start;
 }
+
+/* Interactive Field-Notes Specimen Inspector */
 .specimen{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  box-shadow:0 12px 32px -20px rgba(22,25,23,0.16);
 }
-.specimen-head{
-  padding:11px 16px;
-  border-bottom:1px solid var(--border-soft);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-size:11.5px;
-  color:var(--muted);
-  background:#FBFBF9;
+.spec-tabs{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#F7F8F6;border-bottom:1px solid var(--border-soft);flex-wrap:wrap;
 }
-.specimen-body{padding:16px 18px;font-size:12.5px;line-height:1.75;color:#2E3531;}
-.spec-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--border-soft);}
+.spec-tab-group{display:flex;gap:4px;}
+.spec-tab{
+  background:transparent;border:1px solid transparent;border-radius:6px;
+  padding:5px 10px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;
+  transition:all .18s ease;
+}
+.spec-tab:hover{color:var(--ink);background:rgba(22,25,23,0.04);}
+.spec-tab.active{background:var(--surface);color:var(--ink);border-color:var(--border);box-shadow:0 1px 2px rgba(0,0,0,0.04);}
+.spec-panel{display:none;padding:16px 18px;font-size:12.5px;line-height:1.75;color:#2E3531;animation:fadeSlide .26s var(--ease-out);}
+.spec-panel.active{display:block;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.spec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--border-soft);}
 .spec-row:last-child{border-bottom:none;}
-.pill-tag{
-  display:inline-block;
-  font-size:11px;
-  font-weight:500;
-  padding:2px 7px;
-  border-radius:4px;
-  white-space:nowrap;
-}
+.pill-tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;white-space:nowrap;}
 .pill-tag.ok{background:var(--lichen-tint);color:var(--lichen);}
 .pill-tag.warn{background:var(--signal-bg);color:var(--signal);}
+.pill-tag.neutral{background:#F1F2EF;color:var(--muted);}
+.code-box{
+  background:#F7F8F6;border:1px solid var(--border-soft);border-radius:8px;
+  padding:12px 14px;font-size:12px;line-height:1.6;overflow-x:auto;color:#1F2622;
+}
+.copy-btn{
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:4px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;transition:all .15s ease;
+}
+.copy-btn:hover{border-color:var(--lichen);color:var(--lichen);}
+.copy-btn.copied{background:var(--lichen-tint);border-color:var(--lichen);color:var(--lichen);}
+
+/* Animated Metric Proof Strip */
+.metric-strip{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;
+  margin-top:38px;padding-top:28px;border-top:1px solid var(--border-soft);
+}
+.metric-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px 18px;
+  transition:transform .25s var(--ease-out), border-color .2s ease;
+}
+.metric-item:hover{transform:translateY(-2px);border-color:var(--border-hover);}
+.metric-val{font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-0.02em;}
+.metric-lbl{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.metric-bar{height:3px;background:var(--border-soft);border-radius:99px;margin-top:10px;overflow:hidden;}
+.metric-bar i{display:block;height:100%;background:var(--lichen);border-radius:99px;transform-origin:left;animation:barGrow 1.1s var(--ease-out) both;}
+@keyframes barGrow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+
+/* Animated SVG Pipeline Diagram */
+.flow-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:26px 28px;margin-top:18px;overflow:hidden;
+}
+.flow-svg{width:100%;height:auto;display:block;}
+.flow-dash{stroke-dasharray:6 6;animation:dashMove 18s linear infinite;}
+@keyframes dashMove{to{stroke-dashoffset:-180;}}
+
+/* Cards & Grids */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
 .card{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:24px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+  background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:24px;display:flex;flex-direction:column;gap:10px;
+  transition:transform .24s var(--ease-out), border-color .2s ease, box-shadow .24s ease;
+}
+.card:hover{
+  transform:translateY(-2px);border-color:var(--border-hover);
+  box-shadow:0 10px 26px -16px rgba(22,25,23,0.14);
 }
 .card.featured{border-left:3px solid var(--lichen);}
 .card p{font-size:14.5px;color:var(--muted);flex:1;}
 .card ul{padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;}
 .price-line{font-size:14px;font-weight:600;color:var(--ink);padding-top:4px;}
-.card-links{display:flex;gap:14px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-soft);font-size:13.5px;font-weight:500;}
-.table-wrap{
-  overflow-x:auto;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
+.card-links{display:flex;gap:14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border-soft);font-size:13.5px;font-weight:500;}
+
+/* Filter Controls */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 18px;}
+.filter-pill{
+  background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:6px 14px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;
+  transition:all .18s ease;
 }
+.filter-pill:hover{border-color:var(--border-hover);color:var(--ink);}
+.filter-pill.active{background:var(--ink);color:#FFFFFF;border-color:var(--ink);}
+.search-box{
+  flex:1;min-width:220px;max-width:340px;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:8px 13px;font-size:13.5px;color:var(--ink);outline:none;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.search-box:focus{border-color:var(--lichen);box-shadow:0 0 0 3px rgba(31,107,79,0.12);}
+
+/* Tables */
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:11px;}
 table{width:100%;border-collapse:collapse;font-size:14px;}
 th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border-soft);vertical-align:top;}
+tbody tr{transition:background .15s ease;}
+tbody tr:hover{background:#FAFAF8;}
 tr:last-child td{border-bottom:none;}
 th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);background:#FBFBF9;}
 .ok{color:var(--lichen);font-weight:600;}
 .warn{color:var(--signal);font-weight:600;}
-.bench-img{width:100%;border-radius:10px;border:1px solid var(--border);margin:12px 0 24px;display:block;background:#FFFFFF;}
+
+/* Interactive Bar Chart (GEO page) */
+.explorer-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:22px;
+}
+.bar-row{
+  display:grid;grid-template-columns:165px 1fr 44px 122px;align-items:center;gap:12px;
+  padding:7px 4px;border-bottom:1px solid var(--border-soft);font-size:13.5px;
+  transition:background .15s ease;
+}
+.bar-row:hover{background:#FAFAF8;}
+.bar-row:last-child{border-bottom:none;}
+.bar-track{height:9px;background:#EFEFED;border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;transition:width .55s var(--ease-out);}
+
+/* Interactive Range Slider (Sourcing Calculator) */
+.calc-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:24px;align-items:center;}
+.range-row{margin-bottom:16px;}
+.range-row label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:500;margin-bottom:6px;color:var(--ink);}
+input[type=range]{width:100%;accent-color:var(--lichen);cursor:pointer;}
+.calc-out{
+  background:var(--lichen-tint);border:1px solid #C8DED3;border-radius:10px;padding:20px 22px;
+}
+.calc-big{font-size:32px;font-weight:600;color:var(--lichen);letter-spacing:-0.025em;margin:4px 0 8px;}
+
+/* Accordion FAQ */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+details.faq{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px 20px;transition:border-color .18s ease;
+}
+details.faq[open]{border-color:var(--border-hover);}
+details.faq summary{
+  list-style:none;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+details.faq summary::-webkit-details-marker{display:none;}
+details.faq summary::after{
+  content:"+";font-family:"IBM Plex Mono",monospace;font-size:18px;font-weight:400;
+  color:var(--lichen);transition:transform .22s var(--ease-out);
+}
+details.faq[open] summary::after{transform:rotate(45deg);}
+details.faq p{font-size:14.5px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);}
+
+/* Founder Card */
 .founder-card{
-  margin-top:56px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:28px;
-  display:grid;
-  grid-template-columns:240px 1fr;
-  gap:28px;
-  align-items:center;
+  margin-top:56px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:28px;display:grid;grid-template-columns:245px 1fr;gap:28px;align-items:center;
 }
 .founder-photo{
-  width:100%;
-  aspect-ratio:4/3;
-  object-fit:cover;
-  border-radius:8px;
-  display:block;
-  border:1px solid var(--border-soft);
+  width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;display:block;
+  border:1px solid var(--border-soft);transition:transform .4s var(--ease-out);
 }
-.founder-avatar-sm{
-  width:56px;
-  height:56px;
-  border-radius:8px;
-  object-fit:cover;
-  border:1px solid var(--border);
-  flex-shrink:0;
-}
-.founder-meta{font-size:13px;color:var(--muted);margin-top:10px;}
-.faq-list{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
-.faq{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px;}
-.faq h3{font-size:15.5px;margin-bottom:6px;}
-.faq p{font-size:14.5px;color:var(--muted);}
+.founder-card:hover .founder-photo{transform:scale(1.015);}
+.founder-avatar-sm{width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;}
+.founder-meta{font-size:13px;color:var(--muted);margin-top:12px;}
+.bench-img{width:100%;border-radius:10px;border:1px solid var(--border);margin:14px 0 24px;display:block;background:#FFFFFF;}
+
+/* Actor Card Icon */
+.actor-head{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+.actor-icon{width:42px;height:42px;border-radius:9px;border:1px solid var(--border-soft);object-fit:cover;flex-shrink:0;background:#F5F6F4;}
+
+/* Choreographed Load & Scroll Reveal */
+.hero-anim{animation:heroRise .65s var(--ease-out) both;}
+.hero-d1{animation-delay:60ms;}
+.hero-d2{animation-delay:130ms;}
+.hero-d3{animation-delay:200ms;}
+.hero-d4{animation-delay:260ms;}
+@keyframes heroRise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease-out), transform .55s var(--ease-out);}
+.reveal.in{opacity:1;transform:none;}
+
 footer{
-  border-top:1px solid var(--border);
-  padding-top:24px;
-  margin-top:64px;
-  font-size:13px;
-  color:var(--muted);
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:14px;
+  border-top:1px solid var(--border);padding-top:26px;margin-top:68px;
+  font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;
 }
 footer a{color:var(--muted);margin-right:16px;}
 footer a:hover{color:var(--ink);}
+
 @media(max-width:860px){
-  .hero-split,.grid2,.grid3,.founder-card{grid-template-columns:1fr;}
-  header.nav{margin-bottom:36px;}
+  .hero-split,.grid2,.grid3,.founder-card,.calc-grid{grid-template-columns:1fr;}
+  .metric-strip{grid-template-columns:repeat(2,1fr);}
+  .bar-row{grid-template-columns:125px 1fr 34px 96px;gap:8px;font-size:12.5px;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  .reveal{opacity:1;transform:none;}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="scroll-progress" id="scroll-progress"></div>
+<div class="nav-shell" id="nav-shell">
   <header class="nav">
-    <a class="brand" href="../"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/><path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/><path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/></svg><span>LichenAgent</span></a>
+    <a class="brand" href="../"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path class="m-top" d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/><path class="m-mid" d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/><path class="m-bot" d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/></svg><span>LichenAgent</span></a>
     <nav class="nav-links">
-      <a href="../">Studio</a>
-      <a class="active" href="./">GEO Audit</a>
+      <a class="active" href="../geo/">GEO Audit</a>
       <a href="../china-sourcing/">1688 Sourcing</a>
       <a href="../apify-actors/">Data APIs</a>
+      <a href="../tools-directory/">Utilities</a>
       <a href="../#about">About</a>
     </nav>
   </header>
+</div>
 
-  <div class="eyebrow mono">LichenAgent · Dual-GEO Engineering (Western + China AI Search)</div>
-  <h1>Technical AI search audits and code fixes for SaaS and DTC domains</h1>
-  <p class="lead">We inspect what ChatGPT, Perplexity, Claude, DeepSeek, and Doubao actually fetch from your domain, then ship git-ready fixes for blocked crawlers, empty <code>/llms.txt</code> files, missing Schema, and weak comparison pages. This will not fix product-market fit; it removes the crawl and citation gaps hiding products buyers already want.</p>
-  <div class="actions">
-    <a class="btn btn-primary" href="mailto:kris@lichenagent.com?subject=3-Page%20GEO%20Audit%20Request&body=Domain%3A%20%0AMarket%20(Western%20%2F%20China%20%2F%20Both)%3A%20">Request a 3-page sample audit</a>
-    <a class="btn btn-outline" href="#pricing">Scope &amp; pricing</a>
+<section class="hero-band">
+  <div class="hero-inner">
+    <div class="eyebrow mono hero-anim"><span class="live-dot"></span>LichenAgent &middot; Dual-GEO Engineering</div>
+    <h1 class="hero-anim hero-d1" style="max-width:22ch;">Technical AI search audits and code fixes for SaaS and DTC domains.</h1>
+    <p class="lead hero-anim hero-d2">We inspect what ChatGPT, Perplexity, Claude, DeepSeek, and Doubao actually fetch from your domain, then ship git-ready fixes for blocked crawlers, empty <code>/llms.txt</code> files, missing Schema, and weak comparison pages. This will not fix product-market fit; it removes the crawl and citation gaps hiding products buyers already want.</p>
+    <div class="actions hero-anim hero-d3">
+      <a class="btn btn-primary" href="mailto:kris@lichenagent.com?subject=3-Page%20GEO%20Audit%20Request&body=Domain%3A%20%0AMarket%20(Western%20%2F%20China%20%2F%20Both)%3A%20">Request a 3-page sample audit</a>
+      <a class="btn btn-outline" href="#explorer">Interactive 18-brand data</a>
+      <a class="btn btn-outline" href="#pricing">Scope &amp; pricing</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <h2 id="explorer" class="reveal">Interactive 18-brand readiness explorer (Nov 30 – Dec 1, 2026)</h2>
+  <p class="section-note reveal">Filter our real crawl telemetry by segment or reverse the sort order. Hover any row to inspect the measured finding.</p>
+
+  <div class="filter-bar reveal" id="geo-filters">
+    <button class="filter-pill active" type="button" data-seg="all">All 18 Brands</button>
+    <button class="filter-pill" type="button" data-seg="dtc">Shopify DTC (6)</button>
+    <button class="filter-pill" type="button" data-seg="saas">Western SaaS (7)</button>
+    <button class="filter-pill" type="button" data-seg="cn">China AI Track (5)</button>
+    <button class="btn btn-outline btn-sm mono" type="button" id="geo-sort-btn" style="margin-left:auto;">Sort: Lowest First</button>
   </div>
 
-  <h2 id="benchmark">Field study: 18 public SaaS and DTC domains (Nov 30 – Dec 1, 2026)</h2>
-  <p class="section-note">Crawled directly across public HTTP endpoints, <code>robots.txt</code>, <code>/llms.txt</code>, JSON-LD, HTML tables, and non-branded buying queries. Raw JSON files are archived per domain.</p>
-  <img class="bench-img" src="18_Brands_GEO_Benchmark_2026.png" alt="AI search readiness crawl across 18 SaaS and DTC brands, Nov 30 to Dec 1 2026">
+  <div class="explorer-card reveal" id="geo-bars"></div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Audited group</th><th>Observed technical leak</th><th>Measured query share impact</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Shopify DTC stores</strong><br><span style="color:var(--muted);font-size:13px;">ELEGOO, Pecron, Neakasa, Sharge, NuPhy</span></td>
-          <td><span class="warn">Empty 200 OK /llms.txt</span> (5.7 KB default Shopify boilerplate, no product specs). ELEGOO disallows 5 AI bots (32/100); NuPhy returns HTTP 429 on core pages (29/100).</td>
-          <td class="mono">Pecron 33.3% vs EcoFlow 100%<br>Sharge 12.5% vs Anker 62.5%<br>NuPhy 37.5% vs Keychron 87.5%</td>
-        </tr>
-        <tr>
-          <td><strong>Western B2B SaaS</strong><br><span style="color:var(--muted);font-size:13px;">Fathom, Plane, Better Stack, Help Scout</span></td>
-          <td>8 of 13 sites contain no HTML spec or comparison <code>&lt;table&gt;</code>. Better Stack and Plausible return 404 on <code>/llms.txt</code>; Help Scout lacks core Schema on key product pages.</td>
-          <td class="mono">Fathom 37.5% vs Plausible 87.5%<br>Folk CRM 37.5% vs HubSpot 75.0%</td>
-        </tr>
-        <tr>
-          <td><strong>Western brands in China AI</strong><br><span style="color:var(--muted);font-size:13px;">YETI, Bellroy, Peak Design, Grovemade, Fellow</span></td>
-          <td><span class="warn">5 of 5 have no /zh or hreflang="zh"</span> (mean 43.0/100). YETI allows GPTBot and ClaudeBot while explicitly blocking Baiduspider.</td>
-          <td>DeepSeek, Doubao, and RedNote answers default to third-party resellers and low-cost alternative threads.</td>
-        </tr>
-      </tbody>
-    </table>
+  <details class="faq reveal" style="margin-bottom:24px;">
+    <summary>View full downloadable 18-brand benchmark graphic (PNG)</summary>
+    <img class="bench-img" src="18_Brands_GEO_Benchmark_2026.png" alt="AI search readiness crawl across 18 SaaS and DTC brands, Nov 30 to Dec 1 2026">
+  </details>
+
+  <h2 id="pricing" class="reveal">Fixed-scope sprints and monthly retainers</h2>
+  <p class="section-note reveal">Select a track below to inspect exact deliverables and generate a prefilled inquiry email. Invoiced in USD by Xiatree Technology (Shenzhen) Co., Ltd.</p>
+
+  <div class="filter-bar reveal" id="sprint-picker">
+    <button class="filter-pill active" type="button" data-plan="western">Western GEO · $1,200</button>
+    <button class="filter-pill" type="button" data-plan="china">China GEO · $990</button>
+    <button class="filter-pill" type="button" data-plan="dual">Dual-GEO Bundle · $1,950</button>
   </div>
+  <div class="card featured reveal" id="sprint-detail" style="margin-bottom:24px;"></div>
 
-  <h2 id="pricing">Fixed-scope sprints and monthly retainers</h2>
-  <p class="section-note">Invoiced in USD by Xiatree Technology (Shenzhen) Co., Ltd. via US ACH (PingPong/Epay), SWIFT wire, or Upwork Escrow. Sprints begin on a 50% deposit.</p>
-  <div class="table-wrap">
+  <div class="table-wrap reveal">
     <table>
       <thead>
         <tr><th>Track</th><th>7-Day Sprint</th><th>Monthly Retainer</th><th>Verifiable deliverables in SOW</th></tr>
@@ -361,7 +467,7 @@ footer a:hover{color:var(--ink);}
           <td><strong>China GEO (CN)</strong><br><span style="color:var(--muted);font-size:13px;">DeepSeek, Doubao, RedNote</span></td>
           <td class="mono ok">$990<br><span style="color:var(--muted);font-size:12px;font-weight:400;">No CN entity needed</span></td>
           <td class="mono">$2,400 / mo</td>
-          <td>50-query DeepSeek and Doubao API audit; official Chinese naming glossary; <code>/zh</code> and <code>hreflang</code> code PRs; compliance-checked RedNote card kits. Client always owns all brand accounts directly.</td>
+          <td>50-query DeepSeek and Doubao API audit; official Chinese naming glossary; <code>/zh</code> and <code>hreflang</code> code PRs; compliance-checked RedNote card kits. Client owns all accounts directly.</td>
         </tr>
         <tr>
           <td><strong>Dual-GEO Combined</strong><br><span style="color:var(--muted);font-size:13px;">Global + China together</span></td>
@@ -373,35 +479,39 @@ footer a:hover{color:var(--ink);}
     </table>
   </div>
 
-  <h2>What we do not promise</h2>
+  <h2 class="reveal">What we do not promise</h2>
   <div class="grid3">
-    <div class="card">
+    <div class="card reveal" data-stagger="0">
       <h3>No fixed ranking claims</h3>
       <p>Model outputs shift weekly. Every milestone in our SOW is tied to auditable code PRs, crawl checks, and raw official API CSVs.</p>
     </div>
-    <div class="card">
+    <div class="card reveal" data-stagger="1">
       <h3>No proxy-held accounts</h3>
       <p>For China GEO, we never register RedNote or WeChat accounts under our own company. Your legal entity keeps permanent ownership.</p>
     </div>
-    <div class="card">
+    <div class="card reveal" data-stagger="2">
       <h3>No astroturfing or spam</h3>
       <p>We do not run fake Reddit threads or bulk comment bots. Off-site visibility focuses on accurate product specs and legitimate directories.</p>
     </div>
   </div>
 
-  <h2>Common questions</h2>
-  <div class="faq-list">
-    <div class="faq">
-      <h3>How does the complimentary 3-page sample work?</h3>
+  <h2 class="reveal">Common questions</h2>
+  <div class="faq-list reveal">
+    <details class="faq" open>
+      <summary>How does the complimentary 3-page sample work?</summary>
       <p>Send your domain to <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>. We run our crawler against your live public endpoints and send back a 3-page PDF showing exact bot rules, <code>/llms.txt</code> payload status, Schema gaps, and sample buyer queries within 24 hours.</p>
-    </div>
-    <div class="faq">
-      <h3>What access do you need during a 7-day sprint?</h3>
+    </details>
+    <details class="faq">
+      <summary>What repository access do you need during a 7-day sprint?</summary>
       <p>None to start the audit. For implementation, we can either open pull requests directly in your repository or hand over copy-paste patches and static files for your developers to review and merge.</p>
-    </div>
+    </details>
+    <details class="faq">
+      <summary>How do B2B contracting and USD billing work?</summary>
+      <p>Xiatree Technology (Shenzhen) Co., Ltd. issues standard English SOWs and corporate USD invoices payable via US ACH (PingPong/Epay), SWIFT wire, or Upwork Escrow. Sprints begin on a 50% deposit.</p>
+    </details>
   </div>
 
-  <div class="card" style="margin-top:44px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;">
+  <div class="card reveal" style="margin-top:44px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;">
     <img class="founder-avatar-sm" src="../assets/kris_avatar_main.jpg" alt="Kris Fang">
     <div style="flex:1;min-width:240px;">
       <div style="font-weight:600;font-size:15px;">Kris Fang &middot; Founder, LichenAgent</div>
@@ -411,15 +521,209 @@ footer a:hover{color:var(--ink);}
   </div>
 
   <footer>
-    <div>LichenAgent &middot; Xiatree Technology (Shenzhen) Co., Ltd.</div>
-    <div>
-      <a href="../">Studio Home</a>
-      <a href="../privacy.html">Privacy</a>
-      <a href="../terms.html">Terms</a>
-      <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
-      <a href="https://x.com/krisjdec" target="_blank" rel="noopener">X @krisjdec</a>
-    </div>
-  </footer>
+  <div>&copy; 2026 LichenAgent &middot; Xiatree Technology (Shenzhen) Co., Ltd.</div>
+  <div>
+    <a href="../privacy.html">Privacy</a>
+    <a href="../terms.html">Terms &amp; Refunds</a>
+    <a href="../llms.txt">llms.txt</a>
+    <a href="../sitemap.xml">Sitemap</a>
+    <a href="https://x.com/krisjdec" target="_blank" rel="noopener">X @krisjdec</a>
+    <a href="https://github.com/uy2010cctv" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
 </div>
+
+<script>
+(function(){
+  'use strict';
+  // Top reading progress bar + frosted nav border on scroll
+  var bar = document.getElementById('scroll-progress');
+  var nav = document.getElementById('nav-shell');
+  function onScroll(){
+    var st = window.scrollY || document.documentElement.scrollTop;
+    if(nav) nav.classList.toggle('scrolled', st > 8);
+    if(bar){
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = h > 0 ? Math.min(100, (st / h) * 100).toFixed(1) + '%' : '0%';
+    }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Scroll-triggered reveals with subtle sibling stagger
+  var els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          var idx = parseInt(e.target.getAttribute('data-stagger') || '0', 10);
+          e.target.style.transitionDelay = Math.min(idx * 55, 220) + 'ms';
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -30px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // Smooth count-up for numeric metrics
+  var nums = document.querySelectorAll('[data-count]');
+  if('IntersectionObserver' in window && nums.length){
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var el = e.target;
+        var target = parseInt(el.getAttribute('data-count'), 10);
+        var suffix = el.getAttribute('data-suffix') || '';
+        var start = performance.now();
+        var dur = 750;
+        function tick(now){
+          var p = Math.min(1, (now - start) / dur);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if(p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        cio.unobserve(el);
+      });
+    }, {threshold:0.3});
+    nums.forEach(function(n){ cio.observe(n); });
+  }
+
+  // Copy-to-clipboard buttons
+  document.querySelectorAll('[data-copy-target]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = document.getElementById(btn.getAttribute('data-copy-target'));
+      if(!target) return;
+      navigator.clipboard.writeText(target.textContent.trim()).then(function(){
+        var orig = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+      });
+    });
+  });
+
+  // Tabbed specimens
+  document.querySelectorAll('[data-spec-tab]').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var root = tab.closest('.specimen');
+      var key = tab.getAttribute('data-spec-tab');
+      root.querySelectorAll('[data-spec-tab]').forEach(function(t){ t.classList.toggle('active', t === tab); });
+      root.querySelectorAll('.spec-panel').forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-spec-panel') === key); });
+    });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var DATA = [
+    {name:"NuPhy", score:29, seg:"dtc", badge:"HTTP 429", sev:"warn", note:"HTTP 429 across robots.txt & collections; 37.5% vs Keychron 87.5%"},
+    {name:"ELEGOO", score:32, seg:"dtc", badge:"Blocks 5 bots", sev:"warn", note:"Explicitly blocks GPTBot, ClaudeBot, anthropic-ai, Google-Extended, Applebot-Extended"},
+    {name:"Grovemade", score:36, seg:"cn", badge:"/zh = 0%", sev:"warn", note:"No Chinese pages or hreflang; reseller chatter dominates Chinese queries"},
+    {name:"Sharge", score:39, seg:"dtc", badge:"Shopify stub", sev:"warn", note:"Empty 5.7 KB Shopify /llms.txt; 12.5% vs Anker 62.5% + legacy Shargeek split"},
+    {name:"Peak Design", score:40, seg:"cn", badge:"/zh = 0%", sev:"warn", note:"No /zh spec pages for DeepSeek or Doubao retrieval"},
+    {name:"Pecron", score:42, seg:"dtc", badge:"Shopify stub", sev:"warn", note:"Empty Shopify /llms.txt; 33.3% vs EcoFlow 100% on non-branded queries"},
+    {name:"Fellow", score:45, seg:"cn", badge:"/zh = 0%", sev:"warn", note:"No official Chinese terminology glossary or /zh spec index"},
+    {name:"Bellroy", score:47, seg:"cn", badge:"/zh = 0%", sev:"warn", note:"No /zh routes; unofficial dupe threads surface on RedNote"},
+    {name:"YETI", score:47, seg:"cn", badge:"Blocks Baidu", sev:"warn", note:"Allows GPTBot & ClaudeBot while explicitly blocking Baiduspider"},
+    {name:"Hollyland", score:53, seg:"dtc", badge:"404 /llms.txt", sev:"warn", note:"Missing /llms.txt and sparse HTML comparison tables"},
+    {name:"Help Scout", score:55, seg:"saas", badge:"Custom live", sev:"ok", note:"Custom /llms.txt live, but missing core JSON-LD on key product pages"},
+    {name:"Snapmaker", score:57, seg:"saas", badge:"404 /llms.txt", sev:"warn", note:"404 on /llms.txt and incomplete Product/FAQ Schema"},
+    {name:"Fathom Analytics", score:70, seg:"saas", badge:"Custom live", sev:"ok", note:"Strong technical hygiene, 37.5% vs Plausible 87.5% in buying queries"},
+    {name:"Folk CRM", score:71, seg:"saas", badge:"Custom live", sev:"ok", note:"Clean structure; 37.5% vs HubSpot/Pipedrive 75.0%"},
+    {name:"Plane", score:71, seg:"saas", badge:"Custom live", sev:"ok", note:"Clean docs; 50.0% vs Linear/Jira 66.7%"},
+    {name:"Better Stack", score:72, seg:"saas", badge:"404 /llms.txt", sev:"warn", note:"High editorial quality, missing /llms.txt"},
+    {name:"Neakasa", score:73, seg:"dtc", badge:"Shopify stub", sev:"warn", note:"Strong product pages, but /llms.txt still serves Shopify default stub"},
+    {name:"Plausible Analytics", score:78, seg:"saas", badge:"404 /llms.txt", sev:"warn", note:"Highest Western score (87.5% query share), still missing /llms.txt"}
+  ];
+  var seg = "all", asc = true;
+  var box = document.getElementById("geo-bars");
+  var sortBtn = document.getElementById("geo-sort-btn");
+
+  function renderBars(){
+    var list = DATA.filter(function(d){ return seg === "all" || d.seg === seg; });
+    list.sort(function(a,b){ return asc ? a.score - b.score : b.score - a.score; });
+    box.innerHTML = list.map(function(d){
+      var color = d.score < 40 ? "#B45309" : (d.score < 60 ? "#9A7B4F" : "#1F6B4F");
+      return '<div class="bar-row" title="' + d.note + '">' +
+        '<div><strong>' + d.name + '</strong><div style="font-size:11.5px;color:var(--muted);">' + d.note.slice(0,52) + (d.note.length>52?'...':'') + '</div></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + d.score + '%;background:' + color + ';"></div></div>' +
+        '<div class="mono" style="text-align:right;font-weight:600;">' + d.score + '</div>' +
+        '<div><span class="pill-tag ' + d.sev + '">' + d.badge + '</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  document.querySelectorAll('#geo-filters .filter-pill').forEach(function(b){
+    b.addEventListener('click', function(){
+      seg = b.getAttribute('data-seg');
+      document.querySelectorAll('#geo-filters .filter-pill').forEach(function(x){ x.classList.toggle('active', x === b); });
+      renderBars();
+    });
+  });
+  sortBtn.addEventListener('click', function(){
+    asc = !asc;
+    sortBtn.textContent = asc ? 'Sort: Lowest First' : 'Sort: Highest First';
+    renderBars();
+  });
+  renderBars();
+
+  // Interactive sprint scope switcher
+  var PLANS = {
+    western: {
+      title: "Track 1 · 7-Day Western GEO Engineering Sprint ($1,200 fixed)",
+      sub: "For SaaS and outbound DTC brands targeting ChatGPT, Perplexity, and Claude.",
+      items: [
+        "50-query official OpenAI, Anthropic, and Perplexity API citation benchmark (raw CSV delivered)",
+        "Git-ready pull requests for robots.txt crawler rules, custom /llms.txt, and Product/FAQ JSON-LD",
+        "Refactored comparison tables and answer-first product sections on your top 10 revenue pages",
+        "Reusable Python regression checker so your own team can re-verify changes"
+      ],
+      mailto: "mailto:kris@lichenagent.com?subject=Western%20GEO%20Sprint%20(%241%2C200)&body=Domain%3A%20%0ATop%203%20competitors%3A%20"
+    },
+    china: {
+      title: "Track 2 · 7-Day China GEO Sprint ($990 fixed · No CN entity required)",
+      sub: "For Western brands checking visibility in DeepSeek, ByteDance Doubao, and RedNote.",
+      items: [
+        "50-query DeepSeek and Doubao official API audit with English-annotated raw CSV logs",
+        "Official Simplified Chinese brand naming glossary to counter reseller/dupe confusion",
+        "Ship-ready /zh spec page templates and hreflang='zh-Hans' code patches",
+        "4 compliance-checked RedNote visual card packs (client retains 100% account ownership)"
+      ],
+      mailto: "mailto:kris@lichenagent.com?subject=China%20GEO%20Sprint%20(%24990)&body=Domain%3A%20%0ACategory%3A%20"
+    },
+    dual: {
+      title: "Track 3 · Global + China Dual-GEO Combined Sprint ($1,950 fixed)",
+      sub: "Complete Western and China technical stack delivered together in 10 days.",
+      items: [
+        "Full 100-query benchmark across OpenAI, Anthropic, Perplexity, DeepSeek, and Doubao APIs",
+        "All Western and China crawlability PRs (/llms.txt, JSON-LD, /zh, hreflang, Baiduspider/GPTBot rules)",
+        "Unified HTML spec tables + RedNote compliance-verified card starter kit",
+        "Single Shenzhen engineering contact with optional $3,900/mo ongoing regression monitoring"
+      ],
+      mailto: "mailto:kris@lichenagent.com?subject=Dual-GEO%20Combined%20Sprint%20(%241%2C950)&body=Domain%3A%20%0AMarkets%3A%20"
+    }
+  };
+  var sbox = document.getElementById("sprint-detail");
+  function renderPlan(key){
+    var p = PLANS[key];
+    sbox.innerHTML = '<h3>' + p.title + '</h3><p>' + p.sub + '</p><ul>' +
+      p.items.map(function(i){ return '<li>' + i + '</li>'; }).join('') +
+      '</ul><div class="actions" style="margin-top:6px;"><a class="btn btn-primary" href="' + p.mailto + '">Start this sprint</a>' +
+      '<a class="btn btn-outline" href="mailto:kris@lichenagent.com?subject=3-Page%20Free%20Sample">Ask for 3-page sample first</a></div>';
+  }
+  document.querySelectorAll('#sprint-picker .filter-pill').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#sprint-picker .filter-pill').forEach(function(x){ x.classList.toggle('active', x === b); });
+      renderPlan(b.getAttribute('data-plan'));
+    });
+  });
+  renderPlan("western");
+})();
+</script>
 </body>
 </html>
