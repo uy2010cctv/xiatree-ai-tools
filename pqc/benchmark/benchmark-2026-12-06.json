@@ -1,0 +1,2073 @@
+{
+  "sampled_at": "2026-12-06T22:51:45+08:00",
+  "openssl_version": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "tool": "LichenPQC v1.0.0",
+  "total_targets": 80,
+  "reachable_count": 74,
+  "unreachable_count": 6,
+  "mlkem_hybrid_count": 50,
+  "chrome_2027_blocker_count": 12,
+  "leaf_p256_count": 24,
+  "tls12_count": 2,
+  "categories": [
+    {
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "probed": 20,
+      "reachable": 20,
+      "mlkem_count": 18,
+      "chrome_blocker_count": 6,
+      "leaf_p256_count": 9,
+      "tls12_count": 0
+    },
+    {
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "probed": 20,
+      "reachable": 17,
+      "mlkem_count": 15,
+      "chrome_blocker_count": 4,
+      "leaf_p256_count": 8,
+      "tls12_count": 0
+    },
+    {
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "probed": 20,
+      "reachable": 17,
+      "mlkem_count": 15,
+      "chrome_blocker_count": 2,
+      "leaf_p256_count": 6,
+      "tls12_count": 0
+    },
+    {
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "probed": 20,
+      "reachable": 20,
+      "mlkem_count": 2,
+      "chrome_blocker_count": 0,
+      "leaf_p256_count": 1,
+      "tls12_count": 2
+    }
+  ],
+  "results": [
+    {
+      "host": "cloudflare.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "github.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV E36 [Intermediate CA]",
+        "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication Root E46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "gitlab.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-3072",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36 [Intermediate CA]",
+        "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication Root R46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "vercel.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR1 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "netlify.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-ECC-256",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "aws.amazon.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Amazon, CN=Amazon RSA 2048 M04 [Intermediate CA]",
+        "C=US, O=Amazon, CN=Amazon Root CA 1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "cloud.google.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE2 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "azure.microsoft.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Microsoft Corporation, CN=Microsoft TLS G2 RSA CA OCSP 04 [Intermediate CA]",
+        "C=US, O=Microsoft Corporation, CN=Microsoft TLS RSA Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "digitalocean.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "fastly.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=Certainly, CN=Certainly Intermediate R1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "akamai.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G3 TLS ECC SHA384 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "docker.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "npmjs.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "pypi.org",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2025 Q4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "crates.io",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2025 Q4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "supabase.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "fly.io",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 3,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YE2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YE [Intermediate CA]",
+        "C=US, O=Internet Security Research Group, CN=ISRG Root X2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "render.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "railway.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "datadoghq.com",
+      "category_en": "Cloud & Dev Infra",
+      "category_zh": "全球云厂与开发基建",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "openai.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "anthropic.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 3,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YE2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YE [Intermediate CA]",
+        "C=US, O=Internet Security Research Group, CN=ISRG Root X2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "huggingface.co",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": false,
+      "error": "timeout_10s"
+    },
+    {
+      "host": "perplexity.ai",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": false,
+      "error": "timeout_10s"
+    },
+    {
+      "host": "cursor.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "stripe.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert, Inc., CN=DigiCert G5 TLS ECC SHA384 2021 CA1 [Intermediate CA]",
+        "C=US, O=DigiCert, Inc., CN=DigiCert TLS ECC P384 Root G5 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "paypal.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "shopify.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "notion.so",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "linear.app",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE1 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "figma.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-384 (secp384r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Amazon, CN=Amazon ECDSA 384 S28 [Intermediate CA]",
+        "C=US, O=Amazon, CN=Amazon Root CA 4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "slack.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "zoom.us",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "atlassian.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Amazon, CN=Amazon RSA 2048 M04 [Intermediate CA]",
+        "C=US, O=Amazon, CN=Amazon Root CA 1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "sentry.io",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "postman.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 3,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YE2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YE [Intermediate CA]",
+        "C=US, O=Internet Security Research Group, CN=ISRG Root X2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "gumroad.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": false,
+      "error": "timeout_10s"
+    },
+    {
+      "host": "paddle.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 3,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YE2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YE [Intermediate CA]",
+        "C=US, O=Internet Security Research Group, CN=ISRG Root X2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "creem.io",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR1 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "apify.com",
+      "category_en": "AI, SaaS & Payments",
+      "category_zh": "全球 AI / SaaS 与支付",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Amazon, CN=Amazon RSA 2048 S20 [Intermediate CA]",
+        "C=US, O=Amazon, CN=Amazon Root CA 1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.google.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE2 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.apple.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-3072"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=Apple Inc., CN=Apple Public EV Server RSA CA 4 - G1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.microsoft.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Microsoft Corporation, CN=Microsoft TLS G2 RSA CA OCSP 04 [Intermediate CA]",
+        "C=US, O=Microsoft Corporation, CN=Microsoft TLS RSA Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.mozilla.org",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR1 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "letsencrypt.org",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 3,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YE2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YE [Intermediate CA]",
+        "C=US, O=Internet Security Research Group, CN=ISRG Root X2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.digicert.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert EV RSA CA G2 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.wikipedia.org",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": false,
+      "error": "no_cert_returned"
+    },
+    {
+      "host": "news.ycombinator.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": false,
+      "error": "timeout_10s"
+    },
+    {
+      "host": "www.reddit.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "dev.to",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R46 DV TLS CA 2026 Q4 [Intermediate CA]",
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "bsky.app",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": false,
+      "error": "timeout_10s"
+    },
+    {
+      "host": "www.youtube.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-256 (secp256r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Google Trust Services, CN=WE2 [Intermediate CA]",
+        "C=US, O=Google Trust Services LLC, CN=GTS Root R4 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": true,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CHROME-2027",
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.linkedin.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "x.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.amazon.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=GeoTrust TLS RSA CA G1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.netflix.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G3 TLS ECC SHA384 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.nist.gov",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)",
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 3,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YE2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YE [Intermediate CA]",
+        "C=US, O=Internet Security Research Group, CN=ISRG Root X2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.cisa.gov",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "ECDSA P-384 (secp384r1)"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, CN=DigiCert Global G3 TLS ECC SHA384 2020 CA1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "lichenagent.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Let's Encrypt, CN=YR2 [Intermediate CA]",
+        "C=US, O=ISRG, CN=Root YR [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.toolstoken.com",
+      "category_en": "Global Web & PKI",
+      "category_zh": "全球头部网站与安全机构",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=Encryption Everywhere DV TLS CA - G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.aliyun.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign RSA OV SSL CA 2018 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "cloud.tencent.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert, Inc., CN=DigiCert Secure Site OV G2 TLS CN RSA4096 SHA256 2022 CA1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.huaweicloud.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-3072",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign RSA OV SSL CA 2018 [Intermediate CA]",
+        "OU=GlobalSign Root CA - R3, O=GlobalSign, CN=GlobalSign [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.volcengine.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=RapidSSL TLS RSA CA G1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.baidu.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.2",
+      "kex_group": "ECDH, prime256v1, 256 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign RSA OV SSL CA 2018 [Intermediate CA]",
+        "OU=GlobalSign Root CA - R3, O=GlobalSign, CN=GlobalSign [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256",
+        "LPQC-TLS-VERSION"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.qq.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R46 OV TLS CA 2026 Q3 [Intermediate CA]",
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.taobao.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "ECDSA P-256 (secp256r1)",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R46 OV TLS CA 2025 [Intermediate CA]",
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": true,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-ECC-256",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.jd.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048"
+      ],
+      "ca_count": 1,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign RSA OV SSL CA 2018 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.bilibili.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R46 OV TLS CA 2025 [Intermediate CA]",
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.zhihu.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-2048",
+        "RSA-2048",
+        "sha1WithRSAEncryption"
+      ],
+      "ca_count": 4,
+      "ca_targets": [
+        "C=US, O=DigiCert, Inc., CN=GeoTrust G2 TLS CN RSA4096 SHA256 2022 CA1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root CA [Root CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root CA [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256",
+        "LPQC-WEAK-SIG"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.xiaohongshu.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=CN, O=DNSPod, Inc., CN=DNSPod TLS RSA CA 2025 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.douyin.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=RapidSSL TLS RSA CA G1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.feishu.cn",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=RapidSSL TLS RSA CA G1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.dingtalk.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R46 OV TLS CA 2025 [Intermediate CA]",
+        "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.deepseek.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519MLKEM768",
+      "mlkem_hybrid": true,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=Amazon, CN=Amazon RSA 2048 S24 [Intermediate CA]",
+        "C=US, O=Amazon, CN=Amazon Root CA 1 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-HYBRID-KEX"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "kimi.moonshot.cn",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "ECDH, prime256v1, 256 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=RapidSSL TLS RSA CA G1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Root CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.mi.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.2",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-2048",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=RapidSSL TLS RSA CA G1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256",
+        "LPQC-TLS-VERSION"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.163.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "X25519, 253 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-2048"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=US, O=DigiCert, Inc., CN=GeoTrust G2 TLS CN RSA4096 SHA256 2022 CA1 [Intermediate CA]",
+        "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=DigiCert Global Root G2 [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "gitee.com",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "ECDH, prime256v1, 256 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=CN, O=TrustAsia Technologies, Inc., CN=TrustAsia DV TLS RSA CA 2024 [Intermediate CA]",
+        "C=CN, O=TrustAsia Technologies, Inc., CN=TrustAsia TLS RSA Root CA [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    },
+    {
+      "host": "www.oschina.net",
+      "category_en": "China Tech & Cloud",
+      "category_zh": "国内云厂、AI 与主流平台",
+      "reachable": true,
+      "protocol": "TLSv1.3",
+      "kex_group": "ECDH, prime256v1, 256 bits",
+      "mlkem_hybrid": false,
+      "leaf_alg": "RSA-2048",
+      "ca_algs": [
+        "RSA-4096",
+        "RSA-4096"
+      ],
+      "ca_count": 2,
+      "ca_targets": [
+        "C=CN, O=TrustAsia Technologies, Inc., CN=TrustAsia DV TLS RSA CA 2024 [Intermediate CA]",
+        "C=CN, O=TrustAsia Technologies, Inc., CN=TrustAsia TLS RSA Root CA [Intermediate CA]"
+      ],
+      "chrome_2027_blocker": false,
+      "leaf_is_p256": false,
+      "rule_ids": [
+        "LPQC-CNSA10-BUFFER",
+        "LPQC-RSA-2048",
+        "LPQC-TLS-KEX-256"
+      ],
+      "warnings": []
+    }
+  ]
+}
