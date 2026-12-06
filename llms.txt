@@ -28,6 +28,7 @@
 
 ## Developer Tools & Free Web Utilities
 - [LichenPQC — Offline P-256 / 256-Bit ECC & CycloneDX 1.7 CBOM Suite](https://lichenagent.com/pqc/): Zero-network Rust+Wasm auditor for Chrome March 15 2027 ECDSA P-256 CA distrust, OpenSSH (ecdsa-sha2-nistp384 & mldsa87-p384) and OpenPGP/GPG 256-bit key migration, and CI SARIF/CBOM exports (Free / $19 Pro / $49 Team one-time). Open-source core & v1.0.0 binaries: https://github.com/uy2010cctv/lichen-pqc
+- [PQCGuard Local — Offline Post-Quantum Self-Custody (BTC/EVM/PSBT) & CBOM Suite](https://lichenagent.com/pqcguard/): Pure-Rust/Wasm zero-network auditor for Bitcoin/EVM public-key exposure, hardware-wallet-safe BIP-174 PSBT migration planning, X.509/OpenSSH NSA 2026-12-02 audits, and CycloneDX 1.7 / SARIF 2.1.0 CBOMs (Free / $9.9 Pro / $29.9 Studio one-time). Open-source core & v1.2.0 binaries: https://github.com/uy2010cctv/pqcguard-local
 - [Page2MCP Chrome Extension](https://lichenagent.com/page2mcp/): Local-first webpage to Markdown / Claude XML / MCP JSON bridge (Free / $29 lifetime).
 - [DiffRadar AI Chrome Extension](https://lichenagent.com/diffradar/): Local-first competitor pricing and DOM change monitor with Slack/Discord/Feishu webhooks (Free / $29 lifetime).
 - [W-8BEN / W-9 & Bilingual USD Invoice Studio](https://lichenagent.com/w8-invoice/): Browser-only local tax form and invoice generator (Free / $39 lifetime).
