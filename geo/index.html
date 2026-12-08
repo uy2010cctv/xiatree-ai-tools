@@ -415,7 +415,7 @@ footer a:hover{color:var(--ink);}
     <h1 class="hero-anim hero-d1" style="max-width:22ch;">Technical AI search audits and code fixes for SaaS and DTC domains.</h1>
     <p class="lead hero-anim hero-d2">We inspect what ChatGPT, Perplexity, Claude, DeepSeek, and Doubao actually fetch from your domain, then ship git-ready fixes for blocked crawlers, empty <code>/llms.txt</code> files, missing Schema, and weak comparison pages. This will not fix product-market fit; it removes the crawl and citation gaps hiding products buyers already want.</p>
     <div class="actions hero-anim hero-d3">
-      <a class="btn btn-primary" href="mailto:kris@lichenagent.com?subject=3-Page%20GEO%20Audit%20Request&body=Domain%3A%20%0AMarket%20(Western%20%2F%20China%20%2F%20Both)%3A%20">Request a 3-page sample audit</a>
+      <a class="btn btn-primary" href="#request-audit" data-pick-scope="sample">Request a 3-page sample audit</a>
       <a class="btn btn-outline" href="#explorer">Interactive 18-brand data</a>
       <a class="btn btn-outline" href="#pricing">Scope &amp; pricing</a>
     </div>
@@ -511,13 +511,53 @@ footer a:hover{color:var(--ink);}
     </details>
   </div>
 
-  <div class="card reveal" style="margin-top:44px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;">
+  <h2 id="request-audit" class="reveal">Request a 3-page live sample or book a 7-day sprint</h2>
+  <p class="section-note reveal">Enter your domain below. We run our public endpoint crawler and reply within 24 hours with a 3-page PDF showing exact bot rules, <code>/llms.txt</code> status, Schema gaps, and sample buyer queries. Zero obligation.</p>
+  <div class="card featured reveal" style="margin-bottom:28px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px;">
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;">
+        Your domain
+        <input id="req-domain" type="text" placeholder="example.com" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-weight:400;background:#fff;color:var(--ink);">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;">
+        Target market
+        <select id="req-market" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-weight:400;background:#fff;color:var(--ink);">
+          <option value="Western AI Search (ChatGPT, Perplexity, Claude)">Western AI Search (ChatGPT, Perplexity, Claude)</option>
+          <option value="China AI Search (DeepSeek, Doubao, RedNote)">China AI Search (DeepSeek, Doubao, RedNote)</option>
+          <option value="Both Western + China (Dual-GEO)">Both Western + China (Dual-GEO)</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;">
+        Engagement track
+        <select id="req-scope" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-weight:400;background:#fff;color:var(--ink);">
+          <option value="sample">Complimentary 3-Page Crawl Snapshot ($0 · 24h)</option>
+          <option value="western">7-Day Western GEO Sprint ($1,200 fixed · $600 deposit)</option>
+          <option value="china">7-Day China GEO Sprint ($990 fixed · $495 deposit)</option>
+          <option value="dual">Dual-GEO Combined Sprint ($1,950 fixed · $975 deposit)</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;">
+        Top 2 competitors (optional)
+        <input id="req-comp" type="text" placeholder="e.g. Competitor A, Competitor B" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-weight:400;background:#fff;color:var(--ink);">
+      </label>
+    </div>
+    <pre id="req-preview" class="mono" style="margin:0 0 14px;padding:12px 14px;background:var(--bg,#FAFAF9);border:1px solid var(--border);border-radius:8px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;color:var(--ink);"></pre>
+    <div class="actions" style="margin-top:0;">
+      <a id="req-gmail" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open in Gmail Web</a>
+      <button id="req-copy" class="btn btn-outline" type="button">Copy Brief &amp; Email</button>
+      <a id="req-mailto" class="btn btn-outline" href="#">Open Default Mail App</a>
+      <button id="req-copy-addr" class="btn btn-outline mono" type="button" style="font-size:12.5px;">Copy kris@lichenagent.com</button>
+    </div>
+    <div id="req-status" style="font-size:12.5px;color:#1F6B4F;min-height:18px;margin-top:8px;"></div>
+  </div>
+
+  <div class="card reveal" style="margin-top:24px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;">
     <img class="founder-avatar-sm" src="../assets/kris_avatar_main.jpg" alt="Kris Fang">
     <div style="flex:1;min-width:240px;">
       <div style="font-weight:600;font-size:15px;">Kris Fang &middot; Founder, LichenAgent</div>
-      <div style="font-size:13.5px;color:var(--muted);">Xiatree Technology (Shenzhen) Co., Ltd. &middot; Direct replies from <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
+      <div style="font-size:13.5px;color:var(--muted);">Xiatree Technology (Shenzhen) Co., Ltd. &middot; Direct replies within 24h from <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> &middot; Upwork Escrow &amp; USD ACH/SWIFT supported</div>
     </div>
-    <a class="btn btn-primary" href="mailto:kris@lichenagent.com?subject=3-Page%20GEO%20Audit%20Request">Send your domain</a>
+    <a class="btn btn-primary" href="#request-audit" data-pick-scope="sample">Generate Audit Request</a>
   </div>
 
   <footer>
@@ -713,8 +753,14 @@ footer a:hover{color:var(--ink);}
     var p = PLANS[key];
     sbox.innerHTML = '<h3>' + p.title + '</h3><p>' + p.sub + '</p><ul>' +
       p.items.map(function(i){ return '<li>' + i + '</li>'; }).join('') +
-      '</ul><div class="actions" style="margin-top:6px;"><a class="btn btn-primary" href="' + p.mailto + '">Start this sprint</a>' +
-      '<a class="btn btn-outline" href="mailto:kris@lichenagent.com?subject=3-Page%20Free%20Sample">Ask for 3-page sample first</a></div>';
+      '</ul><div class="actions" style="margin-top:6px;"><a class="btn btn-primary" href="#request-audit" data-pick-scope="' + key + '">Start this sprint</a>' +
+      '<a class="btn btn-outline" href="#request-audit" data-pick-scope="sample">Ask for 3-page sample first</a></div>';
+    sbox.querySelectorAll('[data-pick-scope]').forEach(function(link){
+      link.addEventListener('click', function(){
+        var sc = link.getAttribute('data-pick-scope');
+        if(scopeEl && sc){ scopeEl.value = sc; updateRequestBox(); }
+      });
+    });
   }
   document.querySelectorAll('#sprint-picker .filter-pill').forEach(function(b){
     b.addEventListener('click', function(){
@@ -722,6 +768,83 @@ footer a:hover{color:var(--ink);}
       renderPlan(b.getAttribute('data-plan'));
     });
   });
+
+  // Zero-friction audit request builder (Gmail Web + 1-click Copy + mailto fallback)
+  var domEl = document.getElementById('req-domain');
+  var mktEl = document.getElementById('req-market');
+  var scopeEl = document.getElementById('req-scope');
+  var compEl = document.getElementById('req-comp');
+  var prevEl = document.getElementById('req-preview');
+  var gmailEl = document.getElementById('req-gmail');
+  var mailtoEl = document.getElementById('req-mailto');
+  var copyBtn = document.getElementById('req-copy');
+  var copyAddrBtn = document.getElementById('req-copy-addr');
+  var statusEl = document.getElementById('req-status');
+
+  var SCOPE_LABELS = {
+    sample: { subj: '3-Page GEO Sample Audit Request', desc: 'Complimentary 3-Page Crawl Snapshot ($0, 24h turnaround)' },
+    western: { subj: '7-Day Western GEO Sprint ($1,200)', desc: '7-Day Western GEO Sprint ($1,200 fixed, $600 deposit, no retainer)' },
+    china: { subj: '7-Day China GEO Sprint ($990)', desc: '7-Day China GEO Sprint ($990 fixed, $495 deposit, no CN entity needed)' },
+    dual: { subj: 'Dual-GEO Combined Sprint ($1,950)', desc: 'Dual-GEO Combined Sprint ($1,950 fixed, $975 deposit)' }
+  };
+
+  function buildPayload(){
+    var dom = (domEl && domEl.value.trim()) || '<your-domain.com>';
+    var mkt = (mktEl && mktEl.value) || 'Western AI Search (ChatGPT, Perplexity, Claude)';
+    var scKey = (scopeEl && scopeEl.value) || 'sample';
+    var sc = SCOPE_LABELS[scKey] || SCOPE_LABELS.sample;
+    var comp = (compEl && compEl.value.trim()) || '<optional>';
+    var subject = sc.subj + (dom !== '<your-domain.com>' ? ' — ' + dom : '');
+    var body = [
+      'Hi Kris,',
+      '',
+      'Please send details for: ' + sc.desc,
+      'Domain: ' + dom,
+      'Market: ' + mkt,
+      'Top competitors: ' + comp,
+      '',
+      'Best,'
+    ].join('\n');
+    return { subject: subject, body: body };
+  }
+
+  function updateRequestBox(){
+    var pl = buildPayload();
+    if(prevEl) prevEl.textContent = 'To: kris@lichenagent.com\nSubject: ' + pl.subject + '\n\n' + pl.body;
+    var encSub = encodeURIComponent(pl.subject);
+    var encBody = encodeURIComponent(pl.body);
+    if(gmailEl) gmailEl.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=kris%40lichenagent.com&su=' + encSub + '&body=' + encBody;
+    if(mailtoEl) mailtoEl.href = 'mailto:kris@lichenagent.com?subject=' + encSub + '&body=' + encBody;
+  }
+
+  [domEl, mktEl, scopeEl, compEl].forEach(function(el){
+    if(el){ el.addEventListener('input', updateRequestBox); el.addEventListener('change', updateRequestBox); }
+  });
+  document.querySelectorAll('[data-pick-scope]').forEach(function(link){
+    link.addEventListener('click', function(){
+      var sc = link.getAttribute('data-pick-scope');
+      if(scopeEl && sc){ scopeEl.value = sc; updateRequestBox(); }
+    });
+  });
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var pl = buildPayload();
+      var txt = 'To: kris@lichenagent.com\nSubject: ' + pl.subject + '\n\n' + pl.body;
+      navigator.clipboard.writeText(txt).then(function(){
+        if(statusEl) statusEl.textContent = 'Copied brief + kris@lichenagent.com — paste into any email client or LinkedIn DM.';
+        setTimeout(function(){ if(statusEl) statusEl.textContent = ''; }, 3500);
+      });
+    });
+  }
+  if(copyAddrBtn){
+    copyAddrBtn.addEventListener('click', function(){
+      navigator.clipboard.writeText('kris@lichenagent.com').then(function(){
+        if(statusEl) statusEl.textContent = 'Copied kris@lichenagent.com to clipboard.';
+        setTimeout(function(){ if(statusEl) statusEl.textContent = ''; }, 2500);
+      });
+    });
+  }
+  updateRequestBox();
   renderPlan("western");
 })();
 </script>
