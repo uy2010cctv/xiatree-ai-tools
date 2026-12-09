@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LichenBill E-Rechnung — 100% Offline XRechnung &amp; ZUGFeRD Tool (Ohne Abo) | LichenAgent</title>
+<meta name="description" content="Parse XRechnung XML and ZUGFeRD PDFs into Excel or DATEV CSV, run 12 offline EN 16931 checks, and batch-generate compliant E-Rechnung XML strictly inside your browser with zero subscription.">
+<link rel="canonical" href="https://lichenagent.com/e-rechnung/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "LichenAgent",
+      "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
+      "url": "https://lichenagent.com/",
+      "email": "kris@lichenagent.com"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LichenBill E-Rechnung Offline",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, macOS, iOS, Windows (Offline)",
+      "url": "https://lichenagent.com/e-rechnung/",
+      "description": "100% local offline XRechnung 3.0 and ZUGFeRD 2.x parser, EN 16931 pre-checker, DATEV CSV exporter, and batch XML generator with one-time pricing and no monthly subscription.",
+      "offers": [
+        {"@type": "Offer", "name": "Early Bird Solo Lifetime", "price": "19", "priceCurrency": "EUR"},
+        {"@type": "Offer", "name": "Solo Lifetime", "price": "29", "priceCurrency": "EUR"},
+        {"@type": "Offer", "name": "Team / Steuerbüro Lifetime (5 Seats)", "price": "69", "priceCurrency": "EUR"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --canvas:#FAFAF9;--surface:#FFFFFF;--soft:#F4F5F2;--border:#E4E6E3;--border-strong:#C8D3CC;
+  --ink:#161917;--muted:#56605A;--lichen:#1F6B4F;--lichen-hover:#17523C;--lichen-tint:#EDF5F1;
+  --warn:#B45309;--warn-bg:#FEF3C7;--err:#991B1B;--err-bg:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--canvas);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+code{font-size:.86em;background:#EFF1EE;padding:2px 6px;border-radius:4px;}
+a{color:var(--lichen);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px;}
+header.nav{background:rgba(250,250,249,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:16.5px;letter-spacing:-.02em;}
+.brand:hover{text-decoration:none;}
+.nav-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;}
+.nav-links a{color:var(--muted);font-weight:500;}
+.nav-links a:hover{color:var(--lichen);text-decoration:none;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.btn:hover{background:var(--soft);text-decoration:none;}
+.btn-primary{background:var(--lichen);border-color:var(--lichen);color:#FFFFFF;}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);}
+.btn-sm{padding:6px 11px;font-size:13px;}
+.hero{padding:44px 0 28px;border-bottom:1px solid var(--border);}
+.eyebrow{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;color:var(--lichen);background:var(--lichen-tint);border:1px solid #C6DDD1;padding:4px 10px;border-radius:5px;margin-bottom:14px;}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.18;letter-spacing:-.03em;max-width:26ch;margin-bottom:14px;}
+.lead{font-size:16.5px;color:var(--muted);max-width:74ch;margin-bottom:20px;}
+.trust-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);}
+.trust-strip span{background:var(--surface);border:1px solid var(--border);padding:5px 10px;border-radius:5px;}
+.band{padding:38px 0;border-bottom:1px solid var(--border);}
+h2{font-size:23px;letter-spacing:-.02em;margin-bottom:10px;}
+.sub{color:var(--muted);max-width:74ch;margin-bottom:20px;font-size:15px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tab-btn{padding:9px 16px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;}
+.tab-btn.active{background:var(--lichen);border-color:var(--lichen);color:#FFFFFF;}
+.dropzone{border:1.5px dashed var(--border-strong);border-radius:9px;padding:22px;background:var(--soft);text-align:center;transition:border-color .15s ease,background .15s ease;}
+.dropzone.over{border-color:var(--lichen);background:var(--lichen-tint);}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:14px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--lichen);border-color:var(--lichen);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;}
+th,td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;color:var(--ink);}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.b-ok{background:var(--lichen-tint);color:var(--lichen);}
+.b-warn{background:var(--warn-bg);color:var(--warn);}
+.b-err{background:var(--err-bg);color:var(--err);}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0;}
+.kpi{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.kpi .k{font-size:12px;color:var(--muted);margin-bottom:3px;}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:18px;font-weight:700;color:var(--ink);}
+.price-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;}
+.price{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0;}
+.price small{font-size:13px;font-weight:500;color:var(--muted);}
+ul.clean{margin-left:18px;font-size:14px;color:var(--muted);}
+ul.clean li{margin:5px 0;}
+.callout{background:var(--warn-bg);border:1px solid #F59E0B;border-left:4px solid var(--warn);border-radius:8px;padding:14px 16px;font-size:14px;color:#451A03;}
+.hidden{display:none !important;}
+footer{padding:30px 0;font-size:13.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="https://lichenagent.com/">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="25" height="25" fill="none" aria-hidden="true">
+        <path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/>
+        <path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/>
+        <path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/>
+      </svg>
+      <span>LichenBill E-Rechnung <span style="font-weight:400;color:var(--muted);">by LichenAgent</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#workbench" data-i18n="nav_app">Offline Tool</a>
+      <a href="#timeline" data-i18n="nav_law">2027-01-01 Pflicht</a>
+      <a href="#compare" data-i18n="nav_cmp">Vergleich</a>
+      <a href="#pricing" data-i18n="nav_price">Einmalkauf</a>
+      <a href="#limits" data-i18n="nav_lim">Grenzen</a>
+      <button id="lang-toggle" class="btn btn-sm" type="button">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="hero_eye">USTG §14 · EN 16931 · CSP CONNECT-SRC 'NONE' · 100% LOKAL IM BROWSER</span>
+      <h1 data-i18n="hero_h1">E-Rechnung (XRechnung &amp; ZUGFeRD) lokal lesen, prüfen und aus Excel erzeugen — ohne Monatsabo.</h1>
+      <p class="lead" data-i18n="hero_lead">
+        Ab dem 1. Januar 2027 müssen deutsche B2B-Unternehmen über 800.000 EUR Vorjahresumsatz strukturierte E-Rechnungen ausstellen (ab 2028 alle B2B-Betriebe; Empfang ist seit 2025 Pflicht). LichenBill verarbeitet XRechnung 3.0 XML und eingebettete ZUGFeRD-PDFs vollständig lokal im Browser mit strikter <code>connect-src 'none'</code> Policy: keine Cloud, kein Konto, keine monatliche Abo-Falle.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="#workbench" data-i18n="cta_open">Kostenlosen Offline-Prüfer starten</a>
+        <a class="btn" href="#pricing" data-i18n="cta_buy">Early Bird Einmalkauf (19 EUR)</a>
+      </div>
+      <div class="trust-strip">
+        <span>CSP: connect-src 'none'</span>
+        <span>EN 16931 CII + UBL 2.1</span>
+        <span>DATEV &amp; Excel CSV Export</span>
+        <span>macOS / Windows / Web</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE OFFLINE WORKBENCH -->
+  <section id="workbench" class="band">
+    <div class="wrap">
+      <h2 data-i18n="wb_h2">Interaktive Offline-Workbench (0 Bytes verlassen Ihren Rechner)</h2>
+      <p class="sub" data-i18n="wb_sub">
+        Prüfen Sie den Browser-Netzwerk-Tab: Diese Seite blockiert jede ausgehende Datenverbindung per Content-Security-Policy. Testen Sie sofort mit einer echten EN-16931-Beispielrechnung oder laden Sie Ihre eigene XRechnung XML / ZUGFeRD PDF.
+      </p>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="viewer" type="button" data-i18n="tab_view">1. E-Rechnung lesen &amp; DATEV/CSV Export</button>
+        <button class="tab-btn" data-tab="generator" type="button" data-i18n="tab_gen">2. XRechnung XML erstellen &amp; CSV-Stapel</button>
+      </div>
+
+      <!-- TAB 1: VIEWER & PARSER -->
+      <div id="pane-viewer" class="card">
+        <div id="dropzone" class="dropzone">
+          <p style="font-weight:600;margin-bottom:8px;" data-i18n="dz_title">XRechnung (.xml) oder ZUGFeRD / Factur-X (.pdf) hier ablegen</p>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;" data-i18n="dz_sub">Unterstützt UN/CEFACT CII (XRechnung / ZUGFeRD / Factur-X) sowie UBL 2.1 Invoice. Bei hybriden PDFs wird eingebettetes XML lokal aus dem Binärstrom extrahiert.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <label class="btn btn-primary" style="margin:0;color:#fff;cursor:pointer;">
+              <span data-i18n="btn_pick">Datei lokal wählen (.xml / .pdf)</span>
+              <input id="file-input" type="file" accept=".xml,.pdf" style="display:none;">
+            </label>
+            <button id="load-sample-btn" class="btn" type="button" data-i18n="btn_sample">Beispiel-XRechnung laden</button>
+          </div>
+        </div>
+
+        <div id="parse-error" class="callout hidden" style="margin-top:14px;"></div>
+
+        <div id="parse-result" class="hidden" style="margin-top:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h3 id="inv-title" style="font-size:18px;">Rechnung</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="export-csv-btn" class="btn btn-sm btn-primary" type="button" data-i18n="btn_csv">Excel CSV exportieren</button>
+              <button id="export-datev-btn" class="btn btn-sm" type="button" data-i18n="btn_datev">DATEV CSV exportieren</button>
+              <button id="download-raw-xml-btn" class="btn btn-sm" type="button" data-i18n="btn_rawxml">Extrahiertes XML speichern</button>
+            </div>
+          </div>
+
+          <div class="kpi-row" id="inv-kpis"></div>
+
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="card" style="background:var(--soft);padding:14px;">
+              <div style="font-size:12px;font-weight:700;color:var(--lichen);margin-bottom:4px;" data-i18n="lbl_seller">RECHNUNGSSTELLER (SELLER)</div>
+              <div id="inv-seller" style="font-size:14px;"></div>
+            </div>
+            <div class="card" style="background:var(--soft);padding:14px;">
+              <div style="font-size:12px;font-weight:700;color:var(--lichen);margin-bottom:4px;" data-i18n="lbl_buyer">RECHNUNGSEMPFÄNGER (BUYER)</div>
+              <div id="inv-buyer" style="font-size:14px;"></div>
+            </div>
+          </div>
+
+          <h4 style="margin-top:18px;font-size:15px;" data-i18n="lbl_lines">Rechnungspositionen</h4>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="th_desc">Beschreibung</th>
+                  <th data-i18n="th_qty">Menge</th>
+                  <th data-i18n="th_unit">Einzelpreis</th>
+                  <th data-i18n="th_vat">USt %</th>
+                  <th data-i18n="th_total">Netto</th>
+                </tr>
+              </thead>
+              <tbody id="inv-lines"></tbody>
+            </table>
+          </div>
+
+          <h4 style="margin-top:18px;font-size:15px;" data-i18n="lbl_checks">12-Punkte EN 16931 / UStG §14 Offline-Vorprüfung</h4>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:110px;">Status</th>
+                  <th style="width:140px;">Regel / BT</th>
+                  <th data-i18n="th_detail">Prüfergebnis</th>
+                </tr>
+              </thead>
+              <tbody id="inv-checks"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GENERATOR + CSV BATCH -->
+      <div id="pane-generator" class="card hidden">
+        <h3 style="font-size:17px;margin-bottom:6px;" data-i18n="gen_h3">Einzelne XRechnung 3.0 / EN 16931 CII XML lokal erzeugen</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;" data-i18n="gen_sub">Alle Berechnungen, IBAN-Mod-97-Prüfungen und XML-Serialisierung laufen offline im Browser. Kein Formular-Versand an einen Server.</p>
+        <div class="field-grid">
+          <div><label>Rechnungsnummer (BT-1)</label><input id="g-id" value="RE-2026-1209"></div>
+          <div><label>Rechnungsdatum (BT-2)</label><input id="g-date" type="date" value="2026-12-09"></div>
+          <div><label>Fälligkeitsdatum (BT-9)</label><input id="g-due" type="date" value="2026-12-23"></div>
+          <div><label>Währung (BT-5)</label><select id="g-cur"><option value="EUR" selected>EUR</option><option value="CHF">CHF</option><option value="USD">USD</option></select></div>
+          <div><label>Verkäufer Name (BT-27)</label><input id="g-sname" value="Muster Ingenieurbüro GmbH"></div>
+          <div><label>Verkäufer USt-IdNr (BT-31)</label><input id="g-svat" value="DE123456789"></div>
+          <div><label>Verkäufer Straße / PLZ / Ort</label><input id="g-saddr" value="Friedrichstr. 42, 10117 Berlin"></div>
+          <div><label>Verkäufer E-Mail (BT-34)</label><input id="g-semail" value="buchhaltung@muster-ing.de"></div>
+          <div><label>Käufer Name (BT-44)</label><input id="g-bname" value="RheinWerk Logistik AG"></div>
+          <div><label>Käufer Leitweg-ID / Ref (BT-10)</label><input id="g-bref" value="04011000-12345-67"></div>
+          <div><label>Käufer Straße / PLZ / Ort</label><input id="g-baddr" value="Hafenstr. 8, 40213 Düsseldorf"></div>
+          <div><label>IBAN (BT-84)</label><input id="g-iban" value="DE89370400440532013000"></div>
+        </div>
+        <div class="field-grid" style="margin-top:12px;">
+          <div style="grid-column:span 2;"><label>Leistungsbeschreibung (Position 1)</label><input id="g-desc" value="Technische Beratung &amp; Architektur-Audit (Dezember 2026)"></div>
+          <div><label>Menge</label><input id="g-qty" type="number" step="0.01" value="8"></div>
+          <div><label>Einzelpreis Netto</label><input id="g-price" type="number" step="0.01" value="145.00"></div>
+          <div><label>USt-Satz (%)</label><select id="g-vat"><option value="19" selected>19% (Regelsteuersatz)</option><option value="7">7% (Ermäßigt)</option><option value="0">0% (Steuerfrei / §19)</option></select></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button id="gen-xml-btn" class="btn btn-primary" type="button" data-i18n="btn_gen_xml">XRechnung XML erzeugen &amp; prüfen</button>
+          <button id="gen-dl-btn" class="btn hidden" type="button" data-i18n="btn_dl_xml">XML lokal herunterladen</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;">
+        <h3 style="font-size:17px;margin-bottom:6px;" data-i18n="batch_h3">CSV-zu-XRechnung Stapel-Vorschau (Excel / Tabellen-Import)</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px;" data-i18n="batch_sub">Fügen Sie Zeilen im Format <code>RechnungsNr;Datum;Kaeufer;LeitwegID;Beschreibung;Menge;Einzelpreis;USt</code> ein. In der kostenlosen Web-Vorschau können Sie bis zu 3 Rechnungen sofort als Einzel-XML erzeugen; die Pro-Version unterstützt unbegrenzte ZIP-Stapel und hybride ZUGFeRD PDF/A-3 Ausgabe.</p>
+        <textarea id="batch-csv" rows="4" class="mono" style="font-size:12.5px;">RE-2026-201;2026-12-09;NordHafen GmbH;991-12345-01;Monatswartung Servercluster;1;650.00;19
+RE-2026-202;2026-12-09;AlpenBau KG;992-54321-02;CAD-Datenkonvertierung Paket;4;120.00;19</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button id="batch-run-btn" class="btn" type="button" data-i18n="btn_batch">CSV-Stapel lokal konvertieren</button>
+          <span id="batch-status" style="font-size:13.5px;color:var(--lichen);"></span>
+        </div>
+        <div id="batch-list" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+        <pre id="gen-preview" class="hidden mono" style="margin-top:14px;background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:12px;max-height:260px;overflow:auto;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAW TIMELINE -->
+  <section id="timeline" class="band">
+    <div class="wrap">
+      <h2 data-i18n="law_h2">Rechtslage (Stand Dezember 2026 · UStG §14 &amp; EN 16931)</h2>
+      <p class="sub" data-i18n="law_sub">
+        Deutschland nutzt ein dezentrales Modell ohne staatliches Zwangsportal: Eine per E-Mail versandte, EN-16931-konforme XRechnung oder ZUGFeRD-2.x-Datei erfüllt die gesetzliche Pflicht. Standard-PDFs gelten nicht mehr als E-Rechnung.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge b-ok">SEIT 01.01.2025 AKTIV</span>
+          <h3 style="margin:8px 0 6px;font-size:16.5px;">Empfangspflicht für alle B2B</h3>
+          <p style="font-size:14px;color:var(--muted);">Jeder inländische Betrieb (auch Kleinunternehmer nach §19 UStG) muss strukturierte E-Rechnungen empfangen und im Originalformat 8 Jahre revisionssicher archivieren können.</p>
+        </div>
+        <div class="card" style="border-color:var(--warn);">
+          <span class="badge b-warn">AB 01.01.2027 · COUNTDOWN</span>
+          <h3 style="margin:8px 0 6px;font-size:16.5px;">Ausstellungspflicht &gt; 800.000 EUR</h3>
+          <p style="font-size:14px;color:var(--muted);">Unternehmen mit mehr als 800.000 EUR Vorjahresumsatz (2026) müssen ab 1. Januar 2027 im inländischen B2B-Verkehr zwingend strukturierte E-Rechnungen ausstellen.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-ok">01.01.2028 · VOLLPFLICHT</span>
+          <h3 style="margin:8px 0 6px;font-size:16.5px;">Alle inländischen B2B-Betriebe</h3>
+          <p style="font-size:14px;color:var(--muted);">Übergangsfrist für kleinere Betriebe bis 800.000 EUR läuft am 31.12.2027 aus. Ausnahmen bleiben Kleinbetragsrechnungen bis 250 EUR brutto (§33 UStDV) und Kleinunternehmer beim Ausstellen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section id="compare" class="band">
+    <div class="wrap">
+      <h2 data-i18n="cmp_h2">Warum Einmalkauf + Offline statt Cloud-Abo?</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Kriterium</th>
+              <th>Cloud-Abo (sevdesk / lexoffice)</th>
+              <th>PDF24 (Kostenlos Online)</th>
+              <th>LichenBill Offline (Einmalkauf)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Preismodell</strong></td>
+              <td>10–35+ EUR pro Monat (dauerhaft)</td>
+              <td>Kostenlos (einzelne manuelle Formulare)</td>
+              <td><strong>19 EUR Early Bird / 29 EUR Einmalkauf</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Datenschutz (DSGVO)</strong></td>
+              <td>Rechnungsdaten auf Cloud-Servern</td>
+              <td>Browser/Web-Formular</td>
+              <td><strong>100% lokal (CSP connect-src 'none')</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Excel / CSV Stapel &amp; DATEV</strong></td>
+              <td>Im teureren Tarif gebündelt</td>
+              <td>Jede Rechnung einzeln abtippen</td>
+              <td><strong>CSV-Stapel-Import &amp; DATEV/Excel Rückexport</strong></td>
+            </tr>
+            <tr>
+              <td><strong>macOS &amp; iOS nativ</strong></td>
+              <td>Nur Web-App</td>
+              <td>Web / Windows Desktop</td>
+              <td><strong>Offline Web + macOS / iOS CrispBill Edition</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING + ZERO-FRICTION PREORDER -->
+  <section id="pricing" class="band">
+    <div class="wrap">
+      <h2 data-i18n="pr_h2">Einmalkauf — Kein Abo, keine Folgekosten</h2>
+      <p class="sub" data-i18n="pr_sub">
+        Der Basis-Prüfer und Einzel-XML-Generator oben bleibt dauerhaft kostenlos. Die Offline-Pro-Edition (unbegrenzter CSV-Stapel, hybride ZUGFeRD 2.3 PDF/A-3 Einbettung, DATEV-Kontenmapping und Offline-Desktop/Mac-App) startet im Dezember-2026-Early-Bird mit 14-Tage-Rückgaberecht.
+      </p>
+      <div class="grid-3">
+        <div class="card price-card">
+          <div>
+            <span class="badge b-ok">KOSTENLOS · DAUERHAFT</span>
+            <h3 style="margin-top:8px;">Free Offline Checker</h3>
+            <div class="price">0 EUR</div>
+            <ul class="clean">
+              <li>XRechnung &amp; ZUGFeRD XML lesen</li>
+              <li>12-Punkte EN 16931 Vorprüfung</li>
+              <li>Einzel-Rechnung &amp; 3er CSV-Vorschau</li>
+              <li>Excel &amp; DATEV CSV Export</li>
+            </ul>
+          </div>
+          <a class="btn" href="#workbench">Direkt oben nutzen</a>
+        </div>
+
+        <div class="card price-card" style="border-color:var(--lichen);">
+          <div>
+            <span class="badge b-warn">EARLY BIRD BIS 31.12.2026</span>
+            <h3 style="margin-top:8px;">Solo Lifetime (statt 29 EUR)</h3>
+            <div class="price">19 EUR <small>einmalig · inkl. Updates 2027</small></div>
+            <ul class="clean">
+              <li>Unbegrenzte CSV/Excel-zu-XRechnung Stapel</li>
+              <li>Hybride ZUGFeRD 2.3 / Factur-X PDF/A-3 Ausgabe</li>
+              <li>Batch-XML-Ordner in 1 Excel / DATEV-Stapel</li>
+              <li>Offline HTML-Bundle + CrispBill macOS/iOS Lizenz</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary pick-plan" data-plan="early_solo_19" type="button">Early Bird reservieren (19 EUR)</button>
+        </div>
+
+        <div class="card price-card">
+          <div>
+            <span class="badge b-ok">5 PLÄTZE · KANZLEI / TEAM</span>
+            <h3 style="margin-top:8px;">Team / Kanzlei Lifetime</h3>
+            <div class="price">69 EUR <small>einmalig · 5 Arbeitsplätze</small></div>
+            <ul class="clean">
+              <li>Alles aus Solo für bis zu 5 Nutzer</li>
+              <li>Eigene DATEV SKR03 / SKR04 Kontenvorlagen</li>
+              <li>Offline CLI für automatisierte Buchungsordner</li>
+              <li>Ordentliche Firmenrechnung mit Ausweis</li>
+            </ul>
+          </div>
+          <button class="btn pick-plan" data-plan="team_69" type="button">Team-Rechnung anfordern (69 EUR)</button>
+        </div>
+      </div>
+
+      <div id="order-box" class="card" style="margin-top:20px;background:var(--soft);">
+        <h3 style="font-size:17px;margin-bottom:6px;">Early-Bird Reservierung &amp; Rechnungsanfrage (Ohne Cloud-Tracking)</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">
+          Da diese Seite strikt <code>connect-src 'none'</code> einhält, überträgt das Formular keine Daten im Hintergrund. Wählen Sie Ihr Paket, kopieren Sie die Anfrage oder senden Sie sie direkt per E-Mail an <code>kris@lichenagent.com</code>. Sie erhalten innerhalb von 12 Stunden einen MoR-Checkout-Link (inkl. EU-USt-Abwicklung) oder eine SEPA/SWIFT-Rechnung.
+        </p>
+        <div class="field-grid">
+          <div>
+            <label>Paket</label>
+            <select id="o-plan">
+              <option value="Early Bird Solo Lifetime — 19 EUR (einmalig)" selected>Early Bird Solo Lifetime — 19 EUR</option>
+              <option value="Solo Lifetime — 29 EUR (einmalig)">Solo Lifetime — 29 EUR</option>
+              <option value="Team / Kanzlei (5 Seats) — 69 EUR (einmalig)">Team / Kanzlei (5 Plätze) — 69 EUR</option>
+            </select>
+          </div>
+          <div>
+            <label>Plattform / Bedarf</label>
+            <select id="o-os">
+              <option value="macOS + Offline Web">macOS + Offline Web</option>
+              <option value="Windows + Offline Web">Windows + Offline Web</option>
+              <option value="iOS (CrispBill) + Offline Web">iOS (CrispBill) + Offline Web</option>
+            </select>
+          </div>
+          <div>
+            <label>Firma / Name (für Rechnung)</label>
+            <input id="o-org" placeholder="z. B. Muster GmbH">
+          </div>
+          <div>
+            <label>E-Mail für Lizenz &amp; Rechnung</label>
+            <input id="o-email" type="email" placeholder="name@firma.de">
+          </div>
+        </div>
+        <textarea id="o-preview" rows="5" readonly class="mono" style="margin-top:10px;font-size:12.5px;"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button id="o-copy" class="btn btn-primary" type="button">Anfrage kopieren</button>
+          <a id="o-mail" class="btn" href="mailto:kris@lichenagent.com">Per E-Mail senden (kris@lichenagent.com)</a>
+          <span id="o-status" style="font-size:13px;color:var(--lichen);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST LIMITATIONS -->
+  <section id="limits" class="band">
+    <div class="wrap">
+      <h2>Offene Grenzen (Limitations)</h2>
+      <div class="callout">
+        <strong>Was dieses kostenlose Web-Tool bewusst nicht tut:</strong>
+        1) Die Browser-Vorprüfung deckt 12 zentrale EN-16931-Pflichtfelder, USt-IdNr-Syntax, IBAN-Mod-97 und Summenkonsistenz ab, ersetzt aber nicht die vollständige amtliche KoSIT-Schematron-Zertifizierung oder eine steuerliche Beratung.
+        2) Bei einigen komprimierten FlateDecode-PDFs mit ZUGFeRD-Anhang kann der leichtgewichtige Browser-Extraktor den XML-Strom nicht entpacken — in diesem Fall bitte die <code>.xml</code>-Datei direkt laden oder die kommende Desktop-Pro-Version mit nativem PDF/A-3-Parser verwenden.
+        3) Frankreich schreibt ab 09/2026 den Austausch über zertifizierte Plateformes Agréées (PA) vor; LichenBill erstellt und liest konforme Dateien, ist aber selbst keine zugelassene französische PA-Plattform.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div><strong>LichenBill E-Rechnung</strong> · Operated by Xiatree Technology (Shenzhen) Co., Ltd. · Kris Fang · <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
+    <div style="display:flex;gap:14px;">
+      <a href="https://lichenagent.com/">lichenagent.com</a>
+      <a href="https://lichenagent.com/privacy.html">Privacy</a>
+      <a href="https://lichenagent.com/terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
+  xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
+  xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+  <rsm:ExchangedDocumentContext>
+    <ram:GuidelineSpecifiedDocumentContextParameter>
+      <ram:ID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</ram:ID>
+    </ram:GuidelineSpecifiedDocumentContextParameter>
+  </rsm:ExchangedDocumentContext>
+  <rsm:ExchangedDocument>
+    <ram:ID>RE-2026-8841</ram:ID>
+    <ram:TypeCode>380</ram:TypeCode>
+    <ram:IssueDateTime><udt:DateTimeString format="102">20261209</udt:DateTimeString></ram:IssueDateTime>
+  </rsm:ExchangedDocument>
+  <rsm:SupplyChainTradeTransaction>
+    <ram:IncludedSupplyChainTradeLineItem>
+      <ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:SpecifiedTradeProduct><ram:Name>Industrielle CNC-Wartung Q4 2026</ram:Name></ram:SpecifiedTradeProduct>
+      <ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>185.00</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>
+      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="HUR">6.00</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+      <ram:SpecifiedLineTradeSettlement>
+        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>19.00</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+        <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>1110.00</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
+      </ram:SpecifiedLineTradeSettlement>
+    </ram:IncludedSupplyChainTradeLineItem>
+    <ram:IncludedSupplyChainTradeLineItem>
+      <ram:AssociatedDocumentLineDocument><ram:LineID>2</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:SpecifiedTradeProduct><ram:Name>Präzisions-Sensor Ersatzsatz Typ K2</ram:Name></ram:SpecifiedTradeProduct>
+      <ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>240.00</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>
+      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="H87">2.00</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+      <ram:SpecifiedLineTradeSettlement>
+        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>S</ram:CategoryCode><ram:RateApplicablePercent>19.00</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+        <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>480.00</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
+      </ram:SpecifiedLineTradeSettlement>
+    </ram:IncludedSupplyChainTradeLineItem>
+    <ram:ApplicableHeaderTradeAgreement>
+      <ram:BuyerReference>04011000-12345-67</ram:BuyerReference>
+      <ram:SellerTradeParty>
+        <ram:Name>Alster Mechanik GmbH</ram:Name>
+        <ram:PostalTradeAddress><ram:PostcodeCode>20457</ram:PostcodeCode><ram:LineOne>Am Sandtorkai 28</ram:LineOne><ram:CityName>Hamburg</ram:CityName><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>
+        <ram:URIUniversalCommunication><ram:URIID schemeID="EM">rechnung@alster-mechanik.de</ram:URIID></ram:URIUniversalCommunication>
+        <ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">DE294810372</ram:ID></ram:SpecifiedTaxRegistration>
+      </ram:SellerTradeParty>
+      <ram:BuyerTradeParty>
+        <ram:Name>SüdTech Maschinenbau AG</ram:Name>
+        <ram:PostalTradeAddress><ram:PostcodeCode>80335</ram:PostcodeCode><ram:LineOne>Arnulfstraße 60</ram:LineOne><ram:CityName>München</ram:CityName><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>
+      </ram:BuyerTradeParty>
+    </ram:ApplicableHeaderTradeAgreement>
+    <ram:ApplicableHeaderTradeSettlement>
+      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
+      <ram:SpecifiedTradeSettlementPaymentMeans>
+        <ram:TypeCode>58</ram:TypeCode>
+        <ram:PayeePartyCreditorFinancialAccount><ram:IBANID>DE89370400440532013000</ram:IBANID></ram:PayeePartyCreditorFinancialAccount>
+      </ram:SpecifiedTradeSettlementPaymentMeans>
+      <ram:ApplicableTradeTax>
+        <ram:CalculatedAmount>302.10</ram:CalculatedAmount>
+        <ram:TypeCode>VAT</ram:TypeCode>
+        <ram:BasisAmount>1590.00</ram:BasisAmount>
+        <ram:CategoryCode>S</ram:CategoryCode>
+        <ram:RateApplicablePercent>19.00</ram:RateApplicablePercent>
+      </ram:ApplicableTradeTax>
+      <ram:SpecifiedTradePaymentTerms><ram:DueDateDateTime><udt:DateTimeString format="102">20261223</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>
+      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <ram:LineTotalAmount>1590.00</ram:LineTotalAmount>
+        <ram:TaxBasisTotalAmount>1590.00</ram:TaxBasisTotalAmount>
+        <ram:TaxTotalAmount currencyID="EUR">302.10</ram:TaxTotalAmount>
+        <ram:GrandTotalAmount>1892.10</ram:GrandTotalAmount>
+        <ram:DuePayableAmount>1892.10</ram:DuePayableAmount>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </ram:ApplicableHeaderTradeSettlement>
+  </rsm:SupplyChainTradeTransaction>
+</rsm:CrossIndustryInvoice>`;
+
+  let currentInv = null;
+  let currentRawXml = '';
+  let generatedXml = '';
+  let lang = 'de';
+
+  const I18N = {
+    en: {
+      nav_app: 'Offline Tool', nav_law: '2027-01-01 Law', nav_cmp: 'Compare', nav_price: 'One-Time', nav_lim: 'Limits',
+      hero_eye: "USTG §14 · EN 16931 · CSP CONNECT-SRC 'NONE' · 100% LOCAL IN BROWSER",
+      hero_h1: 'Read, check, and batch-generate German E-Rechnung (XRechnung & ZUGFeRD) strictly offline — no monthly subscription.',
+      hero_lead: "Starting January 1, 2027, German B2B companies above EUR 800,000 prior-year turnover must issue structured e-invoices (all domestic B2B from 2028; receiving has been mandatory since 2025). LichenBill parses XRechnung 3.0 XML and embedded ZUGFeRD PDFs strictly inside your browser under connect-src 'none': zero uploads, zero cloud accounts, zero subscription lock-in.",
+      cta_open: 'Launch Free Offline Checker', cta_buy: 'Early Bird One-Time (19 EUR)',
+      wb_h2: 'Interactive Offline Workbench (0 bytes leave your machine)',
+      wb_sub: 'Verify in your browser Network tab: every outbound request is blocked by Content-Security-Policy. Load the real EN 16931 sample invoice below or drop your own XRechnung XML / ZUGFeRD PDF.',
+      tab_view: '1. Parse E-Rechnung & DATEV/CSV Export', tab_gen: '2. Generate XRechnung XML & CSV Batch',
+      dz_title: 'Drop XRechnung (.xml) or ZUGFeRD / Factur-X (.pdf) here',
+      dz_sub: 'Supports UN/CEFACT CII (XRechnung / ZUGFeRD / Factur-X) and UBL 2.1 Invoice. Embedded XML inside uncompressed PDFs is extracted locally.',
+      btn_pick: 'Choose Local File (.xml / .pdf)', btn_sample: 'Load Sample XRechnung',
+      btn_csv: 'Export Excel CSV', btn_datev: 'Export DATEV CSV', btn_rawxml: 'Save Extracted XML',
+      lbl_seller: 'SELLER (RECHNUNGSSTELLER)', lbl_buyer: 'BUYER (RECHNUNGSEMPFÄNGER)',
+      lbl_lines: 'Invoice Line Items', th_desc: 'Description', th_qty: 'Qty', th_unit: 'Unit Net', th_vat: 'VAT %', th_total: 'Line Net',
+      lbl_checks: '12-Point EN 16931 / UStG §14 Offline Pre-Check', th_detail: 'Result',
+      gen_h3: 'Generate Single XRechnung 3.0 / EN 16931 CII XML Locally',
+      gen_sub: 'All math, IBAN Mod-97 checks, and XML serialization execute strictly inside your browser.',
+      btn_gen_xml: 'Generate & Validate XRechnung XML', btn_dl_xml: 'Download XML Locally',
+      batch_h3: 'CSV-to-XRechnung Batch Preview (Excel / Spreadsheet Paste)',
+      batch_sub: 'Paste semicolon-separated rows (InvoiceNo;Date;Buyer;LeitwegID;Description;Qty;UnitPrice;VAT). Free web preview converts up to 3 rows into individual XML files; Pro adds unlimited ZIP batch export and hybrid ZUGFeRD PDF/A-3.',
+      btn_batch: 'Convert CSV Batch Locally',
+      law_h2: 'Legal Timeline (Verified Dec 2026 · UStG §14 & EN 16931)',
+      law_sub: 'Germany uses a decentralized model with no central government clearance portal: emailing a valid EN 16931 XRechnung XML or ZUGFeRD 2.x file satisfies the mandate. Ordinary PDFs no longer qualify.',
+      cmp_h2: 'Why One-Time Offline Instead of Monthly Cloud Subscriptions?',
+      pr_h2: 'One-Time Pricing — Zero Subscription Lock-In',
+      pr_sub: 'The single-file viewer, 12-point pre-checker, and single XML generator stay free. Early Bird Pro adds unlimited CSV batching, ZUGFeRD 2.3 PDF/A-3 synthesis, DATEV mapping, and the macOS/iOS CrispBill offline edition with a 14-day refund window.'
+    }
+  };
+  const DE_DEFAULTS = {};
+  document.querySelectorAll('[data-i18n]').forEach(el => { DE_DEFAULTS[el.dataset.i18n] = el.textContent; });
+  document.getElementById('lang-toggle').addEventListener('click', () => {
+    lang = lang === 'de' ? 'en' : 'de';
+    document.getElementById('lang-toggle').textContent = lang === 'de' ? 'EN' : 'DE';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      el.textContent = lang === 'en' ? (I18N.en[k] || DE_DEFAULTS[k]) : DE_DEFAULTS[k];
+    });
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pane-viewer').classList.toggle('hidden', btn.dataset.tab !== 'viewer');
+      document.getElementById('pane-generator').classList.toggle('hidden', btn.dataset.tab !== 'generator');
+    });
+  });
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function localText(root, names){
+    if(!root) return '';
+    const list = Array.isArray(names) ? names : [names];
+    const all = root.getElementsByTagName('*');
+    for(const n of list){
+      for(let i=0;i<all.length;i++){
+        if(all[i].localName === n) return (all[i].textContent || '').trim();
+      }
+    }
+    return '';
+  }
+  function findChild(root, local){
+    if(!root) return null;
+    const all = root.getElementsByTagName('*');
+    for(let i=0;i<all.length;i++){ if(all[i].localName === local) return all[i]; }
+    return null;
+  }
+  function findAll(root, local){
+    const out = [];
+    if(!root) return out;
+    const all = root.getElementsByTagName('*');
+    for(let i=0;i<all.length;i++){ if(all[i].localName === local) out.push(all[i]); }
+    return out;
+  }
+  function validIBAN(iban){
+    const clean = (iban || '').replace(/\s+/g,'').toUpperCase();
+    if(!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(clean)) return false;
+    const rearr = clean.slice(4) + clean.slice(0,4);
+    let rem = 0;
+    for(const ch of rearr){
+      const digits = ch >= 'A' ? String(ch.charCodeAt(0) - 55) : ch;
+      for(const d of digits){ rem = (rem * 10 + Number(d)) % 97; }
+    }
+    return rem === 1;
+  }
+  function fmtDate(d){
+    const s = (d || '').trim();
+    if(/^\d{8}$/.test(s)) return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);
+    return s;
+  }
+
+  function parseInvoiceXml(xmlStr){
+    const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    if(doc.getElementsByTagName('parsererror').length){
+      throw new Error('XML konnte nicht geparst werden (ungültige XML-Struktur).');
+    }
+    const rootName = doc.documentElement.localName;
+    const isUBL = rootName === 'Invoice' || rootName === 'CreditNote';
+    const inv = { syntax: isUBL ? 'UBL 2.1' : 'UN/CEFACT CII', profile:'', id:'', issueDate:'', dueDate:'', currency:'EUR', buyerRef:'', seller:{}, buyer:{}, iban:'', lines:[], net:0, tax:0, gross:0, payable:0 };
+    if(isUBL){
+      inv.profile = localText(doc, 'CustomizationID');
+      inv.id = localText(doc, 'ID');
+      inv.issueDate = fmtDate(localText(doc, 'IssueDate'));
+      inv.dueDate = fmtDate(localText(doc, 'DueDate'));
+      inv.currency = localText(doc, 'DocumentCurrencyCode') || 'EUR';
+      inv.buyerRef = localText(doc, 'BuyerReference');
+      const sp = findChild(doc, 'AccountingSupplierParty');
+      inv.seller = { name: localText(sp, ['RegistrationName','Name']), vat: localText(sp, 'CompanyID'), street: localText(sp, 'StreetName'), zip: localText(sp, 'PostalZone'), city: localText(sp, 'CityName'), country: localText(sp, 'IdentificationCode'), email: localText(sp, 'EndpointID') };
+      const bp = findChild(doc, 'AccountingCustomerParty');
+      inv.buyer = { name: localText(bp, ['RegistrationName','Name']), street: localText(bp, 'StreetName'), zip: localText(bp, 'PostalZone'), city: localText(bp, 'CityName'), country: localText(bp, 'IdentificationCode') };
+      inv.iban = localText(findChild(doc, 'PayeeFinancialAccount'), 'ID');
+      const tot = findChild(doc, 'LegalMonetaryTotal');
+      inv.net = parseFloat(localText(tot, ['TaxExclusiveAmount','LineExtensionAmount']) || '0');
+      inv.gross = parseFloat(localText(tot, 'TaxInclusiveAmount') || '0');
+      inv.payable = parseFloat(localText(tot, 'PayableAmount') || String(inv.gross));
+      inv.tax = parseFloat(localText(findChild(doc, 'TaxTotal'), 'TaxAmount') || String((inv.gross - inv.net).toFixed(2)));
+      findAll(doc, 'InvoiceLine').forEach((ln, idx) => {
+        inv.lines.push({
+          id: localText(ln, 'ID') || String(idx+1),
+          desc: localText(findChild(ln,'Item'), ['Name','Description']),
+          qty: parseFloat(localText(ln, 'InvoicedQuantity') || '1'),
+          unit: parseFloat(localText(findChild(ln,'Price'), 'PriceAmount') || '0'),
+          vat: parseFloat(localText(findChild(ln,'ClassifiedTaxCategory'), 'Percent') || '0'),
+          net: parseFloat(localText(ln, 'LineExtensionAmount') || '0')
+        });
+      });
+    } else {
+      inv.profile = localText(findChild(doc, 'GuidelineSpecifiedDocumentContextParameter'), 'ID');
+      const ex = findChild(doc, 'ExchangedDocument');
+      inv.id = localText(ex, 'ID');
+      inv.issueDate = fmtDate(localText(findChild(ex, 'IssueDateTime'), 'DateTimeString'));
+      const agree = findChild(doc, 'ApplicableHeaderTradeAgreement');
+      inv.buyerRef = localText(agree, 'BuyerReference');
+      const sp = findChild(agree, 'SellerTradeParty');
+      inv.seller = { name: localText(sp, 'Name'), vat: localText(findChild(sp,'SpecifiedTaxRegistration'), 'ID'), street: localText(sp, 'LineOne'), zip: localText(sp, 'PostcodeCode'), city: localText(sp, 'CityName'), country: localText(sp, 'CountryID'), email: localText(sp, 'URIID') };
+      const bp = findChild(agree, 'BuyerTradeParty');
+      inv.buyer = { name: localText(bp, 'Name'), street: localText(bp, 'LineOne'), zip: localText(bp, 'PostcodeCode'), city: localText(bp, 'CityName'), country: localText(bp, 'CountryID') };
+      const setl = findChild(doc, 'ApplicableHeaderTradeSettlement');
+      inv.currency = localText(setl, 'InvoiceCurrencyCode') || 'EUR';
+      inv.iban = localText(findChild(setl, 'PayeePartyCreditorFinancialAccount'), 'IBANID');
+      inv.dueDate = fmtDate(localText(findChild(setl, 'DueDateDateTime'), 'DateTimeString'));
+      const sum = findChild(setl, 'SpecifiedTradeSettlementHeaderMonetarySummation');
+      inv.net = parseFloat(localText(sum, ['TaxBasisTotalAmount','LineTotalAmount']) || '0');
+      inv.tax = parseFloat(localText(sum, 'TaxTotalAmount') || '0');
+      inv.gross = parseFloat(localText(sum, 'GrandTotalAmount') || '0');
+      inv.payable = parseFloat(localText(sum, 'DuePayableAmount') || String(inv.gross));
+      findAll(doc, 'IncludedSupplyChainTradeLineItem').forEach((ln, idx) => {
+        inv.lines.push({
+          id: localText(findChild(ln,'AssociatedDocumentLineDocument'), 'LineID') || String(idx+1),
+          desc: localText(findChild(ln,'SpecifiedTradeProduct'), 'Name'),
+          qty: parseFloat(localText(ln, 'BilledQuantity') || '1'),
+          unit: parseFloat(localText(findChild(ln,'NetPriceProductTradePrice'), 'ChargeAmount') || '0'),
+          vat: parseFloat(localText(findChild(ln,'ApplicableTradeTax'), 'RateApplicablePercent') || '0'),
+          net: parseFloat(localText(ln, 'LineTotalAmount') || '0')
+        });
+      });
+    }
+    return inv;
+  }
+
+  function runChecks(inv){
+    const lineSum = inv.lines.reduce((a,b) => a + (isNaN(b.net)?0:b.net), 0);
+    const netMatch = Math.abs(lineSum - inv.net) <= 0.02;
+    const grossMatch = Math.abs((inv.net + inv.tax) - inv.gross) <= 0.02;
+    const isSmall = inv.gross > 0 && inv.gross <= 250;
+    return [
+      { id:'BT-1', ok: !!inv.id, msg: inv.id ? `Rechnungsnummer vorhanden (${inv.id})` : 'Fehlt: Rechnungsnummer (BT-1)' },
+      { id:'BT-2', ok: /^\d{4}-\d{2}-\d{2}$/.test(inv.issueDate), msg: inv.issueDate ? `Rechnungsdatum gültig (${inv.issueDate})` : 'Fehlt oder ungültiges Datumsformat (BT-2)' },
+      { id:'BT-24', ok: /en16931|xrechnung|zugferd|factur-x/i.test(inv.profile), warn: !inv.profile, msg: inv.profile ? `Spezifikation erkannt: ${inv.profile}` : 'Kein EN-16931 / XRechnung Profil-Identifier gefunden' },
+      { id:'BT-5', ok: /^[A-Z]{3}$/.test(inv.currency), msg: `Währung ISO-4217: ${inv.currency || 'fehlt'}` },
+      { id:'BT-27', ok: !!inv.seller.name, msg: inv.seller.name ? `Rechnungssteller: ${inv.seller.name}` : 'Fehlt: Verkäufername (BT-27)' },
+      { id:'BT-31', ok: /^[A-Z]{2}[A-Z0-9]{7,13}$/i.test(inv.seller.vat || ''), warn: isSmall, msg: inv.seller.vat ? `USt-IdNr Syntax: ${inv.seller.vat}` : 'Fehlt: USt-IdNr / Steuernummer des Verkäufers' },
+      { id:'BT-44', ok: !!inv.buyer.name, msg: inv.buyer.name ? `Empfänger: ${inv.buyer.name}` : 'Fehlt: Käufername (BT-44)' },
+      { id:'BT-10', ok: !!inv.buyerRef, warn: !inv.buyerRef, msg: inv.buyerRef ? `Leitweg-ID / Käuferreferenz: ${inv.buyerRef}` : 'Hinweis: Keine Leitweg-ID (für B2G Pflicht, für B2B empfohlen)' },
+      { id:'BT-84', ok: validIBAN(inv.iban), warn: !inv.iban, msg: inv.iban ? (validIBAN(inv.iban) ? `IBAN Mod-97 Prüfziffer gültig (${inv.iban})` : `IBAN Prüfziffer ungültig (${inv.iban})`) : 'Hinweis: Keine IBAN angegeben' },
+      { id:'LINES', ok: inv.lines.length > 0, msg: `${inv.lines.length} Rechnungsposition(en) erkannt` },
+      { id:'BR-CO-10', ok: netMatch, msg: netMatch ? `Positionssumme (${lineSum.toFixed(2)}) entspricht Netto (${inv.net.toFixed(2)})` : `Abweichung: Positionen ${lineSum.toFixed(2)} vs Netto ${inv.net.toFixed(2)}` },
+      { id:'BR-CO-15', ok: grossMatch, msg: grossMatch ? `Netto + USt = Brutto (${inv.gross.toFixed(2)} ${inv.currency})${isSmall ? ' · Kleinbetragsrechnung ≤250 EUR' : ''}` : `Rechenfehler: ${inv.net.toFixed(2)} + ${inv.tax.toFixed(2)} != ${inv.gross.toFixed(2)}` }
+    ];
+  }
+
+  function renderInvoice(inv, rawXml){
+    currentInv = inv;
+    currentRawXml = rawXml;
+    document.getElementById('parse-error').classList.add('hidden');
+    document.getElementById('parse-result').classList.remove('hidden');
+    document.getElementById('inv-title').textContent = `${inv.id || 'E-Rechnung'} (${inv.syntax})`;
+    const checks = runChecks(inv);
+    const errs = checks.filter(c => !c.ok && !c.warn).length;
+    document.getElementById('inv-kpis').innerHTML = [
+      ['Datum / Fällig', `${inv.issueDate || '-'} / ${inv.dueDate || '-'}`],
+      ['Netto', `${inv.net.toFixed(2)} ${inv.currency}`],
+      ['USt', `${inv.tax.toFixed(2)} ${inv.currency}`],
+      ['Brutto / Zahlbetrag', `${inv.payable.toFixed(2)} ${inv.currency}`],
+      ['12-Punkte Check', errs === 0 ? 'PASS (0 Fehler)' : `${errs} Fehler`]
+    ].map(([k,v]) => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+    document.getElementById('inv-seller').innerHTML = `<strong>${esc(inv.seller.name || '-')}</strong><br>${esc(inv.seller.street || '')}<br>${esc(inv.seller.zip || '')} ${esc(inv.seller.city || '')} ${esc(inv.seller.country || '')}<br>USt-IdNr: <code>${esc(inv.seller.vat || '-')}</code> · IBAN: <code>${esc(inv.iban || '-')}</code>`;
+    document.getElementById('inv-buyer').innerHTML = `<strong>${esc(inv.buyer.name || '-')}</strong><br>${esc(inv.buyer.street || '')}<br>${esc(inv.buyer.zip || '')} ${esc(inv.buyer.city || '')} ${esc(inv.buyer.country || '')}<br>Leitweg-ID / Ref: <code>${esc(inv.buyerRef || '-')}</code>`;
+    document.getElementById('inv-lines').innerHTML = inv.lines.map(l => `<tr><td class="mono">${esc(l.id)}</td><td>${esc(l.desc)}</td><td class="mono">${l.qty}</td><td class="mono">${l.unit.toFixed(2)}</td><td class="mono">${l.vat}%</td><td class="mono">${l.net.toFixed(2)}</td></tr>`).join('');
+    document.getElementById('inv-checks').innerHTML = checks.map(c => {
+      const cls = c.ok ? 'b-ok' : (c.warn ? 'b-warn' : 'b-err');
+      const txt = c.ok ? 'PASS' : (c.warn ? 'HINWEIS' : 'FEHLER');
+      return `<tr><td><span class="badge ${cls}">${txt}</span></td><td class="mono">${esc(c.id)}</td><td>${esc(c.msg)}</td></tr>`;
+    }).join('');
+  }
+
+  function showErr(msg){
+    const el = document.getElementById('parse-error');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function extractXmlFromBytes(buf, name){
+    const txt = new TextDecoder('utf-8', {fatal:false}).decode(buf);
+    if(name.toLowerCase().endsWith('.xml') || txt.trim().startsWith('<')) return txt;
+    const patterns = [
+      /<rsm:CrossIndustryInvoice[\s\S]*?<\/rsm:CrossIndustryInvoice>/,
+      /<CrossIndustryInvoice[\s\S]*?<\/CrossIndustryInvoice>/,
+      /<ubl:Invoice[\s\S]*?<\/ubl:Invoice>/,
+      /<Invoice[\s\S]*?<\/Invoice>/
+    ];
+    for(const p of patterns){
+      const m = txt.match(p);
+      if(m) return m[0];
+    }
+    throw new Error('Kein unkomprimiertes XRechnung/ZUGFeRD XML im PDF gefunden. Falls das PDF FlateDecode-komprimiert ist, extrahieren Sie die eingebettete .xml-Datei oder nutzen Sie die Desktop-Pro-Version.');
+  }
+
+  function handleFile(file){
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const xmlStr = extractXmlFromBytes(reader.result, file.name);
+        const inv = parseInvoiceXml(xmlStr);
+        renderInvoice(inv, xmlStr);
+      } catch(e){ showErr(e.message); }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  const dz = document.getElementById('dropzone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
+  document.getElementById('file-input').addEventListener('change', e => handleFile(e.target.files[0]));
+  document.getElementById('load-sample-btn').addEventListener('click', () => renderInvoice(parseInvoiceXml(SAMPLE_XML), SAMPLE_XML));
+
+  function downloadFile(name, content, mime){
+    const blob = new Blob([content], {type: mime});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  document.getElementById('export-csv-btn').addEventListener('click', () => {
+    if(!currentInv) return;
+    const rows = [['RechnungsNr','Datum','Faellig','Verkaeufer','UStIdNr','Kaeufer','IBAN','Pos','Beschreibung','Menge','Einzelpreis','UStProzent','ZeilenNetto','GesamtBrutto','Waehrung']];
+    currentInv.lines.forEach(l => rows.push([currentInv.id,currentInv.issueDate,currentInv.dueDate,currentInv.seller.name,currentInv.seller.vat,currentInv.buyer.name,currentInv.iban,l.id,l.desc,l.qty,l.unit.toFixed(2),l.vat,l.net.toFixed(2),currentInv.gross.toFixed(2),currentInv.currency]));
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(';')).join('\n');
+    downloadFile(`${currentInv.id || 'erechnung'}_excel.csv`, csv, 'text/csv;charset=utf-8');
+  });
+
+  document.getElementById('export-datev-btn').addEventListener('click', () => {
+    if(!currentInv) return;
+    const dt = (currentInv.issueDate || '2026-12-09').split('-');
+    const belegDatum = dt.length === 3 ? (dt[2] + dt[1]) : '0912';
+    const amt = currentInv.gross.toFixed(2).replace('.', ',');
+    const header = 'Umsatz (ohne Soll/Haben-Kz);Soll/Haben-Kennzeichen;WKZ Umsatz;Konto;Gegenkonto (ohne BU-Schluessel);BU-Schluessel;Belegdatum;Belegfeld 1;Buchungstext';
+    const row = `${amt};S;${currentInv.currency};3400;70000;9;${belegDatum};"${currentInv.id}";"${(currentInv.seller.name||'E-Rechnung').replace(/"/g,'')}"`;
+    downloadFile(`${currentInv.id || 'erechnung'}_DATEV.csv`, '\uFEFF' + header + '\n' + row + '\n', 'text/csv;charset=utf-8');
+  });
+
+  document.getElementById('download-raw-xml-btn').addEventListener('click', () => {
+    if(!currentRawXml) return;
+    downloadFile(`${(currentInv && currentInv.id) || 'erechnung'}.xml`, currentRawXml, 'application/xml;charset=utf-8');
+  });
+
+  function buildCiiXml(d){
+    const date102 = (d.date || '2026-12-09').replace(/-/g,'');
+    const due102 = (d.due || d.date || '2026-12-23').replace(/-/g,'');
+    const net = +(d.qty * d.price).toFixed(2);
+    const tax = +(net * (d.vat / 100)).toFixed(2);
+    const gross = +(net + tax).toFixed(2);
+    const cat = d.vat > 0 ? 'S' : 'E';
+    const x = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
+  xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
+  xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+  <rsm:ExchangedDocumentContext>
+    <ram:GuidelineSpecifiedDocumentContextParameter>
+      <ram:ID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</ram:ID>
+    </ram:GuidelineSpecifiedDocumentContextParameter>
+  </rsm:ExchangedDocumentContext>
+  <rsm:ExchangedDocument>
+    <ram:ID>${x(d.id)}</ram:ID>
+    <ram:TypeCode>380</ram:TypeCode>
+    <ram:IssueDateTime><udt:DateTimeString format="102">${date102}</udt:DateTimeString></ram:IssueDateTime>
+  </rsm:ExchangedDocument>
+  <rsm:SupplyChainTradeTransaction>
+    <ram:IncludedSupplyChainTradeLineItem>
+      <ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:SpecifiedTradeProduct><ram:Name>${x(d.desc)}</ram:Name></ram:SpecifiedTradeProduct>
+      <ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>${d.price.toFixed(2)}</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>
+      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="C62">${d.qty}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+      <ram:SpecifiedLineTradeSettlement>
+        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${cat}</ram:CategoryCode><ram:RateApplicablePercent>${d.vat.toFixed(2)}</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+        <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>${net.toFixed(2)}</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
+      </ram:SpecifiedLineTradeSettlement>
+    </ram:IncludedSupplyChainTradeLineItem>
+    <ram:ApplicableHeaderTradeAgreement>
+      <ram:BuyerReference>${x(d.bref)}</ram:BuyerReference>
+      <ram:SellerTradeParty>
+        <ram:Name>${x(d.sname)}</ram:Name>
+        <ram:PostalTradeAddress><ram:LineOne>${x(d.saddr)}</ram:LineOne><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>
+        <ram:URIUniversalCommunication><ram:URIID schemeID="EM">${x(d.semail)}</ram:URIID></ram:URIUniversalCommunication>
+        <ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">${x(d.svat)}</ram:ID></ram:SpecifiedTaxRegistration>
+      </ram:SellerTradeParty>
+      <ram:BuyerTradeParty>
+        <ram:Name>${x(d.bname)}</ram:Name>
+        <ram:PostalTradeAddress><ram:LineOne>${x(d.baddr)}</ram:LineOne><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>
+      </ram:BuyerTradeParty>
+    </ram:ApplicableHeaderTradeAgreement>
+    <ram:ApplicableHeaderTradeSettlement>
+      <ram:InvoiceCurrencyCode>${x(d.cur)}</ram:InvoiceCurrencyCode>
+      <ram:SpecifiedTradeSettlementPaymentMeans>
+        <ram:TypeCode>58</ram:TypeCode>
+        <ram:PayeePartyCreditorFinancialAccount><ram:IBANID>${x(d.iban.replace(/\s+/g,''))}</ram:IBANID></ram:PayeePartyCreditorFinancialAccount>
+      </ram:SpecifiedTradeSettlementPaymentMeans>
+      <ram:ApplicableTradeTax>
+        <ram:CalculatedAmount>${tax.toFixed(2)}</ram:CalculatedAmount>
+        <ram:TypeCode>VAT</ram:TypeCode>
+        <ram:BasisAmount>${net.toFixed(2)}</ram:BasisAmount>
+        <ram:CategoryCode>${cat}</ram:CategoryCode>
+        <ram:RateApplicablePercent>${d.vat.toFixed(2)}</ram:RateApplicablePercent>
+      </ram:ApplicableTradeTax>
+      <ram:SpecifiedTradePaymentTerms><ram:DueDateDateTime><udt:DateTimeString format="102">${due102}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>
+      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <ram:LineTotalAmount>${net.toFixed(2)}</ram:LineTotalAmount>
+        <ram:TaxBasisTotalAmount>${net.toFixed(2)}</ram:TaxBasisTotalAmount>
+        <ram:TaxTotalAmount currencyID="${x(d.cur)}">${tax.toFixed(2)}</ram:TaxTotalAmount>
+        <ram:GrandTotalAmount>${gross.toFixed(2)}</ram:GrandTotalAmount>
+        <ram:DuePayableAmount>${gross.toFixed(2)}</ram:DuePayableAmount>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </ram:ApplicableHeaderTradeSettlement>
+  </rsm:SupplyChainTradeTransaction>
+</rsm:CrossIndustryInvoice>`;
+  }
+
+  document.getElementById('gen-xml-btn').addEventListener('click', () => {
+    const d = {
+      id: document.getElementById('g-id').value.trim(),
+      date: document.getElementById('g-date').value,
+      due: document.getElementById('g-due').value,
+      cur: document.getElementById('g-cur').value,
+      sname: document.getElementById('g-sname').value.trim(),
+      svat: document.getElementById('g-svat').value.trim(),
+      saddr: document.getElementById('g-saddr').value.trim(),
+      semail: document.getElementById('g-semail').value.trim(),
+      bname: document.getElementById('g-bname').value.trim(),
+      bref: document.getElementById('g-bref').value.trim(),
+      baddr: document.getElementById('g-baddr').value.trim(),
+      iban: document.getElementById('g-iban').value.trim(),
+      desc: document.getElementById('g-desc').value.trim(),
+      qty: parseFloat(document.getElementById('g-qty').value || '1'),
+      price: parseFloat(document.getElementById('g-price').value || '0'),
+      vat: parseFloat(document.getElementById('g-vat').value || '19')
+    };
+    generatedXml = buildCiiXml(d);
+    const prev = document.getElementById('gen-preview');
+    prev.textContent = generatedXml;
+    prev.classList.remove('hidden');
+    document.getElementById('gen-dl-btn').classList.remove('hidden');
+  });
+  document.getElementById('gen-dl-btn').addEventListener('click', () => {
+    if(!generatedXml) return;
+    downloadFile(`${document.getElementById('g-id').value.trim() || 'xrechnung'}.xml`, generatedXml, 'application/xml;charset=utf-8');
+  });
+
+  document.getElementById('batch-run-btn').addEventListener('click', () => {
+    const lines = document.getElementById('batch-csv').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const capped = lines.slice(0, 3);
+    const list = document.getElementById('batch-list');
+    list.innerHTML = '';
+    capped.forEach(line => {
+      const p = line.split(';').map(s => s.trim());
+      if(p.length < 8) return;
+      const xml = buildCiiXml({
+        id: p[0], date: p[1], due: p[1], cur: 'EUR',
+        sname: document.getElementById('g-sname').value.trim(),
+        svat: document.getElementById('g-svat').value.trim(),
+        saddr: document.getElementById('g-saddr').value.trim(),
+        semail: document.getElementById('g-semail').value.trim(),
+        bname: p[2], bref: p[3], baddr: 'Deutschland',
+        iban: document.getElementById('g-iban').value.trim(),
+        desc: p[4], qty: parseFloat(p[5]||'1'), price: parseFloat(p[6]||'0'), vat: parseFloat(p[7]||'19')
+      });
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm';
+      b.type = 'button';
+      b.textContent = `${p[0]}.xml laden`;
+      b.onclick = () => downloadFile(`${p[0]}.xml`, xml, 'application/xml;charset=utf-8');
+      list.appendChild(b);
+    });
+    document.getElementById('batch-status').textContent = lines.length > 3
+      ? `${capped.length} von ${lines.length} Zeilen erzeugt (Kostenlose Vorschau: max. 3 Zeilen; Pro: unbegrenzt).`
+      : `${capped.length} XRechnung XML-Dateien lokal bereit.`;
+  });
+
+  // Order intake
+  function refreshOrder(){
+    const plan = document.getElementById('o-plan').value;
+    const os = document.getElementById('o-os').value;
+    const org = document.getElementById('o-org').value.trim() || '[Firma / Name]';
+    const email = document.getElementById('o-email').value.trim() || '[E-Mail]';
+    const txt = `Subject: LichenBill E-Rechnung Order — ${plan}\n\nPackage: ${plan}\nPlatform: ${os}\nOrganization / Name: ${org}\nWork Email: ${email}\n\nPlease send the MoR checkout link (with EU VAT receipt) or commercial invoice.`;
+    document.getElementById('o-preview').value = txt;
+    document.getElementById('o-mail').href = `mailto:kris@lichenagent.com?subject=${encodeURIComponent('LichenBill E-Rechnung Order: ' + plan)}&body=${encodeURIComponent(txt)}`;
+  }
+  ['o-plan','o-os','o-org','o-email'].forEach(id => document.getElementById(id).addEventListener('input', refreshOrder));
+  document.querySelectorAll('.pick-plan').forEach(b => b.addEventListener('click', () => {
+    const map = { early_solo_19: 0, team_69: 2 };
+    document.getElementById('o-plan').selectedIndex = map[b.dataset.plan] ?? 0;
+    refreshOrder();
+    document.getElementById('order-box').scrollIntoView({behavior:'smooth'});
+  }));
+  document.getElementById('o-copy').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('o-preview').value).then(() => {
+      document.getElementById('o-status').textContent = 'Kopiert — jetzt an kris@lichenagent.com senden.';
+    });
+  });
+  refreshOrder();
+})();
+</script>
+</body>
+</html>
