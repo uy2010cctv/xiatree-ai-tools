@@ -87,7 +87,7 @@ function renderBundle(bundle) {
       ctaBanner.style.display = "block";
       ctaBanner.innerHTML =
         `<strong>Production blocker confirmed (${s.chrome_2027_blockers} Chrome 2027 · ${s.critical_256_ecc} Critical ECC):</strong> ` +
-        `Need batch <code>domains.txt</code> CLI + white-label compliance PDF (<a href="../index.html?tier=pro_19#order-intake" style="color:#1F6B4F;font-weight:600;">Pro $19 / Team $49</a>), ` +
+        `Need batch <code>domains.txt</code> CLI + white-label compliance PDF (<a href="https://www.creem.io/payment/prod_67OyIdQqwBXwPQi0t5Seem" target="_blank" rel="noopener noreferrer" style="color:#1F6B4F;font-weight:600;">Buy Pro $19</a> · <a href="https://www.creem.io/payment/prod_1Z1Afqt00jg54GlkLDUs1l" target="_blank" rel="noopener noreferrer" style="color:#1F6B4F;font-weight:600;">Buy Team $49</a>), ` +
         `or hand off the ACME/Ingress PR migration &amp; signed CycloneDX 1.7 board pack in 72 hours (<a href="../index.html?tier=sprint_490#order-intake" style="color:#1F6B4F;font-weight:600;">$490 fixed sprint</a>).`;
     } else {
       ctaBanner.style.display = "none";
