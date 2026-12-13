@@ -139,25 +139,29 @@ footer{padding:30px 0;font-size:13.5px;color:var(--muted);}
     <div class="wrap">
       <h2>Two One-Time Source Kits + One Narrow Drift Monitor</h2>
       <p class="sub">
-        Founding Batch release (7-day validation window starting Dec 13, 2026). All kits are delivered as clean, documented repositories with automated unit tests and no telemetry phone-home.
+        All kits ship as clean, documented source repositories with automated unit tests and zero telemetry phone-home. LichenLicense Kit ($79) is live for instant card checkout via Creem (Xiatree Technology, Merchant of Record) with immediate ZIP download.
       </p>
+      <div id="paid-banner" class="callout" style="display:none;background:var(--lichen-tint);border-color:#8BBBA5;border-left-color:var(--lichen);color:var(--ink);margin-bottom:18px;"></div>
       <div class="grid-3">
         <article class="card price-card" style="border-top:3px solid var(--lichen);">
           <div>
-            <span class="badge b-ok">KIT 01 · ZERO-DB LICENSING</span>
-            <h3 style="margin-top:8px;">LichenLicense Kit</h3>
-            <div class="price">$79 <small>one-time · unlimited products</small></div>
+            <span class="badge b-ok">KIT 01 · INSTANT DOWNLOAD · LIVE</span>
+            <h3 style="margin-top:8px;">LichenLicense Kit v1.0.0</h3>
+            <div class="price">$79 <small>one-time · instant ZIP via Creem</small></div>
             <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
               Extracted directly from our live <code>LichenPQC</code> and <code>PQCGuard</code> checkout pipeline. Issue cryptographically verifiable offline license keys with $0 monthly server fees.
             </p>
             <ul class="clean">
-              <li>Ed25519 keygen, signing, and offline verification (Rust + TypeScript + Python).</li>
-              <li>Cloudflare Worker webhook receiver for Creem.io (Merchant of Record) + Resend email delivery.</li>
-              <li>Idempotent KV deduplication, refund revocation note, and local health-check script.</li>
+              <li>Ed25519 keygen, signing, and offline verification (Node 20+, Browser/Extension, pure-stdlib Python, and Rust).</li>
+              <li>Cloudflare Worker webhook receiver for Creem.io, Paddle, and Stripe (constant-time HMAC + Resend email delivery).</li>
+              <li>Idempotent KV deduplication, refund revocation notes, and passing E2E test suite.</li>
               <li>Works for desktop (Tauri/Electron), CLI binaries, browser extensions, and offline HTML apps.</li>
             </ul>
           </div>
-          <button class="btn btn-primary pick-kit" data-kit="license_79" type="button">Reserve LichenLicense Kit ($79)</button>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a class="btn btn-primary" href="https://www.creem.io/payment/prod_721kvfS4lk1Nlg67jNJ7AJ" target="_blank" rel="noopener">Buy Now ($79 · Instant ZIP Download)</a>
+            <button class="btn btn-sm pick-kit" data-kit="license_79" type="button">Need Commercial Invoice / ACH?</button>
+          </div>
         </article>
 
         <article class="card price-card">
@@ -427,6 +431,14 @@ footer{padding:30px 0;font-size:13.5px;color:var(--muted);}
     });
   });
   updateOrder();
+  var paid = new URLSearchParams(window.location.search).get('paid');
+  if(paid === 'license' || paid === 'safehub'){
+    var pb = document.getElementById('paid-banner');
+    if(pb){
+      pb.style.display = 'block';
+      pb.textContent = 'Payment confirmed via Creem. Your ZIP download link is in your Creem receipt email. For 14-day setup support or a VAT/commercial invoice, email kris@lichenagent.com with your order ID.';
+    }
+  }
 })();
 </script>
 </body>
