@@ -229,9 +229,15 @@ footer{padding:30px 0;font-size:13.5px;color:var(--muted);}
           <label>Post / Comment Body</label>
           <textarea id="s-body" rows="3">Our team relied on GummySearch for monitoring buyer pain points before it shut down on Dec 1. Octolens at $199/mo is too expensive for a 2-person SaaS. What tool do you recommend?</textarea>
         </div>
-        <div style="margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <button id="s-run" class="btn btn-primary btn-sm" type="button">Score Buying Intent</button>
+          <button id="s-copy-card" class="btn btn-sm" type="button">Copy Signal Card (Markdown)</button>
+          <button id="s-dl-card" class="btn btn-sm" type="button">Download Signal Card PNG</button>
           <div id="s-out" class="mono" style="font-size:14px;"></div>
+        </div>
+        <div id="s-card-status" style="font-size:12.5px;color:var(--lichen);min-height:18px;margin-top:8px;"></div>
+        <div class="callout" style="margin-top:12px;background:var(--lichen-tint);border-color:#B7D5C7;border-left-color:var(--lichen);color:var(--ink);">
+          <strong>Why we sell narrow recent-intent packs instead of a 10,000-row directory:</strong> Static company directories decay fast and force your team to cold-pitch people with zero urgency. Every LichenSignal 2.0 row combines a fresh 7-day switching/budget thread, an MX-verified public company contact, and a context-matched opener under 100 words.
         </div>
       </div>
     </div>
@@ -436,7 +442,57 @@ footer{padding:30px 0;font-size:13.5px;color:var(--muted);}
     sc = Math.min(100, sc);
     const cls = sc >= 50 ? 'b-ok' : (sc >= 35 ? 'b-warn' : 'b-err');
     out.innerHTML = `<span class="badge ${cls}">${sc} / 100</span> &nbsp; ${sigs.slice(0,6).join(' · ')}`;
+    window.__sigLast = { title: t.trim(), score: sc, signals: sigs.slice(0,6), status: sc >= 50 ? 'QUALIFIED BUYER SIGNAL' : (sc >= 35 ? 'WATCHLIST' : 'LOW INTENT') };
   }
+
+  document.getElementById('s-copy-card').addEventListener('click', () => {
+    const st = window.__sigLast || { title: document.getElementById('s-title').value, score: 0, signals: ['noise_or_no_match'], status: 'FILTERED' };
+    const md = [
+      `**Buying-Intent Signal Card (${st.score}/100 · ${st.status})**`,
+      `- Thread: ${st.title}`,
+      `- Matched signals: ${st.signals.join(', ') || 'none'}`,
+      `- Scored by LichenSignal · https://lichenagent.com/signal-radar/`
+    ].join('\n');
+    navigator.clipboard.writeText(md).then(() => {
+      document.getElementById('s-card-status').textContent = 'Copied Markdown Signal Card — ready to paste in Slack or Notion.';
+      setTimeout(() => { document.getElementById('s-card-status').textContent = ''; }, 3000);
+    });
+  });
+
+  document.getElementById('s-dl-card').addEventListener('click', () => {
+    const st = window.__sigLast || { title: document.getElementById('s-title').value, score: 0, signals: ['filtered'], status: 'FILTERED' };
+    const cv = document.createElement('canvas');
+    cv.width = 1200; cv.height = 520;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#FAFAF9'; ctx.fillRect(0, 0, 1200, 520);
+    ctx.strokeStyle = '#E4E6E3'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 1152, 472);
+    ctx.fillStyle = '#1F6B4F'; ctx.fillRect(24, 24, 1152, 10);
+    ctx.font = '600 17px "IBM Plex Mono",monospace';
+    ctx.fillText('LICHENSIGNAL 2.0  ·  DETERMINISTIC INTENT SCORECARD', 64, 82);
+    ctx.fillStyle = st.score >= 50 ? '#1F6B4F' : '#B45309';
+    ctx.font = '700 62px "IBM Plex Mono",monospace';
+    ctx.fillText(`${st.score} / 100`, 64, 168);
+    ctx.fillStyle = '#161917';
+    ctx.font = '600 22px "IBM Plex Sans",-apple-system,sans-serif';
+    ctx.fillText(st.status, 370, 155);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(64, 212, 1072, 162);
+    ctx.strokeStyle = '#E4E6E3'; ctx.strokeRect(64, 212, 1072, 162);
+    ctx.fillStyle = '#161917'; ctx.font = '600 22px "IBM Plex Sans",-apple-system,sans-serif';
+    ctx.fillText(st.title.slice(0, 74), 90, 266);
+    ctx.fillStyle = '#56605A'; ctx.font = '500 17px "IBM Plex Mono",monospace';
+    ctx.fillText('Matched signals: ' + (st.signals.join(' · ') || 'none').slice(0, 78), 90, 326);
+    ctx.strokeStyle = '#E4E6E3'; ctx.beginPath(); ctx.moveTo(64, 420); ctx.lineTo(1136, 420); ctx.stroke();
+    ctx.fillStyle = '#56605A'; ctx.font = '500 16px "IBM Plex Mono",monospace';
+    ctx.fillText('Scored by LichenSignal · https://lichenagent.com/signal-radar/', 64, 458);
+    ctx.textAlign = 'right';
+    ctx.fillText('Official Public APIs Only · Zero Scraping Bots', 1136, 458);
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = `lichensignal_card_${st.score}.png`;
+    a.click();
+    document.getElementById('s-card-status').textContent = 'Downloaded 1200x520 PNG Signal Card.';
+    setTimeout(() => { document.getElementById('s-card-status').textContent = ''; }, 3000);
+  });
 
   document.querySelectorAll('.sample-btn').forEach(btn => btn.addEventListener('click', () => {
     if(btn.dataset.kind === 'buyer'){

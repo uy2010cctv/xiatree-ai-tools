@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production Starter Kits &amp; Drift Monitors | LichenAgent</title>
+<meta name="description" content="Self-hosted engineering starter kits extracted from our live systems: Ed25519 offline license + Cloudflare Worker + Creem checkout kit ($79), Camoufox anti-ban queue + compliance guardrail kit ($149), and LichenWatch narrow drift alerts ($29/mo).">
+<link rel="canonical" href="https://lichenagent.com/starter-kits/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "LichenAgent",
+      "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
+      "url": "https://lichenagent.com/",
+      "email": "kris@lichenagent.com"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "LichenAgent Production Engineering Starter Kits",
+      "url": "https://lichenagent.com/starter-kits/",
+      "programmingLanguage": ["JavaScript", "Python", "Rust"],
+      "offers": [
+        {"@type": "Offer", "name": "LichenLicense Offline Ed25519 + CF Worker + Creem Kit", "price": "79", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "SafeHub Self-Hosted Camoufox Queue + Guardrail Kit", "price": "149", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "LichenWatch Narrow Drift Monitor", "price": "29", "priceCurrency": "USD"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --canvas:#FAFAF9;--surface:#FFFFFF;--soft:#F4F5F2;--border:#E4E6E3;--border-strong:#C8D3CC;
+  --ink:#161917;--muted:#56605A;--lichen:#1F6B4F;--lichen-hover:#17523C;--lichen-tint:#EDF5F1;
+  --warn:#B45309;--warn-bg:#FEF3C7;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--canvas);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+code{font-size:.86em;background:#EFF1EE;padding:2px 6px;border-radius:4px;}
+a{color:var(--lichen);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px;}
+header.nav{background:rgba(250,250,249,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:16.5px;letter-spacing:-.02em;}
+.brand:hover{text-decoration:none;}
+.nav-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;}
+.nav-links a{color:var(--muted);font-weight:500;}
+.nav-links a:hover,.nav-links a.active{color:var(--lichen);text-decoration:none;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.btn:hover{background:var(--soft);text-decoration:none;}
+.btn-primary{background:var(--lichen);border-color:var(--lichen);color:#FFFFFF;}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);color:#FFFFFF;}
+.btn-sm{padding:6px 11px;font-size:13px;}
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--border);}
+.eyebrow{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;color:var(--lichen);background:var(--lichen-tint);border:1px solid #C6DDD1;padding:4px 10px;border-radius:5px;margin-bottom:14px;}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.18;letter-spacing:-.03em;max-width:25ch;margin-bottom:14px;}
+.lead{font-size:16.5px;color:var(--muted);max-width:74ch;margin-bottom:20px;}
+.trust-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);}
+.trust-strip span{background:var(--surface);border:1px solid var(--border);padding:5px 10px;border-radius:5px;}
+.band{padding:38px 0;border-bottom:1px solid var(--border);}
+h2{font-size:23px;letter-spacing:-.02em;margin-bottom:10px;}
+h3{font-size:17px;letter-spacing:-.015em;margin-bottom:8px;}
+.sub{color:var(--muted);max-width:74ch;margin-bottom:18px;font-size:15px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:14px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--lichen);border-color:var(--lichen);}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.b-ok{background:var(--lichen-tint);color:var(--lichen);}
+.b-warn{background:var(--warn-bg);color:var(--warn);}
+.price-card{display:flex;flex-direction:column;justify-content:space-between;gap:16px;}
+.price{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0;}
+.price small{font-size:13px;font-weight:500;color:var(--muted);}
+ul.clean{margin-left:18px;font-size:14px;color:var(--muted);}
+ul.clean li{margin:6px 0;}
+pre.code{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12.5px;line-height:1.58;overflow-x:auto;color:var(--ink);white-space:pre-wrap;}
+.callout{background:var(--warn-bg);border:1px solid #F59E0B;border-left:4px solid var(--warn);border-radius:8px;padding:14px 16px;font-size:14px;color:#451A03;}
+footer{padding:30px 0;font-size:13.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="https://lichenagent.com/">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="25" height="25" fill="none" aria-hidden="true">
+        <path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/>
+        <path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/>
+        <path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/>
+      </svg>
+      <span>LichenAgent</span>
+    </a>
+    <nav class="nav-links">
+      <a href="../geo/">GEO Audit</a>
+      <a href="../china-sourcing/">1688 Sourcing</a>
+      <a href="../apify-actors/">Data APIs</a>
+      <a class="active" href="../starter-kits/">Starter Kits</a>
+      <a href="../signal-radar/">Signal Radar</a>
+      <a href="../pqc/">LichenPQC</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">SELF-HOSTED SOURCE KITS · EXTRACTED FROM LIVE PRODUCTION SYSTEMS</span>
+      <h1>Skip the boilerplate traps: buy the exact offline licensing, queue-guardrail, and drift-monitor code we run in production.</h1>
+      <p class="lead">
+        Generic web templates are a commodity. What costs solo builders weeks of breakage is offline cryptographic licensing without a monthly SaaS bill, anti-burst queue pacing across social channels, and narrow compliance drift alerts. Buy the clean, self-hosted code once and run it on your own Cloudflare or Linux box.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="#kits">Compare Kits ($79 / $149)</a>
+        <a class="btn" href="#sandbox">Test License &amp; Queue Simulators</a>
+        <a class="btn" href="#watch">LichenWatch Drift Alerts ($29/mo)</a>
+      </div>
+      <div class="trust-strip">
+        <span>Zero Monthly SaaS Lock-in</span>
+        <span>Battle-Tested on LichenPQC &amp; 24-Post Hub</span>
+        <span>Full Source + Self-Tests Included</span>
+        <span>Creem / Commercial Invoice Billing</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE OFFERS -->
+  <section id="kits" class="band">
+    <div class="wrap">
+      <h2>Two One-Time Source Kits + One Narrow Drift Monitor</h2>
+      <p class="sub">
+        Founding Batch release (7-day validation window starting Dec 13, 2026). All kits are delivered as clean, documented repositories with automated unit tests and no telemetry phone-home.
+      </p>
+      <div class="grid-3">
+        <article class="card price-card" style="border-top:3px solid var(--lichen);">
+          <div>
+            <span class="badge b-ok">KIT 01 · ZERO-DB LICENSING</span>
+            <h3 style="margin-top:8px;">LichenLicense Kit</h3>
+            <div class="price">$79 <small>one-time · unlimited products</small></div>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
+              Extracted directly from our live <code>LichenPQC</code> and <code>PQCGuard</code> checkout pipeline. Issue cryptographically verifiable offline license keys with $0 monthly server fees.
+            </p>
+            <ul class="clean">
+              <li>Ed25519 keygen, signing, and offline verification (Rust + TypeScript + Python).</li>
+              <li>Cloudflare Worker webhook receiver for Creem.io (Merchant of Record) + Resend email delivery.</li>
+              <li>Idempotent KV deduplication, refund revocation note, and local health-check script.</li>
+              <li>Works for desktop (Tauri/Electron), CLI binaries, browser extensions, and offline HTML apps.</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary pick-kit" data-kit="license_79" type="button">Reserve LichenLicense Kit ($79)</button>
+        </article>
+
+        <article class="card price-card">
+          <div>
+            <span class="badge b-warn">KIT 02 · SELF-HOSTED QUEUE</span>
+            <h3 style="margin-top:8px;">SafeHub Worker Kit</h3>
+            <div class="price">$149 <small>source · or $490 installed</small></div>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
+              Extracted from our Ubuntu publishing hub managing 6+ channels. Built for teams that want local control over scheduling, pacing, and pre-flight content checks without handing cookies to third-party SaaS.
+            </p>
+            <ul class="clean">
+              <li>SQLite-backed <code>stagger_queue</code> engine enforcing daily caps (e.g. &le;4/day) and 3h minimum cooldowns.</li>
+              <li>Pre-flight compliance linter (<code>compliance.py</code>) blocking AI-slop phrases, banned links, and excess emoji.</li>
+              <li>Cookie expiry patrol monitor + Telegram/email ops alert hooks.</li>
+              <li>Docker / systemd setup scripts for your own Ubuntu VPS (bring your own accounts and infra).</li>
+            </ul>
+          </div>
+          <button class="btn pick-kit" data-kit="safehub_149" type="button">Reserve SafeHub Kit ($149)</button>
+        </article>
+
+        <article id="watch" class="card price-card">
+          <div>
+            <span class="badge b-ok">ADD-ON · CONTINUOUS ALERTS</span>
+            <h3 style="margin-top:8px;">LichenWatch Drift Monitor</h3>
+            <div class="price">$29 <small>/ mo · 1 target ($79/mo for 5)</small></div>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
+              Built for teams that ran a one-time free audit and only want to be notified when something actually breaks or drifts.
+            </p>
+            <ul class="clean">
+              <li><strong>GEO Citation Drift:</strong> Weekly alert when your domain drops out of top buyer queries or bots get blocked.</li>
+              <li><strong>TLS / Chrome 2027 P-256 Watch:</strong> Weekly probe for self-managed nginx/ALB chains approaching ECDSA P-256 distrust.</li>
+              <li><strong>EU Compliance &amp; 1688 Watch:</strong> Monthly delta digest on GPSR/PPWR/Battery Passport rule updates.</li>
+              <li>Plain-text email or Slack/Feishu webhook alerts; cancel anytime.</li>
+            </ul>
+          </div>
+          <button class="btn pick-kit" data-kit="watch_29" type="button">Start LichenWatch ($29/mo)</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE BROWSER SIMULATORS -->
+  <section id="sandbox" class="band">
+    <div class="wrap">
+      <h2>Interactive Local Preview (Zero Backend Calls)</h2>
+      <p class="sub">Inspect the exact deterministic payload format and queue pacing math before deciding whether a kit fits your stack.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge b-ok">DEMO A · LICHENLICENSE PAYLOAD</span>
+          <h3 style="margin-top:8px;">Offline Ed25519 License Format Preview</h3>
+          <div class="field-grid" style="margin:10px 0;">
+            <div>
+              <label for="lk-prefix">Key Prefix</label>
+              <input id="lk-prefix" value="LPQC1" maxlength="10">
+            </div>
+            <div>
+              <label for="lk-tier">Tier &amp; Seats</label>
+              <select id="lk-tier">
+                <option value="pro:1">Pro · 1 Seat</option>
+                <option value="team:5" selected>Team · 5 Seats</option>
+                <option value="enterprise:25">Enterprise · 25 Seats</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label for="lk-holder">Licensee Organization / Email</label>
+            <input id="lk-holder" value="ops@example-studio.com">
+          </div>
+          <pre id="lk-out" class="code mono"></pre>
+        </div>
+
+        <div class="card">
+          <span class="badge b-warn">DEMO B · SAFEHUB 3H COOLDOWN GUARD</span>
+          <h3 style="margin-top:8px;">Anti-Burst Queue Pacing Simulator</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+            Enter desired publish times (HH:MM, comma-separated) for one account. The guardrail enforces a 3-hour minimum gap + daily cap of 4 to stop accidental burst triggers.
+          </p>
+          <div style="margin-bottom:10px;">
+            <label for="sq-times">Requested Same-Day Slots (24h HH:MM)</label>
+            <input id="sq-times" value="09:00, 09:20, 10:15, 14:00, 18:30">
+          </div>
+          <button id="sq-run" class="btn btn-primary btn-sm" type="button" style="margin-bottom:10px;">Simulate Safe Pacing</button>
+          <pre id="sq-out" class="code mono"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORDER / RESERVATION -->
+  <section id="order" class="band">
+    <div class="wrap">
+      <h2>Founding Batch Order &amp; Technical Check</h2>
+      <p class="sub">
+        Pick the kit or monitor below. We reply within 24 hours with repo access instructions and a direct Creem checkout link or Xiatree Technology commercial invoice (US ACH / PayPal / RMB corporate invoice).
+      </p>
+      <div class="card" style="background:var(--soft);">
+        <div class="field-grid">
+          <div>
+            <label for="o-item">Selected Item</label>
+            <select id="o-item">
+              <option value="LichenLicense Kit (Ed25519 + CF Worker + Creem) — $79 one-time">LichenLicense Kit — $79 one-time</option>
+              <option value="SafeHub Worker Kit (Camoufox Queue + Compliance Linter) — $149 source">SafeHub Worker Kit — $149 source</option>
+              <option value="SafeHub Worker Kit + 1-Time VPS Installation — $490 fixed">SafeHub Kit + Setup — $490 fixed</option>
+              <option value="LichenWatch Drift Monitor (1 Target) — $29/mo">LichenWatch Monitor — $29/mo</option>
+            </select>
+          </div>
+          <div>
+            <label for="o-stack">Your Target Stack / Domain</label>
+            <input id="o-stack" placeholder="e.g. Tauri app on Creem, or Ubuntu 24.04 VPS">
+          </div>
+          <div>
+            <label for="o-email">Your Email or GitHub Handle</label>
+            <input id="o-email" placeholder="you@company.com / @handle">
+          </div>
+        </div>
+        <textarea id="o-preview" rows="6" readonly class="mono" style="margin-top:12px;font-size:12.5px;"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+          <button id="o-copy" class="btn btn-primary" type="button">Copy Request</button>
+          <a id="o-gmail" class="btn" href="#" target="_blank" rel="noopener">Open in Gmail Web</a>
+          <a id="o-mail" class="btn" href="mailto:kris@lichenagent.com">Open Mail App</a>
+          <span id="o-status" style="font-size:13px;color:var(--lichen);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITATIONS -->
+  <section id="limits" class="band">
+    <div class="wrap">
+      <h2>Honest Scope Boundaries</h2>
+      <div class="callout">
+        <strong>What these kits do NOT include:</strong>
+        1) <strong>No managed multi-tenant cookie hosting:</strong> SafeHub Worker Kit runs exclusively on your own server with your own accounts; we do not host third-party social credentials or guarantee against upstream platform policy changes.
+        2) <strong>No CAPTCHA bypass or gray-hat scraping:</strong> None of our kits include CAPTCHA solvers, credential stuffing, or unauthorized private-data extraction.
+        3) <strong>No custom feature roadmap:</strong> One-time kits include documented source code, unit tests, and 14 days of setup bug fixes; ongoing custom engineering is quoted separately.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div><strong>LichenAgent</strong> · Xiatree Technology (Shenzhen) Co., Ltd. · <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
+    <div style="display:flex;gap:14px;">
+      <a href="../">Home</a>
+      <a href="../geo/">Dual-GEO</a>
+      <a href="../pqc/">LichenPQC</a>
+      <a href="../signal-radar/">LichenSignal</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  function updateLicenseDemo(){
+    var prefix = (document.getElementById('lk-prefix').value.trim().toUpperCase() || 'LIC1').replace(/[^A-Z0-9]/g, '');
+    var parts = document.getElementById('lk-tier').value.split(':');
+    var holder = document.getElementById('lk-holder').value.trim() || 'ops@example-studio.com';
+    var payload = {
+      v: 1,
+      product: prefix,
+      tier: parts[0],
+      seats: parseInt(parts[1], 10),
+      holder: holder,
+      issued_at: '2026-12-13T09:00:00Z',
+      expires_at: null,
+      offline_verify: 'Ed25519 (public key embedded in client binary)'
+    };
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/=+$/,'');
+    var demoKey = prefix + '-' + b64.slice(0, 28) + '....<64-byte-ed25519-sig>';
+    document.getElementById('lk-out').textContent =
+      'Decoded Payload:\n' + JSON.stringify(payload, null, 2) +
+      '\n\nGenerated Offline Key Shape:\n' + demoKey +
+      '\n\nIncluded Files:\n- worker/src/index.ts (Creem HMAC webhook + Ed25519 signer + Resend)\n- verify/{verify.rs,verify.ts,verify.py} (0-network client verifier)\n- scripts/self_test.mjs (end-to-end signed fixture test)';
+  }
+  ['lk-prefix','lk-tier','lk-holder'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', updateLicenseDemo);
+    document.getElementById(id).addEventListener('change', updateLicenseDemo);
+  });
+  updateLicenseDemo();
+
+  function parseMin(hhmm){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+    if(!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if(h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function fmtMin(total){
+    var day = Math.floor(total / 1440);
+    var rem = total % 1440;
+    var h = String(Math.floor(rem / 60)).padStart(2, '0');
+    var m = String(rem % 60).padStart(2, '0');
+    return (day > 0 ? 'Day+' + day + ' ' : 'Today ') + h + ':' + m;
+  }
+  function runQueueSim(){
+    var raw = document.getElementById('sq-times').value.split(',').map(parseMin).filter(function(x){ return x !== null; });
+    raw.sort(function(a,b){ return a - b; });
+    var lines = ['Policy: max 4 posts/day/account · min cooldown 180 min + 6 min jitter', ''];
+    var accepted = [];
+    raw.forEach(function(req, idx){
+      if(accepted.length >= 4){
+        lines.push('Job #' + (idx+1) + ' (' + fmtMin(req) + ') -> DEFERRED TO NEXT DAY (daily cap 4 reached)');
+        return;
+      }
+      var sched = req;
+      var note = 'OK';
+      if(accepted.length){
+        var prev = accepted[accepted.length - 1];
+        if(sched - prev < 186){
+          sched = prev + 186;
+          note = 'SHIFTED (+3h cooldown guard)';
+        }
+      }
+      accepted.push(sched);
+      lines.push('Job #' + (idx+1) + ' (' + fmtMin(req) + ') -> ' + fmtMin(sched) + '  [' + note + ']');
+    });
+    document.getElementById('sq-out').textContent = lines.join('\n');
+  }
+  document.getElementById('sq-run').addEventListener('click', runQueueSim);
+  runQueueSim();
+
+  var itemEl = document.getElementById('o-item');
+  var stackEl = document.getElementById('o-stack');
+  var emailEl = document.getElementById('o-email');
+  var prevEl = document.getElementById('o-preview');
+  var gmailEl = document.getElementById('o-gmail');
+  var mailEl = document.getElementById('o-mail');
+  var statusEl = document.getElementById('o-status');
+
+  function updateOrder(){
+    var item = itemEl.value;
+    var stack = stackEl.value.trim() || '[your target stack or domain]';
+    var email = emailEl.value.trim() || '[your email or GitHub handle]';
+    var subj = 'Starter Kit / Monitor Request: ' + item.split('—')[0].trim();
+    var body = [
+      'Hi Kris,',
+      '',
+      'Item: ' + item,
+      'Target Stack / Domain: ' + stack,
+      'Contact / GitHub: ' + email,
+      '',
+      'Please confirm fit and send checkout / invoice details.'
+    ].join('\n');
+    prevEl.value = 'To: kris@lichenagent.com\nSubject: ' + subj + '\n\n' + body;
+    gmailEl.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=kris%40lichenagent.com&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    mailEl.href = 'mailto:kris@lichenagent.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  }
+  [itemEl, stackEl, emailEl].forEach(function(el){
+    el.addEventListener('input', updateOrder);
+    el.addEventListener('change', updateOrder);
+  });
+  document.querySelectorAll('.pick-kit').forEach(function(b){
+    b.addEventListener('click', function(){
+      var map = { license_79: 0, safehub_149: 1, watch_29: 3 };
+      itemEl.selectedIndex = map[b.dataset.kit] ?? 0;
+      updateOrder();
+      document.getElementById('order').scrollIntoView({behavior:'smooth'});
+    });
+  });
+  document.getElementById('o-copy').addEventListener('click', function(){
+    navigator.clipboard.writeText(prevEl.value).then(function(){
+      statusEl.textContent = 'Copied request — send to kris@lichenagent.com.';
+      setTimeout(function(){ statusEl.textContent = ''; }, 3000);
+    });
+  });
+  updateOrder();
+})();
+</script>
+</body>
+</html>

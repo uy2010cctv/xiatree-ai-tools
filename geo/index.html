@@ -403,6 +403,7 @@ footer a:hover{color:var(--ink);}
       <a class="active" href="../geo/">GEO Audit</a>
       <a href="../china-sourcing/">1688 Sourcing</a>
       <a href="../apify-actors/">Data APIs</a>
+      <a href="../starter-kits/">Starter Kits</a>
       <a href="../tools-directory/">Utilities</a>
       <a href="../#about">About</a>
     </nav>
@@ -441,8 +442,37 @@ footer a:hover{color:var(--ink);}
     <img class="bench-img" src="18_Brands_GEO_Benchmark_2026.png" alt="AI search readiness crawl across 18 SaaS and DTC brands, Nov 30 to Dec 1 2026">
   </details>
 
-  <h2 id="pricing" class="reveal">Fixed-scope sprints and monthly retainers</h2>
-  <p class="section-note reveal">Select a track below to inspect exact deliverables and generate a prefilled inquiry email. Invoiced in USD by Xiatree Technology (Shenzhen) Co., Ltd.</p>
+  <h2 id="self-check" class="reveal">60-Second Self-Audit Scorecard (Shareable PNG &amp; Slack Summary)</h2>
+  <p class="section-note reveal">Check 5 public technical controls on your own domain locally in your browser. Download a clean PNG scorecard to share with leadership or engineering, then send your domain if you want our live 5-LLM citation crawl.</p>
+  <div class="card featured reveal" style="margin-bottom:24px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;">
+        Domain to score
+        <input id="sc-domain" type="text" placeholder="yourbrand.com" value="yourbrand.com" style="padding:9px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-weight:400;background:#fff;color:var(--ink);">
+      </label>
+      <div style="display:flex;flex-direction:column;justify-content:center;padding:10px 14px;background:var(--lichen-tint);border:1px solid #C8DED3;border-radius:8px;">
+        <div style="font-size:12px;color:var(--muted);font-weight:600;">ESTIMATED READINESS SCORE</div>
+        <div id="sc-score-num" class="mono" style="font-size:28px;font-weight:600;color:var(--lichen);line-height:1.2;">40 / 100</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 16px;margin-bottom:14px;font-size:13.5px;">
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-pts="25" data-label="robots.txt allows GPTBot/ClaudeBot/PerplexityBot" checked style="margin-top:4px;accent-color:var(--lichen);"><span><strong>robots.txt allows AI crawlers (+25)</strong><br><span style="color:var(--muted);font-size:12px;">No 403/429 block on GPTBot, ClaudeBot, PerplexityBot</span></span></label>
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-pts="20" data-label="Custom /llms.txt (not empty default stub)" style="margin-top:4px;accent-color:var(--lichen);"><span><strong>Custom /llms.txt live (+20)</strong><br><span style="color:var(--muted);font-size:12px;">Hand-curated spec index, not 404 or blank Shopify stub</span></span></label>
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-pts="20" data-label="Product / Software / FAQ JSON-LD validated" style="margin-top:4px;accent-color:var(--lichen);"><span><strong>Valid Product / FAQ JSON-LD (+20)</strong><br><span style="color:var(--muted);font-size:12px;">Structured pricing, entity links, and spec attributes</span></span></label>
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-pts="20" data-label="Plain HTML comparison tables with dates" checked style="margin-top:4px;accent-color:var(--lichen);"><span><strong>Plain HTML comparison tables (+20)</strong><br><span style="color:var(--muted);font-size:12px;">Server-rendered specs rather than JS-only tabs or images</span></span></label>
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="sc-chk" data-pts="15" data-label="/zh spec page &amp; hreflang for China AI models" style="margin-top:4px;accent-color:var(--lichen);"><span><strong>Chinese /zh index &amp; hreflang (+15)</strong><br><span style="color:var(--muted);font-size:12px;">Official terminology for DeepSeek, Doubao, and RedNote</span></span></label>
+    </div>
+    <pre id="sc-text" class="code-box mono" style="margin-bottom:12px;white-space:pre-wrap;"></pre>
+    <div class="actions">
+      <button id="sc-dl-png" class="btn btn-primary btn-sm" type="button">Download Shareable PNG Scorecard</button>
+      <button id="sc-copy" class="btn btn-outline btn-sm" type="button">Copy Slack / Email Summary</button>
+      <a class="btn btn-outline btn-sm" href="#request-audit" data-pick-scope="sample">Verify Live With Free 3-Page Crawl</a>
+      <span id="sc-msg" style="font-size:12.5px;color:var(--lichen);"></span>
+    </div>
+  </div>
+
+  <h2 id="pricing" class="reveal">Fixed-scope sprints, async retainers, and drift alerts</h2>
+  <p class="section-note reveal">Async-first delivery with zero mandatory recurring calls: fixed deliverables, git-ready pull requests, and raw official API CSVs. Want continuous monitoring without a full retainer? Add weekly citation drift alerts via <a href="../starter-kits/#watch">LichenWatch ($29/mo)</a>. Invoiced in USD by Xiatree Technology (Shenzhen) Co., Ltd.</p>
 
   <div class="filter-bar reveal" id="sprint-picker">
     <button class="filter-pill active" type="button" data-plan="western">Western GEO · $1,200</button>
@@ -846,6 +876,103 @@ footer a:hover{color:var(--ink);}
   }
   updateRequestBox();
   renderPlan("western");
+
+  // 60-Second Self-Audit Scorecard + Shareable PNG with quiet LichenAgent signature
+  var scDom = document.getElementById('sc-domain');
+  var scChks = Array.prototype.slice.call(document.querySelectorAll('.sc-chk'));
+  var scNum = document.getElementById('sc-score-num');
+  var scText = document.getElementById('sc-text');
+  var scCopy = document.getElementById('sc-copy');
+  var scDl = document.getElementById('sc-dl-png');
+  var scMsg = document.getElementById('sc-msg');
+
+  function getScoreState(){
+    var d = (scDom && scDom.value.trim()) || 'yourbrand.com';
+    var total = 0, passed = [], missed = [];
+    scChks.forEach(function(c){
+      var pts = parseInt(c.getAttribute('data-pts') || '0', 10);
+      var lbl = c.getAttribute('data-label') || '';
+      if(c.checked){ total += pts; passed.push(lbl); } else { missed.push(lbl); }
+    });
+    var dt = new Date().toISOString().slice(0,10);
+    var summary = [
+      'AI Search Readiness Self-Check (' + dt + ') — ' + d,
+      'Score: ' + total + ' / 100 (' + passed.length + '/5 public checks passing)',
+      'Missing gaps: ' + (missed.length ? missed.join('; ') : 'None (ready for 5-LLM citation regression)'),
+      'Measured by LichenAgent · https://lichenagent.com/geo/'
+    ].join('\n');
+    return { domain: d, total: total, passed: passed, missed: missed, date: dt, summary: summary };
+  }
+
+  function renderScorecard(){
+    var st = getScoreState();
+    if(scNum){
+      scNum.textContent = st.total + ' / 100';
+      scNum.style.color = st.total < 50 ? '#B45309' : '#1F6B4F';
+    }
+    if(scText) scText.textContent = st.summary;
+    if(domEl && st.domain !== 'yourbrand.com' && !domEl.value.trim()){
+      domEl.value = st.domain;
+      updateRequestBox();
+    }
+  }
+  if(scDom) scDom.addEventListener('input', renderScorecard);
+  scChks.forEach(function(c){ c.addEventListener('change', renderScorecard); });
+  if(scCopy){
+    scCopy.addEventListener('click', function(){
+      navigator.clipboard.writeText(getScoreState().summary).then(function(){
+        if(scMsg) scMsg.textContent = 'Copied scorecard summary.';
+        setTimeout(function(){ if(scMsg) scMsg.textContent = ''; }, 2800);
+      });
+    });
+  }
+  if(scDl){
+    scDl.addEventListener('click', function(){
+      var st = getScoreState();
+      var cv = document.createElement('canvas');
+      cv.width = 1200; cv.height = 675;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FAFAF9'; ctx.fillRect(0, 0, 1200, 675);
+      ctx.strokeStyle = '#E4E6E3'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 1152, 627);
+      ctx.fillStyle = '#1F6B4F'; ctx.fillRect(24, 24, 1152, 10);
+      ctx.font = '600 17px "IBM Plex Mono",monospace';
+      ctx.fillText('DUAL-GEO READINESS SCORECARD  ·  ' + st.date, 64, 80);
+      ctx.fillStyle = '#161917'; ctx.font = '600 38px "IBM Plex Sans",-apple-system,sans-serif';
+      ctx.fillText(st.domain, 64, 136);
+      ctx.fillStyle = st.total < 50 ? '#B45309' : '#1F6B4F';
+      ctx.font = '600 68px "IBM Plex Mono",monospace';
+      ctx.fillText(st.total + ' / 100', 64, 224);
+      ctx.fillStyle = '#5A625E'; ctx.font = '400 19px "IBM Plex Sans",-apple-system,sans-serif';
+      ctx.fillText(st.passed.length + ' of 5 public technical controls passing (self-reported browser check)', 360, 212);
+
+      var y = 278;
+      scChks.forEach(function(c){
+        var ok = c.checked;
+        ctx.fillStyle = ok ? '#EDF5F1' : '#FEF3C7';
+        ctx.fillRect(64, y, 1072, 46);
+        ctx.strokeStyle = '#E4E6E3'; ctx.strokeRect(64, y, 1072, 46);
+        ctx.fillStyle = ok ? '#1F6B4F' : '#B45309';
+        ctx.font = '600 16px "IBM Plex Mono",monospace';
+        ctx.fillText(ok ? '[PASS]' : '[GAP ]', 84, y + 29);
+        ctx.fillStyle = '#161917';
+        ctx.font = '500 17px "IBM Plex Sans",-apple-system,sans-serif';
+        ctx.fillText(c.getAttribute('data-label') || '', 176, y + 29);
+        y += 56;
+      });
+      ctx.strokeStyle = '#E4E6E3'; ctx.beginPath(); ctx.moveTo(64, 584); ctx.lineTo(1136, 584); ctx.stroke();
+      ctx.fillStyle = '#5A625E'; ctx.font = '500 16px "IBM Plex Mono",monospace';
+      ctx.fillText('Measured by LichenAgent · https://lichenagent.com/geo/', 64, 622);
+      ctx.textAlign = 'right';
+      ctx.fillText('Xiatree Technology (Shenzhen) Co., Ltd.', 1136, 622);
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'geo_scorecard_' + st.domain.replace(/[^a-z0-9.-]/gi, '_') + '.png';
+      a.click();
+      if(scMsg) scMsg.textContent = 'Downloaded 1200x675 PNG scorecard.';
+      setTimeout(function(){ if(scMsg) scMsg.textContent = ''; }, 3000);
+    });
+  }
+  renderScorecard();
 })();
 </script>
 </body>
