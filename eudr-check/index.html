@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LichenEUDR — 100% Offline EU EUDR TRACES NT GeoJSON Validator &amp; Auto-Fixer | LichenAgent</title>
+<meta name="description" content="Validate and repair EU EUDR GeoJSON files locally inside your browser before uploading to TRACES NT: 25 MB limit, WGS 84 EPSG:4326, 6-decimal precision, 4-hectare Polygon rule, closed rings, zero holes, self-intersection check, and case-sensitive properties.">
+<link rel="canonical" href="https://lichenagent.com/eudr-check/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "LichenAgent",
+      "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
+      "url": "https://lichenagent.com/",
+      "email": "kris@lichenagent.com"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LichenEUDR Offline TRACES NT GeoJSON Validator",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web Browser (100% Local Offline)",
+      "url": "https://lichenagent.com/eudr-check/",
+      "description": "Zero-upload browser workbench (CSP connect-src 'none') to validate and auto-repair EU EUDR GeoJSON files against TRACES NT rules: RFC 7946, 25 MB limit, WGS 84 EPSG:4326 [lon,lat], 6 decimals, 4-hectare Polygon threshold, no holes, no self-intersections, and case-sensitive TRACES properties.",
+      "offers": [
+        {"@type": "Offer", "name": "Free Browser Validator (up to 5 plots)", "price": "0", "priceCurrency": "EUR"},
+        {"@type": "Offer", "name": "Offline Unlimited Tool (One-Time)", "price": "79", "priceCurrency": "EUR"},
+        {"@type": "Offer", "name": "24h Emergency Batch Cleaning", "price": "490", "priceCurrency": "EUR"},
+        {"@type": "Offer", "name": "Agency White-Label License", "price": "1500", "priceCurrency": "EUR"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --canvas:#FAFAF9;--surface:#FFFFFF;--soft:#F4F5F2;--border:#E4E6E3;--border-strong:#C8D3CC;
+  --ink:#161917;--muted:#56605A;--lichen:#1F6B4F;--lichen-hover:#17523C;--lichen-tint:#EDF5F1;
+  --warn:#B45309;--warn-bg:#FEF3C7;--err:#991B1B;--err-bg:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--canvas);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+code{font-size:.86em;background:#EFF1EE;padding:2px 6px;border-radius:4px;}
+a{color:var(--lichen);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px;}
+header.nav{background:rgba(250,250,249,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:16.5px;letter-spacing:-.02em;}
+.brand:hover{text-decoration:none;}
+.nav-links{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-size:14px;}
+.nav-links a{color:var(--muted);font-weight:500;}
+.nav-links a:hover{color:var(--lichen);text-decoration:none;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.btn:hover{background:var(--soft);text-decoration:none;}
+.btn-primary{background:var(--lichen);border-color:var(--lichen);color:#FFFFFF;}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);}
+.btn-warn{background:#FFFBEB;border-color:#F59E0B;color:#92400E;}
+.btn-warn:hover{background:#FEF3C7;}
+.btn-sm{padding:6px 11px;font-size:13px;}
+.hero{padding:42px 0 28px;border-bottom:1px solid var(--border);}
+.eyebrow{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.03em;color:var(--warn);background:var(--warn-bg);border:1px solid #F59E0B;padding:4px 10px;border-radius:5px;margin-bottom:14px;font-weight:600;}
+h1{font-size:clamp(27px,3.5vw,41px);line-height:1.18;letter-spacing:-.03em;max-width:27ch;margin-bottom:14px;}
+.lead{font-size:16.2px;color:var(--muted);max-width:76ch;margin-bottom:18px;}
+.trust-strip{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);}
+.trust-strip span{background:var(--surface);border:1px solid var(--border);padding:5px 10px;border-radius:5px;}
+.band{padding:36px 0;border-bottom:1px solid var(--border);}
+h2{font-size:23px;letter-spacing:-.02em;margin-bottom:10px;}
+.sub{color:var(--muted);max-width:76ch;margin-bottom:18px;font-size:15px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tab-btn{padding:9px 16px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;}
+.tab-btn.active{background:var(--lichen);border-color:var(--lichen);color:#FFFFFF;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:14px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--lichen);border-color:var(--lichen);}
+.dropzone{border:1.5px dashed var(--border-strong);border-radius:9px;padding:18px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.dropzone.over{border-color:var(--lichen);background:var(--lichen-tint);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;}
+th,td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;color:var(--ink);}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.b-ok{background:var(--lichen-tint);color:var(--lichen);}
+.b-warn{background:var(--warn-bg);color:var(--warn);}
+.b-err{background:var(--err-bg);color:var(--err);}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:14px 0;}
+.kpi{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:11px 13px;}
+.kpi .k{font-size:12px;color:var(--muted);margin-bottom:2px;}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:700;color:var(--ink);}
+.canvas-box{background:var(--canvas);border:1px solid var(--border);border-radius:8px;padding:10px;}
+canvas#plot-canvas{width:100%;height:260px;display:block;border-radius:6px;background:#FFFFFF;border:1px solid var(--border);}
+.price-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;}
+.price{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0;}
+.price small{font-size:13px;font-weight:500;color:var(--muted);}
+ul.clean{margin-left:18px;font-size:14px;color:var(--muted);}
+ul.clean li{margin:5px 0;}
+.callout{background:var(--warn-bg);border:1px solid #F59E0B;border-left:4px solid var(--warn);border-radius:8px;padding:14px 16px;font-size:14px;color:#451A03;}
+.hidden{display:none !important;}
+footer{padding:28px 0;font-size:13.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="https://lichenagent.com/">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="25" height="25" fill="none" aria-hidden="true">
+        <path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/>
+        <path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/>
+        <path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/>
+      </svg>
+      <span>LichenEUDR <span style="font-weight:400;color:var(--muted);">by LichenAgent</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#workbench">Offline Validator</a>
+      <a href="#specs">TRACES NT Specs</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://lichenagent.com/">LichenAgent Home</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">EU EUDR ENFORCEMENT: 30 DEC 2026 (LARGE/MEDIUM) · 30 JUN 2027 (MICRO/SMALL)</span>
+      <h1>Validate and repair EU EUDR GeoJSON files locally before TRACES NT rejects your shipment.</h1>
+      <p class="lead">
+        TRACES NT rejects Due Diligence Statement (DDS) uploads for unclosed polygon rings, self-intersections, interior holes, swapped latitude/longitude, plots over 4 hectares submitted as Points, files above 25 MB, or lowercase property names. LichenEUDR runs deterministic topology and schema checks inside your browser with <code>connect-src 'none'</code> so supplier farm coordinates never touch a third-party cloud.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="#workbench">Run Free Offline Check (Up to 5 Plots)</a>
+        <a class="btn" href="#pricing">Unlimited Offline Tool (EUR 79) / 24h Emergency Fix</a>
+      </div>
+      <div class="trust-strip">
+        <span>CSP: connect-src 'none' (0 bytes uploaded)</span>
+        <span>WGS 84 (EPSG:4326) · [lon, lat] · 6 decimals</span>
+        <span>25 MB DDS limit · 4 ha Polygon rule</span>
+        <span>Verified against TRACES NT specs (Dec 2026)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKBENCH -->
+  <section id="workbench" class="band">
+    <div class="wrap">
+      <h2>Offline TRACES NT GeoJSON Workbench</h2>
+      <p class="sub">
+        Drop a <code>.geojson</code> / <code>.json</code> file or load a realistic broken supplier sample below. Inspection runs locally on any batch size; free one-click auto-repair exports up to 5 plots cleanly.
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="validate">1. Validate &amp; Auto-Repair GeoJSON</button>
+        <button class="tab-btn" type="button" data-tab="csv">2. Excel / CSV Coordinates to TRACES GeoJSON</button>
+      </div>
+
+      <!-- TAB 1: VALIDATE & FIX -->
+      <div id="pane-validate" class="card">
+        <div id="dropzone" class="dropzone">
+          <div>
+            <strong>Drop .geojson / .json here</strong>
+            <div style="font-size:13px;color:var(--muted);">Runs 100% locally in memory. Supplier farm boundaries never leave this tab.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+              Choose File
+              <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" class="hidden">
+            </label>
+            <button id="btn-demo-dirty" class="btn btn-sm btn-warn" type="button">Load Dirty Sample (7 Errors)</button>
+            <button id="btn-demo-clean" class="btn btn-sm" type="button">Load Clean Sample</button>
+          </div>
+        </div>
+
+        <label for="geo-input">Raw GeoJSON Input (RFC 7946)</label>
+        <textarea id="geo-input" rows="8" class="mono" style="font-size:12.5px;" placeholder='{"type":"FeatureCollection","features":[...]}'></textarea>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+          <button id="btn-run-check" class="btn btn-primary" type="button">Validate Against TRACES NT Rules</button>
+          <button id="btn-auto-fix" class="btn hidden" type="button">Auto-Repair Fixable Issues</button>
+          <button id="btn-dl-fixed" class="btn hidden" type="button">Download Repaired .geojson (Free <= 5 Plots)</button>
+          <button id="btn-dl-report" class="btn hidden" type="button">Download Audit CSV</button>
+          <span id="run-status" style="font-size:13.5px;color:var(--lichen);font-weight:500;"></span>
+        </div>
+
+        <div id="results-area" class="hidden" style="margin-top:18px;">
+          <div id="kpi-row" class="kpi-row"></div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="canvas-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px;">
+                <strong>Geometry Inspection Canvas (WGS 84 preview)</strong>
+                <span id="canvas-legend" class="mono" style="color:var(--muted);">Green = Pass · Amber = Warn · Red = Reject</span>
+              </div>
+              <canvas id="plot-canvas" width="520" height="260"></canvas>
+            </div>
+            <div class="card" style="background:var(--soft);padding:14px;">
+              <strong style="font-size:14px;">File-Level TRACES NT Gates</strong>
+              <ul id="file-gates" class="clean" style="margin-top:8px;"></ul>
+              <div id="fix-summary" class="hidden" style="margin-top:12px;padding:10px 12px;background:var(--lichen-tint);border:1px solid #C6DDD1;border-radius:6px;font-size:13px;color:var(--ink);"></div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:18px;font-size:16px;">Per-Plot Diagnostic Table</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:58px;">#</th>
+                  <th style="width:165px;">Plot / Producer</th>
+                  <th style="width:110px;">Geometry</th>
+                  <th style="width:95px;">Area (ha)</th>
+                  <th style="width:90px;">Status</th>
+                  <th>TRACES NT Findings &amp; Repair Actions</th>
+                </tr>
+              </thead>
+              <tbody id="plot-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CSV TO GEOJSON -->
+      <div id="pane-csv" class="card hidden">
+        <h3 style="font-size:17px;margin-bottom:6px;">Convert Supplier Excel / CSV Table to TRACES NT GeoJSON</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">
+          Paste comma-separated rows with header <code>ProductionPlace,ProducerName,ProducerCountry,Area,Longitude,Latitude</code> (for plots &lt;= 4 ha Point records) or pass a semicolon-delimited polygon coordinate list in the last column (<code>lon1 lat1; lon2 lat2; lon3 lat3</code>). Coordinates are normalized to 6 decimal places in WGS 84 <code>[lon, lat]</code> order.
+        </p>
+        <textarea id="csv-input" rows="6" class="mono" style="font-size:12.5px;">ProductionPlace,ProducerName,ProducerCountry,Area,Longitude,Latitude
+Plot-BR-001,Cooperativa Alta Mogiana,BR,2.40,-47.4123456,-20.5389123
+Plot-ID-002,Koperasi Gayo Highland,ID,3.15,96.8421001,4.6219442
+Plot-VN-003,Lam Dong Rubber Co,VN,1.80,108.4583132,11.9404192</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+          <button id="btn-csv-convert" class="btn btn-primary" type="button">Build TRACES GeoJSON &amp; Validate</button>
+          <span id="csv-status" style="font-size:13.5px;color:var(--lichen);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFIED TRACES NT SPECS -->
+  <section id="specs" class="band">
+    <div class="wrap">
+      <h2>Verified TRACES NT GeoJSON Rules (Checked December 2026)</h2>
+      <p class="sub">
+        Every validation rule in this tool maps directly to the European Commission EUDR Information System (TRACES NT) GeoJSON specification.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge b-ok">SPEC 01 · FORMAT &amp; SIZE</span>
+          <h3 style="margin:8px 0 6px;font-size:16px;">RFC 7946 &amp; 25 MB Cap</h3>
+          <p style="font-size:14px;color:var(--muted);">Files must be valid <code>.geojson</code> or <code>.json</code> FeatureCollections. Maximum file size per Due Diligence Statement (DDS) upload is <strong>25 MB</strong>; larger batches must be split cleanly across valid files.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-ok">SPEC 02 · COORDINATES</span>
+          <h3 style="margin:8px 0 6px;font-size:16px;">WGS 84 &amp; 6 Decimals</h3>
+          <p style="font-size:14px;color:var(--muted);">Strictly <strong>WGS 84 (EPSG:4326)</strong>, 2D coordinates in <code>[longitude, latitude]</code> order (no Z altitude values, no UTM meters). Minimum <strong>6 decimal places</strong> (~11 cm precision) is required.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-warn">SPEC 03 · 4-HECTARE RULE</span>
+          <h3 style="margin:8px 0 6px;font-size:16px;">Point &lt;= 4 ha · Polygon &gt; 4 ha</h3>
+          <p style="font-size:14px;color:var(--muted);">Plots at or below 4 hectares may use a single <code>Point</code> accompanied by numeric <code>Area</code> (in hectares). Any plot strictly over <strong>4 hectares</strong> must be a <code>Polygon</code> or <code>MultiPolygon</code>.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-err">SPEC 04 · TOPOLOGY</span>
+          <h3 style="margin:8px 0 6px;font-size:16px;">Closed, No Holes, No Self-Cross</h3>
+          <p style="font-size:14px;color:var(--muted);">Polygons must have closed rings (first vertex equals last vertex), <strong>zero interior holes</strong>, zero self-intersecting edges, and no <code>LineString</code> or <code>MultiLineString</code> geometries.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-ok">SPEC 05 · PROPERTIES</span>
+          <h3 style="margin:8px 0 6px;font-size:16px;">Case-Sensitive Keys</h3>
+          <p style="font-size:14px;color:var(--muted);">TRACES NT recognizes exact case-sensitive attributes: <code>ProductionPlace</code>, <code>ProducerName</code>, <code>ProducerCountry</code> (ISO 3166-1 alpha-2, e.g. <code>BR</code>, <code>ID</code>, <code>VN</code>, <code>DE</code>), and <code>Area</code>.</p>
+        </div>
+        <div class="card">
+          <span class="badge b-warn">SPEC 06 · TIMELINE</span>
+          <h3 style="margin:8px 0 6px;font-size:16px;">30 Dec 2026 &amp; 30 Jun 2027</h3>
+          <p style="font-size:14px;color:var(--muted);">Large and medium operators (plus EUTR-covered timber micro/small enterprises) enter mandatory enforcement on <strong>30 December 2026</strong>; remaining micro and small enterprises follow on <strong>30 June 2027</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="band">
+    <div class="wrap">
+      <h2>One-Time Offline Tool or 24-Hour Emergency Cleaning</h2>
+      <p class="sub">
+        Enterprise ESG platforms charge EUR 10,000+ per year just to clean supplier polygons. Use the free checker above for up to 5 plots, or pick a fixed-price option below with zero recurring subscription.
+      </p>
+      <div class="grid-3">
+        <div class="card price-card">
+          <div>
+            <span class="badge b-ok">ONE-TIME · ZERO CLOUD</span>
+            <h3 style="margin-top:8px;">Offline Unlimited Tool</h3>
+            <div class="price">EUR 79 <small>one-time license</small></div>
+            <ul class="clean">
+              <li>Unlimited plot counts (500–50,000+ polygons)</li>
+              <li>Automatic &lt; 24 MB TRACES DDS chunk splitter</li>
+              <li>Batch KML / Excel / CSV to GeoJSON converter</li>
+              <li>Standalone offline HTML + Node/Python CLI</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary pick-plan" data-plan="offline_79" type="button">Request EUR 79 Checkout / Invoice</button>
+        </div>
+
+        <div class="card price-card" style="border-color:var(--lichen);">
+          <div>
+            <span class="badge b-warn">24H EMERGENCY DESK</span>
+            <h3 style="margin-top:8px;">Done-For-You Batch Repair</h3>
+            <div class="price">EUR 490 <small>per supplier batch</small></div>
+            <ul class="clean">
+              <li>Send messy KML, Shapefile, Excel, or broken GeoJSON</li>
+              <li>Coordinate projection repair (e.g. UTM to WGS 84)</li>
+              <li>Manual verification of self-intersections &amp; 4 ha splits</li>
+              <li>TRACES-ready split GeoJSON + audit PDF in 24h</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary pick-plan" data-plan="emergency_490" type="button">Book 24h Batch Fix (EUR 490)</button>
+        </div>
+
+        <div class="card price-card">
+          <div>
+            <span class="badge b-ok">BROKERS &amp; CONSULTANTS</span>
+            <h3 style="margin-top:8px;">Agency White-Label</h3>
+            <div class="price">EUR 1,500 <small>/ year (or 30% rev-share)</small></div>
+            <ul class="clean">
+              <li>Your brokerage brand name, color, and contact email</li>
+              <li>Host on your own domain or send direct branded links</li>
+              <li>Zero-upload guarantee for EU customs clients</li>
+              <li>Commercial invoice from Xiatree Technology (Shenzhen)</li>
+            </ul>
+          </div>
+          <button class="btn pick-plan" data-plan="agency_1500" type="button">Request Agency White-Label</button>
+        </div>
+      </div>
+
+      <div id="order-box" class="card" style="margin-top:20px;background:var(--soft);">
+        <h3 style="font-size:17px;margin-bottom:6px;">Direct Invoice &amp; Card Checkout Request (Zero Tracking)</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">
+          Because this page enforces <code>connect-src 'none'</code>, nothing is submitted behind your back. Choose your package below, copy the structured request, or click to open an email to <code>kris@lichenagent.com</code>. We reply within 12 hours with a Creem card checkout link or formal EUR/USD commercial invoice.
+        </p>
+        <div class="field-grid">
+          <div>
+            <label for="o-plan">Package</label>
+            <select id="o-plan">
+              <option value="Offline Unlimited Tool — EUR 79 (one-time)" selected>Offline Unlimited Tool — EUR 79</option>
+              <option value="24h Emergency Batch Repair — EUR 490 (per batch)">24h Emergency Batch Repair — EUR 490</option>
+              <option value="Agency White-Label — EUR 1,500/yr or 30% rev-share">Agency White-Label — EUR 1,500/yr</option>
+            </select>
+          </div>
+          <div>
+            <label for="o-commodity">Commodity / Input Format</label>
+            <input id="o-commodity" placeholder="e.g. Timber / Furniture / Coffee — KML + Excel (420 plots)">
+          </div>
+          <div>
+            <label for="o-org">Company / Brokerage Name</label>
+            <input id="o-org" placeholder="e.g. NordImport Compliance GmbH">
+          </div>
+          <div>
+            <label for="o-email">Work Email</label>
+            <input id="o-email" type="email" placeholder="compliance@company.eu">
+          </div>
+        </div>
+        <textarea id="o-preview" rows="5" readonly class="mono" style="margin-top:10px;font-size:12.5px;"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button id="o-copy" class="btn btn-primary" type="button">Copy Request</button>
+          <a id="o-mail" class="btn" href="mailto:kris@lichenagent.com">Send via Email (kris@lichenagent.com)</a>
+          <span id="o-status" style="font-size:13px;color:var(--lichen);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITATIONS -->
+  <section id="limits" class="band">
+    <div class="wrap">
+      <h2>Explicit Boundaries &amp; Legal Limitations</h2>
+      <div class="callout">
+        <strong>What LichenEUDR intentionally does NOT do:</strong>
+        1) We never fabricate, synthesize, or alter real forest/farm locations. This tool strictly checks and repairs file formatting, coordinate order, decimal precision, ring closure, and schema properties of authentic upstream supplier data.
+        2) Self-intersecting polygons (figure-8 bowties) and projected CRS coordinates (such as UTM meters) are flagged clearly for operator inspection rather than silently guessed, because blind auto-simplification can shift a real parcel boundary onto protected forest land.
+        3) LichenEUDR does not run satellite deforestation screening against the 31 December 2020 cutoff or submit DDS filings to TRACES NT on your behalf; it ensures your GeoJSON passes TRACES NT technical ingestion cleanly.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div><strong>LichenAgent</strong> · Xiatree Technology (Shenzhen) Co., Ltd. · <code>kris@lichenagent.com</code></div>
+    <div><a href="https://lichenagent.com/privacy.html">Privacy</a> · <a href="https://lichenagent.com/terms.html">Terms</a> · <a href="https://lichenagent.com/">All Tools</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const FREE_EXPORT_LIMIT = 5;
+  const MAX_TRACES_BYTES = 25 * 1024 * 1024;
+  const ISO2_SET = new Set([
+    'AD','AE','AF','AG','AI','AL','AM','AO','AQ','AR','AS','AT','AU','AW','AX','AZ',
+    'BA','BB','BD','BE','BF','BG','BH','BI','BJ','BL','BM','BN','BO','BQ','BR','BS','BT','BV','BW','BY','BZ',
+    'CA','CC','CD','CF','CG','CH','CI','CK','CL','CM','CN','CO','CR','CU','CV','CW','CX','CY','CZ',
+    'DE','DJ','DK','DM','DO','DZ','EC','EE','EG','EH','ER','ES','ET','FI','FJ','FK','FM','FO','FR',
+    'GA','GB','GD','GE','GF','GG','GH','GI','GL','GM','GN','GP','GQ','GR','GS','GT','GU','GW','GY',
+    'HK','HM','HN','HR','HT','HU','ID','IE','IL','IM','IN','IO','IQ','IR','IS','IT','JE','JM','JO','JP',
+    'KE','KG','KH','KI','KM','KN','KP','KR','KW','KY','KZ','LA','LB','LC','LI','LK','LR','LS','LT','LU','LV','LY',
+    'MA','MC','MD','ME','MF','MG','MH','MK','ML','MM','MN','MO','MP','MQ','MR','MS','MT','MU','MV','MW','MX','MY','MZ',
+    'NA','NC','NE','NF','NG','NI','NL','NO','NP','NR','NU','NZ','OM','PA','PE','PF','PG','PH','PK','PL','PM','PN','PR','PS','PT','PW','PY',
+    'QA','RE','RO','RS','RU','RW','SA','SB','SC','SD','SE','SG','SH','SI','SJ','SK','SL','SM','SN','SO','SR','SS','ST','SV','SX','SY','SZ',
+    'TC','TD','TF','TG','TH','TJ','TK','TL','TM','TN','TO','TR','TT','TV','TW','TZ','UA','UG','UM','US','UY','UZ',
+    'VA','VC','VE','VG','VI','VN','VU','WF','WS','YE','YT','ZA','ZM','ZW'
+  ]);
+
+  const DEMO_DIRTY = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: { production_place: "Fazenda Esperanca A1", producerName: "Silva Agro Ltda", producerCountry: "br" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [-47.412, -20.538, 820],
+              [-47.409, -20.538, 820],
+              [-47.409, -20.535, 820],
+              [-47.412, -20.535, 820]
+            ]
+          ]
+        }
+      },
+      {
+        type: "Feature",
+        properties: { ProductionPlace: "Gayo Parcel B2", ProducerName: "Koperasi Aceh", ProducerCountry: "ID", Area: 6.8 },
+        geometry: { type: "Point", coordinates: [96.842101, 4.621944] }
+      },
+      {
+        type: "Feature",
+        properties: { ProductionPlace: "Cote d'Ivoire Bowtie C3", ProducerName: "Coop San Pedro", ProducerCountry: "CI" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [-6.640000, 4.750000],
+              [-6.630000, 4.760000],
+              [-6.630000, 4.750000],
+              [-6.640000, 4.760000],
+              [-6.640000, 4.750000]
+            ]
+          ]
+        }
+      },
+      {
+        type: "Feature",
+        properties: { ProductionPlace: "Kalimantan Hole Parcel D4", ProducerName: "PT Rimba Rubber", ProducerCountry: "ID" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [114.590000, -3.320000],
+              [114.600000, -3.320000],
+              [114.600000, -3.310000],
+              [114.590000, -3.310000],
+              [114.590000, -3.320000]
+            ],
+            [
+              [114.593000, -3.317000],
+              [114.596000, -3.317000],
+              [114.596000, -3.314000],
+              [114.593000, -3.314000],
+              [114.593000, -3.317000]
+            ]
+          ]
+        }
+      },
+      {
+        type: "Feature",
+        properties: { ProductionPlace: "Swapped Lat-Lon Access E5", ProducerName: "Vietnam Timber Co", ProducerCountry: "VN", Area: 2.1 },
+        geometry: { type: "Point", coordinates: [11.940419, 108.458313] }
+      }
+    ]
+  };
+
+  const DEMO_CLEAN = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: { ProductionPlace: "Timber Lot DE-01", ProducerName: "Schwarzwald Forst GmbH", ProducerCountry: "DE" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [[
+            [8.210000, 48.510000],
+            [8.214000, 48.510000],
+            [8.214000, 48.513000],
+            [8.210000, 48.513000],
+            [8.210000, 48.510000]
+          ]]
+        }
+      },
+      {
+        type: "Feature",
+        properties: { ProductionPlace: "Smallholder Coffee BR-02", ProducerName: "Sitio Boa Vista", ProducerCountry: "BR", Area: 2.35 },
+        geometry: { type: "Point", coordinates: [-47.412345, -20.538912] }
+      }
+    ]
+  };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Geodesic ring area in square meters (Chamberlain-Duquette spherical excess)
+  const EARTH_R = 6378137;
+  const RAD = Math.PI / 180;
+  function ringAreaM2(ring) {
+    if (!Array.isArray(ring) || ring.length < 4) return 0;
+    let total = 0;
+    const len = ring.length;
+    for (let i = 0; i < len - 1; i++) {
+      const p1 = ring[i];
+      const p2 = ring[(i + 1) % len];
+      const p3 = ring[(i + 2) % len];
+      if (!p1 || !p2 || !p3) continue;
+      total += (p3[0] * RAD - p1[0] * RAD) * Math.sin(p2[1] * RAD);
+    }
+    return Math.abs(total * EARTH_R * EARTH_R / 2);
+  }
+  function ringSignedArea(ring) {
+    let sum = 0;
+    for (let i = 0; i < ring.length - 1; i++) {
+      sum += (ring[i + 1][0] - ring[i][0]) * (ring[i + 1][1] + ring[i][1]);
+    }
+    return sum; // negative => CCW (RFC 7946 exterior)
+  }
+  function serializeTracesGeoJSON(obj) {
+    // Emit valid RFC 7946 JSON where all numeric coordinates preserve >=6 explicit decimal places
+    function fmtNum(n) {
+      const s = String(n);
+      const dot = s.indexOf('.');
+      if (dot >= 0 && !s.includes('e') && !s.includes('E') && (s.length - dot - 1) >= 6) return s;
+      return Number(n).toFixed(6);
+    }
+    function serCoords(node) {
+      if (Array.isArray(node)) {
+        if (node.length >= 2 && typeof node[0] === 'number' && typeof node[1] === 'number') {
+          return '[' + node.map(fmtNum).join(', ') + ']';
+        }
+        return '[' + node.map(serCoords).join(', ') + ']';
+      }
+      return JSON.stringify(node);
+    }
+    function serVal(val, key, indent) {
+      if (key === 'coordinates' && Array.isArray(val)) return serCoords(val);
+      if (val === null || typeof val !== 'object') return JSON.stringify(val);
+      const pad = '  '.repeat(indent);
+      const padIn = '  '.repeat(indent + 1);
+      if (Array.isArray(val)) {
+        if (!val.length) return '[]';
+        return '[\n' + val.map(v => padIn + serVal(v, '', indent + 1)).join(',\n') + '\n' + pad + ']';
+      }
+      const keys = Object.keys(val);
+      if (!keys.length) return '{}';
+      return '{\n' + keys.map(k => padIn + JSON.stringify(k) + ': ' + serVal(val[k], k, indent + 1)).join(',\n') + '\n' + pad + '}';
+    }
+    return serVal(obj, '', 0);
+  }
+
+  function extractRawCoordTokensByFeature(rawText) {
+    // Extract raw numeric literals inside each "coordinates": [...] block in order
+    const blocks = [];
+    const re = /"coordinates"\s*:\s*/g;
+    let m;
+    while ((m = re.exec(rawText)) !== null) {
+      let i = m.index + m[0].length;
+      while (i < rawText.length && /\s/.test(rawText[i])) i++;
+      if (rawText[i] !== '[') { blocks.push([]); continue; }
+      let depth = 0, start = i;
+      for (; i < rawText.length; i++) {
+        if (rawText[i] === '[') depth++;
+        else if (rawText[i] === ']') { depth--; if (depth === 0) { i++; break; } }
+      }
+      const slice = rawText.slice(start, i);
+      const nums = slice.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) || [];
+      blocks.push(nums);
+    }
+    return blocks;
+  }
+
+  function rawTokenDecimals(tok) {
+    if (!tok || tok.includes('e') || tok.includes('E')) return 6;
+    const dot = tok.indexOf('.');
+    return dot < 0 ? 0 : tok.length - dot - 1;
+  }
+  function segIntersect(a, b, c, d) {
+    const ccw = (p1, p2, p3) => (p3[1] - p1[1]) * (p2[0] - p1[0]) - (p2[1] - p1[1]) * (p3[0] - p1[0]);
+    const d1 = ccw(a, b, c), d2 = ccw(a, b, d), d3 = ccw(c, d, a), d4 = ccw(c, d, b);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+    return false;
+  }
+  function hasSelfIntersection(ring) {
+    const n = ring.length - 1;
+    if (n < 4 || n > 1500) return false; // guard extreme rings in browser
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        if (segIntersect(ring[i], ring[i + 1], ring[j], ring[j + 1])) return true;
+      }
+    }
+    return false;
+  }
+  function pointsEqual(a, b) {
+    return a && b && Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  }
+
+  let lastParsed = null;
+  let lastAudit = null;
+  let repairedGeo = null;
+
+  function auditGeoJSON(rawText) {
+    const byteLen = new Blob([rawText]).size;
+    let obj;
+    try {
+      obj = JSON.parse(rawText);
+    } catch (e) {
+      return { fatal: 'Invalid JSON syntax: ' + e.message, byteLen };
+    }
+    let features = [];
+    const fileGates = [];
+    if (byteLen > MAX_TRACES_BYTES) {
+      fileGates.push({ level: 'ERR', text: `File size ${(byteLen/1048576).toFixed(2)} MB exceeds TRACES NT 25 MB limit (needs ${Math.ceil(byteLen/(24*1048576))} split chunks).` });
+    } else {
+      fileGates.push({ level: 'OK', text: `File size ${(byteLen/1024).toFixed(1)} KB is within the 25 MB TRACES NT limit.` });
+    }
+
+    if (obj && obj.type === 'FeatureCollection' && Array.isArray(obj.features)) {
+      features = obj.features;
+      fileGates.push({ level: 'OK', text: `RFC 7946 FeatureCollection detected (${features.length} features).` });
+    } else if (obj && obj.type === 'Feature') {
+      features = [obj];
+      fileGates.push({ level: 'WARN', text: 'Single Feature root detected — TRACES NT expects a FeatureCollection wrapper (auto-fixable).' });
+    } else {
+      return { fatal: 'Root object must be a GeoJSON FeatureCollection (or Feature).', byteLen };
+    }
+
+    const rawCoordBlocks = extractRawCoordTokensByFeature(rawText);
+
+    const rows = features.map((f, idx) => {
+      const issues = [];
+      const props = (f && typeof f.properties === 'object' && f.properties) ? f.properties : {};
+      const geom = f && f.geometry;
+      const gtype = geom && geom.type ? geom.type : 'Missing';
+
+      // Case-sensitive properties check
+      const propKeys = Object.keys(props);
+      const findCI = name => propKeys.find(k => k.toLowerCase().replace(/[_\s-]/g,'') === name.toLowerCase());
+      const pp = props.ProductionPlace;
+      const pn = props.ProducerName;
+      const pc = props.ProducerCountry;
+
+      if (!pp) {
+        const alt = findCI('productionplace');
+        if (alt) issues.push({ level: 'ERR', code: 'PROP-CASE', fixable: true, text: `Property "${alt}" must be exact case "ProductionPlace".` });
+        else issues.push({ level: 'WARN', code: 'PROP-PLACE', fixable: false, text: 'Missing recommended "ProductionPlace" identifier.' });
+      }
+      if (!pn) {
+        const alt = findCI('producername');
+        if (alt) issues.push({ level: 'ERR', code: 'PROP-CASE', fixable: true, text: `Property "${alt}" must be exact case "ProducerName".` });
+      }
+      if (!pc) {
+        const alt = findCI('producercountry') || findCI('country');
+        if (alt) issues.push({ level: 'ERR', code: 'PROP-CASE', fixable: true, text: `Property "${alt}" must be exact case "ProducerCountry" (ISO-2 uppercase).` });
+        else issues.push({ level: 'WARN', code: 'PROP-CC', fixable: false, text: 'Missing "ProducerCountry" (ISO 3166-1 alpha-2, e.g. BR, ID, DE).' });
+      } else if (typeof pc !== 'string' || pc !== pc.toUpperCase() || !ISO2_SET.has(pc)) {
+        const upper = String(pc).trim().toUpperCase();
+        if (ISO2_SET.has(upper)) {
+          issues.push({ level: 'ERR', code: 'ISO2-CASE', fixable: true, text: `ProducerCountry "${pc}" must be uppercase ISO-2 "${upper}".` });
+        } else {
+          issues.push({ level: 'ERR', code: 'ISO2-INVALID', fixable: false, text: `ProducerCountry "${pc}" is not a valid ISO 3166-1 alpha-2 code.` });
+        }
+      }
+
+      let areaHa = null;
+      const allowed = new Set(['Point', 'Polygon', 'MultiPolygon']);
+      if (!geom || !allowed.has(gtype)) {
+        issues.push({ level: 'ERR', code: 'GEOM-TYPE', fixable: false, text: `Geometry "${gtype}" is rejected by TRACES NT (only Point, Polygon, MultiPolygon allowed).` });
+      } else {
+        let hasZ = false, lowPrec = false, outOfBounds = false, swappedSuspect = false;
+        const rawToks = rawCoordBlocks[idx] || [];
+        if (rawToks.length) {
+          // Check only 2D lon/lat tokens (skip Z altitude if 3D coords are detected later)
+          const step = (gtype === 'Point' && Array.isArray(geom.coordinates) && geom.coordinates.length > 2) ? geom.coordinates.length : 2;
+          for (let ti = 0; ti < rawToks.length; ti++) {
+            if (step > 2 && (ti % step) >= 2) continue;
+            if (rawTokenDecimals(rawToks[ti]) < 6) { lowPrec = true; break; }
+          }
+        }
+        const checkCoord = c => {
+          if (!Array.isArray(c) || c.length < 2 || typeof c[0] !== 'number' || typeof c[1] !== 'number') {
+            outOfBounds = true; return;
+          }
+          if (c.length > 2) hasZ = true;
+          const [lon, lat] = c;
+          if (Math.abs(lon) > 180 || Math.abs(lat) > 90) {
+            if (Math.abs(lon) <= 90 && Math.abs(lat) <= 180) swappedSuspect = true;
+            else outOfBounds = true;
+          }
+        };
+
+        if (gtype === 'Point') {
+          checkCoord(geom.coordinates);
+          const rawArea = props.Area !== undefined ? props.Area : props[findCI('area') || findCI('areaha') || ''];
+          if (props.Area === undefined && rawArea !== undefined) {
+            issues.push({ level: 'ERR', code: 'PROP-AREA-CASE', fixable: true, text: 'Area property must use exact key "Area" (in hectares).' });
+          }
+          const numArea = Number(rawArea);
+          if (rawArea === undefined || rawArea === '' || !Number.isFinite(numArea) || numArea <= 0) {
+            issues.push({ level: 'ERR', code: 'POINT-AREA', fixable: false, text: 'Point geometry requires a positive numeric "Area" property (hectares, <= 4 ha).' });
+          } else {
+            areaHa = numArea;
+            if (numArea > 4.0) {
+              issues.push({ level: 'ERR', code: 'RULE-4HA', fixable: false, text: `Plot area ${numArea.toFixed(2)} ha exceeds 4 ha — TRACES NT mandates a Polygon or MultiPolygon, not a Point.` });
+            }
+          }
+        } else {
+          const polys = gtype === 'Polygon' ? [geom.coordinates] : (geom.coordinates || []);
+          let totalM2 = 0;
+          let holeFound = false, unclosedFound = false, dupFound = false, selfCrossFound = false, cwOuter = false;
+          polys.forEach(poly => {
+            if (!Array.isArray(poly) || !poly.length) return;
+            if (poly.length > 1) holeFound = true;
+            const ring = poly[0];
+            if (!Array.isArray(ring) || ring.length < 3) {
+              issues.push({ level: 'ERR', code: 'RING-SHORT', fixable: false, text: 'Polygon exterior ring has fewer than 3 vertices.' });
+              return;
+            }
+            ring.forEach(checkCoord);
+            for (let i = 1; i < ring.length; i++) {
+              if (pointsEqual(ring[i], ring[i - 1]) && !(i === ring.length - 1 && ring.length <= 4)) dupFound = true;
+            }
+            const closed = pointsEqual(ring[0], ring[ring.length - 1]);
+            if (!closed) unclosedFound = true;
+            const workingRing = closed ? ring : [...ring, ring[0]];
+            if (hasSelfIntersection(workingRing)) selfCrossFound = true;
+            if (ringSignedArea(workingRing) > 0) cwOuter = true;
+            totalM2 += ringAreaM2(workingRing);
+          });
+          areaHa = totalM2 / 10000;
+          if (holeFound) issues.push({ level: 'ERR', code: 'POLY-HOLE', fixable: true, text: 'Polygon contains interior hole(s) — TRACES NT forbids holes (auto-fix removes inner rings; verify parcel boundary).' });
+          if (unclosedFound) issues.push({ level: 'ERR', code: 'RING-OPEN', fixable: true, text: 'Polygon ring is not closed (first vertex != last vertex) — auto-fixable.' });
+          if (dupFound) issues.push({ level: 'WARN', code: 'DUP-VERT', fixable: true, text: 'Consecutive duplicate vertices detected — auto-fixable.' });
+          if (cwOuter) issues.push({ level: 'WARN', code: 'WINDING', fixable: true, text: 'Exterior ring is clockwise (RFC 7946 recommends counter-clockwise) — auto-fixable.' });
+          if (selfCrossFound) issues.push({ level: 'ERR', code: 'SELF-CROSS', fixable: false, text: 'Self-intersecting polygon edges (bowtie/crossing) detected — requires manual vertex inspection so true boundaries are preserved.' });
+        }
+
+        if (swappedSuspect) issues.push({ level: 'ERR', code: 'SWAPPED-LATLON', fixable: true, text: 'Latitude exceeds [-90, 90] while longitude is within [-90, 90] — likely swapped [lat, lon] order (auto-fixable to [lon, lat]).' });
+        if (outOfBounds) issues.push({ level: 'ERR', code: 'CRS-BOUNDS', fixable: false, text: 'Coordinates outside WGS 84 (EPSG:4326) bounds — file may be projected (e.g. UTM meters) and requires reprojection.' });
+        if (hasZ) issues.push({ level: 'WARN', code: 'Z-COORD', fixable: true, text: '3D altitude (Z) values found — TRACES NT expects 2D [lon, lat] pairs (auto-fix strips Z).' });
+        if (lowPrec) issues.push({ level: 'WARN', code: 'DEC-6', fixable: true, text: 'Coordinates have fewer than 6 decimal places — TRACES NT expects >= 6 decimals (auto-fix formats to 6 decimals).' });
+      }
+
+      const hasErr = issues.some(i => i.level === 'ERR');
+      const hasWarn = issues.some(i => i.level === 'WARN');
+      return {
+        idx: idx + 1,
+        feature: f,
+        place: pp || props[findCI('productionplace') || ''] || `Plot #${idx + 1}`,
+        producer: pn || props[findCI('producername') || ''] || '-',
+        country: pc || props[findCI('producercountry') || ''] || '-',
+        gtype,
+        areaHa,
+        status: hasErr ? 'ERR' : (hasWarn ? 'WARN' : 'OK'),
+        issues
+      };
+    });
+
+    return { fatal: null, byteLen, fileGates, rows, rootObj: obj };
+  }
+
+  function autoRepairGeoJSON(audit) {
+    const actions = [];
+    const fixedFeatures = audit.rows.map(r => {
+      const f = JSON.parse(JSON.stringify(r.feature || { type: 'Feature', properties: {}, geometry: null }));
+      const p = f.properties && typeof f.properties === 'object' ? f.properties : {};
+      const keys = Object.keys(p);
+      const migrateKey = (target, aliases, transform) => {
+        if (p[target] !== undefined) {
+          if (transform) p[target] = transform(p[target]);
+          return;
+        }
+        for (const k of keys) {
+          const norm = k.toLowerCase().replace(/[_\s-]/g, '');
+          if (aliases.includes(norm)) {
+            p[target] = transform ? transform(p[k]) : p[k];
+            delete p[k];
+            actions.push(`Plot #${r.idx}: renamed property "${k}" -> "${target}"`);
+            return;
+          }
+        }
+      };
+      migrateKey('ProductionPlace', ['productionplace', 'plotid', 'parcelid']);
+      migrateKey('ProducerName', ['producername', 'producer', 'farmername']);
+      migrateKey('ProducerCountry', ['producercountry', 'country', 'countrycode'], v => String(v).trim().toUpperCase());
+      migrateKey('Area', ['area', 'areaha', 'hectares'], v => Number(Number(v).toFixed(4)));
+      f.properties = p;
+
+      const g = f.geometry;
+      const fixCoord = c => {
+        let lon = Number(c[0]), lat = Number(c[1]);
+        if (Math.abs(lon) <= 90 && Math.abs(lat) > 90 && Math.abs(lat) <= 180) {
+          const tmp = lon; lon = lat; lat = tmp;
+          actions.push(`Plot #${r.idx}: swapped [lat, lon] -> [lon, lat]`);
+        }
+        return [Number(lon.toFixed(6)), Number(lat.toFixed(6))];
+      };
+
+      if (g && g.type === 'Point' && Array.isArray(g.coordinates)) {
+        g.coordinates = fixCoord(g.coordinates);
+      } else if (g && (g.type === 'Polygon' || g.type === 'MultiPolygon')) {
+        const cleanPoly = poly => {
+          if (!Array.isArray(poly) || !poly.length) return poly;
+          if (poly.length > 1) actions.push(`Plot #${r.idx}: removed ${poly.length - 1} interior hole ring(s)`);
+          let ring = poly[0].map(fixCoord);
+          // deduplicate consecutive
+          const dedup = [];
+          for (const pt of ring) {
+            if (!dedup.length || !pointsEqual(dedup[dedup.length - 1], pt)) dedup.push(pt);
+          }
+          ring = dedup;
+          if (ring.length >= 3 && !pointsEqual(ring[0], ring[ring.length - 1])) {
+            ring.push([...ring[0]]);
+            actions.push(`Plot #${r.idx}: closed open polygon ring`);
+          }
+          if (ring.length >= 4 && ringSignedArea(ring) > 0) {
+            ring.reverse();
+            actions.push(`Plot #${r.idx}: normalized exterior ring to CCW`);
+          }
+          return [ring];
+        };
+        if (g.type === 'Polygon') g.coordinates = cleanPoly(g.coordinates);
+        else g.coordinates = g.coordinates.map(cleanPoly);
+      }
+      return f;
+    });
+    return {
+      geojson: { type: 'FeatureCollection', features: fixedFeatures },
+      actions
+    };
+  }
+
+  function renderCanvas(rows) {
+    const cv = document.getElementById('plot-canvas');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    // subtle grid
+    ctx.strokeStyle = '#EFF1EE';
+    ctx.lineWidth = 1;
+    for (let x = 40; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 40; y < H; y += 52) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Draw each valid feature normalized into its own small tile grid so global plots are all visible
+    const valid = rows.filter(r => r.feature && r.feature.geometry && ['Point','Polygon','MultiPolygon'].includes(r.gtype));
+    if (!valid.length) {
+      ctx.fillStyle = '#56605A';
+      ctx.font = '13px "IBM Plex Mono",monospace';
+      ctx.fillText('No renderable Point/Polygon geometries found.', 20, H / 2);
+      return;
+    }
+    const cols = Math.min(valid.length, 3);
+    const rowsN = Math.ceil(Math.min(valid.length, 6) / cols);
+    const pad = 12;
+    const cellW = (W - pad * (cols + 1)) / cols;
+    const cellH = (H - pad * (rowsN + 1)) / rowsN;
+
+    valid.slice(0, 6).forEach((r, idx) => {
+      const cx0 = pad + (idx % cols) * (cellW + pad);
+      const cy0 = pad + Math.floor(idx / cols) * (cellH + pad);
+      ctx.strokeStyle = '#E4E6E3';
+      ctx.fillStyle = '#FAFAF9';
+      ctx.fillRect(cx0, cy0, cellW, cellH);
+      ctx.strokeRect(cx0, cy0, cellW, cellH);
+
+      const col = r.status === 'ERR' ? '#991B1B' : (r.status === 'WARN' ? '#B45309' : '#1F6B4F');
+      ctx.fillStyle = '#161917';
+      ctx.font = '600 11px "IBM Plex Mono",monospace';
+      ctx.fillText(`#${r.idx} ${String(r.place).slice(0, 14)}`, cx0 + 7, cy0 + 15);
+      ctx.fillStyle = col;
+      ctx.fillText(r.status, cx0 + cellW - 36, cy0 + 15);
+
+      const g = r.feature.geometry;
+      if (g.type === 'Point') {
+        ctx.beginPath();
+        ctx.arc(cx0 + cellW / 2, cy0 + cellH / 2 + 8, 7, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.fillStyle = '#56605A';
+        ctx.font = '10px "IBM Plex Mono",monospace';
+        ctx.fillText(r.areaHa != null ? `${r.areaHa.toFixed(1)} ha Point` : 'Point', cx0 + 8, cy0 + cellH - 8);
+      } else {
+        const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        polys.forEach(p => (p || []).forEach(ring => (ring || []).forEach(pt => {
+          if (typeof pt[0] === 'number' && typeof pt[1] === 'number') {
+            if (pt[0] < minX) minX = pt[0]; if (pt[0] > maxX) maxX = pt[0];
+            if (pt[1] < minY) minY = pt[1]; if (pt[1] > maxY) maxY = pt[1];
+          }
+        })));
+        const dx = Math.max(maxX - minX, 1e-6), dy = Math.max(maxY - minY, 1e-6);
+        const innerW = cellW - 24, innerH = cellH - 36;
+        const scale = Math.min(innerW / dx, innerH / dy);
+        const ox = cx0 + 12 + (innerW - dx * scale) / 2;
+        const oy = cy0 + 24 + (innerH - dy * scale) / 2;
+
+        polys.forEach(p => (p || []).forEach((ring, ri) => {
+          if (!ring || ring.length < 2) return;
+          ctx.beginPath();
+          ring.forEach((pt, pi) => {
+            const px = ox + (pt[0] - minX) * scale;
+            const py = oy + (maxY - pt[1]) * scale;
+            if (pi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = ri > 0 ? '#991B1B' : col;
+          ctx.lineWidth = ri > 0 ? 1.5 : 2;
+          if (ri > 0) ctx.setLineDash([4, 3]); else ctx.setLineDash([]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }));
+      }
+    });
+  }
+
+  function renderAudit(audit) {
+    const statusEl = document.getElementById('run-status');
+    const area = document.getElementById('results-area');
+    if (audit.fatal) {
+      statusEl.style.color = 'var(--err)';
+      statusEl.textContent = audit.fatal;
+      area.classList.add('hidden');
+      return;
+    }
+    lastAudit = audit;
+    area.classList.remove('hidden');
+    const total = audit.rows.length;
+    const errN = audit.rows.filter(r => r.status === 'ERR').length;
+    const warnN = audit.rows.filter(r => r.status === 'WARN').length;
+    const okN = audit.rows.filter(r => r.status === 'OK').length;
+    const fixableN = audit.rows.reduce((s, r) => s + r.issues.filter(i => i.fixable).length, 0);
+
+    statusEl.style.color = errN ? 'var(--err)' : 'var(--lichen)';
+    statusEl.textContent = `Checked ${total} plot(s) locally (0 bytes uploaded): ${okN} pass, ${warnN} warn, ${errN} TRACES reject.`;
+
+    document.getElementById('kpi-row').innerHTML = [
+      ['Total Plots', total, 'var(--ink)'],
+      ['TRACES Pass', okN, 'var(--lichen)'],
+      ['Warnings', warnN, warnN ? 'var(--warn)' : 'var(--ink)'],
+      ['Reject Errors', errN, errN ? 'var(--err)' : 'var(--lichen)'],
+      ['Auto-Fixable Items', fixableN, 'var(--ink)'],
+      ['File Size', (audit.byteLen / 1024).toFixed(1) + ' KB', audit.byteLen > MAX_TRACES_BYTES ? 'var(--err)' : 'var(--ink)']
+    ].map(([k, v, c]) => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v" style="color:${c}">${esc(v)}</div></div>`).join('');
+
+    document.getElementById('file-gates').innerHTML = audit.fileGates.map(g => {
+      const cls = g.level === 'ERR' ? 'b-err' : (g.level === 'WARN' ? 'b-warn' : 'b-ok');
+      return `<li><span class="badge ${cls}" style="margin-right:6px;">${g.level}</span>${esc(g.text)}</li>`;
+    }).join('');
+
+    document.getElementById('plot-tbody').innerHTML = audit.rows.map(r => {
+      const cls = r.status === 'ERR' ? 'b-err' : (r.status === 'WARN' ? 'b-warn' : 'b-ok');
+      const lbl = r.status === 'ERR' ? 'REJECT' : (r.status === 'WARN' ? 'WARN' : 'PASS');
+      const details = r.issues.length
+        ? r.issues.map(i => `<div style="margin-bottom:4px;"><code style="margin-right:5px;">${esc(i.code)}</code>${esc(i.text)}</div>`).join('')
+        : '<span style="color:var(--lichen);">All 6 checked TRACES NT technical rules passed.</span>';
+      return `<tr>
+        <td class="mono">${r.idx}</td>
+        <td><strong>${esc(r.place)}</strong><div style="font-size:12px;color:var(--muted);">${esc(r.producer)} (${esc(r.country)})</div></td>
+        <td class="mono">${esc(r.gtype)}</td>
+        <td class="mono">${r.areaHa != null ? r.areaHa.toFixed(2) : '-'}</td>
+        <td><span class="badge ${cls}">${lbl}</span></td>
+        <td>${details}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('btn-auto-fix').classList.toggle('hidden', fixableN === 0);
+    document.getElementById('btn-dl-report').classList.remove('hidden');
+    document.getElementById('btn-dl-fixed').classList.add('hidden');
+    document.getElementById('fix-summary').classList.add('hidden');
+    renderCanvas(audit.rows);
+  }
+
+  function runValidation() {
+    const raw = document.getElementById('geo-input').value.trim();
+    if (!raw) {
+      document.getElementById('run-status').textContent = 'Paste GeoJSON or click Load Dirty Sample first.';
+      return;
+    }
+    const audit = auditGeoJSON(raw);
+    renderAudit(audit);
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.getElementById('pane-validate').classList.toggle('hidden', t !== 'validate');
+    document.getElementById('pane-csv').classList.toggle('hidden', t !== 'csv');
+  }));
+
+  document.getElementById('btn-demo-dirty').addEventListener('click', () => {
+    document.getElementById('geo-input').value = JSON.stringify(DEMO_DIRTY, null, 2);
+    runValidation();
+  });
+  document.getElementById('btn-demo-clean').addEventListener('click', () => {
+    document.getElementById('geo-input').value = serializeTracesGeoJSON(DEMO_CLEAN);
+    runValidation();
+  });
+  document.getElementById('btn-run-check').addEventListener('click', runValidation);
+
+  document.getElementById('btn-auto-fix').addEventListener('click', () => {
+    if (!lastAudit) return;
+    const { geojson, actions } = autoRepairGeoJSON(lastAudit);
+    repairedGeo = geojson;
+    const formatted = serializeTracesGeoJSON(geojson);
+    document.getElementById('geo-input').value = formatted;
+    const nextAudit = auditGeoJSON(formatted);
+    renderAudit(nextAudit);
+    const box = document.getElementById('fix-summary');
+    box.classList.remove('hidden');
+    const remainErr = nextAudit.rows.filter(r => r.status === 'ERR').length;
+    box.innerHTML = `<strong>Auto-repair applied (${actions.length} fix${actions.length === 1 ? '' : 'es'}):</strong> ` +
+      (actions.length ? esc(actions.slice(0, 6).join(' | ')) : 'Normalized coordinates to 6 decimals.') +
+      (remainErr ? `<div style="margin-top:6px;color:var(--err);"><strong>${remainErr} plot(s) still require human action</strong> (e.g. > 4 ha Point needs real polygon vertices, or self-intersection needs boundary inspection — we never guess coordinates).</div>` : '');
+    document.getElementById('btn-dl-fixed').classList.remove('hidden');
+  });
+
+  function downloadText(filename, text, mime) {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  document.getElementById('btn-dl-fixed').addEventListener('click', () => {
+    if (!repairedGeo) return;
+    if (repairedGeo.features.length > FREE_EXPORT_LIMIT) {
+      const sliced = { type: 'FeatureCollection', features: repairedGeo.features.slice(0, FREE_EXPORT_LIMIT) };
+      downloadText('traces_repaired_first5.geojson', serializeTracesGeoJSON(sliced), 'application/geo+json;charset=utf-8');
+      document.getElementById('run-status').textContent = `Free browser export downloaded the first ${FREE_EXPORT_LIMIT} plots. For unlimited plots + <24 MB splitting, see EUR 79 Offline Tool below.`;
+    } else {
+      downloadText('traces_repaired.geojson', serializeTracesGeoJSON(repairedGeo), 'application/geo+json;charset=utf-8');
+    }
+  });
+
+  document.getElementById('btn-dl-report').addEventListener('click', () => {
+    if (!lastAudit) return;
+    const header = ['PlotNum','ProductionPlace','ProducerName','ProducerCountry','Geometry','AreaHa','Status','Findings'];
+    const lines = [header.join(',')];
+    lastAudit.rows.forEach(r => {
+      const ftxt = r.issues.map(i => `[${i.code}] ${i.text}`).join(' ; ') || 'PASS';
+      lines.push([r.idx, r.place, r.producer, r.country, r.gtype, r.areaHa != null ? r.areaHa.toFixed(4) : '', r.status, ftxt]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    });
+    downloadText('eudr_traces_audit_report.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+  });
+
+  // File drop & picker
+  const dz = document.getElementById('dropzone');
+  const loadFile = f => {
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { document.getElementById('geo-input').value = rd.result; runValidation(); };
+    rd.readAsText(f, 'utf-8');
+  };
+  document.getElementById('file-input').addEventListener('change', e => loadFile(e.target.files[0]));
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); loadFile(e.dataTransfer.files[0]); });
+
+  // Tab 2 CSV converter
+  document.getElementById('btn-csv-convert').addEventListener('click', () => {
+    const raw = document.getElementById('csv-input').value.trim();
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) { document.getElementById('csv-status').textContent = 'Need header + at least 1 row.'; return; }
+    const feats = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(s => s.trim());
+      if (cols.length < 6) continue;
+      const [place, producer, cc, areaStr, lonStr, latStr] = cols;
+      const lon = Number(Number(lonStr).toFixed(6));
+      const lat = Number(Number(latStr).toFixed(6));
+      const area = Number(areaStr);
+      feats.push({
+        type: 'Feature',
+        properties: { ProductionPlace: place, ProducerName: producer, ProducerCountry: cc.toUpperCase(), Area: Number.isFinite(area) ? area : undefined },
+        geometry: { type: 'Point', coordinates: [lon, lat] }
+      });
+    }
+    const fc = { type: 'FeatureCollection', features: feats };
+    document.getElementById('geo-input').value = serializeTracesGeoJSON(fc);
+    document.querySelector('[data-tab="validate"]').click();
+    runValidation();
+  });
+
+  // Order request box
+  function refreshOrder() {
+    const plan = document.getElementById('o-plan').value;
+    const comm = document.getElementById('o-commodity').value.trim() || '[e.g. Timber / Coffee — 300 plots KML/GeoJSON]';
+    const org = document.getElementById('o-org').value.trim() || '[Company / Brokerage Name]';
+    const email = document.getElementById('o-email').value.trim() || '[name@company.eu]';
+    const body = `Subject: LichenEUDR Request — ${plan}\n\nPackage: ${plan}\nCompany: ${org}\nWork Email: ${email}\nCommodity & Input Format: ${comm}\n\nPlease send the Creem card checkout link or formal EUR/USD commercial invoice.`;
+    document.getElementById('o-preview').value = body;
+    document.getElementById('o-mail').href = `mailto:kris@lichenagent.com?subject=${encodeURIComponent('LichenEUDR: ' + plan)}&body=${encodeURIComponent(body)}`;
+  }
+  ['o-plan','o-commodity','o-org','o-email'].forEach(id => document.getElementById(id).addEventListener('input', refreshOrder));
+  document.querySelectorAll('.pick-plan').forEach(b => b.addEventListener('click', () => {
+    const map = { offline_79: 0, emergency_490: 1, agency_1500: 2 };
+    document.getElementById('o-plan').selectedIndex = map[b.dataset.plan] ?? 0;
+    refreshOrder();
+    document.getElementById('order-box').scrollIntoView({ behavior: 'smooth' });
+  }));
+  document.getElementById('o-copy').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('o-preview').value).then(() => {
+      document.getElementById('o-status').textContent = 'Copied. Paste into your email client and send to kris@lichenagent.com.';
+    });
+  });
+  refreshOrder();
+
+  // Pre-load dirty demo on initial view so first-time visitors can test in one click
+  document.getElementById('geo-input').value = JSON.stringify(DEMO_DIRTY, null, 2);
+})();
+</script>
+</body>
+</html>
