@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Official MCP Server Turnkey for B2B REST APIs ($2,900 Fixed · 7 Days) | LichenAgent</title>
+<meta name="description" content="Ship a production Model Context Protocol (MCP) server for your existing B2B REST API in 7 days for $2,900 fixed. Read-only safety guardrails, zero-dependency TypeScript/Python code in your own repo, automated CI tests, and Smithery/Glama/PulseMCP directory submissions.">
+<link rel="canonical" href="https://lichenagent.com/mcp-turnkey/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "LichenAgent",
+      "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
+      "url": "https://lichenagent.com/",
+      "email": "kris@lichenagent.com"
+    },
+    {
+      "@type": "Service",
+      "name": "Official MCP Server Turnkey Engineering (7-Day Fixed Price)",
+      "provider": {"@type": "Organization", "name": "LichenAgent"},
+      "url": "https://lichenagent.com/mcp-turnkey/",
+      "description": "Fixed-price 7-day engineering sprint turning an existing B2B REST API into a production TypeScript or Python Model Context Protocol (MCP) server with read-only defaults, write confirmation guardrails, secret redaction, automated CI tests, and official registry submissions.",
+      "offers": [
+        {"@type": "Offer", "name": "7-Day Fixed-Price Turnkey MCP Server (5-8 Tools)", "price": "2900", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "Enterprise Streamable HTTP + RBAC Audit + Eval Suite", "price": "6500", "priceCurrency": "USD"}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --canvas:#FAFAF9;--surface:#FFFFFF;--soft:#F4F5F2;--border:#E4E6E3;--border-strong:#C8D3CC;
+  --ink:#161917;--muted:#56605A;--lichen:#1F6B4F;--lichen-hover:#17523C;--lichen-tint:#EDF5F1;
+  --warn:#B45309;--warn-bg:#FEF3C7;--err:#991B1B;--err-bg:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--canvas);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+code{font-size:.86em;background:#EFF1EE;padding:2px 6px;border-radius:4px;}
+a{color:var(--lichen);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px;}
+header.nav{background:rgba(250,250,249,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:16.5px;letter-spacing:-.02em;}
+.brand:hover{text-decoration:none;}
+.nav-links{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-size:14px;}
+.nav-links a{color:var(--muted);font-weight:500;}
+.nav-links a:hover{color:var(--lichen);text-decoration:none;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.btn:hover{background:var(--soft);text-decoration:none;}
+.btn-primary{background:var(--lichen);border-color:var(--lichen);color:#FFFFFF;}
+.btn-primary:hover{background:var(--lichen-hover);border-color:var(--lichen-hover);}
+.btn-sm{padding:6px 11px;font-size:13px;}
+.hero{padding:42px 0 28px;border-bottom:1px solid var(--border);}
+.eyebrow{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.03em;color:var(--lichen);background:var(--lichen-tint);border:1px solid #C6DDD1;padding:4px 10px;border-radius:5px;margin-bottom:14px;font-weight:600;}
+h1{font-size:clamp(27px,3.5vw,41px);line-height:1.18;letter-spacing:-.03em;max-width:26ch;margin-bottom:14px;}
+.lead{font-size:16.2px;color:var(--muted);max-width:76ch;margin-bottom:18px;}
+.trust-strip{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);}
+.trust-strip span{background:var(--surface);border:1px solid var(--border);padding:5px 10px;border-radius:5px;}
+.band{padding:36px 0;border-bottom:1px solid var(--border);}
+h2{font-size:23px;letter-spacing:-.02em;margin-bottom:10px;}
+.sub{color:var(--muted);max-width:76ch;margin-bottom:18px;font-size:15px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:14px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--lichen);border-color:var(--lichen);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;}
+th,td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;color:var(--ink);}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.b-ok{background:var(--lichen-tint);color:var(--lichen);}
+.b-warn{background:var(--warn-bg);color:var(--warn);}
+.b-err{background:var(--err-bg);color:var(--err);}
+.price-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;}
+.price{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0;}
+.price small{font-size:13px;font-weight:500;color:var(--muted);}
+ul.clean{margin-left:18px;font-size:14px;color:var(--muted);}
+ul.clean li{margin:5px 0;}
+pre.schema-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;max-height:280px;overflow:auto;line-height:1.55;}
+.callout{background:var(--warn-bg);border:1px solid #F59E0B;border-left:4px solid var(--warn);border-radius:8px;padding:14px 16px;font-size:14px;color:#451A03;}
+footer{padding:28px 0;font-size:13.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="https://lichenagent.com/">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="25" height="25" fill="none" aria-hidden="true">
+        <path d="M18 14L48 8L54 22L24 28L18 14Z" fill="#8BBBA5"/>
+        <path d="M13 28L46 21.5L52 35.5L19 42L13 28Z" fill="#1F6B4F"/>
+        <path d="M8 42L44 35L50 49L14 56L8 42Z" fill="#161917"/>
+      </svg>
+      <span>MCP Turnkey <span style="font-weight:400;color:var(--muted);">by LichenAgent</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#proof">Live Open-Source Proof</a>
+      <a href="#guardrails">Guardrail Previewer</a>
+      <a href="#pricing">Fixed Pricing</a>
+      <a href="#limits">Boundaries</a>
+      <a href="https://lichenagent.com/">All Tools</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">FIXED-PRICE ENGINEERING SPRINT · 7 DAYS · 100% YOUR REPO</span>
+      <h1>Turn your existing B2B REST API into an official MCP server in 7 days ($2,900 fixed).</h1>
+      <p class="lead">
+        Your enterprise customers are asking to query their accounts from Claude, Cursor, and Windsurf, while wrapping raw OpenAPI specs blindly causes tool-context bloat and unintended POST/DELETE mutations. We build a zero-dependency TypeScript or Python MCP server in your own GitHub repository with read-only defaults, explicit write guardrails, secret redaction, automated CI tests, and directory submissions to Smithery, Glama, and PulseMCP.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="#order-box">Request a Free 3-Tool Read-Only Prototype Video</a>
+        <a class="btn" href="#proof">Inspect Our 2 CI-Green Open-Source MCP Repos</a>
+      </div>
+      <div class="trust-strip">
+        <span>Fixed price: $2,900 (50% deposit)</span>
+        <span>Zero middleware — API keys stay in customer env</span>
+        <span>TypeScript (Node 22+) or Python 3.10+ stdlib</span>
+        <span>2 public CI-green MCP servers shipped</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section id="proof" class="band">
+    <div class="wrap">
+      <h2>Public Code You Can Audit Right Now (No Slideware)</h2>
+      <p class="sub">
+        Before hiring anyone to wrap your production API for AI agents, inspect real MCP servers they have shipped in public. Both repositories below run with zero external runtime dependencies and automated tests.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge b-ok">NODE.JS 22+ · 28/28 TESTS PASSING</span>
+            <span class="mono" style="font-size:12px;color:var(--muted);">MIT · Glama Indexed</span>
+          </div>
+          <h3 style="margin:10px 0 6px;font-size:18px;"><code>uy2010cctv/apify-cn-data-mcp</code></h3>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
+            9 production MCP tools (8 live HTTP scrapers + 1 zero-token offline supplier screener) built with zero <code>npm install</code> dependencies. Includes hard per-call USD spend ceilings (<code>APIFY_MAX_TOTAL_CHARGE_USD</code>), max-row caps, and strict bearer-token redaction across all error traces.
+          </p>
+          <a class="btn btn-sm" href="https://github.com/uy2010cctv/apify-cn-data-mcp" target="_blank" rel="noopener">Inspect Source on GitHub</a>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge b-ok">PYTHON 3.10+ STDLIB · 4-VERSION CI GREEN</span>
+            <span class="mono" style="font-size:12px;color:var(--muted);">Zero Runtime Deps</span>
+          </div>
+          <h3 style="margin:10px 0 6px;font-size:18px;"><code>uy2010cctv/quark-uc-netdisk-mcp</code></h3>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">
+            Single-file stdio JSON-RPC 2.0 MCP server unifying two external REST/OSS storage APIs behind 5 deterministic tools, offline <code>--self-test</code> verification, request throttling, and local <code>chmod 600</code> credential isolation.
+          </p>
+          <a class="btn btn-sm" href="https://github.com/uy2010cctv/quark-uc-netdisk-mcp" target="_blank" rel="noopener">Inspect Source on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY NOT OPENAPI-TO-MCP + INTERACTIVE PREVIEWER -->
+  <section id="guardrails" class="band">
+    <div class="wrap">
+      <h2>Why Blind OpenAPI-to-MCP Converters Break in Production</h2>
+      <p class="sub">
+        Dumping 120 raw Swagger endpoints into an MCP manifest bloats the LLM context window by 20,000+ tokens and lets hallucinating agents fire <code>DELETE</code> or paid <code>POST</code> calls. Paste 4–8 of your REST endpoints below to preview how we partition read-only tools, spend-capped mutations, and explicit confirmation guardrails locally in your browser.
+      </p>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <strong style="font-size:15px;">Offline REST-to-MCP Guardrail Planner (<code>connect-src 'none'</code>)</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="preset-logistics" class="btn btn-sm" type="button">Load Logistics API Preset</button>
+            <button id="preset-erp" class="btn btn-sm" type="button">Load Invoicing / ERP Preset</button>
+          </div>
+        </div>
+        <label for="api-lines">REST Endpoints (one per line: <code>METHOD /path | description</code>)</label>
+        <textarea id="api-lines" rows="6" class="mono" style="font-size:12.5px;">GET /v1/shipments/{tracking_number} | Fetch real-time parcel tracking status and carrier checkpoints
+GET /v1/rates | Compare multi-carrier shipping rates by weight and destination
+POST /v1/labels | Purchase a live carrier shipping label (charges account balance)
+POST /v1/webhooks | Register an event webhook destination
+DELETE /v1/shipments/{id} | Void or cancel an existing shipment</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button id="btn-plan-mcp" class="btn btn-primary" type="button">Generate Guardrail Matrix &amp; MCP Tool Manifest</button>
+          <button id="btn-copy-manifest" class="btn btn-sm" type="button">Copy JSON Manifest</button>
+          <span id="plan-status" style="font-size:13px;color:var(--lichen);"></span>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div>
+            <strong style="font-size:14px;">Safety Classification &amp; OAuth Scope Partition</strong>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Tool Name</th><th>Tier</th><th>Guardrail Enforced</th></tr>
+                </thead>
+                <tbody id="guardrail-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:14px;">Generated MCP <code>tools/list</code> Preview (Read-Safe Defaults)</strong>
+            <pre id="manifest-pre" class="schema-box mono" style="margin-top:10px;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="band">
+    <div class="wrap">
+      <h2>Fixed-Scope Pricing (No Open-Ended Retainer)</h2>
+      <p class="sub">
+        Built for profitable B2B SaaS and legacy API teams ($1M–$50M ARR) that want an official, auditable MCP server shipped cleanly without pulling senior backend engineers off the core roadmap.
+      </p>
+      <div class="grid-2">
+        <div class="card price-card" style="border-color:var(--lichen);">
+          <div>
+            <span class="badge b-ok">MOST COMMON · 7 CALENDAR DAYS</span>
+            <h3 style="margin-top:8px;">Official MCP Server Turnkey</h3>
+            <div class="price">$2,900 <small>USD fixed · 50% deposit / 50% on CI pass</small></div>
+            <ul class="clean">
+              <li>5–8 curated, agent-friendly MCP tools (TypeScript or Python)</li>
+              <li>Read-only defaults + explicit confirmation &amp; dry-run for write endpoints</li>
+              <li>OAuth / API key isolation + automatic secret redaction in error logs</li>
+              <li>Unit + mock integration test suite running in GitHub Actions CI</li>
+              <li>Submission PRs to Smithery, Glama, PulseMCP, and official MCP registries</li>
+              <li>100% IP &amp; source code delivered directly into your organization repo</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary pick-tier" data-tier="turnkey_2900" type="button">Book $2,900 Turnkey Sprint</button>
+        </div>
+
+        <div class="card price-card">
+          <div>
+            <span class="badge b-warn">ENTERPRISE · 14 DAYS</span>
+            <h3 style="margin-top:8px;">Remote Streamable HTTP + Eval Suite</h3>
+            <div class="price">$6,500–$12,000 <small>USD scoped by auth &amp; tool count</small></div>
+            <ul class="clean">
+              <li>Everything in the $2,900 Turnkey package (up to 18 tools)</li>
+              <li>Remote MCP Streamable HTTP deployment template (Cloudflare Worker / Docker)</li>
+              <li>Multi-tenant OAuth 2.1 / RBAC scope enforcement + structured audit logging</li>
+              <li>Automated LLM tool-selection regression eval suite (preventing wrong-tool misfires)</li>
+              <li>30 days of post-launch bug fixes after directory listing</li>
+            </ul>
+          </div>
+          <button class="btn pick-tier" data-tier="enterprise_6500" type="button">Scope Enterprise MCP Deployment</button>
+        </div>
+      </div>
+
+      <div id="order-box" class="card" style="margin-top:20px;background:var(--soft);">
+        <h3 style="font-size:17px;margin-bottom:6px;">Start With a Free 45-Second Read-Only Demo (or Book Directly)</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">
+          Send your public REST API docs URL. For qualified B2B API vendors, we record a 45-second screen capture showing 3 read-only endpoints running live against a mock/sandbox in Claude before you commit a dollar. Invoices issued by Xiatree Technology (Shenzhen) Co., Ltd. via Creem card checkout or USD wire.
+        </p>
+        <div class="field-grid">
+          <div>
+            <label for="o-tier">Engagement Option</label>
+            <select id="o-tier">
+              <option value="Free 45s 3-Tool Read-Only Prototype Video (Public Docs)">Free 45s 3-Tool Prototype Video</option>
+              <option value="7-Day Fixed-Price Official MCP Turnkey — $2,900 USD" selected>7-Day Turnkey MCP — $2,900 USD</option>
+              <option value="Enterprise Remote Streamable HTTP + Eval Suite — $6,500+ USD">Enterprise Remote MCP — $6,500+ USD</option>
+            </select>
+          </div>
+          <div>
+            <label for="o-docs">Public API Docs URL</label>
+            <input id="o-docs" placeholder="https://docs.yourcompany.com/api">
+          </div>
+          <div>
+            <label for="o-stack">Preferred Runtime</label>
+            <select id="o-stack">
+              <option value="TypeScript / Node.js 22+ (stdio + optional HTTP)">TypeScript / Node.js 22+</option>
+              <option value="Python 3.10+ (stdlib / minimal deps)">Python 3.10+</option>
+              <option value="Recommend best fit for our customers">Recommend best fit</option>
+            </select>
+          </div>
+          <div>
+            <label for="o-contact">Your Name &amp; Work Email</label>
+            <input id="o-contact" placeholder="Alex Chen · alex@company.com">
+          </div>
+        </div>
+        <textarea id="o-preview" rows="5" readonly class="mono" style="margin-top:10px;font-size:12.5px;"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button id="o-copy" class="btn btn-primary" type="button">Copy Scope Note</button>
+          <a id="o-mail" class="btn" href="mailto:kris@lichenagent.com">Send to kris@lichenagent.com</a>
+          <span id="o-status" style="font-size:13px;color:var(--lichen);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITATIONS -->
+  <section id="limits" class="band">
+    <div class="wrap">
+      <h2>Security &amp; Engagement Boundaries</h2>
+      <div class="callout">
+        <strong>Strict non-negotiable engineering boundaries:</strong>
+        1) We never route your customers' API keys or OAuth tokens through LichenAgent infrastructure. All deliverables run locally on your customer's machine (stdio) or inside your own cloud account.
+        2) We do not reverse-engineer private undocumented APIs without written authorization from the API owner, and we do not ship unguarded destructive write endpoints without explicit confirmation checks.
+        3) Directory approval timelines on third-party registries (Smithery / Glama / Anthropic connectors) depend on each registry's review queue; we deliver compliant submission PRs and fix any review feedback.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div><strong>LichenAgent</strong> · Xiatree Technology (Shenzhen) Co., Ltd. (USCC: <code>91440300MAKG9QXQ01</code>) · <code>kris@lichenagent.com</code></div>
+    <div><a href="https://lichenagent.com/privacy.html">Privacy</a> · <a href="https://lichenagent.com/terms.html">Terms</a> · <a href="https://lichenagent.com/">Home</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const PRESETS = {
+    logistics: [
+      'GET /v1/shipments/{tracking_number} | Fetch real-time parcel tracking status and carrier checkpoints',
+      'GET /v1/rates | Compare multi-carrier shipping rates by weight and destination',
+      'POST /v1/labels | Purchase a live carrier shipping label (charges account balance)',
+      'POST /v1/webhooks | Register an event webhook destination',
+      'DELETE /v1/shipments/{id} | Void or cancel an existing shipment'
+    ].join('\n'),
+    erp: [
+      'GET /v2/invoices | List unpaid and overdue customer invoices with pagination cap',
+      'GET /v2/inventory/{sku} | Check warehouse stock levels and reorder point by SKU',
+      'POST /v2/invoices/draft | Create a draft invoice (reversible, non-billed)',
+      'POST /v2/invoices/{id}/send | Finalize and email invoice to customer (irreversible)',
+      'DELETE /v2/customers/{id} | Permanently delete a customer ledger record'
+    ].join('\n')
+  };
+
+  function toToolName(method, path) {
+    const verb = { GET: 'get', POST: 'create', PUT: 'update', PATCH: 'update', DELETE: 'delete' }[method] || 'call';
+    const segs = path.replace(/^\/v\d+\//i, '').split('/').filter(Boolean).map(s => s.startsWith('{') ? 'by_' + s.slice(1, -1) : s);
+    return (verb + '_' + segs.join('_')).toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_');
+  }
+
+  function planMcp() {
+    const lines = document.getElementById('api-lines').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const rows = [];
+    const manifestTools = [];
+    lines.forEach(line => {
+      const [left, descRaw] = line.split('|').map(s => (s || '').trim());
+      const m = left.match(/^(GET|POST|PUT|PATCH|DELETE)\s+(\S+)/i);
+      if (!m) return;
+      const method = m[1].toUpperCase();
+      const path = m[2];
+      const desc = descRaw || `${method} ${path}`;
+      const name = toToolName(method, path);
+      const pathParams = [...path.matchAll(/\{([^}]+)\}/g)].map(x => x[1]);
+
+      let tier = 'READ', badge = 'b-ok', guardrail = 'Expose directly (readOnlyHint: true, max 50 items/call, token redacted).';
+      let exposeDefault = true;
+      if (method === 'DELETE' || /void|cancel|delete|send|charge|purchase|pay/i.test(desc + ' ' + path)) {
+        tier = method === 'DELETE' ? 'DESTRUCTIVE' : 'PAID / IRREVERSIBLE';
+        badge = 'b-err';
+        guardrail = 'Disabled by default unless ENABLE_WRITES=1; requires dry_run preview + explicit confirm_token.';
+        exposeDefault = false;
+      } else if (method !== 'GET') {
+        tier = 'MUTATION';
+        badge = 'b-warn';
+        guardrail = 'Scoped write OAuth token + idempotency key + dry_run=true default.';
+      }
+
+      rows.push({ name, method, path, tier, badge, guardrail });
+      const props = {};
+      pathParams.forEach(p => { props[p] = { type: 'string', description: `Identifier for ${p}` }; });
+      if (method === 'GET') {
+        props.limit = { type: 'integer', default: 20, maximum: 50, description: 'Hard page ceiling to prevent LLM context overflow' };
+      } else {
+        props.dry_run = { type: 'boolean', default: true, description: 'Validate payload without mutating production data' };
+        if (!exposeDefault) props.confirm_token = { type: 'string', description: 'Explicit human approval token required when dry_run=false' };
+      }
+
+      manifestTools.push({
+        name,
+        description: `[${tier}] ${desc}`,
+        annotations: {
+          readOnlyHint: method === 'GET',
+          destructiveHint: method === 'DELETE',
+          idempotentHint: method === 'GET' || method === 'PUT',
+          openWorldHint: false
+        },
+        inputSchema: {
+          type: 'object',
+          properties: props,
+          required: pathParams
+        }
+      });
+    });
+
+    document.getElementById('guardrail-tbody').innerHTML = rows.map(r => `<tr>
+      <td class="mono"><strong>${esc(r.name)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(r.method)} ${esc(r.path)}</div></td>
+      <td><span class="badge ${r.badge}">${esc(r.tier)}</span></td>
+      <td>${esc(r.guardrail)}</td>
+    </tr>`).join('');
+    document.getElementById('manifest-pre').textContent = JSON.stringify({ protocolVersion: '2025-03-26', tools: manifestTools }, null, 2);
+    document.getElementById('plan-status').textContent = `Classified ${rows.length} endpoint(s) locally (0 bytes uploaded).`;
+  }
+
+  document.getElementById('preset-logistics').addEventListener('click', () => { document.getElementById('api-lines').value = PRESETS.logistics; planMcp(); });
+  document.getElementById('preset-erp').addEventListener('click', () => { document.getElementById('api-lines').value = PRESETS.erp; planMcp(); });
+  document.getElementById('btn-plan-mcp').addEventListener('click', planMcp);
+  document.getElementById('btn-copy-manifest').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('manifest-pre').textContent).then(() => {
+      document.getElementById('plan-status').textContent = 'Copied MCP tools/list JSON manifest.';
+    });
+  });
+
+  function refreshOrder() {
+    const tier = document.getElementById('o-tier').value;
+    const docs = document.getElementById('o-docs').value.trim() || '[Public REST API docs URL]';
+    const stack = document.getElementById('o-stack').value;
+    const contact = document.getElementById('o-contact').value.trim() || '[Name & Work Email]';
+    const txt = `Subject: Official MCP Server — ${tier}\n\nOption: ${tier}\nPublic API Docs: ${docs}\nPreferred Runtime: ${stack}\nContact: ${contact}\n\nNote: Zero middleware — all code delivered into our repository.`;
+    document.getElementById('o-preview').value = txt;
+    document.getElementById('o-mail').href = `mailto:kris@lichenagent.com?subject=${encodeURIComponent('MCP Turnkey: ' + tier)}&body=${encodeURIComponent(txt)}`;
+  }
+  ['o-tier','o-docs','o-stack','o-contact'].forEach(id => document.getElementById(id).addEventListener('input', refreshOrder));
+  document.querySelectorAll('.pick-tier').forEach(b => b.addEventListener('click', () => {
+    const map = { turnkey_2900: 1, enterprise_6500: 2 };
+    document.getElementById('o-tier').selectedIndex = map[b.dataset.tier] ?? 1;
+    refreshOrder();
+    document.getElementById('order-box').scrollIntoView({ behavior: 'smooth' });
+  }));
+  document.getElementById('o-copy').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('o-preview').value).then(() => {
+      document.getElementById('o-status').textContent = 'Copied scope note. Send to kris@lichenagent.com.';
+    });
+  });
+
+  planMcp();
+  refreshOrder();
+})();
+</script>
+</body>
+</html>
