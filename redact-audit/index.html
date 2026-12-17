@@ -137,15 +137,19 @@
       </div>
     </div>
 
+    <div id="paidBanner" class="card" style="display:none;border-color:#1F6B4F;background:#F2F8F5;">
+      <strong style="color:#1F6B4F;">Order received via Creem.</strong> Your <code>LichenRedactGuard_Pro_v1.0.0.zip</code> download link has been issued on your receipt email. Contact <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> if you need a direct resend or company invoice.
+    </div>
+
     <div class="card">
       <div class="cta-bar">
         <div style="max-width:660px;">
           <h2 style="margin:0 0 4px;font-size:16px;">LichenRedactGuard Pro ($39 One-Time): Batch Folder CLI + Offline Desktop HTML</h2>
           <p style="margin:0;font-size:13.5px;color:var(--muted);">
-            Scan entire VDR folders of hundreds of PDFs in seconds with the zero-dependency Node CLI (CSV/JSON reports + <code>--fail-on-leak</code> exit code 2 for CI gates) plus the air-gapped double-click HTML file. No recurring subscription.
+            Scan entire VDR folders of hundreds of PDFs in seconds with the zero-dependency Node CLI (CSV/JSON reports + <code>--fail-on-leak</code> exit code 2 for CI gates) plus the air-gapped double-click HTML file. Instant ZIP download via Creem; no recurring subscription.
           </p>
         </div>
-        <a class="cta-link primary" href="mailto:kris@lichenagent.com?subject=LichenRedactGuard%20Pro%20(%2439)%20Checkout%20Request">Request Pro Pack ($39)</a>
+        <a class="cta-link primary" href="https://www.creem.io/payment/prod_2WtToKoE6qappe8uZpazU8" target="_blank" rel="noopener">Buy Pro Pack ($39)</a>
       </div>
     </div>
 
@@ -209,6 +213,9 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sample_fake_redacted_vdr.pdf'; a.click(); URL.revokeObjectURL(a.href);
       });
 
+      if (new URLSearchParams(location.search).get('paid') === 'pro') {
+        document.getElementById('paidBanner').style.display = 'block';
+      }
       inspectBytes(window.VdrRedactionEngine.buildSampleFakeRedactedPDF(), 'sample_fake_redacted_vdr.pdf');
     })();
   </script>

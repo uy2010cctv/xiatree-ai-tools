@@ -138,15 +138,19 @@
       </div>
     </div>
 
+    <div id="paidBanner" class="card" style="display:none;border-color:#1F6B4F;background:#F2F8F5;">
+      <strong style="color:#1F6B4F;">Order received via Creem.</strong> Your <code>LichenCiteGuard_Pro_v1.0.0.zip</code> download link has been issued on your receipt email. Contact <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> if you need a direct resend or company invoice.
+    </div>
+
     <div class="card">
       <div class="cta-bar">
         <div style="max-width:660px;">
           <h2 style="margin:0 0 4px;font-size:16px;">LichenCiteGuard Pro ($29 One-Time): Word .docx CLI + Live Crossref/arXiv Verifier</h2>
           <p style="margin:0;font-size:13.5px;color:var(--muted);">
-            Audit entire folders of <code>.docx</code>, <code>.md</code>, <code>.tex</code>, and <code>.bib</code> files offline with zero npm installs, plus run the bundled Python 3 Crossref/arXiv script to verify real paper titles and catch 404 fabricated DOIs.
+            Audit entire folders of <code>.docx</code>, <code>.md</code>, <code>.tex</code>, and <code>.bib</code> files offline with zero npm installs, plus run the bundled Python 3 Crossref/arXiv script to verify real paper titles and catch 404 fabricated DOIs. Instant ZIP download via Creem; one-time payment.
           </p>
         </div>
-        <a class="cta-link primary" href="mailto:kris@lichenagent.com?subject=LichenCiteGuard%20Pro%20(%2429)%20Checkout%20Request">Request Pro Pack ($29)</a>
+        <a class="cta-link primary" href="https://www.creem.io/payment/prod_7U4sCTbr8p21jpgDGXesfs" target="_blank" rel="noopener">Buy Pro Pack ($29)</a>
       </div>
     </div>
 
@@ -237,6 +241,9 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'verify_citations_live.py'; a.click(); URL.revokeObjectURL(a.href);
       });
 
+      if (new URLSearchParams(location.search).get('paid') === 'pro') {
+        document.getElementById('paidBanner').style.display = 'block';
+      }
       docInput.value = SAMPLE_DOC;
       runAudit();
     })();
