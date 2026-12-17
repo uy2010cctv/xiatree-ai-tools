@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data: blob:;">
+  <title>Poland KSeF 2.0 FA(3) XML Offline Pre-Validator (NIP Mod-11 &amp; Polish IBAN) | LichenAgent</title>
+  <meta name="description" content="Validate Poland KSeF 2.0 FA(3) XML invoices locally in your browser ahead of the Jan 1 2027 mandate. Checks Polish NIP Mod-11, Polish NRB/IBAN Mod-97, VAT line-to-summary arithmetic, and KSeF payment reference IDs.">
+  <link rel="canonical" href="https://lichenagent.com/ksef-fa3/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "LichenAgent",
+        "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
+        "url": "https://lichenagent.com/",
+        "email": "kris@lichenagent.com"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "LichenAgent Poland KSeF 2.0 FA(3) Offline Pre-Validator",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web Browser (100% Offline)",
+        "url": "https://lichenagent.com/ksef-fa3/",
+        "description": "Zero-upload browser validator (CSP connect-src 'none') for Polish KSeF 2.0 FA(3) e-invoice XML: NIP Mod-11 checksums, Polish NRB/IBAN Mod-97, VAT line arithmetic reconciliation, and 2027 KSeF ID syntax.",
+        "offers": [
+          {"@type": "Offer", "name": "Free Browser FA(3) Validator", "price": "0", "priceCurrency": "EUR"},
+          {"@type": "Offer", "name": "Offline Batch CLI for Accounting Firms", "price": "49", "priceCurrency": "EUR"}
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #FAFAF9; --surface: #FFFFFF; --border: #E4E6E3; --ink: #161917;
+      --muted: #525B56; --brand: #1F6B4F; --brand-soft: #EDF5F1;
+      --warn: #B45309; --warn-soft: #FEF3C7; --err: #B91C1C; --err-soft: #FEE2E2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+    .nav { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav-in { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+    .brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--brand); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .badge { display: inline-block; padding: 3px 9px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; font-family: var(--mono); font-size: 12px; color: var(--brand); }
+    h1 { margin: 0 0 8px; font-size: 27px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 820px; font-size: 15px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    button, .file-btn, .cta-link {
+      font-family: var(--sans); font-size: 14px; font-weight: 600; padding: 9px 15px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    button.primary, .cta-link.primary { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    textarea, input {
+      width: 100%; padding: 10px; font-family: var(--mono); font-size: 12px;
+      border: 1px solid var(--border); border-radius: 6px; background: #FCFCFB; color: var(--ink);
+    }
+    textarea { min-height: 240px; resize: vertical; }
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .quick-row { display: flex; gap: 8px; margin-top: 4px; }
+    .quick-out { font-family: var(--mono); font-size: 12px; margin-top: 6px; min-height: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .v { font-size: 22px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .v.ok { color: var(--brand); } .v.warn { color: var(--warn); } .v.err { color: var(--err); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #F6F7F5; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .pill.ERROR, .pill.FAIL { background: var(--err-soft); color: var(--err); }
+    .pill.WARN { background: var(--warn-soft); color: var(--warn); }
+    .pill.PASS { background: var(--brand-soft); color: var(--brand); }
+    .mono { font-family: var(--mono); }
+    .notice { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border); background: #F7F8F6; font-size: 13px; color: var(--muted); }
+    .cta-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--brand); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="../">LichenAgent</a>
+      <nav class="nav-links">
+        <a href="../ics2-check/">EU ICS2</a>
+        <a href="../iso20022-address/">ISO 20022 Address</a>
+        <a href="../e-rechnung/">DE E-Rechnung</a>
+        <a href="../eudr-check/">EUDR GeoJSON</a>
+        <a href="../starter-kits/">Starter Kits</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="topbar">
+      <span>Poland KSeF 2.0 Logical Structure FA(3) · Jan 1 2027 Payment ID &amp; Micro-Enterprise Milestone</span>
+      <span class="badge">100% Local Browser Engine · connect-src 'none'</span>
+    </div>
+
+    <h1>Poland KSeF 2.0 FA(3) XML Offline Pre-Validator</h1>
+    <p class="lead">
+      Inspect Polish <code>FA(3)</code> e-invoice XML files locally before submitting to KSeF. Verifies XML nesting, Mod-11 Seller and Buyer NIP checksums, Polish NRB/IBAN Mod-97 checksums, VAT line-item vs. summary arithmetic (<code>P_11</code>, <code>P_13_*</code>, <code>P_14_*</code>, <code>P_15</code>), and 2027 KSeF payment reference IDs with zero data upload.
+    </p>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:15px;">Quick Identifier Checkers (NIP / Polish IBAN / KSeF ID)</h2>
+      <div class="quick-grid">
+        <div>
+          <label for="qNip" style="font-size:12px;font-weight:600;color:var(--muted);">Polish NIP (Mod-11)</label>
+          <div class="quick-row">
+            <input id="qNip" value="5260250995" spellcheck="false">
+            <button type="button" id="btnNip">Check</button>
+          </div>
+          <div id="outNip" class="quick-out"></div>
+        </div>
+        <div>
+          <label for="qIban" style="font-size:12px;font-weight:600;color:var(--muted);">Polish NRB / IBAN (Mod-97)</label>
+          <div class="quick-row">
+            <input id="qIban" value="" spellcheck="false">
+            <button type="button" id="btnIban">Check</button>
+          </div>
+          <div id="outIban" class="quick-out"></div>
+        </div>
+        <div>
+          <label for="qKsef" style="font-size:12px;font-weight:600;color:var(--muted);">KSeF Payment / Invoice ID</label>
+          <div class="quick-row">
+            <input id="qKsef" value="5260250995-20261216-AABBCCDDEEFF-1A" spellcheck="false">
+            <button type="button" id="btnKsef">Check</button>
+          </div>
+          <div id="outKsef" class="quick-out"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button type="button" class="primary" id="btnValidate">Validate FA(3) XML</button>
+        <button type="button" id="btnSampleClean">Load Passing FA(3) Sample</button>
+        <button type="button" id="btnSampleBroken">Load Broken FA(3) Sample</button>
+        <label class="file-btn">Upload XML<input type="file" id="fileInput" accept=".xml,.txt" hidden></label>
+      </div>
+      <textarea id="xmlInput" spellcheck="false"></textarea>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Status</div><div class="v" id="stStatus">-</div></div>
+      <div class="stat"><div class="k">Errors</div><div class="v err" id="stErr">0</div></div>
+      <div class="stat"><div class="k">Warnings</div><div class="v warn" id="stWarn">0</div></div>
+      <div class="stat"><div class="k">Seller NIP</div><div class="v" id="stSeller" style="font-size:16px;">-</div></div>
+      <div class="stat"><div class="k">Gross (P_15)</div><div class="v" id="stGross" style="font-size:18px;">-</div></div>
+      <div class="stat"><div class="k">Line Items</div><div class="v" id="stLines">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">Validation Findings</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Rule Code</th>
+              <th>XML Path</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="issuesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cta-bar">
+        <div style="max-width:650px;">
+          <h2 style="margin:0 0 4px;font-size:16px;">Batch-Checking Monthly FA(3) Folders for Clients?</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+            Run our air-gapped Node/Python CLI ($49 one-time) over entire directories of FA(3) XML invoices in CI or accounting desktops with JSON/CSV audit reports.
+          </p>
+        </div>
+        <a class="cta-link primary" href="mailto:kris@lichenagent.com?subject=Poland%20KSeF%20FA(3)%20Offline%20CLI%20Inquiry">Request Batch CLI</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:15px;">Scope and Known Limitations</h2>
+      <div class="notice">
+        Performs offline XML well-formedness, FA(3) header checks, Polish NIP Mod-11, Polish NRB/IBAN Mod-97, line-item to tax-bucket arithmetic reconciliation (0.01 tolerance), and KSeF ID pattern validation. It does not execute full XSD 1.1 schema validation against the Ministry of Finance <code>schemat.xsd</code> or query the White List of VAT Taxpayers (Biala Lista Podatnikow VAT) to verify active bank account registration.
+      </div>
+    </div>
+
+    <footer>
+      <span>LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd.</span>
+      <span><a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></span>
+    </footer>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script>
+    (function () {
+      const VALID_IBAN = window.KSeFEngine.computePolishIBAN('102010260000042270201111');
+      const VALID_NRB = VALID_IBAN.slice(2);
+      const BAD_NRB = '99' + VALID_NRB.slice(2);
+
+      const CLEAN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<Faktura xmlns="http://crd.gov.pl/wzor/2025/06/25/13775/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="FA (3)" wersjaSchemy="1-0E">FA</KodFormularza>
+    <WariantFormularza>3</WariantFormularza>
+    <DataWytworzeniaFa>2026-12-16T09:15:00Z</DataWytworzeniaFa>
+  </Naglowek>
+  <Podmiot1>
+    <DaneIdentyfikacyjne>
+      <NIP>5260250995</NIP>
+      <Nazwa>Baltic Industrial Sp. z o.o.</Nazwa>
+    </DaneIdentyfikacyjne>
+  </Podmiot1>
+  <Podmiot2>
+    <DaneIdentyfikacyjne>
+      <NIP>7740001454</NIP>
+      <Nazwa>Vistula Logistics S.A.</Nazwa>
+    </DaneIdentyfikacyjne>
+  </Podmiot2>
+  <Fa>
+    <KodWaluty>PLN</KodWaluty>
+    <P_1>2026-12-16</P_1>
+    <P_2>FV/2026/12/0042</P_2>
+    <P_13_1>1500.00</P_13_1>
+    <P_14_1>345.00</P_14_1>
+    <P_15>1845.00</P_15>
+    <RodzajFaktury>VAT</RodzajFaktury>
+    <FaWiersz>
+      <NrWierszaFa>1</NrWierszaFa>
+      <P_7>Industrial barcode scanner module</P_7>
+      <P_8B>2</P_8B>
+      <P_9A>500.00</P_9A>
+      <P_11>1000.00</P_11>
+      <P_12>23</P_12>
+    </FaWiersz>
+    <FaWiersz>
+      <NrWierszaFa>2</NrWierszaFa>
+      <P_7>On-site calibration service</P_7>
+      <P_8B>1</P_8B>
+      <P_9A>500.00</P_9A>
+      <P_11>500.00</P_11>
+      <P_12>23</P_12>
+    </FaWiersz>
+    <Platnosc>
+      <RachunekBankowy>
+        <NrRB>${VALID_NRB}</NrRB>
+      </RachunekBankowy>
+    </Platnosc>
+  </Fa>
+</Faktura>`;
+
+      const BROKEN_XML = CLEAN_XML
+        .replace('<WariantFormularza>3</WariantFormularza>', '<WariantFormularza>2</WariantFormularza>')
+        .replace('<NIP>7740001454</NIP>', '<NIP>7740001459</NIP>')
+        .replace('<P_15>1845.00</P_15>', '<P_15>1850.00</P_15>')
+        .replace(`<NrRB>${VALID_NRB}</NrRB>`, `<NrRB>${BAD_NRB}</NrRB>`);
+
+      const xmlInput = document.getElementById('xmlInput');
+      const issuesBody = document.getElementById('issuesBody');
+      document.getElementById('qIban').value = VALID_IBAN;
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderQuick(elId, res, okText) {
+        const el = document.getElementById(elId);
+        if (res.ok) { el.style.color = 'var(--brand)'; el.textContent = okText; }
+        else { el.style.color = 'var(--err)'; el.textContent = `[${res.code}] ${res.message}`; }
+      }
+
+      function checkNip() {
+        const r = window.KSeFEngine.validateNIP(document.getElementById('qNip').value);
+        renderQuick('outNip', r, `VALID NIP: ${r.nip}`);
+      }
+      function checkIban() {
+        const r = window.KSeFEngine.validatePolishIBAN(document.getElementById('qIban').value);
+        renderQuick('outIban', r, `VALID IBAN: ${r.iban}`);
+      }
+      function checkKsef() {
+        const r = window.KSeFEngine.validateKSeFId(document.getElementById('qKsef').value);
+        renderQuick('outKsef', r, `VALID KSeF ID (NIP ${r.seller_nip}, ${r.date})`);
+      }
+
+      function runValidate() {
+        const res = window.KSeFEngine.validateFA3Xml(xmlInput.value);
+        const stEl = document.getElementById('stStatus');
+        stEl.textContent = res.status;
+        stEl.className = 'v ' + (res.status === 'PASS' ? 'ok' : (res.status === 'WARN' ? 'warn' : 'err'));
+        document.getElementById('stErr').textContent = res.summary ? res.summary.errors : res.issues.length;
+        document.getElementById('stWarn').textContent = res.summary ? res.summary.warnings : 0;
+        document.getElementById('stSeller').textContent = (res.summary && res.summary.seller_nip) || '-';
+        document.getElementById('stGross').textContent = (res.summary && res.summary.gross_total !== null)
+          ? `${res.summary.gross_total.toFixed(2)} ${res.summary.currency || ''}`.trim() : '-';
+        document.getElementById('stLines').textContent = res.summary ? res.summary.line_count : 0;
+
+        if (res.issues.length === 0) {
+          issuesBody.innerHTML = '<tr><td colspan="4" style="color:var(--brand);font-weight:600;">All FA(3) structural, NIP Mod-11, IBAN Mod-97, and VAT arithmetic checks passed.</td></tr>';
+        } else {
+          issuesBody.innerHTML = res.issues.map(i => `<tr>
+            <td><span class="pill ${esc(i.severity)}">${esc(i.severity)}</span></td>
+            <td class="mono">${esc(i.code)}</td>
+            <td class="mono">${esc(i.field)}</td>
+            <td>${esc(i.message)}</td>
+          </tr>`).join('');
+        }
+      }
+
+      document.getElementById('btnNip').addEventListener('click', checkNip);
+      document.getElementById('btnIban').addEventListener('click', checkIban);
+      document.getElementById('btnKsef').addEventListener('click', checkKsef);
+      document.getElementById('btnValidate').addEventListener('click', runValidate);
+      document.getElementById('btnSampleClean').addEventListener('click', () => { xmlInput.value = CLEAN_XML; runValidate(); });
+      document.getElementById('btnSampleBroken').addEventListener('click', () => { xmlInput.value = BROKEN_XML; runValidate(); });
+      document.getElementById('fileInput').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { xmlInput.value = String(r.result || ''); runValidate(); };
+        r.readAsText(f);
+      });
+
+      checkNip(); checkIban(); checkKsef();
+      xmlInput.value = CLEAN_XML;
+      runValidate();
+    })();
+  </script>
+</body>
+</html>
