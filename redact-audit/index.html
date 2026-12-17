@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data: blob:;">
+  <title>LichenRedactGuard — Offline PDF Fake-Redaction &amp; VDR Leak Auditor | LichenAgent</title>
+  <meta name="description" content="100% offline browser auditor for M&amp;A Virtual Data Room and legal PDFs. Detects black rectangles covering intact underlying text, un-applied /Subtype /Redact layers, incremental %%EOF histories, and /Info metadata leaks with zero upload.">
+  <link rel="canonical" href="https://lichenagent.com/redact-audit/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta property="og:title" content="LichenRedactGuard — Offline PDF Fake-Redaction Auditor">
+  <meta property="og:image" content="https://lichenagent.com/assets/covers/lichen_redact_guard_cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "LichenAgent",
+        "legalName": "Xiatree Technology (Shenzhen) Co., Ltd.",
+        "url": "https://lichenagent.com/",
+        "email": "kris@lichenagent.com"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "LichenRedactGuard Offline PDF Fake-Redaction Auditor",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web Browser & Node.js 18+ (100% Offline)",
+        "url": "https://lichenagent.com/redact-audit/",
+        "description": "Zero-upload PDF redaction security scanner (CSP connect-src 'none') detecting underlying text beneath black rectangles, un-applied /Subtype /Redact annotations, incremental %%EOF histories, and metadata leaks.",
+        "offers": [
+          {"@type": "Offer", "name": "Free Browser Single-File Auditor", "price": "0", "priceCurrency": "USD"},
+          {"@type": "Offer", "name": "LichenRedactGuard Pro (Batch Folder CLI + Offline HTML)", "price": "39", "priceCurrency": "USD", "url": "https://cctvwatcher7.gumroad.com/l/agzpe"}
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #FAFAF9; --surface: #FFFFFF; --border: #E4E6E3; --ink: #161917;
+      --muted: #525B56; --brand: #1F6B4F; --brand-soft: #EDF5F1;
+      --warn: #B45309; --warn-soft: #FEF3C7; --err: #B91C1C; --err-soft: #FEE2E2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+    .nav { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .nav-in { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+    .brand { font-weight: 700; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--brand); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .badge { display: inline-block; padding: 3px 9px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; font-family: var(--mono); font-size: 12px; color: var(--brand); }
+    h1 { margin: 0 0 8px; font-size: 27px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 820px; font-size: 15px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, .file-btn, .cta-link { font-family: var(--sans); font-size: 14px; font-weight: 600; padding: 9px 15px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-block; text-decoration: none; }
+    button.primary, .file-btn.primary, .cta-link.primary { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .drop { margin-top: 14px; padding: 18px; border: 1.5px dashed #B9C4BC; border-radius: 8px; background: #FCFCFB; text-align: center; color: var(--muted); font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .v { font-size: 21px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .v.ok { color: var(--brand); } .v.warn { color: var(--warn); } .v.err { color: var(--err); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #F6F7F5; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .pill.CRITICAL, .pill.ERROR, .pill.HIGH { background: var(--err-soft); color: var(--err); }
+    .pill.WARN { background: var(--warn-soft); color: var(--warn); }
+    .pill.CLEAN { background: var(--brand-soft); color: var(--brand); }
+    .exposed { margin-top: 6px; padding: 6px 8px; background: var(--err-soft); border-radius: 4px; font-family: var(--mono); font-size: 12px; color: var(--err); word-break: break-all; }
+    .mono { font-family: var(--mono); }
+    .notice { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border); background: #F7F8F6; font-size: 13px; color: var(--muted); }
+    .cta-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--brand); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="../">LichenAgent</a>
+      <nav class="nav-links">
+        <a href="../citation-audit/">Citation Auditor</a>
+        <a href="../ics2-check/">EU ICS2</a>
+        <a href="../iso20022-address/">ISO 20022</a>
+        <a href="../ksef-fa3/">Poland KSeF</a>
+        <a href="../starter-kits/">Starter Kits</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="topbar">
+      <span>M&amp;A Virtual Data Room &amp; Legal Discovery Security · Binary PDF Forensics</span>
+      <span class="badge">Zero-Upload Binary PDF Parser · connect-src 'none'</span>
+    </div>
+
+    <h1>M&amp;A VDR PDF Fake-Redaction Underlying Text Auditor</h1>
+    <p class="lead">
+      Catch black boxes drawn over intact PDF text before uploading deal documents to a Virtual Data Room or court docket. Runs 100% inside your browser memory, inspecting FlateDecode streams, un-applied <code>/Subtype /Redact</code> layers, incremental <code>%%EOF</code> save histories, and hidden <code>/Info</code> metadata.
+    </p>
+
+    <div class="card">
+      <div class="controls">
+        <label class="file-btn primary">Select Local PDF File<input type="file" id="pdfInput" accept=".pdf" hidden></label>
+        <button type="button" id="btnTestLeak">Run Built-In Fake-Redaction Test</button>
+        <button type="button" id="btnTestClean">Run Properly Scrubbed PDF Test</button>
+        <button type="button" id="btnDownloadSample">Download Sample Leaking PDF</button>
+      </div>
+      <div class="drop">Zero network upload (CSP <code>connect-src 'none'</code>). Bytes stay strictly inside local browser memory.</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Risk Verdict</div><div class="v" id="stRisk">-</div></div>
+      <div class="stat"><div class="k">Critical Leaks</div><div class="v err" id="stCrit">0</div></div>
+      <div class="stat"><div class="k">Black Boxes</div><div class="v" id="stBoxes">0</div></div>
+      <div class="stat"><div class="k">Exposed Text Runs</div><div class="v err" id="stExposed">0</div></div>
+      <div class="stat"><div class="k">%%EOF Revisions</div><div class="v" id="stEof">0</div></div>
+      <div class="stat"><div class="k">Streams Scanned</div><div class="v" id="stStreams">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">Forensic Findings (<span id="fileLabel" class="mono">-</span>)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Severity</th><th>Rule Code</th><th>Location</th><th>Details &amp; Exposed Text Sample</th></tr></thead>
+          <tbody id="findingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cta-bar">
+        <div style="max-width:660px;">
+          <h2 style="margin:0 0 4px;font-size:16px;">LichenRedactGuard Pro ($39 One-Time): Batch Folder CLI + Offline Desktop HTML</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+            Scan entire VDR folders of hundreds of PDFs in seconds with the zero-dependency Node CLI (CSV/JSON reports + <code>--fail-on-leak</code> exit code 2 for CI gates) plus the air-gapped double-click HTML file. No recurring subscription.
+          </p>
+        </div>
+        <a class="cta-link primary" href="https://cctvwatcher7.gumroad.com/l/agzpe" target="_blank" rel="noopener noreferrer">Get Pro Pack ($39)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:15px;">Scope and Known Limitations</h2>
+      <div class="notice">
+        Parses uncompressed and <code>/FlateDecode</code> PDF content streams, 2D intersections of dark filled rectangles with <code>Tj</code>/<code>TJ</code> literal text runs, un-applied <code>/Redact</code> and dark <code>/Square</code> annotations, incremental <code>%%EOF</code> markers, and <code>/Info</code> metadata. It does not decrypt password-protected PDFs, decode custom CID ToUnicode glyph-remapped subsets without ASCII text, or run OCR on flattened bitmap scans.
+      </div>
+    </div>
+
+    <footer>
+      <span>LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd.</span>
+      <span><a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></span>
+    </footer>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script>
+    (function () {
+      const findingsBody = document.getElementById('findingsBody');
+      const fileLabel = document.getElementById('fileLabel');
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      async function inspectBytes(u8, name) {
+        const res = await window.VdrRedactionEngine.auditPdfBytes(u8, name);
+        fileLabel.textContent = `${res.fileName} (PDF ${res.pdfVersion || '?'})`;
+        const rEl = document.getElementById('stRisk');
+        rEl.textContent = res.risk;
+        rEl.className = 'v ' + (res.risk === 'CLEAN' ? 'ok' : (res.risk === 'REVIEW' ? 'warn' : 'err'));
+        document.getElementById('stCrit').textContent = res.stats ? res.stats.critical : 0;
+        document.getElementById('stBoxes').textContent = res.stats ? res.stats.black_boxes_found : 0;
+        document.getElementById('stExposed').textContent = res.stats ? res.stats.exposed_text_runs : 0;
+        document.getElementById('stEof').textContent = res.stats ? res.stats.eof_markers : 0;
+        document.getElementById('stStreams').textContent = res.stats ? res.stats.streams_scanned : 0;
+
+        if (!res.findings.length) {
+          findingsBody.innerHTML = '<tr><td colspan="4" style="color:var(--brand);font-weight:600;">No underlying text found beneath black boxes, no un-applied /Redact annotations, and no incremental revision leaks detected.</td></tr>';
+        } else {
+          findingsBody.innerHTML = res.findings.map(f => `<tr>
+            <td><span class="pill ${esc(f.severity)}">${esc(f.severity)}</span></td>
+            <td class="mono">${esc(f.code)}</td>
+            <td class="mono">${esc(f.location)}</td>
+            <td>${esc(f.detail)}${f.exposed_sample ? `<div class="exposed">EXPOSED UNDER BOX: ${esc(f.exposed_sample)}</div>` : ''}</td>
+          </tr>`).join('');
+        }
+      }
+
+      document.getElementById('pdfInput').addEventListener('change', async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        await inspectBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+      });
+      document.getElementById('btnTestLeak').addEventListener('click', () => inspectBytes(window.VdrRedactionEngine.buildSampleFakeRedactedPDF(), 'sample_fake_redacted_vdr.pdf'));
+      document.getElementById('btnTestClean').addEventListener('click', () => inspectBytes(window.VdrRedactionEngine.buildSampleCleanPDF(), 'sample_properly_scrubbed.pdf'));
+      document.getElementById('btnDownloadSample').addEventListener('click', () => {
+        const blob = new Blob([window.VdrRedactionEngine.buildSampleFakeRedactedPDF()], { type: 'application/pdf' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sample_fake_redacted_vdr.pdf'; a.click(); URL.revokeObjectURL(a.href);
+      });
+
+      inspectBytes(window.VdrRedactionEngine.buildSampleFakeRedactedPDF(), 'sample_fake_redacted_vdr.pdf');
+    })();
+  </script>
+</body>
+</html>
