@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data: blob:;">
+  <title>Zero-PII Synthetic Checksum-Valid Dataset Generator | LichenAgent</title>
+  <style>
+    :root {
+      --bg: #FAFAF9; --surface: #FFFFFF; --border: #E4E6E3; --ink: #161917;
+      --muted: #525B56; --brand: #1F6B4F; --brand-soft: #EDF5F1;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 56px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; font-size: 13px; color: var(--muted); }
+    .topbar a { color: var(--brand); text-decoration: none; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 9px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; font-family: var(--mono); font-size: 12px; color: var(--brand); }
+    h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 820px; font-size: 15px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 18px; }
+    .cfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px 10px; font-family: var(--mono); font-size: 13px; border: 1px solid var(--border); border-radius: 6px; background: #FCFCFB; color: var(--ink); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button { font-family: var(--sans); font-size: 14px; font-weight: 600; padding: 9px 15px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+    button.primary { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11.5px; color: var(--muted); font-weight: 600; background: #F6F7F5; }
+    .mono { font-family: var(--mono); }
+    .notice { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border); background: #F7F8F6; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div><a href="../">LichenAgent</a> / <span>Zero-PII Synthetic Checksum Fixtures</span></div>
+      <span class="badge">Seeded Deterministic Engine · connect-src 'none'</span>
+    </div>
+
+    <h1>Zero-PII Checksum-Valid Synthetic Dataset Generator</h1>
+    <p class="lead">
+      Generate deterministic, CI-reproducible finance and healthcare test fixtures that pass Luhn Mod-10, ISO 13616 IBAN Mod-97, ISO 17442 LEI Mod 97-10, China GB 11643 Mod 11-2, and US SSN format checks while strictly using reserved non-existent prefixes so zero real personal data can ever collide.
+    </p>
+
+    <div class="card">
+      <div class="cfg">
+        <div><label for="fCount">Row Count (1-500)</label><input id="fCount" type="number" min="1" max="500" value="15"></div>
+        <div><label for="fSeed">Deterministic PRNG Seed</label><input id="fSeed" type="number" value="20261217"></div>
+        <div>
+          <label for="fCountry">IBAN Country Format</label>
+          <select id="fCountry">
+            <option value="DE">DE (Germany - 22 chars)</option>
+            <option value="GB">GB (United Kingdom - 22 chars)</option>
+            <option value="FR">FR (France - 27 chars)</option>
+            <option value="NL">NL (Netherlands - 18 chars)</option>
+            <option value="PL">PL (Poland - 28 chars)</option>
+            <option value="ES">ES (Spain - 24 chars)</option>
+          </select>
+        </div>
+        <div><label for="fTable">SQL Table Name</label><input id="fTable" value="qa_synthetic_accounts"></div>
+      </div>
+      <div class="controls">
+        <button type="button" class="primary" id="btnGen">Generate Reproducible Fixtures</button>
+        <button type="button" id="btnCsv">Download CSV</button>
+        <button type="button" id="btnJson">Download JSON</button>
+        <button type="button" id="btnSql">Download SQL Seed</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;font-size:16px;">Preview (<span id="rowMeta" class="mono">0 rows</span>)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Synthetic Name / Email</th>
+              <th>Luhn Test Card</th>
+              <th>Mod-97 IBAN</th>
+              <th>Mod 97-10 LEI</th>
+              <th>CN ID (990000)</th>
+              <th>US SSN (900+)</th>
+            </tr>
+          </thead>
+          <tbody id="bodyRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="paidBanner" class="card" style="display:none;border-color:#1F6B4F;background:#F2F8F5;">
+      <strong style="color:#1F6B4F;">Order received via Creem.</strong> Your <code>LichenSynthGuard_Pro_v1.0.0.zip</code> download link has been sent to your receipt email. Contact <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> for resend or company invoice.
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="max-width:660px;">
+          <h2 style="margin:0 0 4px;font-size:16px;">LichenSynthGuard Pro ($29 One-Time): 50,000-Row CI CLI + Self-Verifier + Offline HTML</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+            Generate up to 50,000 deterministic, 100% checksum-verified CSV/JSON/SQL seed rows in CI with zero npm packages (<code>synth-gen.mjs --verify</code>) plus the standalone offline HTML workbench. Instant ZIP download via Creem.
+          </p>
+        </div>
+        <a style="display:inline-block;padding:10px 18px;border-radius:6px;background:var(--brand);color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;" href="https://www.creem.io/payment/prod_4dxLww8NvjIvyPh5lumOOL" target="_blank" rel="noopener">Buy Pro Pack ($29)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:15px;">Safety Guarantees and Known Limitations</h2>
+      <div class="notice">
+        Every output uses non-production reserved spaces: RFC 2606 <code>@example.invalid</code> emails, standard test card BINs (<code>400000</code>/<code>411111</code>/<code>555555</code>), non-GLEIF LEI prefix <code>999900</code>, non-existent China admin division code <code>990000</code>, and SSA unissued SSN area numbers <code>900-999</code>. These pass mathematical checksum validators in QA/staging pipelines and will intentionally fail live banking, GLEIF, or government KYC registry lookups.
+      </div>
+    </div>
+    <footer style="margin-top:24px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:var(--muted);">
+      <span>LichenAgent · Xiatree Technology (Shenzhen) Co., Ltd.</span>
+      <span><a href="mailto:kris@lichenagent.com" style="color:var(--brand);text-decoration:none;">kris@lichenagent.com</a> · <a href="../privacy.html" style="color:var(--brand);text-decoration:none;">Privacy</a> · <a href="../terms.html" style="color:var(--brand);text-decoration:none;">Terms</a></span>
+    </footer>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script>
+    (function () {
+      let lastData = null;
+      const bodyRows = document.getElementById('bodyRows');
+      const rowMeta = document.getElementById('rowMeta');
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function dl(text, mime, filename) {
+        const blob = new Blob([text], { type: mime });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href);
+      }
+
+      function runGen() {
+        lastData = window.SyntheticChecksumEngine.generateDataset({
+          count: document.getElementById('fCount').value,
+          seed: document.getElementById('fSeed').value,
+          ibanCountry: document.getElementById('fCountry').value
+        });
+        rowMeta.textContent = `${lastData.records.length} rows · seed=${lastData.seed} · 100% checksum verified`;
+        bodyRows.innerHTML = lastData.records.slice(0, 50).map(r => `<tr>
+          <td class="mono">${esc(r.record_id)}</td>
+          <td>${esc(r.synthetic_name)}<div class="mono" style="font-size:11px;color:var(--muted);">${esc(r.synthetic_email)}</div></td>
+          <td class="mono">${esc(r.luhn_test_card)}</td>
+          <td class="mono">${esc(r.iban_valid)}</td>
+          <td class="mono">${esc(r.lei_valid)}</td>
+          <td class="mono">${esc(r.cn_id_synthetic)}</td>
+          <td class="mono">${esc(r.us_ssn_reserved)}</td>
+        </tr>`).join('');
+      }
+
+      document.getElementById('btnGen').addEventListener('click', runGen);
+      document.getElementById('btnCsv').addEventListener('click', () => lastData && dl(window.SyntheticChecksumEngine.toCSV(lastData.records), 'text/csv;charset=utf-8', 'synthetic_checksum_fixtures.csv'));
+      document.getElementById('btnJson').addEventListener('click', () => lastData && dl(JSON.stringify(lastData.records, null, 2), 'application/json;charset=utf-8', 'synthetic_checksum_fixtures.json'));
+      document.getElementById('btnSql').addEventListener('click', () => lastData && dl(window.SyntheticChecksumEngine.toSQL(lastData.records, document.getElementById('fTable').value), 'text/sql;charset=utf-8', 'synthetic_checksum_fixtures.sql'));
+
+      if (new URLSearchParams(location.search).get('paid') === 'pro') {
+        document.getElementById('paidBanner').style.display = 'block';
+      }
+      runGen();
+    })();
+  </script>
+</body>
+</html>
