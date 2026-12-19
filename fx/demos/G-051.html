@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-051 Dual-Layer Ghost-Trail Delayed Catch-Up HP Bar</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111413;
+    color: #F4F3EF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #arena-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 1;
+  }
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #hud-card {
+    pointer-events: auto;
+    width: min(640px, 86vw);
+    background: rgba(22, 26, 24, 0.90);
+    border: 1px solid rgba(244, 243, 239, 0.14);
+    border-radius: 18px;
+    padding: 24px 26px 22px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+    will-change: transform;
+  }
+  .hud-kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font: 600 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: rgba(244, 243, 239, 0.52);
+  }
+  .status-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #34D399;
+    background: rgba(16, 185, 129, 0.10);
+  }
+  .hud-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .boss-title {
+    margin: 0;
+    font-size: clamp(18px, 2.2vw, 23px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #F4F3EF;
+  }
+  .hp-readout {
+    font: 700 clamp(15px, 1.8vw, 19px)/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #F4F3EF;
+  }
+  .hp-readout .hp-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(244, 243, 239, 0.56);
+    margin-left: 6px;
+  }
+  .hp-track-shell {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    border-radius: 8px;
+    background: #0B0D0C;
+    border: 1px solid rgba(244, 243, 239, 0.16);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .bar-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    will-change: transform, opacity;
+  }
+  #hp-heal-layer {
+    background: repeating-linear-gradient(
+      -55deg,
+      rgba(16, 185, 129, 0.42),
+      rgba(16, 185, 129, 0.42) 8px,
+      rgba(52, 211, 153, 0.18) 8px,
+      rgba(52, 211, 153, 0.18) 16px
+    );
+    border-right: 2px solid #34D399;
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  #hp-ghost-layer {
+    background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 55%, #FEF3C7 100%);
+    transform: scaleX(1);
+  }
+  #hp-primary-layer {
+    background: linear-gradient(90deg, #1F6B4F 0%, #10B981 72%, #34D399 100%);
+    transform: scaleX(1);
+  }
+  .hp-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .hp-ticks span {
+    border-right: 1px solid rgba(11, 13, 12, 0.46);
+  }
+  .hp-ticks span:last-child {
+    border-right: none;
+  }
+  .meta-subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font: 500 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: rgba(244, 243, 239, 0.56);
+  }
+  .posture-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .posture-cell {
+    height: 8px;
+    border-radius: 3px;
+    background: rgba(244, 243, 239, 0.08);
+    border: 1px solid rgba(244, 243, 239, 0.12);
+    overflow: hidden;
+    position: relative;
+  }
+  .posture-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #D97706, #FBBF24);
+    transform-origin: left center;
+    transform: scaleX(1);
+    will-change: transform, opacity;
+  }
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .act-btn {
+    appearance: none;
+    border: 1px solid rgba(244, 243, 239, 0.16);
+    background: rgba(244, 243, 239, 0.05);
+    color: #F4F3EF;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .act-btn.is-pressed {
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    border-color: #FEF3C7;
+    background: rgba(245, 158, 11, 0.22);
+  }
+  .act-btn[data-act="heal"].is-pressed {
+    border-color: #34D399;
+    background: rgba(16, 185, 129, 0.22);
+  }
+  .dot-ind {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  #overlay-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 3;
+  }
+</style>
+</head>
+<body>
+<canvas id="arena-canvas"></canvas>
+
+<div id="stage-wrap">
+  <section id="hud-card" aria-label="Boss HP Bar Specimen">
+    <div class="hud-kicker-row">
+      <span>BOSS HUD SPECIMEN // GPU SCALEX</span>
+      <span id="status-pill" class="status-pill">STABLE</span>
+    </div>
+    <div class="hud-header">
+      <h1 class="boss-title">WARDEN KRONOS // PHASE II</h1>
+      <div class="hp-readout">
+        <span id="hp-num">4,800</span> / 4,800<span id="hp-pct" class="hp-pct">100%</span>
+      </div>
+    </div>
+
+    <div id="hp-track-shell" class="hp-track-shell">
+      <div id="hp-heal-layer" class="bar-layer"></div>
+      <div id="hp-ghost-layer" class="bar-layer"></div>
+      <div id="hp-primary-layer" class="bar-layer"></div>
+      <div class="hp-ticks"><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="meta-subrow">
+      <span>POSTURE & AEGIS CELLS</span>
+      <span>GHOST CHIP SPAN: <strong id="chip-delta" style="color:#FBBF24;">0.0%</strong></span>
+    </div>
+
+    <div class="posture-grid" id="posture-grid">
+      <div class="posture-cell"><div class="posture-fill"></div></div>
+      <div class="posture-cell"><div class="posture-fill"></div></div>
+      <div class="posture-cell"><div class="posture-fill"></div></div>
+      <div class="posture-cell"><div class="posture-fill"></div></div>
+      <div class="posture-cell"><div class="posture-fill"></div></div>
+      <div class="posture-cell"><div class="posture-fill"></div></div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="act-btn" id="btn-light" data-act="light">
+        <span class="dot-ind" style="background:#FBBF24;"></span>Light -15%
+      </button>
+      <button type="button" class="act-btn" id="btn-heavy" data-act="heavy">
+        <span class="dot-ind" style="background:#E11D48;"></span>Heavy -34%
+      </button>
+      <button type="button" class="act-btn" id="btn-heal" data-act="heal">
+        <span class="dot-ind" style="background:#10B981;"></span>Heal +65%
+      </button>
+    </div>
+  </section>
+</div>
+
+<canvas id="overlay-canvas"></canvas>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-051 Dual-Layer Ghost-Trail Delayed Catch-Up HP Bar", "boss_kicker": "BOSS HUD SPECIMEN // GPU SCALEX", "boss_name": "WARDEN KRONOS // PHASE II", "posture_label": "POSTURE & AEGIS CELLS", "chip_label": "GHOST CHIP SPAN", "state_nominal": "STABLE", "state_chip": "HOLDING CHIP", "state_break": "SHATTER / LOW HP", "state_heal": "HEAL SURGE", "btn_light": "Light -15%", "btn_heavy": "Heavy -34%", "btn_heal": "Heal +65%", "break_banner": "POSTURE BROKEN", "copy_label": "Copy JSON Config", "ctrl_hold": "Ghost Hold (ms)", "ctrl_speed": "Catch-Up Speed", "ctrl_low": "Low-HP Threshold", "ctrl_ripple": "Ripple & Recoil"};
+  var SOUND_CUES = [{"t": 2.05, "type": "impact_thud", "pan": 0.0, "gain": 0.92}, {"t": 2.08, "type": "glass_tap", "pan": 0.04, "gain": 0.72}, {"t": 4.6, "type": "soft_click", "pan": -0.14, "gain": 0.8}, {"t": 5.05, "type": "soft_click", "pan": -0.12, "gain": 0.84}, {"t": 5.5, "type": "impact_thud", "pan": -0.06, "gain": 0.96}, {"t": 5.54, "type": "spark_crackle", "pan": 0.08, "gain": 0.88}, {"t": 8.35, "type": "impact_thud", "pan": 0.02, "gain": 0.94}, {"t": 10.4, "type": "spring_settle", "pan": 0.16, "gain": 0.82}];
+  var DURATION = 14.0;
+  var SIM_HZ = 240;
+  var SIM_MAX_SEC = 14.5;
+  var TOTAL_FRAMES = Math.round(SIM_MAX_SEC * SIM_HZ) + 1;
+  var MAX_HP_VAL = 4800;
+
+  window.__fxMeta = {
+    id: "G-051",
+    durationSec: DURATION,
+    bgColor: "#111413",
+    soundCues: SOUND_CUES
+  };
+
+  var bgCanvas = document.getElementById("arena-canvas");
+  var bgCtx = bgCanvas.getContext("2d");
+  var ovCanvas = document.getElementById("overlay-canvas");
+  var ovCtx = ovCanvas.getContext("2d");
+
+  var cardEl = document.getElementById("hud-card");
+  var trackEl = document.getElementById("hp-track-shell");
+  var healEl = document.getElementById("hp-heal-layer");
+  var ghostEl = document.getElementById("hp-ghost-layer");
+  var primaryEl = document.getElementById("hp-primary-layer");
+  var hpNumEl = document.getElementById("hp-num");
+  var hpPctEl = document.getElementById("hp-pct");
+  var chipDeltaEl = document.getElementById("chip-delta");
+  var statusPillEl = document.getElementById("status-pill");
+  var postureFills = Array.prototype.slice.call(document.querySelectorAll("#posture-grid .posture-fill"));
+  var btnLight = document.getElementById("btn-light");
+  var btnHeavy = document.getElementById("btn-heavy");
+  var btnHeal = document.getElementById("btn-heal");
+
+  var liveSim = null;
+  var lastSteppedT = 0;
+  var appliedRecoilX = 0;
+  var appliedRecoilY = 0;
+
+  var rig = VibeRig.mountStage({
+    id: "G-051",
+    theme: "dark",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "ghostHoldMs", label: UI.ctrl_hold, min: 80, max: 650, step: 20, value: 280 },
+      { key: "catchupSpeed", label: UI.ctrl_speed, min: 1.2, max: 9.0, step: 0.2, value: 3.8 },
+      { key: "lowHpThreshold", label: UI.ctrl_low, min: 0.15, max: 0.45, step: 0.01, value: 0.28 },
+      { key: "rippleIntensity", label: UI.ctrl_ripple, min: 0.20, max: 1.40, step: 0.05, value: 0.90 }
+    ],
+    onParamChange: function () {
+      var nextP = rig.getParams();
+      bakedFrames = bakeDeterministicTimeline(nextP);
+      if (liveSim) {
+        liveSim.setParams(nextP);
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function formatInt(n) {
+    var v = Math.max(0, Math.round(n));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function createSimulationEngine(seed, params) {
+    var rng = VibeRig.mulberry32(seed);
+    var holdSec = 0.28;
+    var decayRate = 3.8;
+    var lowThresh = 0.28;
+    var rippleGain = 0.90;
+
+    function setParams(nextP) {
+      var p = nextP || {};
+      holdSec = (p.ghostHoldMs !== undefined ? p.ghostHoldMs : 280) / 1000.0;
+      decayRate = p.catchupSpeed !== undefined ? p.catchupSpeed : 3.8;
+      lowThresh = p.lowHpThreshold !== undefined ? p.lowHpThreshold : 0.28;
+      rippleGain = p.rippleIntensity !== undefined ? p.rippleIntensity : 0.90;
+    }
+    setParams(params);
+
+    var state = {
+      simClock: 0,
+      hpPrimary: 1.0,
+      hpGhost: 1.0,
+      hpHealTarget: 0.0,
+      healActive: false,
+      holdTimer: 0.0,
+      hitFlash: 0.0,
+      posturePoints: 6.0,
+      postureBroken: false,
+      postureReformTimer: 0.0,
+      recoilX: 0.0,
+      recoilY: 0.0,
+      recoilVelX: 0.0,
+      recoilVelY: 0.0,
+      activeBtn: "",
+      btnPressTimer: 0.0,
+      ripples: [],
+      shards: [],
+      popups: []
+    };
+
+    function spawnDamage(amountFrac, isHeavy, btnKey) {
+      var prevPrimary = state.hpPrimary;
+      state.healActive = false;
+      state.hpHealTarget = 0.0;
+      state.hpPrimary = VibeRig.clamp(prevPrimary - amountFrac, 0.06, 1.0);
+      if (state.hpGhost < prevPrimary) {
+        state.hpGhost = prevPrimary;
+      }
+      state.holdTimer = holdSec;
+      state.hitFlash = isHeavy ? 1.0 : 0.72;
+      state.activeBtn = btnKey || "";
+      state.btnPressTimer = 0.16;
+
+      var dirSign = (rng() < 0.5 ? -1 : 1);
+      var kick = (isHeavy ? 210 : 115) * rippleGain;
+      state.recoilVelX += dirSign * kick * 0.75;
+      state.recoilVelY += kick;
+
+      var lostPts = isHeavy ? 2.0 : 1.35;
+      if (!state.postureBroken) {
+        state.posturePoints = Math.max(0, state.posturePoints - lostPts);
+        if (state.posturePoints <= 0.02) {
+          state.posturePoints = 0;
+          state.postureBroken = true;
+          state.postureReformTimer = 3.2;
+          state.ripples.push({
+            age: 0,
+            dur: 0.85,
+            maxR: 340,
+            color: "amber",
+            isShatter: true
+          });
+          for (var s = 0; s < 18; s++) {
+            var ang = (s / 18) * Math.PI * 2 + (rng() - 0.5) * 0.22;
+            var spd = (180 + rng() * 260) * rippleGain;
+            state.shards.push({
+              x: (rng() - 0.5) * 180,
+              y: 26,
+              velX: Math.cos(ang) * spd,
+              velY: Math.sin(ang) * spd - 65,
+              rot: rng() * Math.PI,
+              rotVel: (rng() - 0.5) * 11.0,
+              age: 0,
+              maxLife: 0.65 + rng() * 0.35,
+              size: 6 + rng() * 6
+            });
+          }
+        }
+      }
+
+      state.ripples.push({
+        age: 0,
+        dur: isHeavy ? 0.62 : 0.44,
+        maxR: isHeavy ? 220 : 145,
+        color: isHeavy ? "crimson" : "white",
+        isShatter: false
+      });
+
+      var deltaHp = Math.max(1, Math.round((prevPrimary - state.hpPrimary) * MAX_HP_VAL));
+      state.popups.push({
+        text: "-" + formatInt(deltaHp),
+        isCrit: isHeavy,
+        isHeal: false,
+        anchorFrac: 0.5 * (prevPrimary + state.hpPrimary),
+        xOff: (rng() - 0.5) * 26,
+        yOff: -8,
+        velX: (rng() - 0.5) * 58,
+        velY: isHeavy ? -155 : -118,
+        age: 0,
+        dur: isHeavy ? 0.96 : 0.78
+      });
+    }
+
+    function spawnHeal(amountFrac) {
+      var prev = state.hpPrimary;
+      var target = VibeRig.clamp(prev + amountFrac, 0.0, 1.0);
+      state.hpHealTarget = target;
+      state.healActive = true;
+      state.holdTimer = 0;
+      state.activeBtn = "heal";
+      state.btnPressTimer = 0.20;
+      state.postureBroken = false;
+      state.posturePoints = 6.0;
+      state.recoilVelY -= 95 * rippleGain;
+
+      state.ripples.push({
+        age: 0,
+        dur: 0.75,
+        maxR: 260,
+        color: "emerald",
+        isShatter: false
+      });
+
+      var gainHp = Math.max(1, Math.round((target - prev) * MAX_HP_VAL));
+      state.popups.push({
+        text: "+" + formatInt(gainHp),
+        isCrit: false,
+        isHeal: true,
+        anchorFrac: 0.5 * (prev + target),
+        xOff: 0,
+        yOff: -10,
+        velX: 12,
+        velY: -125,
+        age: 0,
+        dur: 1.05
+      });
+    }
+
+    function step(dt) {
+      state.simClock += dt;
+      state.hitFlash = Math.max(0, state.hitFlash - dt * 5.8);
+      if (state.btnPressTimer > 0) {
+        state.btnPressTimer = Math.max(0, state.btnPressTimer - dt);
+        if (state.btnPressTimer <= 0) state.activeBtn = "";
+      }
+
+      // Card spring recoil
+      var omega = 32.0;
+      var zeta = 0.58;
+      var ax = -omega * omega * state.recoilX - 2 * zeta * omega * state.recoilVelX;
+      var ay = -omega * omega * state.recoilY - 2 * zeta * omega * state.recoilVelY;
+      state.recoilVelX += ax * dt;
+      state.recoilVelY += ay * dt;
+      state.recoilX += state.recoilVelX * dt;
+      state.recoilY += state.recoilVelY * dt;
+
+      if (state.healActive) {
+        var stepFactor = 1.0 - Math.exp(-3.4 * dt);
+        state.hpPrimary += (state.hpHealTarget - state.hpPrimary) * stepFactor;
+        state.hpGhost = state.hpPrimary;
+        if (Math.abs(state.hpHealTarget - state.hpPrimary) < 0.002) {
+          state.hpPrimary = state.hpHealTarget;
+          state.hpGhost = state.hpPrimary;
+          state.healActive = false;
+        }
+      } else {
+        if (state.holdTimer > 0) {
+          state.holdTimer = Math.max(0, state.holdTimer - dt);
+        } else if (state.hpGhost > state.hpPrimary) {
+          var catchFactor = 1.0 - Math.exp(-decayRate * dt);
+          state.hpGhost += (state.hpPrimary - state.hpGhost) * catchFactor;
+          if (state.hpGhost - state.hpPrimary < 0.0012) {
+            state.hpGhost = state.hpPrimary;
+          }
+        } else {
+          state.hpGhost = state.hpPrimary;
+        }
+      }
+
+      if (state.postureBroken) {
+        state.postureReformTimer -= dt;
+        if (state.postureReformTimer <= 0) {
+          state.postureBroken = false;
+          state.posturePoints = 6.0;
+        }
+      }
+
+      for (var r = state.ripples.length - 1; r >= 0; r--) {
+        state.ripples[r].age += dt;
+        if (state.ripples[r].age >= state.ripples[r].dur) {
+          state.ripples.splice(r, 1);
+        }
+      }
+
+      for (var s = state.shards.length - 1; s >= 0; s--) {
+        var sh = state.shards[s];
+        sh.age += dt;
+        if (sh.age >= sh.maxLife) {
+          state.shards.splice(s, 1);
+          continue;
+        }
+        sh.velY += 540 * dt;
+        sh.x += sh.velX * dt;
+        sh.y += sh.velY * dt;
+        sh.rot += sh.rotVel * dt;
+      }
+
+      for (var p = state.popups.length - 1; p >= 0; p--) {
+        var pop = state.popups[p];
+        pop.age += dt;
+        if (pop.age >= pop.dur) {
+          state.popups.splice(p, 1);
+          continue;
+        }
+        pop.velY += 340 * dt;
+        pop.xOff += pop.velX * dt;
+        pop.yOff += pop.velY * dt;
+      }
+    }
+
+    function snapshot(tSec) {
+      var lowRatio = 0;
+      if (state.hpPrimary < lowThresh) {
+        lowRatio = VibeRig.clamp((lowThresh - state.hpPrimary) / Math.max(0.05, lowThresh), 0.25, 1.0);
+      }
+      // Double-beat lub-dub cardiac rhythm for low-HP vignette
+      var beatPhase = (tSec * 1.35) % 1.0;
+      var lub = Math.exp(-Math.pow((beatPhase - 0.12) / 0.065, 2));
+      var dub = 0.72 * Math.exp(-Math.pow((beatPhase - 0.28) / 0.075, 2));
+      var heartPulse = lowRatio * (0.32 + 0.68 * Math.max(lub, dub));
+
+      var ripplesSnap = new Array(state.ripples.length);
+      for (var r = 0; r < state.ripples.length; r++) {
+        var rp = state.ripples[r];
+        var prog = VibeRig.clamp(rp.age / rp.dur, 0, 1);
+        ripplesSnap[r] = {
+          rad: rp.maxR * VibeRig.easeExpoOut(prog) * rippleGain,
+          alpha: (1.0 - prog) * (rp.isShatter ? 0.88 : 0.62),
+          color: rp.color,
+          isShatter: rp.isShatter
+        };
+      }
+
+      var shardsSnap = new Array(state.shards.length);
+      for (var s = 0; s < state.shards.length; s++) {
+        var sh = state.shards[s];
+        shardsSnap[s] = {
+          x: sh.x,
+          y: sh.y,
+          rot: sh.rot,
+          size: sh.size,
+          alpha: 1.0 - VibeRig.clamp(sh.age / sh.maxLife, 0, 1)
+        };
+      }
+
+      var popupsSnap = new Array(state.popups.length);
+      for (var p = 0; p < state.popups.length; p++) {
+        var pop = state.popups[p];
+        var pp = VibeRig.clamp(pop.age / pop.dur, 0, 1);
+        var sc = pop.isCrit
+          ? VibeRig.springValue(pop.age, 0, 0.35, 1.16, 26, 0.48)
+          : VibeRig.springValue(pop.age, 0, 0.55, 1.0, 22, 0.64);
+        popupsSnap[p] = {
+          text: pop.text,
+          isCrit: pop.isCrit,
+          isHeal: pop.isHeal,
+          anchorFrac: pop.anchorFrac,
+          xOff: pop.xOff,
+          yOff: pop.yOff,
+          scale: sc,
+          alpha: pp > 0.72 ? (1 - (pp - 0.72) / 0.28) : 1.0
+        };
+      }
+
+      return {
+        t: tSec,
+        hpPrimary: state.hpPrimary,
+        hpGhost: state.hpGhost,
+        hpHealTarget: state.hpHealTarget,
+        healActive: state.healActive,
+        holdActive: state.holdTimer > 0,
+        hitFlash: state.hitFlash,
+        lowThreshold: lowThresh,
+        heartPulse: heartPulse,
+        posturePoints: state.posturePoints,
+        postureBroken: state.postureBroken,
+        recoilX: state.recoilX,
+        recoilY: state.recoilY,
+        activeBtn: state.activeBtn,
+        ripples: ripplesSnap,
+        shards: shardsSnap,
+        popups: popupsSnap
+      };
+    }
+
+    return {
+      state: state,
+      setParams: setParams,
+      spawnDamage: spawnDamage,
+      spawnHeal: spawnHeal,
+      step: step,
+      snapshot: snapshot
+    };
+  }
+
+  function bakeDeterministicTimeline(params) {
+    var sim = createSimulationEngine(20260511, params);
+    var frames = new Array(TOTAL_FRAMES);
+    var dt = 1.0 / SIM_HZ;
+
+    var heavy1F = Math.round(2.05 * SIM_HZ);
+    var combo1F = Math.round(4.60 * SIM_HZ);
+    var combo2F = Math.round(5.05 * SIM_HZ);
+    var combo3F = Math.round(5.50 * SIM_HZ);
+    var heavy2F = Math.round(8.35 * SIM_HZ);
+    var healF = Math.round(10.40 * SIM_HZ);
+
+    for (var f = 0; f < TOTAL_FRAMES; f++) {
+      var t = f * dt;
+      if (f === heavy1F) {
+        sim.spawnDamage(0.34, true, "heavy");
+      } else if (f === combo1F) {
+        sim.spawnDamage(0.15, false, "light");
+      } else if (f === combo2F) {
+        sim.spawnDamage(0.15, false, "light");
+      } else if (f === combo3F) {
+        sim.spawnDamage(0.15, false, "light");
+      } else if (f === heavy2F) {
+        sim.spawnDamage(0.13, true, "heavy");
+      } else if (f === healF) {
+        sim.spawnHeal(0.68);
+      }
+      frames[f] = sim.snapshot(t);
+      sim.step(dt);
+    }
+    return frames;
+  }
+
+  var bakedFrames = bakeDeterministicTimeline(rig.getParams());
+
+  function resizeCanvases() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    var tw = Math.round(vw * dpr);
+    var th = Math.round(vh * dpr);
+    if (bgCanvas.width !== tw || bgCanvas.height !== th) {
+      bgCanvas.width = tw;
+      bgCanvas.height = th;
+    }
+    if (ovCanvas.width !== tw || ovCanvas.height !== th) {
+      ovCanvas.width = tw;
+      ovCanvas.height = th;
+    }
+    return { vw: vw, vh: vh, dpr: dpr };
+  }
+
+  function measureAnchors(vw, vh) {
+    var rLight = btnLight.getBoundingClientRect();
+    var rHeavy = btnHeavy.getBoundingClientRect();
+    var rHeal = btnHeal.getBoundingClientRect();
+    var rCard = cardEl.getBoundingClientRect();
+    var rTrack = trackEl.getBoundingClientRect();
+    var rx = appliedRecoilX;
+    var ry = appliedRecoilY;
+
+    return {
+      vw: vw,
+      vh: vh,
+      cardCx: rCard.left - rx + rCard.width * 0.5,
+      cardCy: rCard.top - ry + rCard.height * 0.5,
+      trackLeft: rTrack.left - rx,
+      trackTop: rTrack.top - ry,
+      trackW: rTrack.width,
+      trackH: rTrack.height,
+      lightX: (rLight.left - rx + rLight.width * 0.5) / vw,
+      lightY: (rLight.top - ry + rLight.height * 0.5) / vh,
+      heavyX: (rHeavy.left - rx + rHeavy.width * 0.5) / vw,
+      heavyY: (rHeavy.top - ry + rHeavy.height * 0.5) / vh,
+      healX: (rHeal.left - rx + rHeal.width * 0.5) / vw,
+      healY: (rHeal.top - ry + rHeal.height * 0.5) / vh
+    };
+  }
+
+  function buildKeyframes(anc) {
+    var lx = VibeRig.clamp(anc.lightX, 0.06, 0.94);
+    var ly = VibeRig.clamp(anc.lightY, 0.06, 0.94);
+    var hx = VibeRig.clamp(anc.heavyX, 0.06, 0.94);
+    var hy = VibeRig.clamp(anc.heavyY, 0.06, 0.94);
+    var gx = VibeRig.clamp(anc.healX, 0.06, 0.94);
+    var gy = VibeRig.clamp(anc.healY, 0.06, 0.94);
+
+    return [
+      { t: 0.00, x: 0.24, y: 0.24 },
+      { t: 1.10, x: 0.24, y: 0.24 },
+      { t: 1.92, x: hx, y: hy },
+      { t: 2.05, x: hx, y: hy, click: true },
+      { t: 3.40, x: hx, y: hy },
+      { t: 4.45, x: lx, y: ly },
+      { t: 4.60, x: lx, y: ly, click: true },
+      { t: 5.05, x: lx, y: ly, click: true },
+      { t: 5.50, x: lx, y: ly, click: true },
+      { t: 6.90, x: lx, y: ly },
+      { t: 8.15, x: hx, y: hy },
+      { t: 8.35, x: hx, y: hy, click: true },
+      { t: 9.45, x: hx, y: hy },
+      { t: 10.25, x: gx, y: gy },
+      { t: 10.40, x: gx, y: gy, click: true },
+      { t: 12.10, x: 0.76, y: 0.24 },
+      { t: 14.00, x: 0.76, y: 0.24 }
+    ];
+  }
+
+  function renderSnapshot(snap, sz, anc) {
+    var vw = sz.vw;
+    var vh = sz.vh;
+    var dpr = sz.dpr;
+    var u = Math.min(vw, vh) / 1000.0;
+
+    // 1. GPU-composited scaleX updates on DOM layers (zero width layout reflow)
+    appliedRecoilX = Number(snap.recoilX.toFixed(2));
+    appliedRecoilY = Number(snap.recoilY.toFixed(2));
+    cardEl.style.transform =
+      "translate3d(" + appliedRecoilX.toFixed(2) + "px," + appliedRecoilY.toFixed(2) + "px,0)";
+
+    primaryEl.style.transform = "scaleX(" + VibeRig.clamp(snap.hpPrimary, 0, 1).toFixed(4) + ")";
+    ghostEl.style.transform = "scaleX(" + VibeRig.clamp(snap.hpGhost, 0, 1).toFixed(4) + ")";
+
+    if (snap.healActive) {
+      healEl.style.opacity = "1";
+      healEl.style.transform = "scaleX(" + VibeRig.clamp(snap.hpHealTarget, 0, 1).toFixed(4) + ")";
+    } else {
+      healEl.style.opacity = "0";
+      healEl.style.transform = "scaleX(0)";
+    }
+
+    var isLow = snap.hpPrimary < snap.lowThreshold;
+    if (snap.hitFlash > 0.45) {
+      primaryEl.style.background = "#FEF3C7";
+    } else if (isLow) {
+      primaryEl.style.background = "linear-gradient(90deg, #9F1239 0%, #E11D48 70%, #FB7185 100%)";
+    } else {
+      primaryEl.style.background = "linear-gradient(90deg, #1F6B4F 0%, #10B981 72%, #34D399 100%)";
+    }
+
+    hpNumEl.textContent = formatInt(snap.hpPrimary * MAX_HP_VAL);
+    hpPctEl.textContent = Math.round(snap.hpPrimary * 100) + "%";
+    var chipSpanPct = Math.max(0, (snap.hpGhost - snap.hpPrimary) * 100);
+    chipDeltaEl.textContent = chipSpanPct.toFixed(1) + "%";
+
+    if (snap.healActive) {
+      statusPillEl.textContent = UI.state_heal;
+      statusPillEl.style.borderColor = "rgba(52, 211, 153, 0.55)";
+      statusPillEl.style.color = "#34D399";
+      statusPillEl.style.background = "rgba(16, 185, 129, 0.16)";
+    } else if (isLow || snap.postureBroken) {
+      statusPillEl.textContent = UI.state_break;
+      statusPillEl.style.borderColor = "rgba(244, 63, 94, 0.65)";
+      statusPillEl.style.color = "#FDA4AF";
+      statusPillEl.style.background = "rgba(225, 29, 72, 0.20)";
+    } else if (chipSpanPct > 1.2) {
+      statusPillEl.textContent = UI.state_chip;
+      statusPillEl.style.borderColor = "rgba(251, 191, 36, 0.55)";
+      statusPillEl.style.color = "#FDE68A";
+      statusPillEl.style.background = "rgba(245, 158, 11, 0.16)";
+    } else {
+      statusPillEl.textContent = UI.state_nominal;
+      statusPillEl.style.borderColor = "rgba(52, 211, 153, 0.35)";
+      statusPillEl.style.color = "#34D399";
+      statusPillEl.style.background = "rgba(16, 185, 129, 0.10)";
+    }
+
+    for (var i = 0; i < 6; i++) {
+      var cellVal = VibeRig.clamp(snap.posturePoints - i, 0, 1);
+      postureFills[i].style.transform = "scaleX(" + cellVal.toFixed(3) + ")";
+      postureFills[i].style.opacity = snap.postureBroken ? "0.15" : "1";
+    }
+
+    btnLight.classList.toggle("is-pressed", snap.activeBtn === "light");
+    btnHeavy.classList.toggle("is-pressed", snap.activeBtn === "heavy");
+    btnHeal.classList.toggle("is-pressed", snap.activeBtn === "heal");
+
+    // 2. Background tactical arena & boss emblem aura
+    bgCtx.save();
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCtx.fillStyle = "#111413";
+    bgCtx.fillRect(0, 0, vw, vh);
+
+    var gridStep = Math.max(46, Math.round(64 * u));
+    bgCtx.strokeStyle = "rgba(244, 243, 239, 0.032)";
+    bgCtx.lineWidth = 1;
+    bgCtx.beginPath();
+    for (var gx = (vw * 0.5) % gridStep; gx < vw; gx += gridStep) {
+      bgCtx.moveTo(gx, 0);
+      bgCtx.lineTo(gx, vh);
+    }
+    for (var gy = (vh * 0.5) % gridStep; gy < vh; gy += gridStep) {
+      bgCtx.moveTo(0, gy);
+      bgCtx.lineTo(vw, gy);
+    }
+    bgCtx.stroke();
+
+    var auraGrad = bgCtx.createRadialGradient(
+      anc.cardCx,
+      anc.cardCy,
+      20 * u,
+      anc.cardCx,
+      anc.cardCy,
+      390 * u
+    );
+    if (isLow) {
+      auraGrad.addColorStop(0, "rgba(225, 29, 72, 0.22)");
+    } else if (chipSpanPct > 1.5) {
+      auraGrad.addColorStop(0, "rgba(245, 158, 11, 0.18)");
+    } else {
+      auraGrad.addColorStop(0, "rgba(31, 107, 79, 0.18)");
+    }
+    auraGrad.addColorStop(1, "rgba(17, 20, 19, 0)");
+    bgCtx.fillStyle = auraGrad;
+    bgCtx.fillRect(0, 0, vw, vh);
+
+    // Subtle geometric sentinel sigil above card
+    var crestY = Math.max(66, anc.cardCy - 195 * u - 65);
+    bgCtx.save();
+    bgCtx.translate(anc.cardCx + snap.recoilX * 0.4, crestY + Math.sin(snap.t * 2.1) * 4.5);
+    bgCtx.rotate(snap.t * 0.18);
+    bgCtx.strokeStyle = isLow ? "rgba(251, 113, 133, 0.36)" : "rgba(52, 211, 153, 0.28)";
+    bgCtx.lineWidth = 1.5;
+    bgCtx.beginPath();
+    for (var h = 0; h < 6; h++) {
+      var ha = (h * Math.PI) / 3;
+      var hr = 30 * u + 8;
+      if (h === 0) bgCtx.moveTo(Math.cos(ha) * hr, Math.sin(ha) * hr);
+      else bgCtx.lineTo(Math.cos(ha) * hr, Math.sin(ha) * hr);
+    }
+    bgCtx.closePath();
+    bgCtx.stroke();
+    bgCtx.restore();
+    bgCtx.restore();
+
+    // 3. Overlay shatter ripples, floating damage numbers & low-HP heartbeat rim vignette
+    ovCtx.save();
+    ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ovCtx.clearRect(0, 0, vw, vh);
+
+    // Low-HP Heartbeat Crimson Rim Vignette
+    if (snap.heartPulse > 0.005) {
+      var innerR = Math.min(vw, vh) * 0.32;
+      var outerR = Math.hypot(vw, vh) * 0.56;
+      var vig = ovCtx.createRadialGradient(vw * 0.5, vh * 0.5, innerR, vw * 0.5, vh * 0.5, outerR);
+      vig.addColorStop(0, "rgba(225, 29, 72, 0)");
+      vig.addColorStop(0.68, "rgba(190, 18, 60, " + (snap.heartPulse * 0.18).toFixed(3) + ")");
+      vig.addColorStop(1, "rgba(159, 18, 57, " + (snap.heartPulse * 0.52).toFixed(3) + ")");
+      ovCtx.fillStyle = vig;
+      ovCtx.fillRect(0, 0, vw, vh);
+    }
+
+    // Hexagonal / circular shockwave ripples around HUD card
+    for (var r = 0; r < snap.ripples.length; r++) {
+      var rp = snap.ripples[r];
+      ovCtx.save();
+      ovCtx.translate(anc.cardCx, anc.cardCy);
+      if (rp.color === "crimson") {
+        ovCtx.strokeStyle = "rgba(251, 113, 133, " + rp.alpha.toFixed(3) + ")";
+      } else if (rp.color === "amber") {
+        ovCtx.strokeStyle = "rgba(251, 191, 36, " + rp.alpha.toFixed(3) + ")";
+      } else if (rp.color === "emerald") {
+        ovCtx.strokeStyle = "rgba(52, 211, 153, " + rp.alpha.toFixed(3) + ")";
+      } else {
+        ovCtx.strokeStyle = "rgba(254, 243, 199, " + rp.alpha.toFixed(3) + ")";
+      }
+      ovCtx.lineWidth = rp.isShatter ? 2.6 : 1.8;
+      ovCtx.beginPath();
+      if (rp.isShatter) {
+        for (var k = 0; k < 6; k++) {
+          var ka = (k * Math.PI) / 3 + 0.25;
+          var kx = Math.cos(ka) * rp.rad * 1.15;
+          var ky = Math.sin(ka) * rp.rad * 0.72;
+          if (k === 0) ovCtx.moveTo(kx, ky);
+          else ovCtx.lineTo(kx, ky);
+        }
+        ovCtx.closePath();
+      } else {
+        ovCtx.arc(0, 0, rp.rad, 0, Math.PI * 2);
+      }
+      ovCtx.stroke();
+      ovCtx.restore();
+    }
+
+    // Shattered posture golden shards
+    for (var s = 0; s < snap.shards.length; s++) {
+      var sh = snap.shards[s];
+      ovCtx.save();
+      ovCtx.translate(anc.cardCx + sh.x, anc.cardCy + sh.y);
+      ovCtx.rotate(sh.rot);
+      ovCtx.globalAlpha = sh.alpha;
+      ovCtx.fillStyle = "#FBBF24";
+      ovCtx.beginPath();
+      ovCtx.moveTo(-sh.size, 0);
+      ovCtx.lineTo(0, -sh.size * 0.6);
+      ovCtx.lineTo(sh.size, 0);
+      ovCtx.lineTo(0, sh.size * 0.6);
+      ovCtx.closePath();
+      ovCtx.fill();
+      ovCtx.restore();
+    }
+
+    // Floating damage & heal popups anchored above HP bar cut edge
+    for (var p = 0; p < snap.popups.length; p++) {
+      var pop = snap.popups[p];
+      var px = anc.trackLeft + anc.trackW * VibeRig.clamp(pop.anchorFrac, 0.12, 0.90) + pop.xOff;
+      var py = anc.trackTop + pop.yOff;
+      ovCtx.save();
+      ovCtx.translate(px, py);
+      ovCtx.scale(pop.scale, pop.scale);
+      ovCtx.globalAlpha = VibeRig.clamp(pop.alpha, 0, 1);
+      var fontPx = pop.isCrit ? 24 : 19;
+      ovCtx.font = "800 " + fontPx + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+      ovCtx.textAlign = "center";
+      ovCtx.lineWidth = 3.5;
+      ovCtx.strokeStyle = "#111413";
+      ovCtx.strokeText(pop.text, 0, 0);
+      if (pop.isHeal) {
+        ovCtx.fillStyle = "#34D399";
+      } else if (pop.isCrit) {
+        ovCtx.fillStyle = "#FEF3C7";
+      } else {
+        ovCtx.fillStyle = "#FBBF24";
+      }
+      ovCtx.fillText(pop.text, 0, 0);
+      ovCtx.restore();
+    }
+
+    ovCtx.restore();
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var sz = resizeCanvases();
+    var anc = measureAnchors(sz.vw, sz.vh);
+    var idx = VibeRig.clamp(Math.round(lastSteppedT * SIM_HZ), 0, bakedFrames.length - 1);
+    renderSnapshot(bakedFrames[idx], sz, anc);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(anc), sz.vw, sz.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    if (Math.abs(b - a) <= 1e-9) return 0;
+
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var anc = measureAnchors(vw, vh);
+    var kfs = buildKeyframes(anc);
+    var c0 = VibeRig.evalCursor(a, kfs, vw, vh);
+    var c1 = VibeRig.evalCursor(b, kfs, vw, vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var f0 = VibeRig.clamp(Math.round(a * SIM_HZ), 0, bakedFrames.length - 1);
+    var f1 = VibeRig.clamp(Math.round(b * SIM_HZ), 0, bakedFrames.length - 1);
+    var s0 = bakedFrames[f0];
+    var s1 = bakedFrames[f1];
+
+    var dPrimary = Math.abs(s1.hpPrimary - s0.hpPrimary) * anc.trackW;
+    var dGhost = Math.abs(s1.hpGhost - s0.hpGhost) * anc.trackW;
+    var dRecoil = Math.hypot(s1.recoilX - s0.recoilX, s1.recoilY - s0.recoilY);
+    var dHeart = Math.abs(s1.heartPulse - s0.heartPulse) * 180.0;
+    return Math.max(dCur, dPrimary, dGhost, dRecoil, dHeart);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  var humanActive = false;
+  function ensureLive() {
+    if (!liveSim) {
+      liveSim = createSimulationEngine(20260599, rig.getParams());
+    }
+  }
+
+  btnLight.addEventListener("click", function () {
+    humanActive = true;
+    ensureLive();
+    if (liveSim.state.hpPrimary <= 0.08) liveSim.spawnHeal(0.92);
+    else liveSim.spawnDamage(0.15, false, "light");
+  });
+
+  btnHeavy.addEventListener("click", function () {
+    humanActive = true;
+    ensureLive();
+    if (liveSim.state.hpPrimary <= 0.10) liveSim.spawnHeal(0.90);
+    else liveSim.spawnDamage(0.34, true, "heavy");
+  });
+
+  btnHeal.addEventListener("click", function () {
+    humanActive = true;
+    ensureLive();
+    liveSim.spawnHeal(0.65);
+  });
+
+  var bootMs = performance.now();
+  var prevMs = bootMs;
+  var accum = 0;
+
+  function tick(nowMs) {
+    var dt = VibeRig.clamp((nowMs - prevMs) * 0.001, 0.001, 0.05);
+    prevMs = nowMs;
+
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      ensureLive();
+      accum += dt;
+      var fixedDt = 1.0 / SIM_HZ;
+      while (accum >= fixedDt) {
+        liveSim.step(fixedDt);
+        accum -= fixedDt;
+      }
+      var sz = resizeCanvases();
+      var anc = measureAnchors(sz.vw, sz.vh);
+      renderSnapshot(liveSim.snapshot(liveSim.state.simClock), sz, anc);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

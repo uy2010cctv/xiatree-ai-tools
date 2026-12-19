@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-061 Barrel-Curved CRT Scanline & Phosphor Grille</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111413;
+    color: #F4F3EF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #backdrop-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    z-index: 1;
+  }
+  #crt-screen {
+    position: fixed;
+    left: 0;
+    top: 0;
+    display: block;
+    border-radius: 10px;
+    cursor: crosshair;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+<canvas id="backdrop-canvas"></canvas>
+<canvas id="crt-screen"></canvas>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-061 Barrel-Curved CRT Scanline & Phosphor Grille", "bezel_brand": "TRINITRON-GX // APERTURE GRILLE CRT", "mode_raw": "RAW BYPASS", "mode_crt": "CRT ACTIVE", "btn_toggle": "Toggle CRT Tube", "btn_burst": "Hit RGB Burst", "hud_score": "SCORE", "hud_wave": "WAVE", "copy_label": "Copy JSON Config", "ctrl_barrel": "Barrel Curvature", "ctrl_scan": "Scanline Depth", "ctrl_phosphor": "Phosphor Grille", "ctrl_chroma": "Chroma Burst"};
+  var SOUND_CUES = [{"t": 2.05, "type": "soft_click", "pan": -0.15, "gain": 0.88}, {"t": 2.12, "type": "spring_settle", "pan": -0.05, "gain": 0.72}, {"t": 4.75, "type": "impact_thud", "pan": 0.06, "gain": 0.94}, {"t": 4.8, "type": "spark_crackle", "pan": 0.08, "gain": 0.84}, {"t": 7.15, "type": "impact_thud", "pan": 0.0, "gain": 1.0}, {"t": 7.2, "type": "spark_crackle", "pan": -0.06, "gain": 0.92}, {"t": 9.85, "type": "glass_tap", "pan": 0.14, "gain": 0.8}];
+  var DURATION = 14.0;
+  var SIM_HZ = 240;
+  var SIM_MAX_SEC = 14.5;
+  var TOTAL_FRAMES = Math.round(SIM_MAX_SEC * SIM_HZ) + 1;
+  var SRC_W = 640;
+  var SRC_H = 480;
+
+  window.__fxMeta = {
+    id: "G-061",
+    durationSec: DURATION,
+    bgColor: "#111413",
+    soundCues: SOUND_CUES
+  };
+
+  var bgCanvas = document.getElementById("backdrop-canvas");
+  var bgCtx = bgCanvas.getContext("2d");
+  var screenCanvas = document.getElementById("crt-screen");
+
+  // Offscreen crisp arcade source buffer
+  var srcCanvas = document.createElement("canvas");
+  srcCanvas.width = SRC_W;
+  srcCanvas.height = SRC_H;
+  var srcCtx = srcCanvas.getContext("2d");
+
+  var lastSteppedT = 0;
+  var liveSim = null;
+
+  var rig = VibeRig.mountStage({
+    id: "G-061",
+    theme: "dark",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "barrelCurve", label: UI.ctrl_barrel, min: 0.00, max: 0.55, step: 0.01, value: 0.24 },
+      { key: "scanlineDepth", label: UI.ctrl_scan, min: 0.00, max: 0.85, step: 0.02, value: 0.38 },
+      { key: "phosphorMask", label: UI.ctrl_phosphor, min: 0.00, max: 0.75, step: 0.02, value: 0.34 },
+      { key: "chromaBurst", label: UI.ctrl_chroma, min: 0.00, max: 1.50, step: 0.05, value: 0.90 }
+    ],
+    onParamChange: function () {
+      var nextP = rig.getParams();
+      bakedFrames = bakeDeterministicTimeline(nextP);
+      if (liveSim) {
+        liveSim.setParams(nextP);
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  // Initialize WebGL Fragment Shader Pipeline with automatic Canvas 2D fallback
+  var glPipeline = (function initWebGL() {
+    var opts = {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: true
+    };
+    var gl = null;
+    try {
+      gl = screenCanvas.getContext("webgl", opts) || screenCanvas.getContext("experimental-webgl", opts);
+    } catch (_err) {
+      gl = null;
+    }
+    if (!gl) return null;
+
+    var vsSrc = [
+      "attribute vec2 aPos;",
+      "varying vec2 vUv;",
+      "void main() {",
+      "  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);",
+      "  gl_Position = vec4(aPos, 0.0, 1.0);",
+      "}"
+    ].join("\n");
+
+    var fsSrc = [
+      "precision mediump float;",
+      "varying vec2 vUv;",
+      "uniform sampler2D uTex;",
+      "uniform vec2 uOutRes;",
+      "uniform float uTime;",
+      "uniform float uCrtMix;",
+      "uniform float uBarrel;",
+      "uniform float uScanDepth;",
+      "uniform float uPhosphor;",
+      "uniform float uChroma;",
+      "",
+      "void main() {",
+      "  vec2 centered = vUv - 0.5;",
+      "  float r2 = dot(centered, centered);",
+      "  float k = uBarrel * uCrtMix;",
+      "  vec2 warped = vUv + centered * (r2 * k * 2.25 + r2 * r2 * k * 1.15);",
+      "",
+      "  vec2 edgeDist = abs(warped - 0.5) - vec2(0.478);",
+      "  float cornerSdf = length(max(edgeDist, 0.0)) - 0.022;",
+      "  if (warped.x < 0.0 || warped.x > 1.0 || warped.y < 0.0 || warped.y > 1.0 || cornerSdf > 0.0) {",
+      "    float rimGlow = exp(-max(cornerSdf, 0.0) * 65.0) * 0.08 * uCrtMix;",
+      "    gl_FragColor = vec4(vec3(0.03, 0.04, 0.036) + rimGlow * vec3(0.2, 0.7, 0.5), 1.0);",
+      "    return;",
+      "  }",
+      "",
+      "  float waveJitter = sin(warped.y * 34.0 + uTime * 22.0) * 0.008 * uChroma;",
+      "  vec2 caShift = centered * (0.005 * uCrtMix + 0.042 * uChroma) + vec2(waveJitter, 0.0);",
+      "  float colR = texture2D(uTex, clamp(warped + caShift, 0.002, 0.998)).r;",
+      "  float colG = texture2D(uTex, clamp(warped, 0.002, 0.998)).g;",
+      "  float colB = texture2D(uTex, clamp(warped - caShift, 0.002, 0.998)).b;",
+      "  vec3 col = vec3(colR, colG, colB);",
+      "",
+      "  float scanSine = 0.5 + 0.5 * sin(warped.y * 240.0 * 3.14159265 - uTime * 5.2);",
+      "  float scanMask = 1.0 - (uScanDepth * uCrtMix) * (1.0 - scanSine);",
+      "  col *= scanMask;",
+      "",
+      "  float humBand = fract(warped.y - uTime * 0.13);",
+      "  col *= 1.0 + 0.09 * uCrtMix * exp(-pow((humBand - 0.5) * 8.5, 2.0));",
+      "",
+      "  float resAtten = smoothstep(220.0, 520.0, uOutRes.y);",
+      "  float triad = mod(floor(gl_FragCoord.x), 3.0);",
+      "  vec3 grille = triad < 0.5 ? vec3(1.20, 0.74, 0.74)",
+      "              : (triad < 1.5 ? vec3(0.74, 1.20, 0.74) : vec3(0.74, 0.74, 1.20));",
+      "  col *= mix(vec3(1.0), grille, uPhosphor * uCrtMix * resAtten);",
+      "",
+      "  float vig = smoothstep(0.80, 0.24, length(centered * vec2(1.08, 1.12)));",
+      "  col *= mix(1.0, 0.62 + 0.44 * vig, uCrtMix);",
+      "  float glassSpec = exp(-length(warped - vec2(0.22, 0.18)) * 5.2) * 0.055 * uCrtMix;",
+      "  col += vec3(glassSpec);",
+      "  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);",
+      "}"
+    ].join("\n");
+
+    function compile(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+
+    var vs = compile(gl.VERTEX_SHADER, vsSrc);
+    var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+    var quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    return {
+      gl: gl,
+      prog: prog,
+      quadBuf: quadBuf,
+      tex: tex,
+      aPos: gl.getAttribLocation(prog, "aPos"),
+      uTex: gl.getUniformLocation(prog, "uTex"),
+      uOutRes: gl.getUniformLocation(prog, "uOutRes"),
+      uTime: gl.getUniformLocation(prog, "uTime"),
+      uCrtMix: gl.getUniformLocation(prog, "uCrtMix"),
+      uBarrel: gl.getUniformLocation(prog, "uBarrel"),
+      uScanDepth: gl.getUniformLocation(prog, "uScanDepth"),
+      uPhosphor: gl.getUniformLocation(prog, "uPhosphor"),
+      uChroma: gl.getUniformLocation(prog, "uChroma")
+    };
+  })();
+
+  var fallbackCtx = glPipeline ? null : screenCanvas.getContext("2d");
+  var backendLabel = glPipeline ? "WEBGL GLSL" : "CANVAS 2D FALLBACK";
+
+  // Pre-generate deterministic starfield coordinates
+  var STARS = (function () {
+    var rng = VibeRig.mulberry32(20260610);
+    var arr = [];
+    for (var i = 0; i < 64; i++) {
+      arr.push({
+        x: rng() * SRC_W,
+        y: rng() * SRC_H,
+        spd: 42 + rng() * 115,
+        sz: rng() < 0.25 ? 2.2 : 1.3,
+        hue: rng() < 0.3 ? "#34D399" : (rng() < 0.6 ? "#FDE68A" : "#E2E8F0")
+      });
+    }
+    return arr;
+  })();
+
+  function createArcadeSim(seed, params) {
+    var rng = VibeRig.mulberry32(seed);
+    var chromaGain = 0.90;
+
+    function setParams(nextP) {
+      var p = nextP || {};
+      chromaGain = p.chromaBurst !== undefined ? p.chromaBurst : 0.90;
+    }
+    setParams(params);
+
+    var brickPalette = ["#10B981", "#34D399", "#F59E0B", "#FB7185", "#38BDF8"];
+    var bricks = [];
+    for (var row = 0; row < 3; row++) {
+      for (var col = 0; col < 6; col++) {
+        bricks.push({
+          id: row * 6 + col,
+          baseX: 98 + col * 88,
+          baseY: 86 + row * 40,
+          w: 68,
+          h: 24,
+          color: brickPalette[(row + col) % brickPalette.length],
+          alive: true,
+          respawnTimer: 0,
+          hitFlash: 0
+        });
+      }
+    }
+
+    var state = {
+      simClock: 0,
+      crtEnabled: false,
+      crtMix: 0.0,
+      chromaSpike: 0.0,
+      score: 12400,
+      wave: 1,
+      shipX: SRC_W * 0.5,
+      fireCooldown: 0.25,
+      activeBtn: "",
+      btnTimer: 0,
+      bolts: [],
+      sparks: [],
+      rings: []
+    };
+
+    function toggleCrt(forceState) {
+      state.crtEnabled = forceState !== undefined ? Boolean(forceState) : !state.crtEnabled;
+      state.activeBtn = "toggle";
+      state.btnTimer = 0.20;
+    }
+
+    function triggerChromaStrike(targetBrickIdx) {
+      state.chromaSpike = Math.min(1.45, 0.95 * chromaGain);
+      state.activeBtn = "burst";
+      state.btnTimer = 0.20;
+      var idx = targetBrickIdx !== undefined ? targetBrickIdx : Math.floor(rng() * bricks.length);
+      var b = bricks[idx % bricks.length];
+      var hitX = b.baseX + Math.sin(state.simClock * 1.6) * 22;
+      var hitY = b.baseY;
+      b.alive = false;
+      b.respawnTimer = 3.2;
+      state.score += 2400;
+
+      state.rings.push({
+        x: hitX,
+        y: hitY,
+        age: 0,
+        dur: 0.55,
+        maxR: 135,
+        color: "#FEF3C7"
+      });
+      for (var s = 0; s < 26; s++) {
+        var ang = (s / 26) * Math.PI * 2 + (rng() - 0.5) * 0.2;
+        var spd = 110 + rng() * 230;
+        state.sparks.push({
+          x: hitX,
+          y: hitY,
+          velX: Math.cos(ang) * spd,
+          velY: Math.sin(ang) * spd,
+          age: 0,
+          maxLife: 0.45 + rng() * 0.30,
+          color: s % 2 === 0 ? "#FEF3C7" : b.color
+        });
+      }
+    }
+
+    function step(dt) {
+      state.simClock += dt;
+      var targetMix = state.crtEnabled ? 1.0 : 0.0;
+      state.crtMix += (targetMix - state.crtMix) * (1.0 - Math.exp(-7.5 * dt));
+      state.chromaSpike = Math.max(0, state.chromaSpike - dt * 2.15);
+
+      if (state.btnTimer > 0) {
+        state.btnTimer = Math.max(0, state.btnTimer - dt);
+        if (state.btnTimer <= 0) state.activeBtn = "";
+      }
+
+      // Smooth arcade fighter banking patrol
+      state.shipX = SRC_W * 0.5 + Math.sin(state.simClock * 1.55) * 185 + Math.cos(state.simClock * 0.85) * 42;
+      var swayX = Math.sin(state.simClock * 1.6) * 22;
+
+      state.fireCooldown -= dt;
+      if (state.fireCooldown <= 0) {
+        state.fireCooldown = 0.36;
+        state.bolts.push({ x: state.shipX - 14, y: 392, velY: -520 });
+        state.bolts.push({ x: state.shipX + 14, y: 392, velY: -520 });
+      }
+
+      for (var i = 0; i < bricks.length; i++) {
+        var br = bricks[i];
+        br.hitFlash = Math.max(0, br.hitFlash - dt * 6.0);
+        if (!br.alive) {
+          br.respawnTimer -= dt;
+          if (br.respawnTimer <= 0) {
+            br.alive = true;
+          }
+        }
+      }
+
+      for (var bIdx = state.bolts.length - 1; bIdx >= 0; bIdx--) {
+        var bt = state.bolts[bIdx];
+        bt.y += bt.velY * dt;
+        if (bt.y < 36) {
+          state.bolts.splice(bIdx, 1);
+          continue;
+        }
+        for (var k = 0; k < bricks.length; k++) {
+          var bk = bricks[k];
+          if (!bk.alive) continue;
+          var bx = bk.baseX + swayX;
+          var by = bk.baseY;
+          if (Math.abs(bt.x - bx) < bk.w * 0.52 && Math.abs(bt.y - by) < bk.h * 0.62) {
+            bk.alive = false;
+            bk.respawnTimer = 2.8;
+            state.score += 350;
+            state.chromaSpike = Math.max(state.chromaSpike, 0.24 * chromaGain);
+            state.rings.push({ x: bx, y: by, age: 0, dur: 0.36, maxR: 54, color: bk.color });
+            for (var p = 0; p < 10; p++) {
+              var pa = rng() * Math.PI * 2;
+              var ps = 70 + rng() * 140;
+              state.sparks.push({
+                x: bx,
+                y: by,
+                velX: Math.cos(pa) * ps,
+                velY: Math.sin(pa) * ps,
+                age: 0,
+                maxLife: 0.35 + rng() * 0.2,
+                color: bk.color
+              });
+            }
+            state.bolts.splice(bIdx, 1);
+            break;
+          }
+        }
+      }
+
+      for (var r = state.rings.length - 1; r >= 0; r--) {
+        state.rings[r].age += dt;
+        if (state.rings[r].age >= state.rings[r].dur) state.rings.splice(r, 1);
+      }
+
+      for (var s = state.sparks.length - 1; s >= 0; s--) {
+        var sp = state.sparks[s];
+        sp.age += dt;
+        if (sp.age >= sp.maxLife) {
+          state.sparks.splice(s, 1);
+          continue;
+        }
+        sp.x += sp.velX * dt;
+        sp.y += sp.velY * dt;
+      }
+    }
+
+    function snapshot(tSec) {
+      var swayX = Math.sin(state.simClock * 1.6) * 22;
+      var bricksSnap = new Array(bricks.length);
+      for (var i = 0; i < bricks.length; i++) {
+        var b = bricks[i];
+        bricksSnap[i] = {
+          x: b.baseX + swayX,
+          y: b.baseY,
+          w: b.w,
+          h: b.h,
+          color: b.color,
+          alive: b.alive
+        };
+      }
+
+      var boltsSnap = new Array(state.bolts.length);
+      for (var j = 0; j < state.bolts.length; j++) {
+        boltsSnap[j] = { x: state.bolts[j].x, y: state.bolts[j].y };
+      }
+
+      var ringsSnap = new Array(state.rings.length);
+      for (var r = 0; r < state.rings.length; r++) {
+        var rg = state.rings[r];
+        var rp = VibeRig.clamp(rg.age / rg.dur, 0, 1);
+        ringsSnap[r] = {
+          x: rg.x,
+          y: rg.y,
+          rad: rg.maxR * VibeRig.easeExpoOut(rp),
+          alpha: 1.0 - rp,
+          color: rg.color
+        };
+      }
+
+      var sparksSnap = new Array(state.sparks.length);
+      for (var s = 0; s < state.sparks.length; s++) {
+        var sp = state.sparks[s];
+        sparksSnap[s] = {
+          x: sp.x,
+          y: sp.y,
+          velX: sp.velX,
+          velY: sp.velY,
+          alpha: 1.0 - VibeRig.clamp(sp.age / sp.maxLife, 0, 1),
+          color: sp.color
+        };
+      }
+
+      return {
+        t: tSec,
+        crtEnabled: state.crtEnabled,
+        crtMix: state.crtMix,
+        chromaSpike: state.chromaSpike,
+        score: state.score,
+        shipX: state.shipX,
+        activeBtn: state.activeBtn,
+        bricks: bricksSnap,
+        bolts: boltsSnap,
+        rings: ringsSnap,
+        sparks: sparksSnap
+      };
+    }
+
+    return {
+      state: state,
+      setParams: setParams,
+      toggleCrt: toggleCrt,
+      triggerChromaStrike: triggerChromaStrike,
+      step: step,
+      snapshot: snapshot
+    };
+  }
+
+  function bakeDeterministicTimeline(params) {
+    var sim = createArcadeSim(20260619, params);
+    var frames = new Array(TOTAL_FRAMES);
+    var dt = 1.0 / SIM_HZ;
+
+    var crtOnF = Math.round(2.05 * SIM_HZ);
+    var burst1F = Math.round(4.75 * SIM_HZ);
+    var burst2F = Math.round(7.15 * SIM_HZ);
+    var burst3F = Math.round(9.85 * SIM_HZ);
+
+    for (var f = 0; f < TOTAL_FRAMES; f++) {
+      var t = f * dt;
+      if (f === crtOnF) {
+        sim.toggleCrt(true);
+      } else if (f === burst1F) {
+        sim.triggerChromaStrike(8);
+      } else if (f === burst2F) {
+        sim.triggerChromaStrike(14);
+      } else if (f === burst3F) {
+        sim.triggerChromaStrike(3);
+      }
+      frames[f] = sim.snapshot(t);
+      sim.step(dt);
+    }
+    return frames;
+  }
+
+  var bakedFrames = bakeDeterministicTimeline(rig.getParams());
+
+  function drawArcadeSource(snap) {
+    srcCtx.save();
+    srcCtx.fillStyle = "#0B1014";
+    srcCtx.fillRect(0, 0, SRC_W, SRC_H);
+
+    // Synth horizon perspective grid in lower arcade zone
+    srcCtx.strokeStyle = "rgba(52, 211, 153, 0.14)";
+    srcCtx.lineWidth = 1;
+    var horizonY = 340;
+    srcCtx.beginPath();
+    srcCtx.moveTo(0, horizonY);
+    srcCtx.lineTo(SRC_W, horizonY);
+    for (var g = -5; g <= 5; g++) {
+      srcCtx.moveTo(SRC_W * 0.5 + g * 34, horizonY);
+      srcCtx.lineTo(SRC_W * 0.5 + g * 125, SRC_H);
+    }
+    var scrollZ = (snap.t * 2.4) % 1.0;
+    for (var hz = 0; hz < 5; hz++) {
+      var frac = (hz + scrollZ) / 5.0;
+      var gy = horizonY + frac * frac * (SRC_H - horizonY);
+      srcCtx.moveTo(0, gy);
+      srcCtx.lineTo(SRC_W, gy);
+    }
+    srcCtx.stroke();
+
+    // Parallax starfield
+    for (var i = 0; i < STARS.length; i++) {
+      var st = STARS[i];
+      var sy = (st.y + snap.t * st.spd) % SRC_H;
+      srcCtx.fillStyle = st.hue;
+      srcCtx.fillRect(st.x, sy, st.sz, st.sz);
+    }
+
+    // Top arcade score bar
+    srcCtx.fillStyle = "rgba(16, 185, 129, 0.14)";
+    srcCtx.fillRect(0, 0, SRC_W, 38);
+    srcCtx.font = '700 15px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    srcCtx.fillStyle = "#ECFDF5";
+    srcCtx.textAlign = "left";
+    var scoreStr = String(snap.score).padStart(6, "0");
+    srcCtx.fillText(UI.hud_score + " " + scoreStr, 20, 24);
+    srcCtx.textAlign = "right";
+    srcCtx.fillStyle = "#FBBF24";
+    srcCtx.fillText(UI.hud_wave + " 02 // 60HZ", SRC_W - 20, 24);
+
+    // Prism invader bricks
+    for (var b = 0; b < snap.bricks.length; b++) {
+      var br = snap.bricks[b];
+      if (!br.alive) continue;
+      var left = br.x - br.w * 0.5;
+      var top = br.y - br.h * 0.5;
+      srcCtx.fillStyle = br.color;
+      srcCtx.fillRect(left, top, br.w, br.h);
+      srcCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
+      srcCtx.fillRect(left + 3, top + 3, br.w - 6, 4);
+      srcCtx.fillStyle = "rgba(11, 16, 20, 0.45)";
+      srcCtx.fillRect(left + 10, top + 10, br.w - 20, 7);
+    }
+
+    // Twin laser bolts
+    srcCtx.fillStyle = "#FEF3C7";
+    for (var j = 0; j < snap.bolts.length; j++) {
+      var bt = snap.bolts[j];
+      srcCtx.fillRect(bt.x - 2, bt.y - 10, 4, 18);
+    }
+
+    // Shockwave rings
+    for (var r = 0; r < snap.rings.length; r++) {
+      var rg = snap.rings[r];
+      srcCtx.strokeStyle = rg.color;
+      srcCtx.globalAlpha = rg.alpha;
+      srcCtx.lineWidth = 2.5;
+      srcCtx.beginPath();
+      srcCtx.arc(rg.x, rg.y, rg.rad, 0, Math.PI * 2);
+      srcCtx.stroke();
+    }
+    srcCtx.globalAlpha = 1.0;
+
+    // Velocity-stretched explosion sparks
+    for (var s = 0; s < snap.sparks.length; s++) {
+      var sp = snap.sparks[s];
+      srcCtx.strokeStyle = sp.color;
+      srcCtx.globalAlpha = sp.alpha;
+      srcCtx.lineWidth = 2.4;
+      srcCtx.beginPath();
+      srcCtx.moveTo(sp.x, sp.y);
+      srcCtx.lineTo(sp.x - sp.velX * 0.045, sp.y - sp.velY * 0.045);
+      srcCtx.stroke();
+    }
+    srcCtx.globalAlpha = 1.0;
+
+    // Geometric Starfighter Delta Craft
+    var sx = snap.shipX;
+    var sy = 416;
+    var bankTilt = Math.cos(snap.t * 1.55) * 0.16;
+    srcCtx.save();
+    srcCtx.translate(sx, sy);
+    srcCtx.rotate(bankTilt);
+
+    // Thruster flame
+    var flameH = 14 + Math.sin(snap.t * 48.0) * 5;
+    srcCtx.fillStyle = "#F59E0B";
+    srcCtx.beginPath();
+    srcCtx.moveTo(-8, 16);
+    srcCtx.lineTo(8, 16);
+    srcCtx.lineTo(0, 16 + flameH);
+    srcCtx.closePath();
+    srcCtx.fill();
+
+    // Wings & fuselage
+    srcCtx.fillStyle = "#34D399";
+    srcCtx.beginPath();
+    srcCtx.moveTo(0, -22);
+    srcCtx.lineTo(28, 16);
+    srcCtx.lineTo(8, 10);
+    srcCtx.lineTo(0, 16);
+    srcCtx.lineTo(-8, 10);
+    srcCtx.lineTo(-28, 16);
+    srcCtx.closePath();
+    srcCtx.fill();
+
+    srcCtx.fillStyle = "#ECFDF5";
+    srcCtx.beginPath();
+    srcCtx.moveTo(0, -14);
+    srcCtx.lineTo(7, 8);
+    srcCtx.lineTo(-7, 8);
+    srcCtx.closePath();
+    srcCtx.fill();
+    srcCtx.restore();
+
+    srcCtx.restore();
+  }
+
+  function renderCrtPostProcess(snap, params, screenW, screenH) {
+    var p = params || {};
+    var barrel = p.barrelCurve !== undefined ? p.barrelCurve : 0.24;
+    var scanDepth = p.scanlineDepth !== undefined ? p.scanlineDepth : 0.38;
+    var phosphor = p.phosphorMask !== undefined ? p.phosphorMask : 0.34;
+    var chroma = snap.chromaSpike;
+
+    if (glPipeline) {
+      var gl = glPipeline.gl;
+      gl.viewport(0, 0, screenW, screenH);
+      gl.useProgram(glPipeline.prog);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glPipeline.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+      gl.uniform1i(glPipeline.uTex, 0);
+
+      gl.uniform2f(glPipeline.uOutRes, screenW, screenH);
+      gl.uniform1f(glPipeline.uTime, snap.t);
+      gl.uniform1f(glPipeline.uCrtMix, snap.crtMix);
+      gl.uniform1f(glPipeline.uBarrel, barrel);
+      gl.uniform1f(glPipeline.uScanDepth, scanDepth);
+      gl.uniform1f(glPipeline.uPhosphor, phosphor);
+      gl.uniform1f(glPipeline.uChroma, chroma);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, glPipeline.quadBuf);
+      gl.enableVertexAttribArray(glPipeline.aPos);
+      gl.vertexAttribPointer(glPipeline.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.flush();
+      return;
+    }
+
+    // Automatic Canvas 2D barrel + scanline + chromatic aberration fallback
+    if (!fallbackCtx) return;
+    fallbackCtx.save();
+    fallbackCtx.fillStyle = "#080A09";
+    fallbackCtx.fillRect(0, 0, screenW, screenH);
+
+    var strips = 48;
+    var sliceSrcH = SRC_H / strips;
+    var sliceDstH = screenH / strips;
+    var effK = barrel * snap.crtMix;
+
+    for (var i = 0; i < strips; i++) {
+      var vNorm = (i + 0.5) / strips - 0.5;
+      var bow = (vNorm * vNorm) * effK * screenW * 0.42;
+      var dstX = bow;
+      var dstW = screenW - bow * 2;
+      var dstY = i * sliceDstH;
+      fallbackCtx.drawImage(
+        srcCanvas,
+        0,
+        i * sliceSrcH,
+        SRC_W,
+        sliceSrcH,
+        dstX,
+        dstY,
+        dstW,
+        sliceDstH + 0.6
+      );
+    }
+
+    if (chroma > 0.02) {
+      var shiftPx = chroma * 11.0;
+      fallbackCtx.globalCompositeOperation = "lighter";
+      fallbackCtx.globalAlpha = Math.min(0.45, chroma * 0.4);
+      fallbackCtx.drawImage(srcCanvas, shiftPx, 0, screenW, screenH);
+      fallbackCtx.drawImage(srcCanvas, -shiftPx, 0, screenW, screenH);
+      fallbackCtx.globalAlpha = 1.0;
+      fallbackCtx.globalCompositeOperation = "source-over";
+    }
+
+    if (snap.crtMix > 0.01) {
+      fallbackCtx.fillStyle = "rgba(0, 0, 0, " + (scanDepth * snap.crtMix * 0.65).toFixed(3) + ")";
+      for (var sy = 0; sy < screenH; sy += 3) {
+        fallbackCtx.fillRect(0, sy, screenW, 1.3);
+      }
+      var vig = fallbackCtx.createRadialGradient(
+        screenW * 0.5,
+        screenH * 0.5,
+        screenW * 0.24,
+        screenW * 0.5,
+        screenH * 0.5,
+        screenW * 0.68
+      );
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0," + (0.48 * snap.crtMix).toFixed(3) + ")");
+      fallbackCtx.fillStyle = vig;
+      fallbackCtx.fillRect(0, 0, screenW, screenH);
+    }
+    fallbackCtx.restore();
+  }
+
+  function drawRoundedRectBg(x, y, w, h, r) {
+    var rad = Math.min(r, w * 0.5, h * 0.5);
+    bgCtx.beginPath();
+    bgCtx.moveTo(x + rad, y);
+    bgCtx.arcTo(x + w, y, x + w, y + h, rad);
+    bgCtx.arcTo(x + w, y + h, x, y + h, rad);
+    bgCtx.arcTo(x, y + h, x, y, rad);
+    bgCtx.arcTo(x, y, x + w, y, rad);
+    bgCtx.closePath();
+  }
+
+  function syncSizes() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+
+    var bgW = Math.round(vw * dpr);
+    var bgH = Math.round(vh * dpr);
+    if (bgCanvas.width !== bgW || bgCanvas.height !== bgH) {
+      bgCanvas.width = bgW;
+      bgCanvas.height = bgH;
+    }
+
+    var maxScrW = Math.min(640, Math.round(vw * 0.80));
+    var maxScrH = Math.min(480, Math.round(vh * 0.50));
+    var cssScrW = Math.min(maxScrW, Math.round((maxScrH * 4) / 3));
+    var cssScrH = Math.round((cssScrW * 3) / 4);
+
+    var padSide = 24;
+    var padTop = 44;
+    var padBot = 56;
+    var cabW = cssScrW + padSide * 2;
+    var cabH = cssScrH + padTop + padBot;
+    var cabX = Math.round((vw - cabW) * 0.5);
+    var cabY = Math.round((vh - cabH) * 0.5);
+
+    var scrX = cabX + padSide;
+    var scrY = cabY + padTop;
+
+    screenCanvas.style.left = scrX + "px";
+    screenCanvas.style.top = scrY + "px";
+    screenCanvas.style.width = cssScrW + "px";
+    screenCanvas.style.height = cssScrH + "px";
+
+    var sw = Math.max(320, Math.round(cssScrW * dpr));
+    var sh = Math.max(240, Math.round(cssScrH * dpr));
+    if (screenCanvas.width !== sw || screenCanvas.height !== sh) {
+      screenCanvas.width = sw;
+      screenCanvas.height = sh;
+    }
+
+    var btnH = 30;
+    var btnY = scrY + cssScrH + 14;
+    var burstW = 136;
+    var toggleW = 132;
+    var burstRect = { x: cabX + cabW - padSide - burstW, y: btnY, w: burstW, h: btnH };
+    var toggleRect = { x: burstRect.x - 10 - toggleW, y: btnY, w: toggleW, h: btnH };
+
+    return {
+      vw: vw,
+      vh: vh,
+      dpr: dpr,
+      sw: sw,
+      sh: sh,
+      cabX: cabX,
+      cabY: cabY,
+      cabW: cabW,
+      cabH: cabH,
+      cabCx: cabX + cabW * 0.5,
+      cabCy: cabY + cabH * 0.5,
+      scrX: scrX,
+      scrY: scrY,
+      cssScrW: cssScrW,
+      cssScrH: cssScrH,
+      toggleRect: toggleRect,
+      burstRect: burstRect,
+      toggleX: (toggleRect.x + toggleRect.w * 0.5) / vw,
+      toggleY: (toggleRect.y + toggleRect.h * 0.5) / vh,
+      burstX: (burstRect.x + burstRect.w * 0.5) / vw,
+      burstY: (burstRect.y + burstRect.h * 0.5) / vh,
+      screenCx: (scrX + cssScrW * 0.5) / vw,
+      screenCy: (scrY + cssScrH * 0.46) / vh
+    };
+  }
+
+  function buildKeyframes(geo) {
+    var tx = VibeRig.clamp(geo.toggleX, 0.06, 0.94);
+    var ty = VibeRig.clamp(geo.toggleY, 0.06, 0.94);
+    var bx = VibeRig.clamp(geo.burstX, 0.06, 0.94);
+    var by = VibeRig.clamp(geo.burstY, 0.06, 0.94);
+    var sx = VibeRig.clamp(geo.screenCx, 0.10, 0.90);
+    var sy = VibeRig.clamp(geo.screenCy, 0.10, 0.90);
+
+    return [
+      { t: 0.00, x: 0.22, y: 0.24 },
+      { t: 1.15, x: 0.22, y: 0.24 },
+      { t: 1.92, x: tx, y: ty },
+      { t: 2.05, x: tx, y: ty, click: true },
+      { t: 3.30, x: tx, y: ty },
+      { t: 4.55, x: bx, y: by },
+      { t: 4.75, x: bx, y: by, click: true },
+      { t: 5.85, x: bx, y: by },
+      { t: 6.95, x: sx, y: sy },
+      { t: 7.15, x: sx, y: sy, click: true },
+      { t: 8.40, x: sx + 0.08, y: sy + 0.04 },
+      { t: 9.70, x: bx, y: by },
+      { t: 9.85, x: bx, y: by, click: true },
+      { t: 11.80, x: 0.80, y: 0.25 },
+      { t: 14.00, x: 0.80, y: 0.25 }
+    ];
+  }
+
+  function renderAll(snap, geo) {
+    bgCtx.save();
+    bgCtx.setTransform(geo.dpr, 0, 0, geo.dpr, 0, 0);
+    bgCtx.fillStyle = "#111413";
+    bgCtx.fillRect(0, 0, geo.vw, geo.vh);
+
+    var u = Math.min(geo.vw, geo.vh) / 1000.0;
+    var step = Math.max(48, Math.round(68 * u));
+    bgCtx.strokeStyle = "rgba(244, 243, 239, 0.028)";
+    bgCtx.lineWidth = 1;
+    bgCtx.beginPath();
+    for (var gx = (geo.vw * 0.5) % step; gx < geo.vw; gx += step) {
+      bgCtx.moveTo(gx, 0);
+      bgCtx.lineTo(gx, geo.vh);
+    }
+    for (var gy = (geo.vh * 0.5) % step; gy < geo.vh; gy += step) {
+      bgCtx.moveTo(0, gy);
+      bgCtx.lineTo(geo.vw, gy);
+    }
+    bgCtx.stroke();
+
+    // Phosphor ambient wall spill behind monitor cabinet
+    var spill = bgCtx.createRadialGradient(
+      geo.cabCx,
+      geo.cabCy,
+      40 * u,
+      geo.cabCx,
+      geo.cabCy,
+      450 * u
+    );
+    if (snap.chromaSpike > 0.25) {
+      spill.addColorStop(0, "rgba(245, 158, 11, 0.22)");
+    } else if (snap.crtMix > 0.5) {
+      spill.addColorStop(0, "rgba(16, 185, 129, 0.18)");
+    } else {
+      spill.addColorStop(0, "rgba(56, 189, 248, 0.10)");
+    }
+    spill.addColorStop(1, "rgba(17, 20, 19, 0)");
+    bgCtx.fillStyle = spill;
+    bgCtx.fillRect(0, 0, geo.vw, geo.vh);
+
+    // 2. Retro Arcade Monitor Bezel drawn cleanly on canvas (100% deterministic)
+    var cabGrad = bgCtx.createLinearGradient(0, geo.cabY, 0, geo.cabY + geo.cabH);
+    cabGrad.addColorStop(0, "#232826");
+    cabGrad.addColorStop(1, "#171A18");
+    drawRoundedRectBg(geo.cabX, geo.cabY, geo.cabW, geo.cabH, 22);
+    bgCtx.fillStyle = cabGrad;
+    bgCtx.fill();
+    bgCtx.strokeStyle = "rgba(244, 243, 239, 0.16)";
+    bgCtx.lineWidth = 1.5;
+    bgCtx.stroke();
+
+    // Inner recessed tube well
+    drawRoundedRectBg(geo.scrX - 7, geo.scrY - 7, geo.cssScrW + 14, geo.cssScrH + 14, 15);
+    bgCtx.fillStyle = "#080A09";
+    bgCtx.fill();
+    bgCtx.strokeStyle = "rgba(244, 243, 239, 0.08)";
+    bgCtx.lineWidth = 1;
+    bgCtx.stroke();
+
+    // Top nameplate & WebGL backend pill
+    bgCtx.font = '600 11px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    bgCtx.fillStyle = "rgba(244, 243, 239, 0.58)";
+    bgCtx.textAlign = "left";
+    bgCtx.fillText(UI.bezel_brand, geo.scrX, geo.cabY + 25);
+
+    bgCtx.textAlign = "right";
+    bgCtx.fillStyle = "#34D399";
+    bgCtx.fillText(backendLabel, geo.scrX + geo.cssScrW, geo.cabY + 25);
+
+    // Bottom power LED & CRT status
+    var isCrt = snap.crtMix > 0.45;
+    var ledX = geo.scrX + 6;
+    var ledY = geo.toggleRect.y + geo.toggleRect.h * 0.5;
+    bgCtx.fillStyle = isCrt ? "#34D399" : "#94A3B8";
+    bgCtx.beginPath();
+    bgCtx.arc(ledX, ledY, 4.5, 0, Math.PI * 2);
+    bgCtx.fill();
+
+    bgCtx.font = '600 11px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    bgCtx.fillStyle = "rgba(244, 243, 239, 0.72)";
+    bgCtx.textAlign = "left";
+    bgCtx.fillText(isCrt ? UI.mode_crt : UI.mode_raw, ledX + 12, ledY + 4);
+
+    // Bezel buttons: Toggle CRT & Hit RGB Burst
+    var tr = geo.toggleRect;
+    drawRoundedRectBg(tr.x, tr.y, tr.w, tr.h, 8);
+    bgCtx.fillStyle = snap.crtEnabled ? "#173D2F" : "#252A28";
+    bgCtx.fill();
+    bgCtx.strokeStyle = snap.crtEnabled ? "#34D399" : "#3E4541";
+    bgCtx.lineWidth = 1.2;
+    bgCtx.stroke();
+    bgCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    bgCtx.fillStyle = snap.crtEnabled ? "#ECFDF5" : "#F4F3EF";
+    bgCtx.textAlign = "center";
+    bgCtx.fillText(UI.btn_toggle, tr.x + tr.w * 0.5, tr.y + 19);
+
+    var br = geo.burstRect;
+    var isBurstActive = snap.activeBtn === "burst" || snap.chromaSpike > 0.35;
+    drawRoundedRectBg(br.x, br.y, br.w, br.h, 8);
+    bgCtx.fillStyle = isBurstActive ? "#3F2E14" : "#252A28";
+    bgCtx.fill();
+    bgCtx.strokeStyle = isBurstActive ? "#FBBF24" : "#3E4541";
+    bgCtx.lineWidth = 1.2;
+    bgCtx.stroke();
+    bgCtx.fillStyle = isBurstActive ? "#FEF3C7" : "#F4F3EF";
+    bgCtx.fillText(UI.btn_burst, br.x + br.w * 0.5, br.y + 19);
+
+    bgCtx.restore();
+
+    // 3. Draw arcade world & pass through WebGL CRT shader
+    drawArcadeSource(snap);
+    renderCrtPostProcess(snap, rig.getParams(), geo.sw, geo.sh);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var geo = syncSizes();
+    var idx = VibeRig.clamp(Math.round(lastSteppedT * SIM_HZ), 0, bakedFrames.length - 1);
+    renderAll(bakedFrames[idx], geo);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(geo), geo.vw, geo.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    var dtSpan = Math.abs(b - a);
+    if (dtSpan <= 1e-9) return 0;
+
+    var geo = syncSizes();
+    var kfs = buildKeyframes(geo);
+    var c0 = VibeRig.evalCursor(a, kfs, geo.vw, geo.vh);
+    var c1 = VibeRig.evalCursor(b, kfs, geo.vw, geo.vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var f0 = VibeRig.clamp(Math.round(a * SIM_HZ), 0, bakedFrames.length - 1);
+    var f1 = VibeRig.clamp(Math.round(b * SIM_HZ), 0, bakedFrames.length - 1);
+    var s0 = bakedFrames[f0];
+    var s1 = bakedFrames[f1];
+
+    var dShip = Math.abs(s1.shipX - s0.shipX);
+    var dMix = Math.abs(s1.crtMix - s0.crtMix) * 240.0;
+    var dChroma = Math.abs(s1.chromaSpike - s0.chromaSpike) * 180.0;
+    var dArcadeFlow = 160.0 * dtSpan;
+    return Math.max(dCur, dShip, dMix, dChroma, dArcadeFlow);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  var humanActive = false;
+  function ensureLive() {
+    if (!liveSim) {
+      liveSim = createArcadeSim(20260699, rig.getParams());
+      liveSim.toggleCrt(true);
+      liveSim.state.crtMix = 1.0;
+    }
+  }
+
+  bgCanvas.addEventListener("pointerdown", function (ev) {
+    var geo = syncSizes();
+    var px = ev.clientX;
+    var py = ev.clientY;
+    var tr = geo.toggleRect;
+    var br = geo.burstRect;
+    if (px >= tr.x && px <= tr.x + tr.w && py >= tr.y && py <= tr.y + tr.h) {
+      humanActive = true;
+      ensureLive();
+      liveSim.toggleCrt();
+    } else if (px >= br.x && px <= br.x + br.w && py >= br.y && py <= br.y + br.h) {
+      humanActive = true;
+      ensureLive();
+      liveSim.triggerChromaStrike();
+    }
+  });
+
+  screenCanvas.addEventListener("pointerdown", function () {
+    humanActive = true;
+    ensureLive();
+    liveSim.triggerChromaStrike();
+  });
+
+  var bootMs = performance.now();
+  var prevMs = bootMs;
+  var accum = 0;
+
+  function tick(nowMs) {
+    var dt = VibeRig.clamp((nowMs - prevMs) * 0.001, 0.001, 0.05);
+    prevMs = nowMs;
+
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      ensureLive();
+      accum += dt;
+      var fixedDt = 1.0 / SIM_HZ;
+      while (accum >= fixedDt) {
+        liveSim.step(fixedDt);
+        accum -= fixedDt;
+      }
+      var geo = syncSizes();
+      renderAll(liveSim.snapshot(liveSim.state.simClock), geo);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

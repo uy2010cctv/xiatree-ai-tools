@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P-091 Dependency-Linked Gantt Bars Cascade Alignment</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #roadmap-shell {
+    position: relative;
+    width: min(88vw, 1240px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 10;
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #DCDEDB;
+  }
+  .hdr-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kicker {
+    font: 600 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.09em;
+    color: #1F6B4F;
+  }
+  .deck-title {
+    margin: 0;
+    font-size: clamp(21px, 2.2vw, 30px);
+    font-weight: 730;
+    letter-spacing: -0.02em;
+    color: #161917;
+  }
+  .deck-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: #5A5F5C;
+  }
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-pill {
+    appearance: none;
+    border: 1px solid #D0D4CF;
+    background: #FFFFFF;
+    color: #161917;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: 600 12px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, sans-serif;
+    cursor: pointer;
+  }
+  .ctrl-pill.is-active {
+    background: #1F6B4F;
+    border-color: #1F6B4F;
+    color: #FFFFFF;
+  }
+  #gantt-card {
+    position: relative;
+    background: #FFFFFF;
+    border: 1.5px solid #DCDEDB;
+    border-radius: 18px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 18px 42px rgba(22, 25, 23, 0.06);
+  }
+  .gantt-head {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #E6E8E5;
+  }
+  html[data-aspect="9x16"] .gantt-head,
+  html[data-aspect="9x16"] .lane-row {
+    grid-template-columns: 214px 1fr;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .gantt-head, .lane-row {
+      grid-template-columns: 214px 1fr;
+    }
+  }
+  .col-lane-hdr {
+    font: 600 11.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, sans-serif;
+    color: #626864;
+    letter-spacing: 0.04em;
+  }
+  .weeks-grid-hdr {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    text-align: center;
+  }
+  .week-lbl {
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #686E6A;
+  }
+  #lanes-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .lane-row {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    align-items: center;
+    min-height: 92px;
+    border-bottom: 1px solid #F0F1EE;
+  }
+  html[data-aspect="9x16"] .lane-row {
+    min-height: 132px;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .lane-row {
+      min-height: 132px;
+    }
+  }
+  .lane-row.is-crit-row {
+    background: #F3F8F5;
+  }
+  .lane-row:last-child {
+    border-bottom: none;
+  }
+  .lane-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-right: 14px;
+  }
+  .lane-title-grp {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .lane-name-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .lane-idx {
+    font: 700 10.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #1F6B4F;
+    background: #ECF2EE;
+    padding: 3.5px 6px;
+    border-radius: 5px;
+  }
+  .lane-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #161917;
+  }
+  .lane-owner {
+    font-size: 11px;
+    color: #6B706D;
+    padding-left: 29px;
+  }
+  .rag-badge {
+    font: 700 10px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    padding: 5px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid #E5C77B;
+    background: #FFFBEB;
+    color: #B45309;
+    transform-origin: center center;
+  }
+  .rag-badge.is-green {
+    border-color: #9ACBB5;
+    background: #EAF4EF;
+    color: #1F6B4F;
+  }
+  .lane-track {
+    position: relative;
+    height: 92px;
+    background-image: linear-gradient(to right, #F1F2EF 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+  }
+  html[data-aspect="9x16"] .lane-track {
+    height: 132px;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .lane-track {
+      height: 132px;
+    }
+  }
+  .gantt-bar {
+    position: absolute;
+    top: 23px;
+    height: 46px;
+    border-radius: 10px;
+    background: #DCE6E0;
+    border: 1.5px solid #9AB8A8;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    transform-origin: left center;
+    will-change: transform, opacity;
+  }
+  html[data-aspect="9x16"] .gantt-bar {
+    top: 36px;
+    height: 60px;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .gantt-bar {
+      top: 36px;
+      height: 60px;
+    }
+  }
+  .gantt-bar.is-ready {
+    background: #E6F1EC;
+    border-color: #2B7A5B;
+  }
+  .gantt-bar.is-critical-lit {
+    background: #1F6B4F;
+    border: 2px solid #134A35;
+  }
+  .bar-text {
+    font: 600 11.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, sans-serif;
+    color: #1B3B2E;
+  }
+  .gantt-bar.is-critical-lit .bar-text {
+    color: #FFFFFF;
+  }
+  #deps-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .foot-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #4D534F;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid #DCDEDB;
+  }
+  .foot-strip.is-crit-banner {
+    background: #1F6B4F;
+    border-color: #16523C;
+    color: #FFFFFF;
+  }
+  .crit-caption {
+    font-weight: 700;
+    color: #1F6B4F;
+  }
+  .foot-strip.is-crit-banner .crit-caption {
+    color: #FFFFFF;
+  }
+</style>
+</head>
+<body>
+  <main id="stage">
+    <section id="roadmap-shell">
+      <header class="top-bar">
+        <div class="hdr-left">
+          <div class="kicker" id="hdr-kicker"></div>
+          <h1 class="deck-title" id="hdr-title"></h1>
+          <p class="deck-sub" id="hdr-sub"></p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="ctrl-pill" id="btn-cascade"></button>
+          <button type="button" class="ctrl-pill" id="btn-crit"></button>
+        </div>
+      </header>
+
+      <div id="gantt-card">
+        <div class="gantt-head">
+          <div class="col-lane-hdr" id="col-lane-hdr"></div>
+          <div class="weeks-grid-hdr" id="weeks-hdr"></div>
+        </div>
+        <div id="lanes-wrap">
+          <svg id="deps-svg"></svg>
+        </div>
+      </div>
+
+      <footer class="foot-strip">
+        <span class="crit-caption" id="crit-note"></span>
+        <span>DAG Topological Sort: Verified Acyclic (5 Nodes / 5 Edges)</span>
+      </footer>
+    </section>
+  </main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "P-091 Dependency-Linked Gantt Bars Cascade Alignment", "kicker": "ENGINEERING DELIVERY ROADMAP // TOPOLOGICAL DAG CASCADE", "deck_title": "12-Week Dependency Cascade & Critical-Path Board", "deck_sub": "Upstream milestone completion wakes downstream workstreams, flips RAG badges Amber to Green, and rims the critical chain", "btn_cascade": "Replay DAG Cascade", "btn_crit": "Critical-Path Rim", "col_lane": "Workstream / RAG Gate", "rag_amber": "AMBER", "rag_green": "GREEN", "crit_note": "Critical Path: 01 -> 02 -> 04 -> 05 (12 Weeks Zero-Slack Chain · Lane 03 carries +1w float)", "copy_label": "Copy JSON Config", "ctrl_delay": "Tier Handoff (s)", "ctrl_omega": "Bar Spring Omega", "ctrl_zeta": "Bar Damping Zeta", "ctrl_rim": "Critical Rim Glow", "weeks": ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"], "lanes": [{"id": "01", "name": "Schema & Auth Core", "owner": "Core Runtime", "startW": 1, "endW": 3, "deps": [], "critical": true, "barLabel": "W1-W3 Contract Freeze"}, {"id": "02", "name": "Edge Pack Compiler", "owner": "Platform Eng", "startW": 4, "endW": 7, "deps": [0], "critical": true, "barLabel": "W4-W7 Isolate Build"}, {"id": "03", "name": "Telemetry & Audit Sink", "owner": "Observability", "startW": 4, "endW": 6, "deps": [0], "critical": false, "barLabel": "W4-W6 (+1w Slack)"}, {"id": "04", "name": "Load Gate & Canary", "owner": "SRE & QA", "startW": 8, "endW": 10, "deps": [1, 2], "critical": true, "barLabel": "W8-W10 Soak Canary"}, {"id": "05", "name": "GA Cutover & Signoff", "owner": "Release Board", "startW": 11, "endW": 12, "deps": [3], "critical": true, "barLabel": "W11-W12 GA Launch"}]};
+  var SOUND_CUES = [{"t": 1.35, "type": "soft_click", "pan": -0.22, "gain": 0.84}, {"t": 2.9, "type": "glass_tap", "pan": -0.18, "gain": 0.74}, {"t": 5.25, "type": "glass_tap", "pan": -0.02, "gain": 0.76}, {"t": 7.4, "type": "glass_tap", "pan": 0.12, "gain": 0.76}, {"t": 9.3, "type": "spring_settle", "pan": 0.22, "gain": 0.76}, {"t": 9.75, "type": "soft_click", "pan": 0.16, "gain": 0.84}, {"t": 10.35, "type": "hover_air", "pan": 0.0, "gain": 0.68}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "P-091",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  document.getElementById("hdr-kicker").textContent = UI.kicker;
+  document.getElementById("hdr-title").textContent = UI.deck_title;
+  document.getElementById("hdr-sub").textContent = UI.deck_sub;
+  document.getElementById("col-lane-hdr").textContent = UI.col_lane;
+  document.getElementById("crit-note").textContent = UI.crit_note;
+
+  var btnCascade = document.getElementById("btn-cascade");
+  var btnCrit = document.getElementById("btn-crit");
+  btnCascade.textContent = UI.btn_cascade;
+  btnCrit.textContent = UI.btn_crit;
+
+  var weeksHdr = document.getElementById("weeks-hdr");
+  for (var w = 0; w < UI.weeks.length; w++) {
+    var sp = document.createElement("span");
+    sp.className = "week-lbl";
+    sp.textContent = UI.weeks[w];
+    weeksHdr.appendChild(sp);
+  }
+
+  // Kahn's DAG topological level sorter (auto-detects cycles & falls back safely to level 0)
+  function solveTopologicalLevels(lanes) {
+    var n = lanes.length;
+    var inDeg = new Array(n).fill(0);
+    var adj = [];
+    for (var i = 0; i < n; i++) adj.push([]);
+    for (var j = 0; j < n; j++) {
+      var deps = lanes[j].deps || [];
+      for (var d = 0; d < deps.length; d++) {
+        var u = deps[d];
+        if (u >= 0 && u < n) {
+          adj[u].push(j);
+          inDeg[j]++;
+        }
+      }
+    }
+    var queue = [];
+    var level = new Array(n).fill(0);
+    for (var k = 0; k < n; k++) {
+      if (inDeg[k] === 0) queue.push(k);
+    }
+    var visited = 0;
+    while (queue.length > 0) {
+      var cur = queue.shift();
+      visited++;
+      for (var e = 0; e < adj[cur].length; e++) {
+        var nxt = adj[cur][e];
+        level[nxt] = Math.max(level[nxt], level[cur] + 1);
+        inDeg[nxt]--;
+        if (inDeg[nxt] === 0) queue.push(nxt);
+      }
+    }
+    if (visited < n) {
+      return new Array(n).fill(0); // Cycle guard fallback
+    }
+    return level;
+  }
+
+  var topoLevels = solveTopologicalLevels(UI.lanes);
+  var lanesWrap = document.getElementById("lanes-wrap");
+  var depsSvg = document.getElementById("deps-svg");
+  var laneDom = [];
+
+  for (var i = 0; i < UI.lanes.length; i++) {
+    var ln = UI.lanes[i];
+    var row = document.createElement("div");
+    row.className = "lane-row";
+    row.innerHTML = [
+      '<div class="lane-meta">',
+      '  <div class="lane-title-grp">',
+      '    <div class="lane-name-line">',
+      '      <span class="lane-idx">' + ln.id + '</span>',
+      '      <span class="lane-name">' + ln.name + '</span>',
+      '    </div>',
+      '    <span class="lane-owner">' + ln.owner + '</span>',
+      '  </div>',
+      '  <span class="rag-badge">' + UI.rag_amber + '</span>',
+      '</div>',
+      '<div class="lane-track">',
+      '  <div class="gantt-bar"><span class="bar-text">' + ln.barLabel + '</span></div>',
+      '</div>'
+    ].join("");
+    lanesWrap.appendChild(row);
+    laneDom.push({
+      data: ln,
+      level: topoLevels[i],
+      rowEl: row,
+      trackEl: row.querySelector(".lane-track"),
+      barEl: row.querySelector(".gantt-bar"),
+      ragEl: row.querySelector(".rag-badge")
+    });
+  }
+
+  var rig = VibeRig.mountStage({
+    id: "P-091",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "cascadeDelay", label: UI.ctrl_delay, min: 0.25, max: 1.05, step: 0.05, value: 0.55 },
+      { key: "barOmega", label: UI.ctrl_omega, min: 9, max: 28, step: 1, value: 17 },
+      { key: "barDamping", label: UI.ctrl_zeta, min: 0.48, max: 0.96, step: 0.02, value: 0.72 },
+      { key: "rimGlow", label: UI.ctrl_rim, min: 0.2, max: 1.6, step: 0.1, value: 1.0 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function measureBoardGeometry() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var wrapRect = lanesWrap.getBoundingClientRect();
+    var lanes = [];
+
+    for (var i = 0; i < laneDom.length; i++) {
+      var item = laneDom[i];
+      var tr = item.trackEl.getBoundingClientRect();
+      var trackLeft = tr.left - wrapRect.left;
+      var trackTop = tr.top - wrapRect.top;
+      var colW = tr.width / 12.0;
+      var startX = (item.data.startW - 1) * colW + 3;
+      var spanW = (item.data.endW - item.data.startW + 1) * colW - 6;
+
+      lanes.push({
+        trackLeft: trackLeft,
+        trackTop: trackTop,
+        trackW: tr.width,
+        trackH: tr.height,
+        startX: startX,
+        spanW: spanW,
+        absStartX: trackLeft + startX,
+        absEndX: trackLeft + startX + spanW,
+        absMidY: trackTop + tr.height * 0.5,
+        screenMidX: tr.left + startX + spanW * 0.5,
+        screenMidY: tr.top + tr.height * 0.5
+      });
+    }
+
+    var bCasc = btnCascade.getBoundingClientRect();
+    var bCrit = btnCrit.getBoundingClientRect();
+
+    return {
+      vw: vw,
+      vh: vh,
+      wrapW: wrapRect.width,
+      wrapH: wrapRect.height,
+      lanes: lanes,
+      cascBtn: { cx: bCasc.left + bCasc.width * 0.5, cy: bCasc.top + bCasc.height * 0.5 },
+      critBtn: { cx: bCrit.left + bCrit.width * 0.5, cy: bCrit.top + bCrit.height * 0.5 }
+    };
+  }
+
+  function buildKeyframes(geom) {
+    var vw = geom.vw;
+    var vh = geom.vh;
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.02, 0.96); }
+
+    var l0 = geom.lanes[0];
+    var l1 = geom.lanes[1];
+    var l3 = geom.lanes[3];
+    var l4 = geom.lanes[4];
+
+    return [
+      { t: 0.00, x: nx(l0.screenMidX - 80), y: ny(l0.screenMidY + 120) },
+      { t: 1.32, x: nx(geom.cascBtn.cx), y: ny(geom.cascBtn.cy) },
+      { t: 1.35, x: nx(geom.cascBtn.cx), y: ny(geom.cascBtn.cy), click: true },
+      { t: 2.85, x: nx(l0.screenMidX), y: ny(l0.screenMidY) },
+      { t: 5.10, x: nx(l1.screenMidX), y: ny(l1.screenMidY) },
+      { t: 7.20, x: nx(l3.screenMidX), y: ny(l3.screenMidY) },
+      { t: 9.10, x: nx(l4.screenMidX), y: ny(l4.screenMidY) },
+      { t: 9.72, x: nx(geom.critBtn.cx), y: ny(geom.critBtn.cy) },
+      { t: 9.75, x: nx(geom.critBtn.cx), y: ny(geom.critBtn.cy), click: true },
+      { t: 11.40, x: nx(l4.screenMidX + 24), y: ny(l4.screenMidY + 46) },
+      { t: 14.00, x: nx(l4.screenMidX + 24), y: ny(l4.screenMidY + 46) }
+    ];
+  }
+
+  function evalDeterministicState(t, geom, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var tierGap = (params.cascadeDelay || 0.55) + 1.45;
+    var omega = params.barOmega || 17;
+    var zeta = params.barDamping || 0.72;
+
+    var laneStates = [];
+    for (var i = 0; i < laneDom.length; i++) {
+      var lvl = laneDom[i].level;
+      var wakeT = 1.40 + lvl * tierGap;
+      var lockT = wakeT + 1.35;
+
+      var grow = 0.08;
+      var slideOffset = -28;
+      var barOpacity = 0.34;
+      if (curT >= wakeT) {
+        grow = VibeRig.clamp(VibeRig.springValue(curT, wakeT, 0.08, 1.0, omega, zeta), 0.05, 1.14);
+        slideOffset = VibeRig.springValue(curT, wakeT, -28, 0, omega, zeta);
+        barOpacity = VibeRig.clamp(0.34 + (curT - wakeT) / 0.35, 0.34, 1.0);
+      }
+
+      var isGreen = curT >= lockT;
+      var ragScale = isGreen ? VibeRig.springValue(curT, lockT, 0.84, 1.0, 24, 0.56) : 1.0;
+
+      laneStates.push({
+        wakeT: wakeT,
+        lockT: lockT,
+        grow: grow,
+        slideOffset: slideOffset,
+        barOpacity: barOpacity,
+        isGreen: isGreen,
+        ragScale: ragScale
+      });
+    }
+
+    // Dependency edges light up right as upstream locks
+    var edges = [];
+    for (var dst = 0; dst < UI.lanes.length; dst++) {
+      var deps = UI.lanes[dst].deps || [];
+      for (var d = 0; d < deps.length; d++) {
+        var src = deps[d];
+        var eStart = laneStates[src].lockT - 0.15;
+        var eProg = VibeRig.easeExpoOut(VibeRig.clamp((curT - eStart) / 0.52, 0, 1));
+        var isCritEdge = UI.lanes[src].critical && UI.lanes[dst].critical;
+        edges.push({
+          src: src,
+          dst: dst,
+          progress: eProg,
+          isCritical: isCritEdge
+        });
+      }
+    }
+
+    var critMix = curT >= 9.75
+      ? VibeRig.easeExpoOut(VibeRig.clamp((curT - 9.75) / 0.65, 0, 1))
+      : 0;
+
+    var cursor = VibeRig.evalCursor(curT, buildKeyframes(geom), geom.vw, geom.vh);
+
+    return {
+      laneStates: laneStates,
+      edges: edges,
+      critMix: critMix,
+      rimGlow: params.rimGlow !== undefined ? params.rimGlow : 1.0,
+      cascadeActive: curT >= 1.35 && curT < 9.75,
+      cursor: cursor
+    };
+  }
+
+  function renderScene(geom, st) {
+    if (st.cascadeActive) btnCascade.classList.add("is-active");
+    else btnCascade.classList.remove("is-active");
+
+    if (st.critMix > 0.2) btnCrit.classList.add("is-active");
+    else btnCrit.classList.remove("is-active");
+
+    var footEl = document.querySelector(".foot-strip");
+    if (st.critMix > 0.35) footEl.classList.add("is-crit-banner");
+    else footEl.classList.remove("is-crit-banner");
+
+    for (var i = 0; i < laneDom.length; i++) {
+      var dom = laneDom[i];
+      var gLane = geom.lanes[i];
+      var ls = st.laneStates[i];
+      var isCrit = dom.data.critical;
+
+      if (isCrit && st.critMix > 0.35) dom.rowEl.classList.add("is-crit-row");
+      else dom.rowEl.classList.remove("is-crit-row");
+
+      dom.barEl.style.left = (gLane.startX + ls.slideOffset).toFixed(2) + "px";
+      dom.barEl.style.width = gLane.spanW.toFixed(2) + "px";
+      dom.barEl.style.transform = "scaleX(" + ls.grow.toFixed(4) + ")";
+
+      var nonCritDim = (!isCrit && st.critMix > 0.05) ? VibeRig.lerp(1.0, 0.56, st.critMix) : 1.0;
+      dom.barEl.style.opacity = (ls.barOpacity * nonCritDim).toFixed(3);
+      dom.rowEl.style.opacity = (!isCrit && st.critMix > 0.05) ? VibeRig.lerp(1.0, 0.72, st.critMix).toFixed(3) : "1";
+
+      if (ls.isGreen) {
+        dom.barEl.classList.add("is-ready");
+        dom.ragEl.classList.add("is-green");
+        dom.ragEl.textContent = UI.rag_green;
+      } else {
+        dom.barEl.classList.remove("is-ready");
+        dom.ragEl.classList.remove("is-green");
+        dom.ragEl.textContent = UI.rag_amber;
+      }
+      dom.ragEl.style.transform = "scale(" + ls.ragScale.toFixed(4) + ")";
+
+      if (isCrit && st.critMix > 0.35) {
+        dom.barEl.classList.add("is-critical-lit");
+        var glowAlpha = (0.28 * st.critMix * st.rimGlow).toFixed(3);
+        dom.barEl.style.boxShadow = "0 0 0 3px rgba(31, 107, 79, " + glowAlpha + ")";
+      } else {
+        dom.barEl.classList.remove("is-critical-lit");
+        dom.barEl.style.boxShadow = "none";
+      }
+    }
+
+    // Orthogonal SVG dependency connectors
+    depsSvg.setAttribute("viewBox", "0 0 " + Math.max(1, geom.wrapW) + " " + Math.max(1, geom.wrapH));
+    var svgParts = [];
+
+    for (var e = 0; e < st.edges.length; e++) {
+      var edge = st.edges[e];
+      if (edge.progress <= 0.01) continue;
+      var sL = geom.lanes[edge.src];
+      var dL = geom.lanes[edge.dst];
+
+      var x0 = sL.absEndX;
+      var y0 = sL.absMidY;
+      var x1 = dL.absStartX;
+      var y1 = dL.absMidY;
+      var elbowX = x0 + Math.max(8, (x1 - x0) * 0.52);
+
+      var seg1 = Math.abs(elbowX - x0);
+      var seg2 = Math.abs(y1 - y0);
+      var seg3 = Math.abs(x1 - elbowX);
+      var totalLen = Math.max(1, seg1 + seg2 + seg3);
+      var dashOff = totalLen * (1 - edge.progress);
+
+      var dPath =
+        "M " + x0.toFixed(1) + " " + y0.toFixed(1) +
+        " L " + elbowX.toFixed(1) + " " + y0.toFixed(1) +
+        " L " + elbowX.toFixed(1) + " " + y1.toFixed(1) +
+        " L " + x1.toFixed(1) + " " + y1.toFixed(1);
+
+      var isCritHighlighted = edge.isCritical && st.critMix > 0.1;
+      var strokeColor = isCritHighlighted ? "#1F6B4F" : (edge.isCritical ? "#2B7A5B" : "#97A09B");
+      var sw = isCritHighlighted ? (2.4 + 0.6 * st.rimGlow) : 1.7;
+
+      svgParts.push(
+        '<path d="' + dPath + '" fill="none" stroke="' + strokeColor + '" stroke-width="' + sw.toFixed(2) +
+        '" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="' + totalLen.toFixed(1) +
+        '" stroke-dashoffset="' + dashOff.toFixed(1) + '"/>'
+      );
+
+      if (edge.progress >= 0.92) {
+        svgParts.push(
+          '<polygon points="' +
+          x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' +
+          (x1 - 6).toFixed(1) + ',' + (y1 - 4).toFixed(1) + ' ' +
+          (x1 - 6).toFixed(1) + ',' + (y1 + 4).toFixed(1) +
+          '" fill="' + strokeColor + '"/>'
+        );
+      }
+    }
+
+    depsSvg.innerHTML = svgParts.join("");
+    rig.renderCursor(st.cursor);
+  }
+
+  var lastSteppedT = 0;
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var params = rig.getParams();
+    var geom = measureBoardGeometry();
+    var st = evalDeterministicState(lastSteppedT, geom, params);
+    renderScene(geom, st);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var params = rig.getParams();
+    var geom = measureBoardGeometry();
+    var s0 = evalDeterministicState(t0, geom, params);
+    var s1 = evalDeterministicState(t1, geom, params);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dBars = 0;
+    for (var i = 0; i < s0.laneStates.length; i++) {
+      dBars += Math.abs(s1.laneStates[i].grow - s0.laneStates[i].grow) * 180;
+    }
+    dBars += Math.abs(s1.critMix - s0.critMix) * 200;
+    return Math.max(dCur, dBars);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  var bootMs = performance.now();
+  var critForced = false;
+
+  btnCascade.addEventListener("click", function () {
+    critForced = false;
+    bootMs = performance.now() - 1350;
+  });
+
+  btnCrit.addEventListener("click", function () {
+    critForced = !critForced;
+    if (critForced) {
+      bootMs = performance.now() - 9750;
+    }
+  });
+
+  function tick(nowMs) {
+    var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+    window.__fxStep(loopT);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

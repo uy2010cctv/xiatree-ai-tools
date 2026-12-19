@@ -1,0 +1,1596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-021 Tapered Crescent Bezier Sword-Slash Ribbon</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111413;
+    color: #F4F3EF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #slash-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+<canvas id="slash-canvas"></canvas>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-021 Tapered Crescent Bezier Sword-Slash Ribbon", "hud_title": "BLADE RIBBON MESH // SPLINE STRIP", "combo_labels": ["STANCE IDLE", "FORM I · OBLIQUE CLEAVE", "FORM II · RISING FANG", "FORM III · 270 WHIRLWIND", "FINALE · TWIN X-CROSS"], "copy_label": "Copy JSON Config", "ctrl_width": "Crescent Width", "ctrl_persist": "Trail Persist (s)", "ctrl_subdiv": "Spline Subdivisions", "ctrl_flare": "Impact Flare"};
+  var SOUND_CUES = [{"t": 2.15, "type": "hover_air", "pan": -0.18, "gain": 0.85}, {"t": 2.24, "type": "glass_tap", "pan": 0.06, "gain": 0.82}, {"t": 4.45, "type": "hover_air", "pan": 0.18, "gain": 0.88}, {"t": 4.54, "type": "glass_tap", "pan": -0.06, "gain": 0.84}, {"t": 6.8, "type": "impact_thud", "pan": 0.0, "gain": 0.94}, {"t": 6.86, "type": "spark_crackle", "pan": 0.08, "gain": 0.88}, {"t": 10.05, "type": "impact_thud", "pan": 0.0, "gain": 1.0}, {"t": 10.12, "type": "spark_crackle", "pan": -0.05, "gain": 0.94}];
+  var DURATION = 14.0;
+  var SIM_HZ = 240;
+  var SIM_MAX_SEC = 14.5;
+  var TOTAL_FRAMES = Math.round(SIM_MAX_SEC * SIM_HZ) + 1;
+
+  window.__fxMeta = {
+    id: "G-021",
+    durationSec: DURATION,
+    bgColor: "#111413",
+    soundCues: SOUND_CUES
+  };
+
+  var canvas = document.getElementById("slash-canvas");
+  var ctx = canvas.getContext("2d");
+  var lastSteppedT = 0;
+  var liveState = null;
+
+  var rig = VibeRig.mountStage({
+    id: "G-021",
+    theme: "dark",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "ribbonWidth", label: UI.ctrl_width, min: 28, max: 110, step: 2, value: 68 },
+      { key: "trailPersist", label: UI.ctrl_persist, min: 0.20, max: 0.72, step: 0.02, value: 0.44 },
+      { key: "splineSubdiv", label: UI.ctrl_subdiv, min: 16, max: 72, step: 4, value: 48 },
+      { key: "flareScale", label: UI.ctrl_flare, min: 0.30, max: 1.60, step: 0.05, value: 1.05 }
+    ],
+    onParamChange: function () {
+      var nextP = rig.getParams();
+      bakedFrames = bakeDeterministicTimeline(nextP);
+      if (liveState) {
+        liveState.params = nextP;
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeStageGeometry(vw, vh) {
+    var unitPx = Math.min(vw, vh) / 1000.0;
+    var cx = vw * 0.50;
+    var cy = vh * 0.52;
+    var isPortrait = vh > vw;
+    var hudY = isPortrait ? Math.max(108, vh * 0.115) : Math.max(52, vh * 0.095);
+    var hudW = Math.round(VibeRig.clamp(390 * unitPx, 255, vw * 0.76));
+    return {
+      vw: vw,
+      vh: vh,
+      unitPx: unitPx,
+      cx: cx,
+      cy: cy,
+      hudY: hudY,
+      hudW: hudW
+    };
+  }
+
+  function buildKeyframes(geo) {
+    var vw = geo.vw;
+    var vh = geo.vh;
+    var cx = geo.cx;
+    var cy = geo.cy;
+    var u = geo.unitPx;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.06, 0.94); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.06, 0.94); }
+
+    return [
+      { t: 0.00, x: nx(cx - 210 * u), y: ny(cy - 140 * u) },
+      { t: 1.65, x: nx(cx - 175 * u), y: ny(cy - 155 * u) },
+      // Slash 1: Left oblique cleave
+      { t: 2.12, x: nx(cx - 165 * u), y: ny(cy - 145 * u), click: true },
+      { t: 2.38, x: nx(cx + 165 * u), y: ny(cy + 135 * u) },
+      { t: 3.80, x: nx(cx + 168 * u), y: ny(cy + 125 * u) },
+      // Slash 2: Right upward rising fang
+      { t: 4.42, x: nx(cx + 155 * u), y: ny(cy + 130 * u), click: true },
+      { t: 4.68, x: nx(cx - 145 * u), y: ny(cy - 155 * u) },
+      { t: 6.20, x: nx(cx - 170 * u), y: ny(cy + 20 * u) },
+      // Slash 3: 270 deg whirlwind sweep
+      { t: 6.78, x: nx(cx - 165 * u), y: ny(cy + 15 * u), click: true },
+      { t: 7.02, x: nx(cx + 20 * u), y: ny(cy - 175 * u) },
+      { t: 7.22, x: nx(cx + 175 * u), y: ny(cy + 65 * u) },
+      { t: 9.20, x: nx(cx - 165 * u), y: ny(cy - 135 * u) },
+      // Slash 4 & 5: Twin X-Cross Finale
+      { t: 9.85, x: nx(cx - 155 * u), y: ny(cy - 130 * u), click: true },
+      { t: 10.02, x: nx(cx + 155 * u), y: ny(cy + 125 * u) },
+      { t: 10.10, x: nx(cx + 155 * u), y: ny(cy - 130 * u), click: true },
+      { t: 10.30, x: nx(cx - 155 * u), y: ny(cy + 130 * u) },
+      { t: 12.10, x: nx(cx + 210 * u), y: ny(cy + 145 * u) },
+      { t: 14.00, x: nx(cx + 210 * u), y: ny(cy + 145 * u) }
+    ];
+  }
+
+  // Catmull-Rom 1D helper for 4x smooth spline subdivision
+  function catmullRom1D(p0, p1, p2, p3, u) {
+    var u2 = u * u;
+    var u3 = u2 * u;
+    return 0.5 * (
+      (2 * p1) +
+      (-p0 + p2) * u +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 +
+      (-p0 + 3 * p1 - 3 * p2 + p3) * u3
+    );
+  }
+
+  function subdivideSplinePoints(ctrlPts, targetSteps) {
+    var n = ctrlPts.length;
+    if (n < 2) return ctrlPts.slice();
+    var steps = Math.max(8, targetSteps);
+    var out = new Array(steps + 1);
+    for (var i = 0; i <= steps; i++) {
+      var globalU = (i / steps) * (n - 1);
+      var seg = Math.min(n - 2, Math.floor(globalU));
+      var localU = globalU - seg;
+      var p0 = ctrlPts[Math.max(0, seg - 1)];
+      var p1 = ctrlPts[seg];
+      var p2 = ctrlPts[Math.min(n - 1, seg + 1)];
+      var p3 = ctrlPts[Math.min(n - 1, seg + 2)];
+      out[i] = {
+        x: catmullRom1D(p0.x, p1.x, p2.x, p3.x, localU),
+        y: catmullRom1D(p0.y, p1.y, p2.y, p3.y, localU)
+      };
+    }
+    return out;
+  }
+
+  // Canonical choreographed combo swings (polar + cubic-bezier control arcs in canonical 1000-unit space)
+  var CHOREO_SWINGS = [
+    {
+      tStart: 2.12,
+      sweepDur: 0.20,
+      formIdx: 1,
+      rx: 215,
+      ry: 162,
+      tilt: 0.66,
+      ang0: -2.65,
+      ang1: 0.52,
+      flareAngle: 0.66,
+      hitDirX: 0.76,
+      hitDirY: 0.62,
+      hue: "cyan"
+    },
+    {
+      tStart: 4.42,
+      sweepDur: 0.19,
+      formIdx: 2,
+      rx: 210,
+      ry: 156,
+      tilt: -0.72,
+      ang0: 2.55,
+      ang1: -0.68,
+      flareAngle: -0.72,
+      hitDirX: -0.72,
+      hitDirY: -0.68,
+      hue: "emerald"
+    },
+    {
+      tStart: 6.76,
+      sweepDur: 0.30,
+      formIdx: 3,
+      rx: 228,
+      ry: 204,
+      tilt: 0.18,
+      ang0: -3.05,
+      ang1: 1.72, // ~273 degree whirlwind cleave
+      flareAngle: 0.12,
+      hitDirX: 0.45,
+      hitDirY: -0.82,
+      hue: "cyan"
+    },
+    {
+      tStart: 9.86,
+      sweepDur: 0.18,
+      formIdx: 4,
+      rx: 232,
+      ry: 148,
+      tilt: 0.74,
+      ang0: -2.72,
+      ang1: 0.58,
+      flareAngle: 0.74,
+      hitDirX: 0.68,
+      hitDirY: 0.68,
+      hue: "emerald"
+    },
+    {
+      tStart: 10.05,
+      sweepDur: 0.19,
+      formIdx: 4,
+      rx: 236,
+      ry: 148,
+      tilt: -0.74,
+      ang0: -0.52,
+      ang1: -3.72,
+      flareAngle: -0.74,
+      hitDirX: -0.68,
+      hitDirY: 0.68,
+      hue: "gold_cyan"
+    }
+  ];
+
+  function buildSwingControlArc(sw, u0, u1) {
+    // Sample 9 coarse control points along the elliptical blade sweep, then 4x Catmull-Rom subdivide!
+    var coarseN = 9;
+    var pts = new Array(coarseN);
+    var cosT = Math.cos(sw.tilt);
+    var sinT = Math.sin(sw.tilt);
+    for (var i = 0; i < coarseN; i++) {
+      var f = VibeRig.lerp(u0, u1, i / (coarseN - 1));
+      var a = VibeRig.lerp(sw.ang0, sw.ang1, f);
+      // Slight spiral outward flare near peak of swing for dynamic crescent snap
+      var radScale = 0.92 + 0.12 * Math.sin(Math.PI * f);
+      var lx = Math.cos(a) * sw.rx * radScale;
+      var ly = Math.sin(a) * sw.ry * radScale;
+      pts[i] = {
+        x: lx * cosT - ly * sinT,
+        y: lx * sinT + ly * cosT
+      };
+    }
+    return pts;
+  }
+
+  function evalActiveChoreoRibbons(tSec, params) {
+    var persist = params.trailPersist !== undefined ? params.trailPersist : 0.44;
+    var subdiv = Math.round(params.splineSubdiv !== undefined ? params.splineSubdiv : 48);
+    var maxW = params.ribbonWidth !== undefined ? params.ribbonWidth : 68;
+    var ribbons = [];
+
+    for (var i = 0; i < CHOREO_SWINGS.length; i++) {
+      var sw = CHOREO_SWINGS[i];
+      var elapsed = tSec - sw.tStart;
+      var totalDur = sw.sweepDur + persist;
+      if (elapsed < 0 || elapsed > totalDur) continue;
+
+      var headU = VibeRig.easeExpoOut(VibeRig.clamp(elapsed / sw.sweepDur, 0, 1));
+      var tailU = VibeRig.easeQuintInOut(
+        VibeRig.clamp((elapsed - sw.sweepDur * 0.24) / (totalDur - sw.sweepDur * 0.24), 0, 1)
+      );
+      if (headU - tailU < 0.025) continue;
+
+      var fadeAlpha = elapsed > sw.sweepDur
+        ? 1.0 - VibeRig.clamp((elapsed - sw.sweepDur) / persist, 0, 1)
+        : 1.0;
+
+      var coarse = buildSwingControlArc(sw, tailU, headU);
+      var smoothOuter = subdivideSplinePoints(coarse, subdiv);
+      ribbons.push({
+        outerPts: smoothOuter,
+        width: maxW * (0.78 + 0.22 * fadeAlpha),
+        alpha: Math.pow(fadeAlpha, 0.72),
+        hue: sw.hue
+      });
+    }
+    return ribbons;
+  }
+
+  function bakeDeterministicTimeline(params) {
+    var rng = VibeRig.mulberry32(20260211);
+    var frames = new Array(TOTAL_FRAMES);
+    var dt = 1.0 / SIM_HZ;
+
+    var recoilX = 0;
+    var recoilY = 0;
+    var velX = 0;
+    var velY = 0;
+    var flash = 0;
+    var trauma = 0;
+    var activeForm = 0;
+    var flares = [];
+    var motes = [];
+    var rings = [];
+
+    var hitFrames = new Array(CHOREO_SWINGS.length);
+    for (var s = 0; s < CHOREO_SWINGS.length; s++) {
+      hitFrames[s] = Math.round((CHOREO_SWINGS[s].tStart + CHOREO_SWINGS[s].sweepDur * 0.42) * SIM_HZ);
+    }
+
+    for (var f = 0; f < TOTAL_FRAMES; f++) {
+      var t = f * dt;
+
+      for (var h = 0; h < CHOREO_SWINGS.length; h++) {
+        if (f === hitFrames[h]) {
+          var sw = CHOREO_SWINGS[h];
+          activeForm = sw.formIdx;
+          velX += sw.hitDirX * 320.0;
+          velY += sw.hitDirY * 320.0;
+          flash = 1.0;
+          trauma = Math.min(1.0, trauma + 0.52);
+
+          flares.push({
+            angle: sw.flareAngle,
+            hue: sw.hue,
+            age: 0,
+            dur: 0.34
+          });
+          rings.push({
+            r: 26,
+            maxR: sw.formIdx === 3 ? 265 : 195,
+            hue: sw.hue,
+            age: 0,
+            dur: 0.45
+          });
+
+          var moteCount = sw.formIdx >= 3 ? 26 : 18;
+          for (var m = 0; m < moteCount; m++) {
+            var ang = sw.flareAngle + (rng() - 0.5) * 1.35 + (m % 2 === 0 ? 0 : Math.PI);
+            var spd = 95 + rng() * 285;
+            motes.push({
+              x: (rng() - 0.5) * 44,
+              y: (rng() - 0.5) * 44,
+              velX: Math.cos(ang) * spd + sw.hitDirX * 55,
+              velY: Math.sin(ang) * spd + sw.hitDirY * 55,
+              age: 0,
+              maxLife: 0.55 + rng() * 0.75,
+              size: 1.6 + rng() * 2.2,
+              hue: sw.hue
+            });
+          }
+        }
+      }
+
+      if (t > 12.2) {
+        activeForm = 0;
+      }
+
+      // Snapshot current frame
+      var shake = trauma * trauma;
+      var camX = shake * 11.0 * Math.sin(t * 71.0);
+      var camY = shake * 9.0 * Math.cos(t * 83.0);
+
+      var flaresSnap = new Array(flares.length);
+      for (var fl = 0; fl < flares.length; fl++) {
+        var flObj = flares[fl];
+        var fp = VibeRig.clamp(flObj.age / flObj.dur, 0, 1);
+        flaresSnap[fl] = {
+          angle: flObj.angle,
+          hue: flObj.hue,
+          scale: VibeRig.lerp(0.55, 1.35, VibeRig.easeExpoOut(fp)),
+          alpha: 1.0 - fp
+        };
+      }
+
+      var ringsSnap = new Array(rings.length);
+      for (var rg = 0; rg < rings.length; rg++) {
+        var rObj = rings[rg];
+        var rp = VibeRig.clamp(rObj.age / rObj.dur, 0, 1);
+        ringsSnap[rg] = {
+          r: VibeRig.lerp(rObj.r, rObj.maxR, VibeRig.easeExpoOut(rp)),
+          alpha: (1.0 - rp) * 0.72,
+          hue: rObj.hue
+        };
+      }
+
+      var motesSnap = new Array(motes.length);
+      for (var mt = 0; mt < motes.length; mt++) {
+        var mObj = motes[mt];
+        var mp = VibeRig.clamp(mObj.age / mObj.maxLife, 0, 1);
+        motesSnap[mt] = {
+          x: mObj.x,
+          y: mObj.y,
+          velX: mObj.velX,
+          velY: mObj.velY,
+          alpha: 1.0 - mp,
+          size: mObj.size * (1.0 - 0.35 * mp),
+          hue: mObj.hue
+        };
+      }
+
+      frames[f] = {
+        camX: camX,
+        camY: camY,
+        prismX: recoilX,
+        prismY: recoilY + Math.sin(t * 2.4) * 4.5,
+        flash: flash,
+        activeForm: activeForm,
+        flares: flaresSnap,
+        rings: ringsSnap,
+        motes: motesSnap
+      };
+
+      // Advance physics step
+      flash = Math.max(0, flash - dt * 6.2);
+      trauma = Math.max(0, trauma - dt * 1.9);
+
+      var omega = 30.0;
+      var zeta = 0.56;
+      var ax = -omega * omega * recoilX - 2 * zeta * omega * velX;
+      var ay = -omega * omega * recoilY - 2 * zeta * omega * velY;
+      velX += ax * dt;
+      velY += ay * dt;
+      recoilX += velX * dt;
+      recoilY += velY * dt;
+
+      for (var fi = flares.length - 1; fi >= 0; fi--) {
+        flares[fi].age += dt;
+        if (flares[fi].age >= flares[fi].dur) flares.splice(fi, 1);
+      }
+      for (var ri = rings.length - 1; ri >= 0; ri--) {
+        rings[ri].age += dt;
+        if (rings[ri].age >= rings[ri].dur) rings.splice(ri, 1);
+      }
+      for (var mi = motes.length - 1; mi >= 0; mi--) {
+        var mm = motes[mi];
+        mm.age += dt;
+        if (mm.age >= mm.maxLife) {
+          motes.splice(mi, 1);
+          continue;
+        }
+        mm.velX *= (1.0 - 2.4 * dt);
+        mm.velY *= (1.0 - 2.4 * dt);
+        mm.x += mm.velX * dt;
+        mm.y += mm.velY * dt;
+      }
+    }
+    return frames;
+  }
+
+  var bakedFrames = bakeDeterministicTimeline(rig.getParams());
+
+  function resizeCanvasIfNeeded() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    var targetW = Math.round(vw * dpr);
+    var targetH = Math.round(vh * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    return { vw: vw, vh: vh, dpr: dpr };
+  }
+
+  // Construct & paint tapered crescent triangle-strip ribbon polygon from subdivided outer blade spine
+  function drawTaperedCrescentRibbon(outerPts, maxWidthWorld, alpha, hue, cx, cy, u) {
+    var n = outerPts.length;
+    if (n < 4 || alpha <= 0.01) return;
+
+    var innerWake = new Array(n);
+    var innerMid = new Array(n);
+    var screenOuter = new Array(n);
+
+    for (var i = 0; i < n; i++) {
+      var s = i / (n - 1); // 0 = vanishing tail tip, 1 = leading blade head
+      var pPrev = outerPts[Math.max(0, i - 1)];
+      var pNext = outerPts[Math.min(n - 1, i + 1)];
+      var tx = pNext.x - pPrev.x;
+      var ty = pNext.y - pPrev.y;
+      var tLen = Math.max(1e-4, Math.hypot(tx, ty));
+      tx /= tLen;
+      ty /= tLen;
+
+      // Inward normal pointing toward center of curvature (or stage origin fallback)
+      var nx1 = -ty;
+      var ny1 = tx;
+      var toCenterDot = (-outerPts[i].x) * nx1 + (-outerPts[i].y) * ny1;
+      if (toCenterDot < 0) {
+        nx1 = -nx1;
+        ny1 = -ny1;
+      }
+
+      // Asymmetric crescent taper: long silky tail -> broad crescent belly -> crisp bevelled head
+      var headCap = s > 0.88 ? Math.sin(((1.0 - s) / 0.12) * Math.PI * 0.5) : 1.0;
+      var taper = Math.pow(s, 1.55) * (0.25 + 0.75 * headCap);
+      var wFull = maxWidthWorld * taper;
+      var wMid = wFull * 0.46;
+
+      var ox = cx + outerPts[i].x * u;
+      var oy = cy + outerPts[i].y * u;
+      screenOuter[i] = { x: ox, y: oy };
+      innerWake[i] = { x: ox + nx1 * wFull * u, y: oy + ny1 * wFull * u };
+      innerMid[i] = { x: ox + nx1 * wMid * u, y: oy + ny1 * wMid * u };
+    }
+
+    var tailPt = screenOuter[0];
+    var headPt = screenOuter[n - 1];
+
+    // Pass 1: Wide outer energy crescent wake (triangle-strip quad segments for smooth alpha taper)
+    var cOuter = hue === "gold_cyan"
+      ? "245, 158, 11"
+      : (hue === "emerald" ? "16, 185, 129" : "6, 182, 212");
+    var cMid = hue === "gold_cyan"
+      ? "253, 230, 138"
+      : (hue === "emerald" ? "110, 231, 183" : "103, 232, 249");
+
+    for (var k = 0; k < n - 1; k++) {
+      var segFrac = (k + 0.5) / (n - 1);
+      var segAlpha = alpha * Math.pow(segFrac, 1.15) * 0.58;
+      if (segAlpha < 0.01) continue;
+
+      ctx.fillStyle = "rgba(" + cOuter + ", " + segAlpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(screenOuter[k].x, screenOuter[k].y);
+      ctx.lineTo(screenOuter[k + 1].x, screenOuter[k + 1].y);
+      ctx.lineTo(innerWake[k + 1].x, innerWake[k + 1].y);
+      ctx.lineTo(innerWake[k].x, innerWake[k].y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pass 2: Luminous inner core strip
+      var midAlpha = alpha * Math.pow(segFrac, 1.35) * 0.78;
+      ctx.fillStyle = "rgba(" + cMid + ", " + midAlpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(screenOuter[k].x, screenOuter[k].y);
+      ctx.lineTo(screenOuter[k + 1].x, screenOuter[k + 1].y);
+      ctx.lineTo(innerMid[k + 1].x, innerMid[k + 1].y);
+      ctx.lineTo(innerMid[k].x, innerMid[k].y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Pass 3: Razor-sharp incandescent white outer blade arc
+    var edgeGrad = ctx.createLinearGradient(tailPt.x, tailPt.y, headPt.x, headPt.y);
+    edgeGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+    edgeGrad.addColorStop(0.35, "rgba(" + cMid + ", " + (alpha * 0.65).toFixed(3) + ")");
+    edgeGrad.addColorStop(0.82, "rgba(255, 255, 255, " + (alpha * 0.96).toFixed(3) + ")");
+    edgeGrad.addColorStop(1, "rgba(254, 243, 199, " + alpha.toFixed(3) + ")");
+
+    ctx.strokeStyle = edgeGrad;
+    ctx.lineWidth = Math.max(1.5, 3.4 * u);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(screenOuter[0].x, screenOuter[0].y);
+    for (var e = 1; e < n; e++) {
+      ctx.lineTo(screenOuter[e].x, screenOuter[e].y);
+    }
+    ctx.stroke();
+  }
+
+  function renderStage(snap, ribbons, params, geo, dpr) {
+    var vw = geo.vw;
+    var vh = geo.vh;
+    var u = geo.unitPx;
+    var flareMult = params.flareScale !== undefined ? params.flareScale : 1.05;
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 1. Clean dark combat arena (#111413)
+    ctx.fillStyle = "#111413";
+    ctx.fillRect(0, 0, vw, vh);
+
+    var amb = ctx.createRadialGradient(geo.cx, geo.cy, 12 * u, geo.cx, geo.cy, 340 * u);
+    amb.addColorStop(0, "rgba(16, 185, 129, 0.11)");
+    amb.addColorStop(0.6, "rgba(6, 182, 212, 0.03)");
+    amb.addColorStop(1, "rgba(17, 20, 19, 0)");
+    ctx.fillStyle = amb;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Minimal dojo stance ring & calibration crosshairs
+    ctx.save();
+    ctx.translate(snap.camX * u, snap.camY * u);
+
+    ctx.strokeStyle = "rgba(244, 243, 239, 0.055)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(geo.cx, geo.cy, 208 * u, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([5 * u, 9 * u]);
+    ctx.beginPath();
+    ctx.arc(geo.cx, geo.cy, 265 * u, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2. Target Dummy Prism Octahedron
+    var px = geo.cx + snap.prismX * u;
+    var py = geo.cy + snap.prismY * u;
+    var pr = 44 * u;
+    var pw = 30 * u;
+
+    ctx.save();
+    ctx.translate(px, py);
+    if (snap.flash > 0.30) {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(0, -pr * 1.08);
+      ctx.lineTo(pw * 1.08, 0);
+      ctx.lineTo(0, pr * 1.08);
+      ctx.lineTo(-pw * 1.08, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Left dark slate facet
+      ctx.fillStyle = "#1D2422";
+      ctx.beginPath();
+      ctx.moveTo(0, -pr);
+      ctx.lineTo(0, pr);
+      ctx.lineTo(-pw, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right lit slate-emerald facet
+      ctx.fillStyle = "#293531";
+      ctx.beginPath();
+      ctx.moveTo(0, -pr);
+      ctx.lineTo(pw, 0);
+      ctx.lineTo(0, pr);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing emerald core seam
+      ctx.fillStyle = "#10B981";
+      ctx.beginPath();
+      ctx.moveTo(0, -pr * 0.48);
+      ctx.lineTo(pw * 0.38, 0);
+      ctx.lineTo(0, pr * 0.48);
+      ctx.lineTo(-pw * 0.38, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(167, 243, 208, 0.55)";
+      ctx.lineWidth = 1.5 * u;
+      ctx.beginPath();
+      ctx.moveTo(0, -pr);
+      ctx.lineTo(pw, 0);
+      ctx.lineTo(0, pr);
+      ctx.lineTo(-pw, 0);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Additive Blade Ribbons, Shock Rings, Impact Cross-Flares & Lingering Ember Motes
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    for (var r = 0; r < snap.rings.length; r++) {
+      var rg = snap.rings[r];
+      ctx.beginPath();
+      ctx.arc(geo.cx, geo.cy, rg.r * u, 0, Math.PI * 2);
+      var rCol = rg.hue === "gold_cyan" ? "251, 191, 36" : "52, 211, 153";
+      ctx.strokeStyle = "rgba(" + rCol + ", " + rg.alpha.toFixed(3) + ")";
+      ctx.lineWidth = 1.8 * u;
+      ctx.stroke();
+    }
+
+    for (var rb = 0; rb < ribbons.length; rb++) {
+      var rib = ribbons[rb];
+      drawTaperedCrescentRibbon(rib.outerPts, rib.width, rib.alpha, rib.hue, geo.cx, geo.cy, u);
+    }
+
+    // Crisp 4-point impact cross-flares on dummy prism
+    for (var fl = 0; fl < snap.flares.length; fl++) {
+      var flr = snap.flares[fl];
+      if (flr.alpha <= 0.02) continue;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(flr.angle);
+      var armLong = 135 * u * flr.scale * flareMult;
+      var armShort = 54 * u * flr.scale * flareMult;
+      var thickness = 4.2 * u * flr.alpha * flareMult;
+
+      ctx.fillStyle = "rgba(255, 255, 255, " + (flr.alpha * 0.92).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(-armLong, 0);
+      ctx.lineTo(0, -thickness);
+      ctx.lineTo(armLong, 0);
+      ctx.lineTo(0, thickness);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(103, 232, 249, " + (flr.alpha * 0.78).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(0, -armShort);
+      ctx.lineTo(thickness * 0.75, 0);
+      ctx.lineTo(0, armShort);
+      ctx.lineTo(-thickness * 0.75, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Lingering blade energy motes
+    for (var m = 0; m < snap.motes.length; m++) {
+      var mt = snap.motes[m];
+      var mx = geo.cx + mt.x * u;
+      var my = geo.cy + mt.y * u;
+      ctx.globalAlpha = VibeRig.clamp(mt.alpha, 0, 1);
+      ctx.fillStyle = mt.hue === "gold_cyan" ? "#FDE68A" : (mt.hue === "emerald" ? "#6EE7B7" : "#A5F3FC");
+      ctx.beginPath();
+      ctx.arc(mx, my, Math.max(1.0, mt.size * u), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+
+    ctx.restore(); // end lighter
+    ctx.restore(); // end camera trauma
+
+    // 4. Clean Top Stance Telemetry Strip
+    var hudLeft = Math.round((vw - geo.hudW) * 0.5);
+    var hudTop = Math.round(geo.hudY);
+    ctx.font = "600 " + Math.max(10, Math.round(11 * u)) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = "rgba(244, 243, 239, 0.70)";
+    ctx.textAlign = "left";
+    ctx.fillText(UI.hud_title, hudLeft, hudTop);
+
+    var formText = UI.combo_labels[snap.activeForm] || UI.combo_labels[0];
+    ctx.textAlign = "right";
+    ctx.fillStyle = snap.activeForm >= 4 ? "#FBBF24" : (snap.activeForm > 0 ? "#67E8F9" : "rgba(244, 243, 239, 0.48)");
+    ctx.fillText(formText, hudLeft + geo.hudW, hudTop);
+
+    ctx.restore();
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var sz = resizeCanvasIfNeeded();
+    var geo = computeStageGeometry(sz.vw, sz.vh);
+    var params = rig.getParams();
+
+    var frameIdx = VibeRig.clamp(Math.round(lastSteppedT * SIM_HZ), 0, bakedFrames.length - 1);
+    var snap = bakedFrames[frameIdx];
+    var ribbons = evalActiveChoreoRibbons(lastSteppedT, params);
+    renderStage(snap, ribbons, params, geo, sz.dpr);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(geo), sz.vw, sz.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    var dtSpan = Math.abs(b - a);
+    if (dtSpan <= 1e-9) return 0;
+
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var geo = computeStageGeometry(vw, vh);
+    var kfs = buildKeyframes(geo);
+    var c0 = VibeRig.evalCursor(a, kfs, vw, vh);
+    var c1 = VibeRig.evalCursor(b, kfs, vw, vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var params = rig.getParams();
+    var r0 = evalActiveChoreoRibbons(a, params);
+    var r1 = evalActiveChoreoRibbons(b, params);
+    var dSlash = 0;
+    if (r0.length > 0 || r1.length > 0) {
+      dSlash = 2400.0 * geo.unitPx * dtSpan;
+    }
+    return Math.max(dCur, dSlash);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive mode: swipe pointer across stage to carve Catmull-Rom crescent ribbons
+  var humanActive = false;
+  function ensureLiveState() {
+    if (!liveState) {
+      liveState = {
+        params: rig.getParams(),
+        trailPts: [],
+        pointerDown: false,
+        prismX: 0,
+        prismY: 0,
+        velX: 0,
+        velY: 0,
+        flash: 0,
+        flares: [],
+        motes: [],
+        rings: [],
+        rng: VibeRig.mulberry32(20260299)
+      };
+    }
+  }
+
+  function pushPointerSample(ev) {
+    var sz = resizeCanvasIfNeeded();
+    var geo = computeStageGeometry(sz.vw, sz.vh);
+    var wx = (ev.clientX - geo.cx) / Math.max(0.2, geo.unitPx);
+    var wy = (ev.clientY - geo.cy) / Math.max(0.2, geo.unitPx);
+    var nowSec = performance.now() * 0.001;
+    var pts = liveState.trailPts;
+
+    if (pts.length > 0) {
+      var prev = pts[pts.length - 1];
+      var dist = Math.hypot(wx - prev.x, wy - prev.y);
+      if (dist < 8.0) return;
+      // Check if swipe crossed near center dummy prism
+      if (Math.hypot(wx, wy) < 85 && dist > 14 && liveState.flash < 0.25) {
+        var ang = Math.atan2(wy - prev.y, wx - prev.x);
+        liveState.flash = 1.0;
+        liveState.velX += Math.cos(ang) * 260;
+        liveState.velY += Math.sin(ang) * 260;
+        liveState.flares.push({ angle: ang, hue: "cyan", age: 0, dur: 0.32 });
+        liveState.rings.push({ r: 24, maxR: 185, hue: "cyan", age: 0, dur: 0.42 });
+      }
+    }
+    pts.push({ x: wx, y: wy, t: nowSec });
+    if (pts.length > 14) pts.shift();
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    humanActive = true;
+    ensureLiveState();
+    liveState.pointerDown = true;
+    liveState.trailPts = [];
+    pushPointerSample(ev);
+  });
+
+  window.addEventListener("pointermove", function (ev) {
+    if (!humanActive || !liveState) return;
+    if (liveState.pointerDown || ev.buttons > 0) {
+      pushPointerSample(ev);
+    }
+  });
+
+  window.addEventListener("pointerup", function () {
+    if (liveState) liveState.pointerDown = false;
+  });
+
+  var bootMs = performance.now();
+  var prevMs = bootMs;
+
+  function tick(nowMs) {
+    var dt = VibeRig.clamp((nowMs - prevMs) * 0.001, 0.001, 0.05);
+    prevMs = nowMs;
+
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      ensureLiveState();
+      var nowSec = nowMs * 0.001;
+      var p = rig.getParams();
+      var persist = p.trailPersist !== undefined ? p.trailPersist : 0.44;
+      while (liveState.trailPts.length > 0 && nowSec - liveState.trailPts[0].t > persist) {
+        liveState.trailPts.shift();
+      }
+
+      liveState.flash = Math.max(0, liveState.flash - dt * 6.0);
+      var ax = -900 * liveState.prismX - 33 * liveState.velX;
+      var ay = -900 * liveState.prismY - 33 * liveState.velY;
+      liveState.velX += ax * dt;
+      liveState.velY += ay * dt;
+      liveState.prismX += liveState.velX * dt;
+      liveState.prismY += liveState.velY * dt;
+
+      var flaresSnap = [];
+      for (var i = liveState.flares.length - 1; i >= 0; i--) {
+        var fl = liveState.flares[i];
+        fl.age += dt;
+        if (fl.age >= fl.dur) {
+          liveState.flares.splice(i, 1);
+        } else {
+          var fp = fl.age / fl.dur;
+          flaresSnap.push({ angle: fl.angle, hue: fl.hue, scale: 0.6 + 0.7 * fp, alpha: 1 - fp });
+        }
+      }
+      var ringsSnap = [];
+      for (var r = liveState.rings.length - 1; r >= 0; r--) {
+        var rg = liveState.rings[r];
+        rg.age += dt;
+        if (rg.age >= rg.dur) {
+          liveState.rings.splice(r, 1);
+        } else {
+          var rp = rg.age / rg.dur;
+          ringsSnap.push({ r: VibeRig.lerp(rg.r, rg.maxR, VibeRig.easeExpoOut(rp)), alpha: (1 - rp) * 0.7, hue: rg.hue });
+        }
+      }
+
+      var liveRibbons = [];
+      if (liveState.trailPts.length >= 3) {
+        var subdiv = Math.round(p.splineSubdiv !== undefined ? p.splineSubdiv : 48);
+        var smooth = subdivideSplinePoints(liveState.trailPts, subdiv);
+        var newestAge = nowSec - liveState.trailPts[liveState.trailPts.length - 1].t;
+        var alpha = VibeRig.clamp(1.0 - newestAge / persist, 0, 1);
+        liveRibbons.push({
+          outerPts: smooth,
+          width: p.ribbonWidth !== undefined ? p.ribbonWidth : 68,
+          alpha: alpha,
+          hue: "cyan"
+        });
+      }
+
+      var sz = resizeCanvasIfNeeded();
+      var geo = computeStageGeometry(sz.vw, sz.vh);
+      renderStage(
+        {
+          camX: 0,
+          camY: 0,
+          prismX: liveState.prismX,
+          prismY: liveState.prismY,
+          flash: liveState.flash,
+          activeForm: liveRibbons.length > 0 ? 1 : 0,
+          flares: flaresSnap,
+          rings: ringsSnap,
+          motes: []
+        },
+        liveRibbons,
+        p,
+        geo,
+        sz.dpr
+      );
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W-061 Cross-Card Shared Radial Rim Spotlight Bento</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F3F2EE;
+    background-image:
+      linear-gradient(to right, rgba(22, 25, 23, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 25, 23, 0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+  }
+  .crosshair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  .crosshair::before, .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(22, 25, 23, 0.16);
+  }
+  .crosshair::before { left: 7px; top: 0; width: 1px; height: 15px; }
+  .crosshair::after { left: 0; top: 7px; width: 15px; height: 1px; }
+
+  #seam-halo {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    background: radial-gradient(
+      circle,
+      rgba(31, 107, 79, 0.20) 0%,
+      rgba(31, 107, 79, 0.08) 38%,
+      rgba(194, 89, 27, 0.03) 62%,
+      rgba(243, 242, 238, 0) 76%
+    );
+    z-index: 1;
+  }
+
+  #grid-caption {
+    position: absolute;
+    font: 600 11.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: #545956;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  #stage, #tiles-root, #seam-halo {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  .bento-tile {
+    position: absolute;
+    background: #FAF9F5;
+    border: 1.5px solid #DFDDD4;
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 2;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .tile-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  .tile-rim {
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .tile-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tile-code {
+    font: 600 10.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #636865;
+  }
+  .tile-lock-pill {
+    font: 600 9.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(31, 107, 79, 0.12);
+    color: #1F6B4F;
+    border: 1px solid rgba(31, 107, 79, 0.35);
+    opacity: 0;
+  }
+
+  .tile-mid {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin: auto 0 4px 0;
+  }
+  .tile-metric {
+    font: 750 28px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: -0.03em;
+    color: #161917;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 32px;
+  }
+  .mini-bar {
+    width: 6px;
+    height: 100%;
+    border-radius: 3px;
+    background: #DCDAD0;
+    transform-origin: center bottom;
+  }
+
+  .tile-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-top: 1px solid rgba(22, 25, 23, 0.07);
+    padding-top: 8px;
+  }
+  .tile-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #161917;
+  }
+  .tile-sub {
+    font-size: 11.5px;
+    color: #656A67;
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="crosshair" id="ch-tl"></div>
+  <div class="crosshair" id="ch-tr"></div>
+  <div class="crosshair" id="ch-bl"></div>
+  <div class="crosshair" id="ch-br"></div>
+  <div id="seam-halo"></div>
+  <div id="grid-caption">
+    <span id="cap-left"></span>
+    <span id="cap-coords">BUS (0, 0)</span>
+  </div>
+  <div id="tiles-root"></div>
+</main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "W-061 Cross-Card Shared Radial Rim Spotlight Bento", "stage_kicker": "W-061 / WORLD-SPACE POINTER SPOTLIGHT BUS", "focused_badge": "LOCKED", "tiles": [{"code": "01 / COORD BUS", "title": "Broadcast Cost", "val": "0.18 ms", "sub": "Single rAF world bus", "bars": [0.38, 0.52, 0.44, 0.28]}, {"code": "02 / SEAM SYNC", "title": "Cross-Gap Lock", "val": "99.8%", "sub": "Shared radial origin", "bars": [0.54, 0.72, 0.86, 0.96]}, {"code": "03 / RIM MASK", "title": "Perimeter Width", "val": "1.5 px", "sub": "XOR content-box ring", "bars": [0.48, 0.6, 0.58, 0.64]}, {"code": "04 / FRAME BUDGET", "title": "Compositor Rate", "val": "60 fps", "sub": "Zero layout reflow", "bars": [0.82, 0.88, 0.9, 0.92]}, {"code": "05 / TILE FOCUS", "title": "Spring Elevation", "val": "18 rad", "sub": "Click-to-elevate lock", "bars": [0.42, 0.68, 0.84, 0.76]}, {"code": "06 / IDLE SLEEP", "title": "Off-Grid Drain", "val": "0.0%", "sub": "Smooth rim extinguish", "bars": [0.64, 0.46, 0.24, 0.12]}], "copy_label": "Copy JSON Config", "ctrl_radius": "Spotlight Radius (px)", "ctrl_rim": "Rim Glow Gain", "ctrl_sheen": "Surface Sheen (%)", "ctrl_omega": "Elevation Omega"};
+  var SOUND_CUES = [{"t": 1.65, "type": "hover_air", "pan": -0.28, "gain": 0.66}, {"t": 4.2, "type": "hover_air", "pan": 0.16, "gain": 0.64}, {"t": 5.8, "type": "soft_click", "pan": 0.0, "gain": 0.86}, {"t": 5.84, "type": "glass_tap", "pan": 0.0, "gain": 0.78}, {"t": 9.6, "type": "soft_click", "pan": 0.18, "gain": 0.84}, {"t": 12.1, "type": "spring_settle", "pan": -0.06, "gain": 0.68}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "W-061",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  var stageEl = document.getElementById("stage");
+  var seamHalo = document.getElementById("seam-halo");
+  var gridCaption = document.getElementById("grid-caption");
+  var capLeft = document.getElementById("cap-left");
+  var capCoords = document.getElementById("cap-coords");
+  var tilesRoot = document.getElementById("tiles-root");
+
+  var chTL = document.getElementById("ch-tl");
+  var chTR = document.getElementById("ch-tr");
+  var chBL = document.getElementById("ch-bl");
+  var chBR = document.getElementById("ch-br");
+
+  capLeft.textContent = UI.stage_kicker;
+
+  var tileEls = [];
+  for (var i = 0; i < UI.tiles.length; i++) {
+    var td = UI.tiles[i];
+    var card = document.createElement("article");
+    card.className = "bento-tile";
+    card.setAttribute("data-tile-idx", String(i));
+    var barsHtml = "";
+    for (var b = 0; b < td.bars.length; b++) {
+      barsHtml += '<span class="mini-bar" data-base-h="' + td.bars[b] + '"></span>';
+    }
+    card.innerHTML =
+      '<div class="tile-sheen"></div>' +
+      '<div class="tile-rim"></div>' +
+      '<div class="tile-top">' +
+        '<span class="tile-code">' + td.code + '</span>' +
+        '<span class="tile-lock-pill">' + UI.focused_badge + '</span>' +
+      '</div>' +
+      '<div class="tile-mid">' +
+        '<span class="tile-metric">' + td.val + '</span>' +
+        '<div class="mini-bars">' + barsHtml + '</div>' +
+      '</div>' +
+      '<div class="tile-foot">' +
+        '<span class="tile-title">' + td.title + '</span>' +
+        '<span class="tile-sub">' + td.sub + '</span>' +
+      '</div>';
+    tilesRoot.appendChild(card);
+    tileEls.push({
+      root: card,
+      sheen: card.querySelector(".tile-sheen"),
+      rim: card.querySelector(".tile-rim"),
+      lockPill: card.querySelector(".tile-lock-pill"),
+      metric: card.querySelector(".tile-metric"),
+      title: card.querySelector(".tile-title"),
+      sub: card.querySelector(".tile-sub"),
+      bars: card.querySelectorAll(".mini-bar"),
+      baseBars: td.bars
+    });
+  }
+
+  var lastSteppedT = 0;
+  var rig = VibeRig.mountStage({
+    id: "W-061",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "spotRadius", label: UI.ctrl_radius, min: 120, max: 440, step: 10, value: 250 },
+      { key: "rimIntensity", label: UI.ctrl_rim, min: 0.4, max: 1.6, step: 0.05, value: 1.05 },
+      { key: "sheenAlpha", label: UI.ctrl_sheen, min: 4, max: 32, step: 1, value: 17 },
+      { key: "springOmega", label: UI.ctrl_omega, min: 10, max: 28, step: 1, value: 18 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeGridLayout(vw, vh) {
+    var isPortrait = vh > vw;
+    var cols = isPortrait ? 2 : 3;
+    var rows = isPortrait ? 3 : 2;
+    var unitScale = isPortrait
+      ? Math.min(vw / 1080, vh / 1920)
+      : Math.min(vw / 1920, vh / 1080);
+
+    var gap = Math.max(10, Math.round(16 * unitScale));
+    var baseGridW = isPortrait ? 650 : 840;
+    var baseGridH = isPortrait ? 780 : 440;
+    var gridW = VibeRig.clamp(Math.round(baseGridW * unitScale), 310, Math.round(vw * 0.78));
+    var gridH = VibeRig.clamp(Math.round(baseGridH * unitScale), 260, Math.round(vh * 0.56));
+
+    var gridLeft = Math.round((vw - gridW) * 0.5);
+    var gridTop = Math.round((vh - gridH) * 0.52);
+
+    var tileW = Math.floor((gridW - gap * (cols - 1)) / cols);
+    var tileH = Math.floor((gridH - gap * (rows - 1)) / rows);
+    var rects = [];
+    for (var idx = 0; idx < 6; idx++) {
+      var c = idx % cols;
+      var r = Math.floor(idx / cols);
+      var l = gridLeft + c * (tileW + gap);
+      var t = gridTop + r * (tileH + gap);
+      rects.push({
+        left: l,
+        top: t,
+        w: tileW,
+        h: tileH,
+        cx: l + tileW * 0.5,
+        cy: t + tileH * 0.5
+      });
+    }
+
+    return {
+      vw: vw,
+      vh: vh,
+      isPortrait: isPortrait,
+      cols: cols,
+      rows: rows,
+      unitScale: unitScale,
+      gap: gap,
+      gridLeft: gridLeft,
+      gridTop: gridTop,
+      gridW: tileW * cols + gap * (cols - 1),
+      gridH: tileH * rows + gap * (rows - 1),
+      tileW: tileW,
+      tileH: tileH,
+      rects: rects,
+      pad: Math.max(18, Math.round(34 * unitScale))
+    };
+  }
+
+  function buildKeyframes(lay) {
+    var vw = lay.vw;
+    var vh = lay.vh;
+    var L = lay.gridLeft;
+    var T = lay.gridTop;
+    var W = lay.gridW;
+    var H = lay.gridH;
+
+    // Seam intersections where 3-4 adjacent tiles share one radial spotlight
+    var seamA_X = lay.rects[0].left + lay.tileW + lay.gap * 0.5;
+    var seamA_Y = lay.rects[0].top + lay.tileH + lay.gap * 0.5;
+    var seamB_X = lay.isPortrait
+      ? seamA_X
+      : lay.rects[1].left + lay.tileW + lay.gap * 0.5;
+    var seamB_Y = lay.isPortrait
+      ? lay.rects[2].top + lay.tileH + lay.gap * 0.5
+      : seamA_Y;
+
+    var t1 = lay.rects[1];
+    var t4 = lay.rects[4];
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.04, 0.96); }
+
+    return [
+      { t: 0.00, x: nx(L - W * 0.12), y: ny(T + H * 0.18) },
+      { t: 1.40, x: nx(L - W * 0.08), y: ny(T + H * 0.22) },
+      { t: 2.80, x: nx(seamA_X), y: ny(seamA_Y) },
+      { t: 4.50, x: nx(seamB_X), y: ny(seamB_Y) },
+      { t: 5.80, x: nx(t1.cx), y: ny(t1.cy), click: true },
+      { t: 6.50, x: nx(seamB_X), y: ny(seamB_Y) },
+      { t: 8.30, x: nx(seamA_X), y: ny(seamB_Y) },
+      { t: 9.60, x: nx(t4.cx), y: ny(t4.cy), click: true },
+      { t: 10.45, x: nx(t4.cx + lay.tileW * 0.24), y: ny(t4.cy - lay.tileH * 0.22) },
+      { t: 12.10, x: nx(L + W * 1.10), y: ny(T + H * 0.86), click: true },
+      { t: 14.00, x: nx(L + W * 1.10), y: ny(T + H * 0.86) }
+    ];
+  }
+
+  function evalDeterministicState(t, lay, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var kfs = buildKeyframes(lay);
+    var cur = VibeRig.evalCursor(curT, kfs, lay.vw, lay.vh);
+
+    var engage = 1.0;
+    if (curT < 1.35) {
+      engage = VibeRig.easeQuintInOut(VibeRig.clamp((curT - 0.55) / 0.80, 0, 1));
+    } else if (curT > 11.85) {
+      engage = 1 - VibeRig.easeQuintInOut(VibeRig.clamp((curT - 11.85) / 1.10, 0, 1));
+    }
+
+    var omega = params.springOmega || 18;
+    var elev = [0, 0, 0, 0, 0, 0];
+
+    // Tile 1 focused [5.80 .. 9.60], Tile 4 focused [9.60 .. 12.10]
+    if (curT >= 5.80 && curT < 9.60) {
+      elev[1] = VibeRig.springValue(curT, 5.80, 0.0, 1.0, omega, 0.64);
+    } else if (curT >= 9.60) {
+      elev[1] = VibeRig.springValue(curT, 9.60, 1.0, 0.0, omega, 0.72);
+    }
+
+    if (curT >= 9.60 && curT < 12.10) {
+      elev[4] = VibeRig.springValue(curT, 9.60, 0.0, 1.0, omega, 0.64);
+    } else if (curT >= 12.10) {
+      elev[4] = VibeRig.springValue(curT, 12.10, 1.0, 0.0, omega, 0.74);
+    }
+
+    return {
+      cursor: cur,
+      spotX: cur.x,
+      spotY: cur.y,
+      engage: engage,
+      elev: elev
+    };
+  }
+
+  function applyVisualState(lay, st, params) {
+    chTL.style.left = (lay.gridLeft - lay.pad) + "px";
+    chTL.style.top = (lay.gridTop - lay.pad - 22) + "px";
+    chTR.style.left = (lay.gridLeft + lay.gridW + lay.pad - 15) + "px";
+    chTR.style.top = (lay.gridTop - lay.pad - 22) + "px";
+    chBL.style.left = (lay.gridLeft - lay.pad) + "px";
+    chBL.style.top = (lay.gridTop + lay.gridH + lay.pad - 15) + "px";
+    chBR.style.left = (lay.gridLeft + lay.gridW + lay.pad - 15) + "px";
+    chBR.style.top = (lay.gridTop + lay.gridH + lay.pad - 15) + "px";
+
+    gridCaption.style.left = lay.gridLeft + "px";
+    gridCaption.style.top = (lay.gridTop - 26) + "px";
+    gridCaption.style.width = lay.gridW + "px";
+    capCoords.textContent =
+      "BUS (" + Math.round(st.spotX - lay.gridLeft) + ", " + Math.round(st.spotY - lay.gridTop) + ")";
+
+    var spotR = (params.spotRadius || 250) * lay.unitScale;
+    var rimGain = (params.rimIntensity !== undefined ? params.rimIntensity : 1.05) * st.engage;
+    var sheenPct = ((params.sheenAlpha !== undefined ? params.sheenAlpha : 17) * 0.01) * st.engage;
+
+    var haloD = Math.round(spotR * 2.15);
+    seamHalo.style.width = haloD + "px";
+    seamHalo.style.height = haloD + "px";
+    seamHalo.style.left = st.spotX.toFixed(1) + "px";
+    seamHalo.style.top = st.spotY.toFixed(1) + "px";
+    seamHalo.style.opacity = VibeRig.clamp(st.engage * 0.95, 0, 1).toFixed(3);
+
+    var tScale = VibeRig.clamp(lay.tileW / 265, 0.58, 1.28);
+    var anyElevated = 0;
+    for (var e = 0; e < 6; e++) {
+      if (st.elev[e] > anyElevated) anyElevated = st.elev[e];
+    }
+
+    for (var i = 0; i < 6; i++) {
+      var rc = lay.rects[i];
+      var te = tileEls[i];
+      var elv = st.elev[i] || 0;
+
+      var locX = st.spotX - rc.left;
+      var locY = st.spotY - rc.top;
+      var dist = Math.hypot(st.spotX - rc.cx, st.spotY - rc.cy);
+      var prox = VibeRig.clamp(1 - dist / Math.max(1, spotR * 1.35), 0, 1) * st.engage;
+
+      te.root.style.left = rc.left + "px";
+      te.root.style.top = rc.top + "px";
+      te.root.style.width = rc.w + "px";
+      te.root.style.height = rc.h + "px";
+      te.root.style.padding = Math.round(16 * tScale) + "px " + Math.round(18 * tScale) + "px";
+
+      var liftY = -8.5 * elv * lay.unitScale - 2.0 * prox * lay.unitScale;
+      var sc = 1.0 + 0.032 * elv;
+      var dimOp = 1.0 - 0.16 * VibeRig.clamp(anyElevated - elv, 0, 1);
+
+      te.root.style.transform =
+        "translate3d(0," + liftY.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
+      te.root.style.opacity = dimOp.toFixed(3);
+      te.root.style.zIndex = elv > 0.25 ? "8" : "2";
+      te.root.style.boxShadow = elv > 0.08
+        ? "0 " + Math.round(18 * elv + 4) + "px " + Math.round(38 * elv + 12) + "px rgba(22,25,23," + (0.04 + 0.11 * elv).toFixed(3) + ")"
+        : "0 4px 12px rgba(22,25,23,0.03)";
+
+      var rimAlphaA = VibeRig.clamp(0.95 * rimGain + 0.35 * elv, 0, 1);
+      var rimAlphaB = VibeRig.clamp(0.56 * rimGain + 0.22 * elv, 0, 1);
+      te.rim.style.background =
+        "radial-gradient(circle " + spotR.toFixed(1) + "px at " + locX.toFixed(1) + "px " + locY.toFixed(1) + "px, " +
+        "rgba(31, 107, 79, " + rimAlphaA.toFixed(3) + ") 0%, " +
+        "rgba(45, 142, 107, " + rimAlphaB.toFixed(3) + ") 44%, " +
+        "rgba(194, 89, 27, " + (rimAlphaB * 0.55).toFixed(3) + ") 72%, " +
+        "rgba(31, 107, 79, 0) 100%)";
+
+      var effSheen = VibeRig.clamp(sheenPct + 0.08 * elv, 0, 0.42);
+      te.sheen.style.background =
+        "radial-gradient(circle " + (spotR * 1.18).toFixed(1) + "px at " + locX.toFixed(1) + "px " + locY.toFixed(1) + "px, " +
+        "rgba(31, 107, 79, " + effSheen.toFixed(3) + ") 0%, " +
+        "rgba(31, 107, 79, " + (effSheen * 0.34).toFixed(3) + ") 48%, " +
+        "rgba(250, 249, 245, 0) 82%)";
+
+      te.lockPill.style.opacity = VibeRig.clamp(elv, 0, 1).toFixed(3);
+      te.metric.style.fontSize = Math.round(27 * tScale) + "px";
+      te.title.style.fontSize = Math.max(11, Math.round(13.5 * tScale)) + "px";
+      te.sub.style.fontSize = Math.max(10, Math.round(11.5 * tScale)) + "px";
+
+      for (var b = 0; b < te.bars.length; b++) {
+        var bh = VibeRig.clamp(te.baseBars[b] * (0.72 + 0.28 * prox + 0.16 * elv), 0.14, 1.0);
+        te.bars[b].style.transform = "scaleY(" + bh.toFixed(3) + ")";
+        te.bars[b].style.background = (elv > 0.35 || prox > 0.42) ? "#1F6B4F" : "#D4D2C8";
+      }
+    }
+
+    rig.renderCursor(st.cursor);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var lay = computeGridLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var params = rig.getParams();
+    var st = evalDeterministicState(lastSteppedT, lay, params);
+    applyVisualState(lay, st, params);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var lay = computeGridLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var params = rig.getParams();
+    var s0 = evalDeterministicState(t0, lay, params);
+    var s1 = evalDeterministicState(t1, lay, params);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dElev = 0;
+    for (var i = 0; i < 6; i++) {
+      dElev = Math.max(dElev, Math.abs(s1.elev[i] - s0.elev[i]) * 18);
+    }
+    return Math.max(dCur, dElev);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  var humanActive = false;
+  var pointerX = (window.innerWidth || 1280) * 0.5;
+  var pointerY = (window.innerHeight || 720) * 0.5;
+  var pointerInside = true;
+  var liveEngage = 1.0;
+  var focusedTile = -1;
+  var liveElev = [0, 0, 0, 0, 0, 0];
+  var liveElevVel = [0, 0, 0, 0, 0, 0];
+
+  window.addEventListener("pointermove", function (ev) {
+    humanActive = true;
+    pointerInside = true;
+    pointerX = ev.clientX;
+    pointerY = ev.clientY;
+  }, { passive: true });
+
+  window.addEventListener("pointerleave", function () {
+    if (humanActive) pointerInside = false;
+  });
+
+  window.addEventListener("pointerup", function (ev) {
+    if (ev.pointerType === "touch") {
+      pointerInside = false;
+    }
+  });
+
+  stageEl.addEventListener("click", function (ev) {
+    if (ev.target.closest("#vibe-tuning-drawer") || ev.target.closest("#vibe-tuning-toggle")) return;
+    humanActive = true;
+    pointerX = ev.clientX;
+    pointerY = ev.clientY;
+    var tileNode = ev.target.closest(".bento-tile");
+    if (tileNode) {
+      var idx = Number(tileNode.getAttribute("data-tile-idx"));
+      focusedTile = focusedTile === idx ? -1 : idx;
+    } else {
+      focusedTile = -1;
+    }
+  });
+
+  var bootMs = performance.now();
+  var prevSec = bootMs * 0.001;
+  function tick(nowMs) {
+    var nowSec = nowMs * 0.001;
+    var dt = VibeRig.clamp(nowSec - prevSec, 0.001, 0.05);
+    prevSec = nowSec;
+
+    var lay = computeGridLayout(window.innerWidth || 1280, window.innerHeight || 720);
+    var params = rig.getParams();
+
+    if (!humanActive) {
+      var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+      var autoSt = evalDeterministicState(loopT, lay, params);
+      applyVisualState(lay, autoSt, params);
+    } else {
+      var targetEng = pointerInside ? 1.0 : 0.0;
+      liveEngage += (targetEng - liveEngage) * Math.min(1, dt * 8.0);
+      var omega = params.springOmega || 18;
+      var zeta = 0.68;
+      for (var i = 0; i < 6; i++) {
+        var goal = focusedTile === i ? 1.0 : 0.0;
+        var acc = -omega * omega * (liveElev[i] - goal) - 2 * zeta * omega * liveElevVel[i];
+        liveElevVel[i] += acc * dt;
+        liveElev[i] += liveElevVel[i] * dt;
+      }
+      applyVisualState(lay, {
+        cursor: null,
+        spotX: pointerX,
+        spotY: pointerY,
+        engage: liveEngage,
+        elev: liveElev
+      }, params);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W-021 Pinned Sticky Card Stack Scale-Down Deck</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F3F2EE;
+    background-image:
+      linear-gradient(to right, rgba(22, 25, 23, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 25, 23, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+  }
+
+  .crosshair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(22, 25, 23, 0.16);
+  }
+  .crosshair::before {
+    left: 7px;
+    top: 0;
+    width: 1px;
+    height: 15px;
+  }
+  .crosshair::after {
+    left: 0;
+    top: 7px;
+    width: 15px;
+    height: 1px;
+  }
+
+  #deck-shell {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #deck-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(250, 249, 245, 0.92);
+    border: 1px solid #D8D6CE;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(22, 25, 23, 0.04);
+  }
+
+  .deck-kicker {
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: #555A57;
+    white-space: nowrap;
+  }
+
+  #chapter-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chap-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid #D5D3CB;
+    background: #F3F2EE;
+    color: #464B48;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    cursor: pointer;
+  }
+  .chap-btn.is-active {
+    background: #161917;
+    border-color: #161917;
+    color: #FAF9F5;
+  }
+
+  .prog-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #3E4340;
+    white-space: nowrap;
+  }
+
+  .prog-track {
+    width: 54px;
+    height: 4px;
+    border-radius: 99px;
+    background: #DDDAD1;
+    overflow: hidden;
+  }
+  #prog-fill {
+    width: 100%;
+    height: 100%;
+    background: #1F6B4F;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  #deck-viewport {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    border-radius: 24px;
+    border: 1px solid #D4D2C9;
+    background: #E8E6DF;
+    /* Critical invariant: overflow:clip preserves rounded clipping without breaking sticky semantics */
+    overflow: clip;
+    box-shadow:
+      0 24px 58px rgba(22, 25, 23, 0.075),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    cursor: grab;
+    touch-action: none;
+  }
+  #deck-viewport:active {
+    cursor: grabbing;
+  }
+
+  .stack-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    margin: 0 auto;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-origin: center top;
+    will-change: transform;
+    overflow: hidden;
+    box-shadow:
+      0 -6px 22px rgba(22, 25, 23, 0.11),
+      0 16px 34px rgba(22, 25, 23, 0.09);
+  }
+
+  .stack-card[data-idx="0"] {
+    background: #FAF9F5;
+    color: #161917;
+    border: 1px solid #D8D6CE;
+    z-index: 10;
+  }
+  .stack-card[data-idx="1"] {
+    background: #181B19;
+    color: #FAF9F5;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    z-index: 20;
+  }
+  .stack-card[data-idx="2"] {
+    background: #F2EBE0;
+    color: #161917;
+    border: 1px solid #D8CCBA;
+    z-index: 30;
+  }
+  .stack-card[data-idx="3"] {
+    background: #1F6B4F;
+    color: #FAF9F5;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    z-index: 40;
+  }
+
+  .card-dim-veil {
+    position: absolute;
+    inset: 0;
+    background: #0D100E;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .card-lip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid currentColor;
+    border-bottom-color: rgba(128, 128, 128, 0.22);
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.07em;
+  }
+
+  .card-lip-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-num-pill {
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(128, 128, 128, 0.16);
+    font-weight: 700;
+  }
+
+  .card-scale-readout {
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: center;
+    gap: 18px;
+    flex: 1;
+    padding: 12px 0;
+  }
+
+  .card-title {
+    margin: 0 0 8px 0;
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .card-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.52;
+    opacity: 0.82;
+  }
+
+  .card-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .card-art svg {
+    width: 100%;
+    max-width: 196px;
+    height: auto;
+  }
+
+  .card-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(128, 128, 128, 0.22);
+  }
+
+  .m-lbl {
+    display: block;
+    font: 600 9.5px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+    margin-bottom: 3px;
+  }
+
+  .m-val {
+    display: block;
+    font: 600 12px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #deck-rail {
+    position: absolute;
+    right: 10px;
+    top: 22px;
+    bottom: 22px;
+    width: 5px;
+    border-radius: 99px;
+    background: rgba(22, 25, 23, 0.10);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  #deck-thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 44px;
+    border-radius: 99px;
+    background: #1F6B4F;
+    will-change: transform;
+  }
+
+  #deck-hint {
+    text-align: center;
+    font: 500 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #6B706D;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="crosshair" id="ch-tl"></div>
+  <div class="crosshair" id="ch-tr"></div>
+  <div class="crosshair" id="ch-bl"></div>
+  <div class="crosshair" id="ch-br"></div>
+
+  <section id="deck-shell" aria-label="Pinned Sticky Card Stack">
+    <header id="deck-toolbar">
+      <span class="deck-kicker" id="ui-kicker"></span>
+      <div id="chapter-pills">
+        <button type="button" class="chap-btn is-active" data-chap="0">01</button>
+        <button type="button" class="chap-btn" data-chap="1">02</button>
+        <button type="button" class="chap-btn" data-chap="2">03</button>
+        <button type="button" class="chap-btn" data-chap="3">04</button>
+      </div>
+      <div class="prog-wrap">
+        <span id="prog-text">00%</span>
+        <span class="prog-track"><span id="prog-fill"></span></span>
+      </div>
+    </header>
+
+    <div id="deck-viewport">
+      <div id="cards-host"></div>
+      <div id="deck-rail"><div id="deck-thumb"></div></div>
+    </div>
+
+    <div id="deck-hint"></div>
+  </section>
+</main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "W-021 Pinned Sticky Card Stack Scale-Down Deck", "deck_kicker": "021 / PINNED STICKY DECK", "scroll_lbl": "SCROLL", "hint_lbl": "Wheel / Drag Viewport / Click Chapter Pills", "cards": [{"num": "01", "tag": "FOUNDATION · CANTILEVER", "title": "Cantilever Plinth Base", "desc": "Primary architectural specimen pinned at the viewport crest, scaling smoothly down as deeper cards ascend.", "m1_k": "SPAN GRID", "m1_v": "14.4 m", "m2_k": "BASE SCALE", "m2_v": "1.00 -> 0.88", "m3_k": "CLIP MODE", "m3_v": "overflow:clip"}, {"num": "02", "tag": "ACOUSTICS · SLAT BAFFLE", "title": "Obsidian Acoustic Chamber", "desc": "High-contrast obsidian specimen glides upward, dimming Card 01 while preserving a crisp 18px archival top lip.", "m1_k": "RT60 DECAY", "m1_v": "0.32 sec", "m2_k": "DECK LIP", "m2_v": "18 px / card", "m3_k": "DEPTH VEIL", "m3_v": "14% / step"}, {"num": "03", "tag": "DAYLIGHT · SOLAR LOUVRE", "title": "Travertine Solar Louvre", "desc": "Warm travertine specimen stacks into place while Cards 01 and 02 step down in synchronized perspective.", "m1_k": "AZIMUTH", "m1_v": "38.5 deg", "m2_k": "DAYLIGHT", "m2_v": "680 lux", "m3_k": "ORIGIN", "m3_v": "center top"}, {"num": "04", "tag": "PAVILION · MOSS CANOPY", "title": "Lichen Moss Canopy Pavilion", "desc": "Full four-specimen archival stack assembled; click any chapter pill above to spring-scroll back and inspect.", "m1_k": "STACK LAYERS", "m1_v": "04 Cards", "m2_k": "COMPOSITE", "m2_v": "60 fps GPU", "m3_k": "SPRING OMEGA", "m3_v": "15 rad/s"}], "copy_label": "Copy JSON Config", "ctrl_scale": "Deepest Card Scale", "ctrl_lip": "Lip Peek Height (px)", "ctrl_dim": "Depth Dim Factor", "ctrl_omega": "Scroll Spring Omega"};
+  var SOUND_CUES = [{"t": 1.65, "type": "hover_air", "pan": 0.0, "gain": 0.66}, {"t": 3.55, "type": "soft_click", "pan": -0.14, "gain": 0.74}, {"t": 5.85, "type": "soft_click", "pan": 0.14, "gain": 0.76}, {"t": 8.15, "type": "glass_tap", "pan": 0.0, "gain": 0.82}, {"t": 10.25, "type": "soft_click", "pan": -0.1, "gain": 0.86}, {"t": 11.75, "type": "spring_settle", "pan": 0.0, "gain": 0.7}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "W-021",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  var ART_SVGS = [
+    // 01: Moss Structural Arch & Span Grid
+    '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true">' +
+      '<rect x="10" y="14" width="160" height="92" rx="10" stroke="#161917" stroke-opacity="0.18" stroke-width="1.2"/>' +
+      '<line x1="10" y1="86" x2="170" y2="86" stroke="#161917" stroke-opacity="0.24" stroke-width="1.2"/>' +
+      '<path d="M26 86 A64 56 0 0 1 154 86" stroke="#1F6B4F" stroke-width="3.2"/>' +
+      '<path d="M46 86 A44 38 0 0 1 134 86" stroke="#1F6B4F" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="4 4"/>' +
+      '<rect x="26" y="34" width="128" height="10" rx="3" fill="#1F6B4F" fill-opacity="0.18" stroke="#1F6B4F" stroke-width="1.4"/>' +
+      '<circle cx="90" cy="39" r="3.5" fill="#C2591B"/>' +
+    '</svg>',
+    // 02: Emerald Acoustic Slat Chamber on Obsidian
+    '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true">' +
+      '<rect x="12" y="14" width="156" height="92" rx="10" stroke="#FAF9F5" stroke-opacity="0.20" stroke-width="1.2"/>' +
+      '<rect x="28" y="38" width="10" height="44" rx="5" fill="#34D399" fill-opacity="0.85"/>' +
+      '<rect x="48" y="26" width="10" height="68" rx="5" fill="#34D399"/>' +
+      '<rect x="68" y="44" width="10" height="32" rx="5" fill="#FAF9F5" fill-opacity="0.72"/>' +
+      '<rect x="88" y="22" width="10" height="76" rx="5" fill="#34D399"/>' +
+      '<rect x="108" y="34" width="10" height="52" rx="5" fill="#FAF9F5" fill-opacity="0.78"/>' +
+      '<rect x="128" y="28" width="10" height="64" rx="5" fill="#34D399" fill-opacity="0.88"/>' +
+      '<rect x="146" y="46" width="8" height="28" rx="4" fill="#34D399" fill-opacity="0.55"/>' +
+    '</svg>',
+    // 03: Terracotta Solar Louvre & Azimuth Dial
+    '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true">' +
+      '<circle cx="122" cy="44" r="22" fill="#C2591B" fill-opacity="0.20" stroke="#C2591B" stroke-width="2"/>' +
+      '<circle cx="122" cy="44" r="9" fill="#C2591B"/>' +
+      '<line x1="22" y1="32" x2="88" y2="54" stroke="#161917" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="22" y1="52" x2="88" y2="74" stroke="#161917" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="22" y1="72" x2="88" y2="94" stroke="#161917" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="104" y1="60" x2="62" y2="96" stroke="#C2591B" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+      '<line x1="114" y1="66" x2="78" y2="98" stroke="#C2591B" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+    '</svg>',
+    // 04: Golden Truss Canopy on Lichen Moss
+    '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true">' +
+      '<polygon points="18,88 90,24 162,88" stroke="#FDE68A" stroke-width="2.2" fill="#FAF9F5" fill-opacity="0.08"/>' +
+      '<line x1="90" y1="24" x2="90" y2="88" stroke="#FDE68A" stroke-width="1.6"/>' +
+      '<line x1="54" y1="56" x2="90" y2="88" stroke="#FAF9F5" stroke-opacity="0.55" stroke-width="1.4"/>' +
+      '<line x1="126" y1="56" x2="90" y2="88" stroke="#FAF9F5" stroke-opacity="0.55" stroke-width="1.4"/>' +
+      '<line x1="14" y1="88" x2="166" y2="88" stroke="#FAF9F5" stroke-width="2"/>' +
+      '<circle cx="90" cy="24" r="4" fill="#FDE68A"/>' +
+    '</svg>'
+  ];
+
+  var deckShell = document.getElementById("deck-shell");
+  var deckViewport = document.getElementById("deck-viewport");
+  var cardsHost = document.getElementById("cards-host");
+  var progText = document.getElementById("prog-text");
+  var progFill = document.getElementById("prog-fill");
+  var deckThumb = document.getElementById("deck-thumb");
+  var chapBtns = document.querySelectorAll(".chap-btn");
+
+  document.getElementById("ui-kicker").textContent = UI.deck_kicker;
+  document.getElementById("deck-hint").textContent = UI.hint_lbl;
+
+  var cardEls = [];
+  var veilEls = [];
+  var scaleReadouts = [];
+  var titleEls = [];
+
+  for (var i = 0; i < UI.cards.length; i++) {
+    var c = UI.cards[i];
+    var el = document.createElement("article");
+    el.className = "stack-card";
+    el.setAttribute("data-idx", String(i));
+    el.innerHTML =
+      '<div class="card-dim-veil"></div>' +
+      '<div class="card-lip">' +
+        '<span class="card-lip-left"><span class="card-num-pill">' + c.num + '</span><span>' + c.tag + '</span></span>' +
+        '<span class="card-scale-readout">1.00x</span>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div>' +
+          '<h2 class="card-title">' + c.title + '</h2>' +
+          '<p class="card-desc">' + c.desc + '</p>' +
+        '</div>' +
+        '<div class="card-art">' + ART_SVGS[i] + '</div>' +
+      '</div>' +
+      '<div class="card-metrics">' +
+        '<div><span class="m-lbl">' + c.m1_k + '</span><span class="m-val">' + c.m1_v + '</span></div>' +
+        '<div><span class="m-lbl">' + c.m2_k + '</span><span class="m-val">' + c.m2_v + '</span></div>' +
+        '<div><span class="m-lbl">' + c.m3_k + '</span><span class="m-val">' + c.m3_v + '</span></div>' +
+      '</div>';
+    cardsHost.appendChild(el);
+    cardEls.push(el);
+    veilEls.push(el.querySelector(".card-dim-veil"));
+    scaleReadouts.push(el.querySelector(".card-scale-readout"));
+    titleEls.push(el.querySelector(".card-title"));
+  }
+
+  var chTL = document.getElementById("ch-tl");
+  var chTR = document.getElementById("ch-tr");
+  var chBL = document.getElementById("ch-bl");
+  var chBR = document.getElementById("ch-br");
+
+  var lastSteppedT = 0;
+
+  var rig = VibeRig.mountStage({
+    id: "W-021",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "minScale", label: UI.ctrl_scale, min: 0.80, max: 0.96, step: 0.01, value: 0.88 },
+      { key: "lipPeek", label: UI.ctrl_lip, min: 10, max: 30, step: 1, value: 18 },
+      { key: "dimStrength", label: UI.ctrl_dim, min: 0.04, max: 0.28, step: 0.02, value: 0.14 },
+      { key: "scrollDamping", label: UI.ctrl_omega, min: 8, max: 26, step: 1, value: 15 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeLayout(vw, vh) {
+    var isPortrait = vh > vw;
+    var unitScale = isPortrait
+      ? Math.min(vw / 1080, vh / 1920)
+      : Math.min(vw / 1920, vh / 1080);
+
+    var baseW = isPortrait ? 680 : 650;
+    var baseH = isPortrait ? 575 : 465;
+    var shellW = VibeRig.clamp(Math.round(baseW * unitScale), 340, Math.round(vw * 0.80));
+    var shellH = VibeRig.clamp(Math.round(baseH * unitScale), 310, Math.round(vh * 0.62));
+    var shellLeft = Math.round((vw - shellW) * 0.5);
+    var shellTop = Math.round((vh - shellH) * (isPortrait ? 0.48 : 0.50));
+
+    var pScale = VibeRig.clamp(shellW / 650, 0.58, 1.32);
+    var toolbarH = Math.round(44 * pScale);
+    var hintH = Math.round(22 * pScale);
+    var vpH = shellH - toolbarH - hintH - 24;
+
+    return {
+      vw: vw,
+      vh: vh,
+      unitScale: unitScale,
+      pScale: pScale,
+      shellW: shellW,
+      shellH: shellH,
+      shellLeft: shellLeft,
+      shellTop: shellTop,
+      toolbarH: toolbarH,
+      vpW: shellW,
+      vpH: Math.max(220, vpH),
+      pad: Math.max(18, Math.round(34 * unitScale))
+    };
+  }
+
+  function buildKeyframes(lay) {
+    var vw = lay.vw;
+    var vh = lay.vh;
+    var vpLeft = lay.shellLeft;
+    var vpTop = lay.shellTop + lay.toolbarH + 12;
+    var dragX = vpLeft + lay.vpW * 0.78;
+
+    // Chapter pill "03" sits slightly right of center in the top toolbar
+    var pill03X = lay.shellLeft + lay.shellW * 0.535;
+    var pill03Y = lay.shellTop + lay.toolbarH * 0.5;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.04, 0.96); }
+
+    return [
+      { t: 0.00, x: nx(dragX), y: ny(vpTop + lay.vpH * 0.74) },
+      { t: 1.35, x: nx(dragX), y: ny(vpTop + lay.vpH * 0.74) },
+      { t: 3.40, x: nx(dragX - 18), y: ny(vpTop + lay.vpH * 0.30) },
+      { t: 4.10, x: nx(dragX + 8), y: ny(vpTop + lay.vpH * 0.72) },
+      { t: 6.10, x: nx(dragX - 12), y: ny(vpTop + lay.vpH * 0.26) },
+      { t: 6.75, x: nx(dragX + 6), y: ny(vpTop + lay.vpH * 0.68) },
+      { t: 8.55, x: nx(dragX - 14), y: ny(vpTop + lay.vpH * 0.24) },
+      { t: 9.45, x: nx(pill03X), y: ny(pill03Y) },
+      { t: 10.25, x: nx(pill03X), y: ny(pill03Y), click: true },
+      { t: 11.40, x: nx(vpLeft + lay.vpW * 0.56), y: ny(vpTop + lay.vpH * 0.42) },
+      { t: 14.00, x: nx(vpLeft + lay.vpW * 0.58), y: ny(vpTop + lay.vpH * 0.44) }
+    ];
+  }
+
+  function targetProgressAt(t) {
+    if (t <= 1.35) return 0.0;
+    if (t <= 3.55) {
+      return 0.34 * VibeRig.easeQuintInOut((t - 1.35) / 2.20);
+    }
+    if (t <= 4.05) return 0.34;
+    if (t <= 6.20) {
+      return 0.34 + 0.34 * VibeRig.easeQuintInOut((t - 4.05) / 2.15);
+    }
+    if (t <= 6.65) return 0.68;
+    if (t <= 8.70) {
+      return 0.68 + 0.32 * VibeRig.easeQuintInOut((t - 6.65) / 2.05);
+    }
+    if (t < 10.25) return 1.0;
+    // At t=10.25s clicking Chapter Pill 03 triggers spring rollback to 0.667
+    return 0.667;
+  }
+
+  function evalDeterministicState(t, lay, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var kfs = buildKeyframes(lay);
+    var cur = VibeRig.evalCursor(curT, kfs, lay.vw, lay.vh);
+    var omega = params.scrollDamping || 15;
+
+    // Integrate 2nd-order scroll follower at 120Hz for inertial damping + chapter-pill spring rollback
+    var stepDt = 1 / 120;
+    var tau = 0;
+    var prog = 0;
+    var progVel = 0;
+    while (tau < curT) {
+      var h = Math.min(stepDt, curT - tau);
+      var sampleT = tau + h;
+      var goal = targetProgressAt(sampleT);
+      var zeta = sampleT >= 10.25 ? 0.66 : 0.84;
+      var acc = -omega * omega * (prog - goal) - 2 * zeta * omega * progVel;
+      progVel += acc * h;
+      prog += progVel * h;
+      tau = sampleT;
+    }
+    prog = VibeRig.clamp(prog, 0, 1.04);
+
+    return {
+      cursor: cur,
+      progress: prog
+    };
+  }
+
+  function applyVisualState(lay, st, params) {
+    var ps = lay.pScale;
+    var minScale = params.minScale !== undefined ? params.minScale : 0.88;
+    var lipPeek = (params.lipPeek !== undefined ? params.lipPeek : 18) * ps;
+    var dimStrength = params.dimStrength !== undefined ? params.dimStrength : 0.14;
+
+    chTL.style.left = (lay.shellLeft - lay.pad) + "px";
+    chTL.style.top = (lay.shellTop - lay.pad) + "px";
+    chTR.style.left = (lay.shellLeft + lay.shellW + lay.pad - 15) + "px";
+    chTR.style.top = (lay.shellTop - lay.pad) + "px";
+    chBL.style.left = (lay.shellLeft - lay.pad) + "px";
+    chBL.style.top = (lay.shellTop + lay.shellH + lay.pad - 15) + "px";
+    chBR.style.left = (lay.shellLeft + lay.shellW + lay.pad - 15) + "px";
+    chBR.style.top = (lay.shellTop + lay.shellH + lay.pad - 15) + "px";
+
+    deckShell.style.width = lay.shellW + "px";
+    deckShell.style.height = lay.shellH + "px";
+    deckShell.style.left = lay.shellLeft + "px";
+    deckShell.style.top = lay.shellTop + "px";
+
+    var padOuter = Math.round(16 * ps);
+    var cardW = lay.vpW - padOuter * 2 - 12;
+    var maxStackTop = padOuter + lipPeek * 3;
+    var cardH = Math.max(175, Math.round(lay.vpH - maxStackTop - padOuter));
+
+    var u = VibeRig.clamp(st.progress, 0, 1.05) * 3.0;
+    var activeIdx = VibeRig.clamp(Math.round(u), 0, 3);
+
+    for (var b = 0; b < chapBtns.length; b++) {
+      if (b === activeIdx) {
+        chapBtns[b].classList.add("is-active");
+      } else {
+        chapBtns[b].classList.remove("is-active");
+      }
+    }
+
+    var pct = Math.round(VibeRig.clamp(st.progress, 0, 1) * 100);
+    progText.textContent = (pct < 10 ? "0" : "") + pct + "%";
+    progFill.style.transform = "scaleX(" + VibeRig.clamp(st.progress, 0, 1).toFixed(3) + ")";
+
+    var railTravel = Math.max(10, lay.vpH - 44 - 44);
+    deckThumb.style.transform =
+      "translate3d(0," + (VibeRig.clamp(st.progress, 0, 1) * railTravel).toFixed(2) + "px,0)";
+
+    var stepScale = (1.0 - minScale) / 2.6;
+
+    for (var i = 0; i < cardEls.length; i++) {
+      var card = cardEls[i];
+      card.style.width = cardW + "px";
+      card.style.height = cardH + "px";
+      card.style.padding = Math.round(18 * ps) + "px " + Math.round(22 * ps) + "px";
+      titleEls[i].style.fontSize = Math.round(22 * ps) + "px";
+
+      var pinnedY = padOuter + i * lipPeek;
+      var yPos = pinnedY;
+      var sc = 1.0;
+      var dimAlpha = 0.0;
+
+      if (u < i) {
+        var distBelow = i - u;
+        if (distBelow >= 1.05) {
+          yPos = lay.vpH + 36;
+        } else {
+          yPos = pinnedY + distBelow * (lay.vpH - pinnedY + 18);
+        }
+        sc = 1.0;
+        dimAlpha = 0.0;
+      } else {
+        var depth = u - i;
+        sc = Math.max(minScale, 1.0 - depth * stepScale);
+        yPos = pinnedY;
+        dimAlpha = VibeRig.clamp(depth * dimStrength, 0, 0.56);
+      }
+
+      card.style.transform =
+        "translate3d(0," + yPos.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
+      veilEls[i].style.opacity = dimAlpha.toFixed(3);
+      scaleReadouts[i].textContent = sc.toFixed(2) + "x";
+    }
+
+    rig.renderCursor(st.cursor);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var params = rig.getParams();
+    var st = evalDeterministicState(lastSteppedT, lay, params);
+    applyVisualState(lay, st, params);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var p = rig.getParams();
+    var s0 = evalDeterministicState(t0, lay, p);
+    var s1 = evalDeterministicState(t1, lay, p);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dScroll = Math.abs(s1.progress - s0.progress) * lay.vpH * 3.0;
+    return Math.max(dCur, dScroll);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live wheel / pointer-drag / chapter-pill interaction
+  var humanActive = false;
+  var liveTargetProg = 0;
+  var liveProg = 0;
+  var liveVel = 0;
+  var dragging = false;
+  var dragStartY = 0;
+  var dragStartProg = 0;
+
+  window.addEventListener("wheel", function (ev) {
+    humanActive = true;
+    liveTargetProg = VibeRig.clamp(liveTargetProg + ev.deltaY * 0.00085, 0, 1);
+  }, { passive: true });
+
+  deckViewport.addEventListener("pointerdown", function (ev) {
+    humanActive = true;
+    dragging = true;
+    dragStartY = ev.clientY;
+    dragStartProg = liveTargetProg;
+    if (deckViewport.setPointerCapture) {
+      try { deckViewport.setPointerCapture(ev.pointerId); } catch (_e) {}
+    }
+  });
+
+  window.addEventListener("pointermove", function (ev) {
+    if (!dragging) return;
+    var lay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+    var dy = dragStartY - ev.clientY;
+    liveTargetProg = VibeRig.clamp(dragStartProg + dy / Math.max(180, lay.vpH * 1.35), 0, 1);
+  }, { passive: true });
+
+  window.addEventListener("pointerup", function () {
+    dragging = false;
+  }, { passive: true });
+
+  for (var cIdx = 0; cIdx < chapBtns.length; cIdx++) {
+    (function (idx) {
+      chapBtns[idx].addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        humanActive = true;
+        liveTargetProg = idx / 3.0;
+      });
+    })(cIdx);
+  }
+
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowDown" || ev.key === "PageDown") {
+      humanActive = true;
+      liveTargetProg = VibeRig.clamp(liveTargetProg + 1 / 3, 0, 1);
+    } else if (ev.key === "ArrowUp" || ev.key === "PageUp") {
+      humanActive = true;
+      liveTargetProg = VibeRig.clamp(liveTargetProg - 1 / 3, 0, 1);
+    }
+  });
+
+  var bootMs = performance.now();
+  var prevSec = bootMs * 0.001;
+
+  function tick(nowMs) {
+    var nowSec = nowMs * 0.001;
+    var dt = VibeRig.clamp(nowSec - prevSec, 0.001, 0.05);
+    prevSec = nowSec;
+
+    var lay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+    var params = rig.getParams();
+
+    if (!humanActive) {
+      var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+      var autoSt = evalDeterministicState(loopT, lay, params);
+      liveProg = autoSt.progress;
+      liveTargetProg = VibeRig.clamp(autoSt.progress, 0, 1);
+      applyVisualState(lay, autoSt, params);
+    } else {
+      var omega = params.scrollDamping || 15;
+      var zeta = 0.78;
+      var acc = -omega * omega * (liveProg - liveTargetProg) - 2 * zeta * omega * liveVel;
+      liveVel += acc * dt;
+      liveProg += liveVel * dt;
+      applyVisualState(lay, { cursor: null, progress: liveProg }, params);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

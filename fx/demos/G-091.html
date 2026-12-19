@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-091 Target-Locked Two-Stage Iris Wipe Transition</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage-shell {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+  #arcade-card {
+    width: min(760px, 88vw);
+    background: #FFFFFF;
+    border: 1px solid #DCDEDB;
+    border-radius: 22px;
+    padding: 16px 18px 15px;
+    box-shadow: 0 22px 54px rgba(22, 25, 23, 0.08);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 0 4px;
+    font: 600 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #5C625E;
+  }
+  .phase-badge {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    background: rgba(31, 107, 79, 0.10);
+    color: #1F6B4F;
+    border: 1px solid rgba(31, 107, 79, 0.25);
+  }
+  .viewport-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: min(460px, 52vh);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111413;
+    border: 1.5px solid #161917;
+  }
+  #biome-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    z-index: 1;
+  }
+  #iris-mask-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    visibility: hidden;
+    z-index: 3;
+  }
+  .stage-hud-chip {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    z-index: 2;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(22, 25, 23, 0.72);
+    color: #F4F3EF;
+    font: 600 11px/1.1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    pointer-events: none;
+  }
+  .card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 0 4px;
+  }
+  .coord-readout {
+    font: 600 11.5px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #5C625E;
+  }
+  .wipe-btn {
+    appearance: none;
+    border: 1px solid #161917;
+    background: #161917;
+    color: #F4F3EF;
+    border-radius: 10px;
+    padding: 8px 15px;
+    font: 600 12.5px/1.1 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    cursor: pointer;
+  }
+  .wipe-btn.is-pressed {
+    background: #1F6B4F;
+    border-color: #1F6B4F;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.38);
+  }
+</style>
+</head>
+<body>
+<div id="stage-shell">
+  <section id="arcade-card" aria-label="Two-Stage Target-Locked Iris Wipe Stage">
+    <div class="card-top">
+      <span>ARCADE IRIS WIPE // EVEN-ODD CLIP & TARGET LOCK</span>
+      <span id="phase-badge" class="phase-badge">OPEN · MASK HIDDEN (CLICK-SAFE)</span>
+    </div>
+
+    <div id="viewport-box" class="viewport-box">
+      <canvas id="biome-canvas"></canvas>
+      <div id="biome-chip" class="stage-hud-chip">STAGE 01 · EMERALD RUIN GATE</div>
+      <canvas id="iris-mask-canvas"></canvas>
+    </div>
+
+    <div class="card-bottom">
+      <div id="coord-readout" class="coord-readout">ORIGIN: (76%, 59%)</div>
+      <button type="button" id="btn-trigger-wipe" class="wipe-btn">Trigger Iris Wipe</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-091 Target-Locked Two-Stage Iris Wipe Transition", "kicker": "ARCADE IRIS WIPE // EVEN-ODD CLIP & TARGET LOCK", "biomes": ["STAGE 01 · EMERALD RUIN GATE", "STAGE 02 · AMBER CRYSTAL CAVERN", "STAGE 03 · SUNLIT CITADEL"], "phase_open": "OPEN · MASK HIDDEN (CLICK-SAFE)", "phase_contract": "STAGE 1 · LOCKING TARGET", "phase_hold": "SPOTLIGHT HOLD · 46PX BEAT", "phase_black": "BLACKOUT · BIOME SWAP", "phase_expand": "STAGE 2 · EXPAND REVEAL", "btn_trigger": "Trigger Iris Wipe", "target_label": "ORIGIN", "copy_label": "Copy JSON Config", "ctrl_radius": "Spotlight Radius (px)", "ctrl_pause": "Hold Pause (ms)", "ctrl_speed": "Wipe Speed Scale", "ctrl_ring": "Aperture Rim Glow"};
+  var SOUND_CUES = [{"t": 2.15, "type": "soft_click", "pan": 0.24, "gain": 0.86}, {"t": 2.2, "type": "hover_air", "pan": 0.22, "gain": 0.76}, {"t": 2.64, "type": "glass_tap", "pan": 0.24, "gain": 0.82}, {"t": 3.02, "type": "impact_thud", "pan": 0.2, "gain": 0.84}, {"t": 3.44, "type": "spring_settle", "pan": -0.22, "gain": 0.78}, {"t": 7.45, "type": "soft_click", "pan": -0.18, "gain": 0.86}, {"t": 7.94, "type": "glass_tap", "pan": -0.18, "gain": 0.8}, {"t": 8.74, "type": "spring_settle", "pan": 0.2, "gain": 0.78}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "G-091",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  var viewportBox = document.getElementById("viewport-box");
+  var biomeCanvas = document.getElementById("biome-canvas");
+  var bCtx = biomeCanvas.getContext("2d");
+  var irisCanvas = document.getElementById("iris-mask-canvas");
+  var iCtx = irisCanvas.getContext("2d");
+  var phaseBadgeEl = document.getElementById("phase-badge");
+  var biomeChipEl = document.getElementById("biome-chip");
+  var coordReadoutEl = document.getElementById("coord-readout");
+  var btnTrigger = document.getElementById("btn-trigger-wipe");
+
+  var lastSteppedT = 0;
+
+  var rig = VibeRig.mountStage({
+    id: "G-091",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "holdRadiusPx", label: UI.ctrl_radius, min: 28, max: 96, step: 2, value: 46 },
+      { key: "holdPauseMs", label: UI.ctrl_pause, min: 120, max: 800, step: 20, value: 380 },
+      { key: "contractSpeed", label: UI.ctrl_speed, min: 0.55, max: 1.80, step: 0.05, value: 1.00 },
+      { key: "ringAccent", label: UI.ctrl_ring, min: 0.00, max: 1.00, step: 0.05, value: 0.78 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  // Evaluate single two-stage iris transition envelope given elapsed time since trigger
+  function evalWipeEnvelope(elapsed, maxDiag, holdR, holdSec, speedMul) {
+    var dContract1 = 0.46 / speedMul;
+    var dHold = holdSec;
+    var dSnapShut = 0.25 / speedMul;
+    var dBlack = 0.13;
+    var dExpand = 0.60 / speedMul;
+    var totalDur = dContract1 + dHold + dSnapShut + dBlack + dExpand;
+
+    if (elapsed < 0 || elapsed >= totalDur) {
+      return { active: false, swapped: elapsed >= totalDur, radius: maxDiag * 1.05, phase: "open", holdProg: 0 };
+    }
+
+    if (elapsed < dContract1) {
+      var u1 = VibeRig.clamp(elapsed / dContract1, 0, 1);
+      var r1 = VibeRig.lerp(maxDiag, holdR, VibeRig.easeExpoOut(u1));
+      return { active: true, swapped: false, radius: r1, phase: "contract", holdProg: 0 };
+    }
+
+    var tAfter1 = elapsed - dContract1;
+    if (tAfter1 < dHold) {
+      var uHold = VibeRig.clamp(tAfter1 / Math.max(0.01, dHold), 0, 1);
+      // Subtle 2px elastic breathing on spotlight rim during comedic pause
+      var breathe = Math.sin(uHold * Math.PI * 2) * 1.8;
+      return { active: true, swapped: false, radius: holdR + breathe, phase: "hold", holdProg: uHold };
+    }
+
+    var tAfterHold = tAfter1 - dHold;
+    if (tAfterHold < dSnapShut) {
+      var uSnap = VibeRig.clamp(tAfterHold / dSnapShut, 0, 1);
+      var r2 = VibeRig.lerp(holdR, 0, uSnap * uSnap);
+      return { active: true, swapped: false, radius: r2, phase: "black", holdProg: 1 };
+    }
+
+    var tAfterSnap = tAfterHold - dSnapShut;
+    if (tAfterSnap < dBlack) {
+      return { active: true, swapped: true, radius: 0, phase: "black", holdProg: 0 };
+    }
+
+    var tExpand = tAfterSnap - dBlack;
+    var uExp = VibeRig.clamp(tExpand / dExpand, 0, 1);
+    var rExp = VibeRig.lerp(0, maxDiag * 1.02, VibeRig.easeQuintInOut(uExp));
+    return { active: true, swapped: true, radius: rExp, phase: "expand", holdProg: 0 };
+  }
+
+  // Pure closed-form 14.0s choreography across 3 distinct biomes & 2 off-center iris wipes
+  function evalChoreoState(t, sw, sh, params) {
+    var p = params || {};
+    var unitScale = Math.min(sw, sh) / 420.0;
+    var holdR = (p.holdRadiusPx !== undefined ? p.holdRadiusPx : 46) * VibeRig.clamp(unitScale, 0.85, 1.25);
+    var holdSec = (p.holdPauseMs !== undefined ? p.holdPauseMs : 380) / 1000.0;
+    var speedMul = p.contractSpeed !== undefined ? p.contractSpeed : 1.00;
+    var maxDiag = Math.hypot(sw, sh) * 0.92;
+
+    var tTrig1 = 2.15;
+    var tTrig2 = 7.45;
+
+    // Off-center target coordinates in normalized stage UV [0..1]
+    var exit1 = { nx: 0.77, ny: 0.59 };
+    var spawn2 = { nx: 0.22, ny: 0.65 };
+    var exit2 = { nx: 0.29, ny: 0.41 };
+    var spawn3 = { nx: 0.74, ny: 0.49 };
+
+    var w1 = evalWipeEnvelope(t - tTrig1, maxDiag, holdR, holdSec, speedMul);
+    var w2 = evalWipeEnvelope(t - tTrig2, maxDiag, holdR, holdSec, speedMul);
+
+    var biomeIdx = 0;
+    var charNx = 0.42;
+    var charNy = 0.69;
+    var facing = 1;
+    var irisActive = false;
+    var irisRadius = maxDiag * 1.1;
+    var irisNx = exit1.nx;
+    var irisNy = exit1.ny;
+    var phase = "open";
+    var holdProg = 0;
+    var btnPressed = (t >= 2.15 && t <= 2.33) || (t >= 7.45 && t <= 7.63);
+
+    if (!w1.swapped) {
+      biomeIdx = 0;
+      // Walk from left meadow onto right portal pedestal before tTrig1
+      var walkU1 = VibeRig.clamp(t / 1.95, 0, 1);
+      var eased1 = VibeRig.easeQuintInOut(walkU1);
+      charNx = VibeRig.lerp(0.32, exit1.nx, eased1);
+      // Step up onto pedestal at x > 0.62
+      var stepUp1 = VibeRig.clamp((charNx - 0.60) / 0.14, 0, 1);
+      charNy = VibeRig.lerp(0.71, exit1.ny, stepUp1);
+      facing = 1;
+      if (w1.active) {
+        irisActive = true;
+        irisRadius = w1.radius;
+        irisNx = charNx;
+        irisNy = charNy;
+        phase = w1.phase;
+        holdProg = w1.holdProg;
+      }
+    } else if (!w2.swapped) {
+      biomeIdx = 1;
+      if (w1.active) {
+        // Expanding open on Biome 1 left spawn gate
+        charNx = spawn2.nx;
+        charNy = spawn2.ny;
+        facing = 1;
+        irisActive = true;
+        irisRadius = w1.radius;
+        irisNx = spawn2.nx;
+        irisNy = spawn2.ny;
+        phase = w1.phase;
+      } else {
+        // Patrol from left spawn gate up to upper-left crystal spire (4.1s -> 7.1s)
+        var walkU2 = VibeRig.clamp((t - 4.10) / 2.85, 0, 1);
+        if (walkU2 < 0.5) {
+          var pA = VibeRig.easeQuintInOut(walkU2 * 2);
+          charNx = VibeRig.lerp(spawn2.nx, 0.56, pA);
+          charNy = VibeRig.lerp(spawn2.ny, 0.55, pA) - Math.sin(pA * Math.PI) * 0.06;
+          facing = 1;
+        } else {
+          var pB = VibeRig.easeQuintInOut((walkU2 - 0.5) * 2);
+          charNx = VibeRig.lerp(0.56, exit2.nx, pB);
+          charNy = VibeRig.lerp(0.55, exit2.ny, pB) - Math.sin(pB * Math.PI) * 0.07;
+          facing = -1;
+        }
+        if (w2.active) {
+          irisActive = true;
+          irisRadius = w2.radius;
+          irisNx = charNx;
+          irisNy = charNy;
+          phase = w2.phase;
+          holdProg = w2.holdProg;
+        } else {
+          irisNx = charNx;
+          irisNy = charNy;
+        }
+      }
+    } else {
+      biomeIdx = 2;
+      if (w2.active) {
+        charNx = spawn3.nx;
+        charNy = spawn3.ny;
+        facing = -1;
+        irisActive = true;
+        irisRadius = w2.radius;
+        irisNx = spawn3.nx;
+        irisNy = spawn3.ny;
+        phase = w2.phase;
+      } else {
+        var walkU3 = VibeRig.clamp((t - 9.45) / 2.60, 0, 1);
+        var eased3 = VibeRig.easeQuintInOut(walkU3);
+        charNx = VibeRig.lerp(spawn3.nx, 0.48, eased3);
+        charNy = VibeRig.lerp(spawn3.ny, 0.67, eased3) - Math.sin(eased3 * Math.PI) * 0.08;
+        facing = -1;
+        irisNx = charNx;
+        irisNy = charNy;
+      }
+    }
+
+    return {
+      t: t,
+      biomeIdx: biomeIdx,
+      charNx: charNx,
+      charNy: charNy,
+      facing: facing,
+      irisActive: irisActive,
+      irisRadius: irisRadius,
+      irisNx: irisNx,
+      irisNy: irisNy,
+      phase: phase,
+      holdProg: holdProg,
+      btnPressed: btnPressed
+    };
+  }
+
+  function drawBiomeWorld(st, sw, sh) {
+    bCtx.save();
+    var u = Math.min(sw, sh) / 400.0;
+
+    if (st.biomeIdx === 0) {
+      // Biome 0: Emerald Ruin Meadow
+      var g0 = bCtx.createLinearGradient(0, 0, 0, sh);
+      g0.addColorStop(0, "#F3F8F4");
+      g0.addColorStop(0.65, "#DCEBE2");
+      g0.addColorStop(1, "#C2DCD0");
+      bCtx.fillStyle = g0;
+      bCtx.fillRect(0, 0, sw, sh);
+
+      // Sun & geometric hills
+      bCtx.fillStyle = "#FDE68A";
+      bCtx.beginPath();
+      bCtx.arc(sw * 0.22, sh * 0.24, 34 * u, 0, Math.PI * 2);
+      bCtx.fill();
+
+      bCtx.fillStyle = "#9EC5B2";
+      bCtx.beginPath();
+      bCtx.moveTo(0, sh);
+      bCtx.lineTo(0, sh * 0.64);
+      bCtx.lineTo(sw * 0.28, sh * 0.46);
+      bCtx.lineTo(sw * 0.56, sh * 0.66);
+      bCtx.lineTo(sw * 0.86, sh * 0.42);
+      bCtx.lineTo(sw, sh * 0.56);
+      bCtx.lineTo(sw, sh);
+      bCtx.closePath();
+      bCtx.fill();
+
+      // Main meadow ground & right portal pedestal
+      bCtx.fillStyle = "#1F6B4F";
+      bCtx.fillRect(0, sh * 0.77, sw, sh * 0.24);
+      bCtx.fillStyle = "#34D399";
+      bCtx.fillRect(0, sh * 0.77, sw, 5 * u);
+
+      // Right elevated stone pedestal
+      bCtx.fillStyle = "#24473A";
+      bCtx.fillRect(sw * 0.64, sh * 0.65, sw * 0.26, sh * 0.14);
+      bCtx.fillStyle = "#6EE7B7";
+      bCtx.fillRect(sw * 0.64, sh * 0.65, sw * 0.26, 4 * u);
+
+      // Portal stone arch at x = 0.77
+      var px = sw * 0.77;
+      var py = sh * 0.65;
+      bCtx.strokeStyle = "#161917";
+      bCtx.lineWidth = 7 * u;
+      bCtx.strokeRect(px - 26 * u, py - 68 * u, 52 * u, 68 * u);
+      bCtx.fillStyle = "rgba(251, 191, 36, 0.32)";
+      bCtx.fillRect(px - 22 * u, py - 64 * u, 44 * u, 64 * u);
+    } else if (st.biomeIdx === 1) {
+      // Biome 1: Twilight Amber Crystal Cavern
+      var g1 = bCtx.createLinearGradient(0, 0, 0, sh);
+      g1.addColorStop(0, "#151C28");
+      g1.addColorStop(0.65, "#1F2B3D");
+      g1.addColorStop(1, "#121722");
+      bCtx.fillStyle = g1;
+      bCtx.fillRect(0, 0, sw, sh);
+
+      // Ceiling crystal stalactites
+      bCtx.fillStyle = "#2C3B52";
+      for (var c = 0; c < 7; c++) {
+        var cx = sw * (0.08 + c * 0.14);
+        var ch = (38 + (c % 3) * 24) * u;
+        bCtx.beginPath();
+        bCtx.moveTo(cx - 22 * u, 0);
+        bCtx.lineTo(cx + 22 * u, 0);
+        bCtx.lineTo(cx, ch);
+        bCtx.closePath();
+        bCtx.fill();
+      }
+
+      // Glowing amber crystal clusters
+      var crystals = [
+        { x: 0.22, y: 0.72, s: 1.0 },
+        { x: 0.56, y: 0.62, s: 0.85 },
+        { x: 0.29, y: 0.48, s: 1.15 },
+        { x: 0.82, y: 0.72, s: 0.95 }
+      ];
+      for (var k = 0; k < crystals.length; k++) {
+        var cr = crystals[k];
+        var kx = sw * cr.x;
+        var ky = sh * cr.y;
+        bCtx.fillStyle = "#F59E0B";
+        bCtx.beginPath();
+        bCtx.moveTo(kx, ky - 42 * u * cr.s);
+        bCtx.lineTo(kx + 14 * u * cr.s, ky);
+        bCtx.lineTo(kx - 14 * u * cr.s, ky);
+        bCtx.closePath();
+        bCtx.fill();
+      }
+
+      // Stepped cavern platforms
+      bCtx.fillStyle = "#2A364B";
+      bCtx.fillRect(sw * 0.08, sh * 0.72, sw * 0.34, 14 * u);
+      bCtx.fillRect(sw * 0.42, sh * 0.62, sw * 0.28, 14 * u);
+      bCtx.fillRect(sw * 0.16, sh * 0.48, sw * 0.28, 14 * u);
+      bCtx.fillStyle = "#FBBF24";
+      bCtx.fillRect(sw * 0.16, sh * 0.48, sw * 0.28, 3.5 * u);
+    } else {
+      // Biome 2: Sunlit Terracotta Citadel
+      var g2 = bCtx.createLinearGradient(0, 0, 0, sh);
+      g2.addColorStop(0, "#FFF5EB");
+      g2.addColorStop(0.60, "#FADEC9");
+      g2.addColorStop(1, "#F0C3A5");
+      bCtx.fillStyle = g2;
+      bCtx.fillRect(0, 0, sw, sh);
+
+      bCtx.fillStyle = "#EA580C";
+      bCtx.globalAlpha = 0.22;
+      bCtx.beginPath();
+      bCtx.arc(sw * 0.50, sh * 0.34, 62 * u, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.globalAlpha = 1.0;
+
+      // Citadel balcony & courtyard floor
+      bCtx.fillStyle = "#9A3412";
+      bCtx.fillRect(0, sh * 0.74, sw, sh * 0.26);
+      bCtx.fillRect(sw * 0.60, sh * 0.56, sw * 0.30, 15 * u);
+      bCtx.fillStyle = "#FDBA74";
+      bCtx.fillRect(0, sh * 0.74, sw, 4 * u);
+      bCtx.fillRect(sw * 0.60, sh * 0.56, sw * 0.30, 4 * u);
+
+      // Victory pennant banner at center
+      var bx = sw * 0.42;
+      var by = sh * 0.74;
+      bCtx.fillStyle = "#161917";
+      bCtx.fillRect(bx - 2 * u, by - 76 * u, 4 * u, 76 * u);
+      bCtx.fillStyle = "#1F6B4F";
+      bCtx.beginPath();
+      bCtx.moveTo(bx + 2 * u, by - 74 * u);
+      bCtx.lineTo(bx + 36 * u, by - 62 * u);
+      bCtx.lineTo(bx + 2 * u, by - 48 * u);
+      bCtx.closePath();
+      bCtx.fill();
+    }
+
+    // Draw Animated Explorer Character centered around torso/head focus (charNx, charNy)
+    var cx = st.charNx * sw;
+    var cy = st.charNy * sh;
+    var isHolding = st.phase === "hold";
+    var walkBob = isHolding ? 0 : Math.abs(Math.sin(st.t * 11.0)) * 4.2 * u;
+
+    bCtx.save();
+    bCtx.translate(cx, cy - walkBob);
+
+    // Explorer cloak/body
+    bCtx.fillStyle = st.biomeIdx === 1 ? "#34D399" : "#E11D48";
+    bCtx.beginPath();
+    bCtx.moveTo(0, -10 * u);
+    bCtx.lineTo(15 * u, 20 * u);
+    bCtx.lineTo(-15 * u, 20 * u);
+    bCtx.closePath();
+    bCtx.fill();
+
+    // Explorer helmet/head centered right near (0, -4u) so 46px iris frames face + wave!
+    bCtx.fillStyle = "#161917";
+    bCtx.beginPath();
+    bCtx.arc(0, -8 * u, 13 * u, 0, Math.PI * 2);
+    bCtx.fill();
+
+    // Visor plate
+    var lookOffset = isHolding ? 0 : st.facing * 3.5 * u;
+    bCtx.fillStyle = "#FEF3C7";
+    bCtx.beginPath();
+    bCtx.roundRect
+      ? bCtx.roundRect(-8 * u + lookOffset * 0.5, -13 * u, 16 * u, 10 * u, 4 * u)
+      : bCtx.rect(-8 * u + lookOffset * 0.5, -13 * u, 16 * u, 10 * u);
+    bCtx.fill();
+
+    // Expressive eyes with double-blink during spotlight pause!
+    var blinkClosed =
+      isHolding &&
+      ((st.holdProg >= 0.18 && st.holdProg <= 0.30) || (st.holdProg >= 0.62 && st.holdProg <= 0.74));
+    bCtx.fillStyle = "#161917";
+    if (blinkClosed) {
+      bCtx.fillRect(-5 * u + lookOffset * 0.6, -8.5 * u, 4 * u, 1.5 * u);
+      bCtx.fillRect(1.5 * u + lookOffset * 0.6, -8.5 * u, 4 * u, 1.5 * u);
+    } else {
+      bCtx.fillRect(-4.5 * u + lookOffset * 0.6, -10.5 * u, 3 * u, 4.5 * u);
+      bCtx.fillRect(2 * u + lookOffset * 0.6, -10.5 * u, 3 * u, 4.5 * u);
+    }
+
+    // Waving hand & sparkle star during 46px comedic spotlight pause!
+    if (isHolding) {
+      var waveAng = Math.sin(st.holdProg * Math.PI * 5.0) * 0.55;
+      bCtx.save();
+      bCtx.translate(13 * u, -2 * u);
+      bCtx.rotate(-0.8 + waveAng);
+      bCtx.fillStyle = "#FBBF24";
+      bCtx.beginPath();
+      bCtx.arc(10 * u, 0, 4.5 * u, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.restore();
+
+      // Tiny comedic glint above head
+      bCtx.strokeStyle = "#FBBF24";
+      bCtx.lineWidth = 1.8 * u;
+      var gx = -16 * u;
+      var gy = -20 * u;
+      bCtx.beginPath();
+      bCtx.moveTo(gx - 4 * u, gy);
+      bCtx.lineTo(gx + 4 * u, gy);
+      bCtx.moveTo(gx, gy - 4 * u);
+      bCtx.lineTo(gx, gy + 4 * u);
+      bCtx.stroke();
+    }
+
+    bCtx.restore();
+    bCtx.restore();
+  }
+
+  function drawIrisMask(st, sw, sh, params) {
+    // Crucial known_limitation guard: hide mask canvas completely when iris is open
+    if (!st.irisActive) {
+      irisCanvas.style.visibility = "hidden";
+      iCtx.clearRect(0, 0, sw, sh);
+      return;
+    }
+
+    irisCanvas.style.visibility = "visible";
+    iCtx.clearRect(0, 0, sw, sh);
+
+    var tx = st.irisNx * sw;
+    var ty = st.irisNy * sh;
+    var rad = Math.max(0, st.irisRadius);
+    var ringGlow = (params && params.ringAccent !== undefined) ? params.ringAccent : 0.78;
+
+    // Even-Odd circular cutout mask centered on dynamic target (tx, ty)
+    iCtx.save();
+    iCtx.fillStyle = "#111413";
+    iCtx.beginPath();
+    iCtx.rect(0, 0, sw, sh);
+    if (rad > 0.6) {
+      iCtx.moveTo(tx + rad, ty);
+      iCtx.arc(tx, ty, rad, 0, Math.PI * 2, true);
+    }
+    iCtx.fill("evenodd");
+
+    if (rad > 1.5 && ringGlow > 0.01) {
+      iCtx.strokeStyle =
+        st.phase === "hold"
+          ? "rgba(251, 191, 36, " + ringGlow.toFixed(3) + ")"
+          : "rgba(52, 211, 153, " + (ringGlow * 0.68).toFixed(3) + ")";
+      iCtx.lineWidth = st.phase === "hold" ? 2.6 : 1.8;
+      iCtx.beginPath();
+      iCtx.arc(tx, ty, rad, 0, Math.PI * 2);
+      iCtx.stroke();
+    }
+    iCtx.restore();
+  }
+
+  function syncStageGeometry() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+
+    var boxRect = viewportBox.getBoundingClientRect();
+    var sw = Math.max(320, Math.round(boxRect.width));
+    var sh = Math.max(200, Math.round(boxRect.height));
+    var bw = Math.round(sw * dpr);
+    var bh = Math.round(sh * dpr);
+
+    if (biomeCanvas.width !== bw || biomeCanvas.height !== bh) {
+      biomeCanvas.width = bw;
+      biomeCanvas.height = bh;
+    }
+    if (irisCanvas.width !== bw || irisCanvas.height !== bh) {
+      irisCanvas.width = bw;
+      irisCanvas.height = bh;
+    }
+
+    var btnRect = btnTrigger.getBoundingClientRect();
+    return {
+      vw: vw,
+      vh: vh,
+      dpr: dpr,
+      sw: sw,
+      sh: sh,
+      boxLeft: boxRect.left,
+      boxTop: boxRect.top,
+      btnNx: (btnRect.left + btnRect.width * 0.5) / vw,
+      btnNy: (btnRect.top + btnRect.height * 0.5) / vh
+    };
+  }
+
+  function buildKeyframes(geo) {
+    var bx = VibeRig.clamp(geo.btnNx, 0.06, 0.94);
+    var by = VibeRig.clamp(geo.btnNy, 0.06, 0.94);
+    var p2x = VibeRig.clamp((geo.boxLeft + geo.sw * 0.29) / geo.vw, 0.08, 0.92);
+    var p2y = VibeRig.clamp((geo.boxTop + geo.sh * 0.41) / geo.vh, 0.08, 0.92);
+
+    return [
+      { t: 0.00, x: 0.22, y: 0.24 },
+      { t: 1.25, x: 0.22, y: 0.24 },
+      { t: 2.02, x: bx, y: by },
+      { t: 2.15, x: bx, y: by, click: true },
+      { t: 4.30, x: bx, y: by },
+      { t: 6.95, x: p2x, y: p2y },
+      { t: 7.45, x: p2x, y: p2y, click: true },
+      { t: 9.60, x: 0.78, y: 0.26 },
+      { t: 14.00, x: 0.78, y: 0.26 }
+    ];
+  }
+
+  function updateDomHud(st) {
+    biomeChipEl.textContent = UI.biomes[st.biomeIdx % UI.biomes.length];
+    var pctX = Math.round(st.irisNx * 100);
+    var pctY = Math.round(st.irisNy * 100);
+    coordReadoutEl.textContent = UI.target_label + ": (" + pctX + "%, " + pctY + "%)";
+    btnTrigger.classList.toggle("is-pressed", Boolean(st.btnPressed));
+
+    if (st.phase === "contract") {
+      phaseBadgeEl.textContent = UI.phase_contract;
+    } else if (st.phase === "hold") {
+      phaseBadgeEl.textContent = UI.phase_hold;
+    } else if (st.phase === "black") {
+      phaseBadgeEl.textContent = UI.phase_black;
+    } else if (st.phase === "expand") {
+      phaseBadgeEl.textContent = UI.phase_expand;
+    } else {
+      phaseBadgeEl.textContent = UI.phase_open;
+    }
+  }
+
+  function renderState(st, geo, params) {
+    bCtx.save();
+    bCtx.setTransform(geo.dpr, 0, 0, geo.dpr, 0, 0);
+    drawBiomeWorld(st, geo.sw, geo.sh);
+    bCtx.restore();
+
+    iCtx.save();
+    iCtx.setTransform(geo.dpr, 0, 0, geo.dpr, 0, 0);
+    drawIrisMask(st, geo.sw, geo.sh, params);
+    iCtx.restore();
+
+    updateDomHud(st);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var geo = syncStageGeometry();
+    var params = rig.getParams();
+    var st = evalChoreoState(lastSteppedT, geo.sw, geo.sh, params);
+    renderState(st, geo, params);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(geo), geo.vw, geo.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    if (Math.abs(b - a) <= 1e-9) return 0;
+
+    var geo = syncStageGeometry();
+    var params = rig.getParams();
+    var kfs = buildKeyframes(geo);
+    var c0 = VibeRig.evalCursor(a, kfs, geo.vw, geo.vh);
+    var c1 = VibeRig.evalCursor(b, kfs, geo.vw, geo.vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var s0 = evalChoreoState(a, geo.sw, geo.sh, params);
+    var s1 = evalChoreoState(b, geo.sw, geo.sh, params);
+    var dChar = Math.hypot((s1.charNx - s0.charNx) * geo.sw, (s1.charNy - s0.charNy) * geo.sh);
+    var dIris = Math.abs(s1.irisRadius - s0.irisRadius);
+    return Math.max(dCur, dChar, dIris);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Interactive live browser mode
+  var humanActive = false;
+  var liveBiome = 0;
+  var liveCharNx = 0.72;
+  var liveCharNy = 0.62;
+  var liveNextNx = 0.26;
+  var liveNextNy = 0.64;
+  var liveWipeStart = -999;
+
+  function startLiveWipe(clickNx, clickNy, nowSec) {
+    humanActive = true;
+    liveCharNx = VibeRig.clamp(clickNx, 0.14, 0.86);
+    liveCharNy = VibeRig.clamp(clickNy, 0.24, 0.76);
+    liveNextNx = liveCharNx > 0.5 ? 0.24 : 0.76;
+    liveNextNy = liveBiome === 0 ? 0.64 : (liveBiome === 1 ? 0.50 : 0.68);
+    liveWipeStart = nowSec;
+  }
+
+  btnTrigger.addEventListener("click", function () {
+    var nowSec = performance.now() * 0.001;
+    var spots = [
+      { nx: 0.77, ny: 0.59 },
+      { nx: 0.29, ny: 0.41 },
+      { nx: 0.48, ny: 0.67 }
+    ];
+    var sp = spots[liveBiome % spots.length];
+    startLiveWipe(sp.nx, sp.ny, nowSec);
+  });
+
+  biomeCanvas.addEventListener("pointerdown", function (ev) {
+    var rect = viewportBox.getBoundingClientRect();
+    var nx = (ev.clientX - rect.left) / Math.max(1, rect.width);
+    var ny = (ev.clientY - rect.top) / Math.max(1, rect.height);
+    startLiveWipe(nx, ny, performance.now() * 0.001);
+  });
+
+  var bootMs = performance.now();
+
+  function tick(nowMs) {
+    var nowSec = nowMs * 0.001;
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      var geo = syncStageGeometry();
+      var params = rig.getParams();
+      var unitScale = Math.min(geo.sw, geo.sh) / 420.0;
+      var holdR = (params.holdRadiusPx !== undefined ? params.holdRadiusPx : 46) * VibeRig.clamp(unitScale, 0.85, 1.25);
+      var holdSec = (params.holdPauseMs !== undefined ? params.holdPauseMs : 380) / 1000.0;
+      var speedMul = params.contractSpeed !== undefined ? params.contractSpeed : 1.00;
+      var maxDiag = Math.hypot(geo.sw, geo.sh) * 0.92;
+
+      var elapsed = nowSec - liveWipeStart;
+      var env = evalWipeEnvelope(elapsed, maxDiag, holdR, holdSec, speedMul);
+      var shownBiome = env.swapped ? (liveBiome + 1) % 3 : liveBiome;
+      if (!env.active && elapsed > 0 && elapsed < 10.0) {
+        liveBiome = (liveBiome + 1) % 3;
+        liveCharNx = liveNextNx;
+        liveCharNy = liveNextNy;
+        liveWipeStart = -999;
+        shownBiome = liveBiome;
+      }
+
+      var curNx = env.swapped ? liveNextNx : liveCharNx;
+      var curNy = env.swapped ? liveNextNy : liveCharNy;
+
+      renderState(
+        {
+          t: nowSec,
+          biomeIdx: shownBiome,
+          charNx: curNx,
+          charNy: curNy,
+          facing: curNx > 0.5 ? -1 : 1,
+          irisActive: env.active,
+          irisRadius: env.radius,
+          irisNx: curNx,
+          irisNy: curNy,
+          phase: env.phase,
+          holdProg: env.holdProg,
+          btnPressed: elapsed >= 0 && elapsed <= 0.18
+        },
+        geo,
+        params
+      );
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

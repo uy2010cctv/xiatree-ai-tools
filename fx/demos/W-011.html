@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W-011 Dual-Rate Magnetic Pull Pill Button</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F3F2EE;
+    background-image:
+      linear-gradient(to right, rgba(22, 25, 23, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 25, 23, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+  }
+
+  .crosshair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(22, 25, 23, 0.16);
+  }
+  .crosshair::before {
+    left: 7px;
+    top: 0;
+    width: 1px;
+    height: 15px;
+  }
+  .crosshair::after {
+    left: 0;
+    top: 7px;
+    width: 15px;
+    height: 1px;
+  }
+
+  #plinth-card {
+    position: absolute;
+    background: #FAF9F5;
+    border: 1px solid #D8D6CE;
+    border-radius: 26px;
+    box-shadow:
+      0 24px 56px rgba(22, 25, 23, 0.065),
+      0 2px 8px rgba(22, 25, 23, 0.035);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .plinth-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 3;
+  }
+
+  .kicker {
+    font: 600 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.09em;
+    color: #5A5F5C;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .headline {
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    color: #161917;
+    line-height: 1.12;
+    margin: 0 0 4px 0;
+  }
+
+  .subline {
+    font-size: 12px;
+    color: #626764;
+    line-height: 1.35;
+  }
+
+  #status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #D8D6CE;
+    background: #F2F0E9;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.05em;
+    color: #3E4340;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  #status-badge.is-live {
+    border-color: rgba(31, 107, 79, 0.42);
+    background: rgba(31, 107, 79, 0.11);
+    color: #1F6B4F;
+  }
+
+  #status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7A807C;
+  }
+  #status-badge.is-live #status-dot {
+    background: #1F6B4F;
+    box-shadow: 0 0 0 3px rgba(31, 107, 79, 0.22);
+  }
+
+  #field-arena {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    margin: 12px 0;
+    border-radius: 18px;
+    border: 1px solid #E4E2DA;
+    background: #F3F1EA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+    overflow: hidden;
+  }
+  #field-arena.is-live {
+    background: #E4EFE9;
+    border-color: rgba(31, 107, 79, 0.36);
+  }
+
+  #field-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  #pill-shadow {
+    position: absolute;
+    border-radius: 999px;
+    background: rgba(22, 25, 23, 0.16);
+    filter: blur(16px);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  #click-wave {
+    position: absolute;
+    border-radius: 999px;
+    border: 1.8px solid #1F6B4F;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  #pill-shell {
+    position: relative;
+    border-radius: 999px;
+    background: #161917;
+    color: #FAF9F5;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    will-change: transform;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 10px 24px rgba(22, 25, 23, 0.14);
+  }
+  #pill-shell.is-live {
+    background: #1F6B4F;
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 12px 28px rgba(31, 107, 79, 0.26);
+  }
+
+  #pill-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      140px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+      rgba(255, 255, 255, 0.19),
+      rgba(255, 255, 255, 0) 72%
+    );
+  }
+
+  #pill-core {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    padding: 0 12px 0 24px;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  #pill-label {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  #arrow-disc {
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #1F6B4F;
+    color: #FAF9F5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  #pill-shell.is-live #arrow-disc {
+    background: #FAF9F5;
+    color: #1F6B4F;
+  }
+
+  #arrow-vec {
+    width: 16px;
+    height: 16px;
+    will-change: transform;
+  }
+
+  .tele-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #E5E3DC;
+    z-index: 3;
+  }
+
+  .tele-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .tele-lbl {
+    font: 600 10px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #707572;
+  }
+
+  .tele-val {
+    font: 600 12px/1.25 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #161917;
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="crosshair" id="ch-tl"></div>
+  <div class="crosshair" id="ch-tr"></div>
+  <div class="crosshair" id="ch-bl"></div>
+  <div class="crosshair" id="ch-br"></div>
+
+  <section id="plinth-card" aria-label="Magnetic Action Specimen">
+    <header class="plinth-head">
+      <div>
+        <div class="kicker" id="ui-kicker"></div>
+        <h1 class="headline" id="ui-headline"></h1>
+        <div class="subline" id="ui-subline"></div>
+      </div>
+      <button type="button" id="status-badge">
+        <span id="status-dot"></span>
+        <span id="status-text"></span>
+      </button>
+    </header>
+
+    <div id="field-arena">
+      <svg id="field-svg" viewBox="0 0 560 250" aria-hidden="true">
+        <defs>
+          <radialGradient id="flux-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1F6B4F" stop-opacity="0.34"/>
+            <stop offset="62%" stop-color="#1F6B4F" stop-opacity="0.11"/>
+            <stop offset="100%" stop-color="#1F6B4F" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle id="flux-halo" cx="280" cy="125" r="145" fill="url(#flux-grad)" opacity="0.18"/>
+        <line x1="88" y1="125" x2="472" y2="125" stroke="#161917" stroke-opacity="0.07" stroke-width="1"/>
+        <line x1="280" y1="16" x2="280" y2="234" stroke="#161917" stroke-opacity="0.07" stroke-width="1"/>
+        <ellipse id="iso-outer" cx="280" cy="125" rx="188" ry="104" fill="none" stroke="#1F6B4F" stroke-opacity="0.16" stroke-width="1.1" stroke-dasharray="5 7"/>
+        <ellipse id="iso-mid" cx="280" cy="125" rx="142" ry="78" fill="none" stroke="#1F6B4F" stroke-opacity="0.20" stroke-width="1.15" stroke-dasharray="3 5"/>
+        <ellipse id="iso-inner" cx="280" cy="125" rx="96" ry="52" fill="none" stroke="#1F6B4F" stroke-opacity="0.24" stroke-width="1.2"/>
+        <line id="flux-tether" x1="280" y1="125" x2="280" y2="125" stroke="#1F6B4F" stroke-opacity="0" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <circle id="flux-node" cx="280" cy="125" r="4" fill="#1F6B4F" opacity="0"/>
+      </svg>
+
+      <div id="pill-shadow"></div>
+      <div id="click-wave"></div>
+
+      <button type="button" id="pill-shell">
+        <div id="pill-sheen"></div>
+        <div id="pill-core">
+          <span id="pill-label"></span>
+          <span id="arrow-disc">
+            <svg id="arrow-vec" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="14" x2="14" y2="4"/>
+              <polyline points="6.5 4 14 4 14 11.5"/>
+            </svg>
+          </span>
+        </div>
+      </button>
+    </div>
+
+    <footer class="tele-strip">
+      <div class="tele-cell">
+        <span class="tele-lbl" id="ui-tele-a"></span>
+        <span class="tele-val" id="val-shell">+0.0, +0.0 px</span>
+      </div>
+      <div class="tele-cell">
+        <span class="tele-lbl" id="ui-tele-b"></span>
+        <span class="tele-val" id="val-core">+0.0, +0.0 px</span>
+      </div>
+      <div class="tele-cell">
+        <span class="tele-lbl" id="ui-tele-c"></span>
+        <span class="tele-val" id="val-flux"></span>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "W-011 Dual-Rate Magnetic Pull Pill Button", "kicker": "011 / DUAL-RATE MAGNETIC FIELD", "headline": "Magnetic Action Stage", "subline": "0.34x outer shell spring · 0.68x inner label parallax · underdamped exit snap", "badge_idle": "STANDBY · FIELD ARMED", "badge_live": "DEPLOYED · ROUTE 204", "btn_idle": "Deploy Production", "btn_live": "Release Active", "tele_a_lbl": "SHELL OFFSET (0.34x)", "tele_b_lbl": "CORE PARALLAX (0.68x)", "tele_c_lbl": "CAPTURE FLUX", "flux_idle": "0.00 mT · OUTSIDE", "flux_touch": "TOUCH PRESS ONLY", "flux_unit": "mT · LOCKED", "copy_label": "Copy JSON Config", "ctrl_radius": "Capture Radius (px)", "ctrl_shell": "Outer Shell Pull", "ctrl_core": "Inner Core Pull", "ctrl_omega": "Spring Omega"};
+  var SOUND_CUES = [{"t": 2.05, "type": "hover_air", "pan": -0.24, "gain": 0.68}, {"t": 4.95, "type": "hover_air", "pan": 0.26, "gain": 0.72}, {"t": 8.15, "type": "soft_click", "pan": 0.05, "gain": 0.9}, {"t": 8.21, "type": "glass_tap", "pan": 0.05, "gain": 0.82}, {"t": 10.35, "type": "spring_settle", "pan": 0.16, "gain": 0.76}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "W-011",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  var plinthCard = document.getElementById("plinth-card");
+  var fieldArena = document.getElementById("field-arena");
+  var statusBadge = document.getElementById("status-badge");
+  var statusText = document.getElementById("status-text");
+  var pillShell = document.getElementById("pill-shell");
+  var pillSheen = document.getElementById("pill-sheen");
+  var pillCore = document.getElementById("pill-core");
+  var pillLabel = document.getElementById("pill-label");
+  var arrowDisc = document.getElementById("arrow-disc");
+  var arrowVec = document.getElementById("arrow-vec");
+  var pillShadow = document.getElementById("pill-shadow");
+  var clickWave = document.getElementById("click-wave");
+
+  var fluxHalo = document.getElementById("flux-halo");
+  var isoOuter = document.getElementById("iso-outer");
+  var isoMid = document.getElementById("iso-mid");
+  var isoInner = document.getElementById("iso-inner");
+  var fluxTether = document.getElementById("flux-tether");
+  var fluxNode = document.getElementById("flux-node");
+
+  var valShell = document.getElementById("val-shell");
+  var valCore = document.getElementById("val-core");
+  var valFlux = document.getElementById("val-flux");
+
+  var chTL = document.getElementById("ch-tl");
+  var chTR = document.getElementById("ch-tr");
+  var chBL = document.getElementById("ch-bl");
+  var chBR = document.getElementById("ch-br");
+
+  document.getElementById("ui-kicker").textContent = UI.kicker;
+  var headEl = document.getElementById("ui-headline");
+  headEl.textContent = UI.headline;
+  document.getElementById("ui-subline").textContent = UI.subline;
+  document.getElementById("ui-tele-a").textContent = UI.tele_a_lbl;
+  document.getElementById("ui-tele-b").textContent = UI.tele_b_lbl;
+  document.getElementById("ui-tele-c").textContent = UI.tele_c_lbl;
+
+  var lastSteppedT = 0;
+
+  var rig = VibeRig.mountStage({
+    id: "W-011",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "captureRadius", label: UI.ctrl_radius, min: 130, max: 310, step: 10, value: 215 },
+      { key: "shellPull", label: UI.ctrl_shell, min: 0.16, max: 0.54, step: 0.02, value: 0.34 },
+      { key: "corePull", label: UI.ctrl_core, min: 0.36, max: 0.96, step: 0.02, value: 0.68 },
+      { key: "springOmega", label: UI.ctrl_omega, min: 10, max: 32, step: 1, value: 19 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeLayout(vw, vh) {
+    var isPortrait = vh > vw;
+    var unitScale = isPortrait
+      ? Math.min(vw / 1080, vh / 1920)
+      : Math.min(vw / 1920, vh / 1080);
+
+    var baseW = isPortrait ? 650 : 620;
+    var baseH = isPortrait ? 470 : 410;
+    var cardW = VibeRig.clamp(Math.round(baseW * unitScale), 330, Math.round(vw * 0.78));
+    var cardH = VibeRig.clamp(Math.round(baseH * unitScale), 270, Math.round(vh * 0.56));
+    var cardLeft = Math.round((vw - cardW) * 0.5);
+    var cardTop = Math.round((vh - cardH) * (isPortrait ? 0.48 : 0.50));
+
+    var pScale = VibeRig.clamp(cardW / 620, 0.60, 1.30);
+    var pillW = Math.round(296 * pScale);
+    var pillH = Math.round(76 * pScale);
+
+    // Arena center sits slightly below vertical midpoint of card because of header
+    var arenaCx = cardLeft + cardW * 0.5;
+    var arenaCy = cardTop + cardH * 0.545;
+
+    return {
+      vw: vw,
+      vh: vh,
+      unitScale: unitScale,
+      pScale: pScale,
+      cardW: cardW,
+      cardH: cardH,
+      cardLeft: cardLeft,
+      cardTop: cardTop,
+      arenaCx: arenaCx,
+      arenaCy: arenaCy,
+      pillW: pillW,
+      pillH: pillH,
+      pad: Math.max(18, Math.round(36 * unitScale))
+    };
+  }
+
+  function buildKeyframes(lay) {
+    var vw = lay.vw;
+    var vh = lay.vh;
+    var cx = lay.arenaCx;
+    var cy = lay.arenaCy;
+    var s = lay.pScale;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.04, 0.96); }
+
+    return [
+      { t: 0.00, x: nx(cx - 295 * s), y: ny(cy - 185 * s) },
+      { t: 1.50, x: nx(cx - 285 * s), y: ny(cy - 175 * s) },
+      { t: 2.75, x: nx(cx - 118 * s), y: ny(cy - 68 * s) },
+      { t: 4.35, x: nx(cx + 132 * s), y: ny(cy - 58 * s) },
+      { t: 5.95, x: nx(cx + 116 * s), y: ny(cy + 66 * s) },
+      { t: 7.35, x: nx(cx - 96 * s), y: ny(cy + 52 * s) },
+      { t: 8.15, x: nx(cx + 18 * s), y: ny(cy + 8 * s), click: true },
+      { t: 8.55, x: nx(cx + 24 * s), y: ny(cy + 6 * s) },
+      { t: 9.75, x: nx(cx + 136 * s), y: ny(cy - 62 * s) },
+      { t: 10.45, x: nx(cx + 315 * s), y: ny(cy - 165 * s) },
+      { t: 14.00, x: nx(cx + 320 * s), y: ny(cy - 168 * s) }
+    ];
+  }
+
+  function evalDeterministicState(t, lay, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var kfs = buildKeyframes(lay);
+    var capR = (params.captureRadius || 215) * lay.pScale;
+    var shellRate = params.shellPull !== undefined ? params.shellPull : 0.34;
+    var coreRate = params.corePull !== undefined ? params.corePull : 0.68;
+    var omega = params.springOmega || 19;
+
+    // Fixed-step 120Hz ODE spring integration from 0..curT for genuine dual-rate momentum & exit snap
+    var stepDt = 1 / 120;
+    var tau = 0;
+    var shX = 0;
+    var shY = 0;
+    var shVelX = 0;
+    var shVelY = 0;
+    var coX = 0;
+    var coY = 0;
+    var coVelX = 0;
+    var coVelY = 0;
+    var fluxSmooth = 0;
+
+    var omegaCore = omega * 1.16;
+    var zetaIn = 0.64;
+    var zetaSnap = 0.44;
+
+    while (tau < curT) {
+      var h = Math.min(stepDt, curT - tau);
+      var sampleT = tau + h;
+      var cSample = VibeRig.evalCursor(sampleT, kfs, lay.vw, lay.vh);
+      var dx = cSample.x - lay.arenaCx;
+      var dy = cSample.y - lay.arenaCy;
+      var dist = Math.hypot(dx, dy);
+      var inside = dist <= capR;
+
+      var falloff = inside ? (1 - 0.18 * Math.pow(dist / Math.max(1, capR), 2)) : 0;
+      var targetShX = inside ? dx * shellRate * falloff : 0;
+      var targetShY = inside ? dy * shellRate * falloff : 0;
+      var targetCoX = inside ? dx * coreRate * falloff : 0;
+      var targetCoY = inside ? dy * coreRate * falloff : 0;
+
+      var zSh = inside ? zetaIn : zetaSnap;
+      var zCo = inside ? (zetaIn * 0.92) : (zetaSnap * 0.88);
+
+      var accShX = -omega * omega * (shX - targetShX) - 2 * zSh * omega * shVelX;
+      var accShY = -omega * omega * (shY - targetShY) - 2 * zSh * omega * shVelY;
+      shVelX += accShX * h;
+      shVelY += accShY * h;
+      shX += shVelX * h;
+      shY += shVelY * h;
+
+      var accCoX = -omegaCore * omegaCore * (coX - targetCoX) - 2 * zCo * omegaCore * coVelX;
+      var accCoY = -omegaCore * omegaCore * (coY - targetCoY) - 2 * zCo * omegaCore * coVelY;
+      coVelX += accCoX * h;
+      coVelY += accCoY * h;
+      coX += coVelX * h;
+      coY += coVelY * h;
+
+      var instFlux = inside ? VibeRig.clamp(1 - dist / Math.max(1, capR), 0, 1) : 0;
+      fluxSmooth += (instFlux - fluxSmooth) * Math.min(1, h * 11);
+      tau = sampleT;
+    }
+
+    var cur = VibeRig.evalCursor(curT, kfs, lay.vw, lay.vh);
+    var isLive = curT >= 8.15;
+    var pressScale = 1.0;
+    var waveP = -1;
+    if (curT >= 8.15) {
+      var dtClick = curT - 8.15;
+      pressScale = 1.0 - 0.085 * Math.exp(-9.0 * dtClick) * Math.sin(omega * 1.15 * dtClick);
+      if (dtClick <= 0.78) {
+        waveP = dtClick / 0.78;
+      }
+    }
+
+    var ambientBreath = 0.5 + 0.5 * Math.sin(curT * 2.1);
+
+    return {
+      cursor: cur,
+      shellX: shX,
+      shellY: shY,
+      coreX: coX,
+      coreY: coY,
+      flux: fluxSmooth,
+      ambientBreath: ambientBreath,
+      isLive: isLive,
+      isTouch: false,
+      pressScale: pressScale,
+      waveP: waveP,
+      capR: capR
+    };
+  }
+
+  function formatSigned(v) {
+    var n = Number(v) || 0;
+    return (n >= 0 ? "+" : "") + n.toFixed(1);
+  }
+
+  function applyVisualState(lay, st) {
+    var ps = lay.pScale;
+
+    chTL.style.left = (lay.cardLeft - lay.pad) + "px";
+    chTL.style.top = (lay.cardTop - lay.pad) + "px";
+    chTR.style.left = (lay.cardLeft + lay.cardW + lay.pad - 15) + "px";
+    chTR.style.top = (lay.cardTop - lay.pad) + "px";
+    chBL.style.left = (lay.cardLeft - lay.pad) + "px";
+    chBL.style.top = (lay.cardTop + lay.cardH + lay.pad - 15) + "px";
+    chBR.style.left = (lay.cardLeft + lay.cardW + lay.pad - 15) + "px";
+    chBR.style.top = (lay.cardTop + lay.cardH + lay.pad - 15) + "px";
+
+    plinthCard.style.width = lay.cardW + "px";
+    plinthCard.style.height = lay.cardH + "px";
+    plinthCard.style.left = lay.cardLeft + "px";
+    plinthCard.style.top = lay.cardTop + "px";
+    plinthCard.style.padding = Math.round(26 * ps) + "px " + Math.round(30 * ps) + "px";
+
+    headEl.style.fontSize = Math.round(26 * ps) + "px";
+
+    pillShell.style.width = lay.pillW + "px";
+    pillShell.style.height = lay.pillH + "px";
+    pillLabel.style.fontSize = Math.round(16 * ps) + "px";
+
+    var discDim = Math.round(42 * ps);
+    arrowDisc.style.width = discDim + "px";
+    arrowDisc.style.height = discDim + "px";
+
+    pillShadow.style.width = Math.round(lay.pillW * 0.88) + "px";
+    pillShadow.style.height = Math.round(lay.pillH * 0.76) + "px";
+
+    clickWave.style.width = lay.pillW + "px";
+    clickWave.style.height = lay.pillH + "px";
+
+    // Outer shell moves by (shellX, shellY); inner core moves by relative delta (coreX - shellX, coreY - shellY)
+    var relCoreX = st.coreX - st.shellX;
+    var relCoreY = st.coreY - st.shellY;
+
+    pillShell.style.transform =
+      "translate3d(" + st.shellX.toFixed(2) + "px," + st.shellY.toFixed(2) + "px,0) " +
+      "scale(" + st.pressScale.toFixed(4) + ")";
+
+    pillCore.style.transform =
+      "translate3d(" + relCoreX.toFixed(2) + "px," + relCoreY.toFixed(2) + "px,0)";
+
+    var shadowX = st.shellX * 0.52;
+    var shadowY = 12 * ps + st.shellY * 0.52;
+    var shadowScale = 1 + st.flux * 0.08;
+    pillShadow.style.transform =
+      "translate3d(" + shadowX.toFixed(2) + "px," + shadowY.toFixed(2) + "px,0) scale(" + shadowScale.toFixed(3) + ")";
+    pillShadow.style.opacity = (0.72 + st.flux * 0.28).toFixed(3);
+
+    // Rotate vector arrow toward magnetic pull direction when captured
+    var pullMag = Math.hypot(st.coreX, st.coreY);
+    var baseDeg = st.isLive ? 45 : 0;
+    if (pullMag > 2.5) {
+      var pullAngleDeg = Math.atan2(st.coreY, st.coreX) * (180 / Math.PI);
+      // Default SVG arrow points at -45deg (up-right)
+      var targetDeg = pullAngleDeg + 45;
+      var blend = VibeRig.clamp(pullMag / (32 * ps), 0, 0.72);
+      baseDeg = baseDeg * (1 - blend) + targetDeg * blend;
+    }
+    arrowVec.style.transform = "rotate(" + baseDeg.toFixed(1) + "deg)";
+
+    var sheenPctX = VibeRig.clamp(50 + (relCoreX / Math.max(1, lay.pillW * 0.25)) * 35, 10, 90);
+    var sheenPctY = VibeRig.clamp(50 + (relCoreY / Math.max(1, lay.pillH * 0.35)) * 35, 10, 90);
+    pillSheen.style.setProperty("--sheen-x", sheenPctX.toFixed(1) + "%");
+    pillSheen.style.setProperty("--sheen-y", sheenPctY.toFixed(1) + "%");
+
+    if (st.isLive) {
+      pillShell.classList.add("is-live");
+      fieldArena.classList.add("is-live");
+      statusBadge.classList.add("is-live");
+      pillLabel.textContent = UI.btn_live;
+      statusText.textContent = UI.badge_live;
+    } else {
+      pillShell.classList.remove("is-live");
+      fieldArena.classList.remove("is-live");
+      statusBadge.classList.remove("is-live");
+      pillLabel.textContent = UI.btn_idle;
+      statusText.textContent = UI.badge_idle;
+    }
+
+    // Update radial magnetic field isolines in SVG space (560 x 250)
+    var capNorm = VibeRig.clamp((st.capR / Math.max(1, ps)) / 215, 0.62, 1.42);
+    var breath = st.ambientBreath * 0.04;
+    var fBoost = st.flux;
+
+    isoOuter.setAttribute("rx", (188 * capNorm).toFixed(1));
+    isoOuter.setAttribute("ry", (104 * capNorm).toFixed(1));
+    isoMid.setAttribute("rx", (142 * capNorm).toFixed(1));
+    isoMid.setAttribute("ry", (78 * capNorm).toFixed(1));
+    isoInner.setAttribute("rx", (96 * capNorm).toFixed(1));
+    isoInner.setAttribute("ry", (52 * capNorm).toFixed(1));
+
+    var svgScaleX = 560 / Math.max(1, lay.cardW - 60 * ps);
+    var svgDx = st.shellX * svgScaleX;
+    var svgDy = st.shellY * svgScaleX;
+
+    isoOuter.setAttribute("cx", (280 + svgDx * 0.16).toFixed(2));
+    isoOuter.setAttribute("cy", (125 + svgDy * 0.16).toFixed(2));
+    isoMid.setAttribute("cx", (280 + svgDx * 0.34).toFixed(2));
+    isoMid.setAttribute("cy", (125 + svgDy * 0.34).toFixed(2));
+    isoInner.setAttribute("cx", (280 + svgDx * 0.56).toFixed(2));
+    isoInner.setAttribute("cy", (125 + svgDy * 0.56).toFixed(2));
+
+    isoOuter.setAttribute("stroke-opacity", (0.14 + breath + fBoost * 0.36).toFixed(3));
+    isoMid.setAttribute("stroke-opacity", (0.18 + breath + fBoost * 0.44).toFixed(3));
+    isoInner.setAttribute("stroke-opacity", (0.22 + breath + fBoost * 0.54).toFixed(3));
+
+    fluxHalo.setAttribute("cx", (280 + svgDx * 0.72).toFixed(2));
+    fluxHalo.setAttribute("cy", (125 + svgDy * 0.72).toFixed(2));
+    fluxHalo.setAttribute("opacity", (0.20 + fBoost * 0.78).toFixed(3));
+
+    var endX = 280 + st.coreX * svgScaleX * 1.12;
+    var endY = 125 + st.coreY * svgScaleX * 1.12;
+    fluxTether.setAttribute("x2", endX.toFixed(2));
+    fluxTether.setAttribute("y2", endY.toFixed(2));
+    fluxTether.setAttribute("stroke-opacity", (fBoost * 0.62).toFixed(3));
+    fluxNode.setAttribute("cx", endX.toFixed(2));
+    fluxNode.setAttribute("cy", endY.toFixed(2));
+    fluxNode.setAttribute("opacity", (fBoost * 0.85).toFixed(3));
+
+    if (st.waveP >= 0 && st.waveP <= 1) {
+      var wScaleX = 1 + 0.52 * VibeRig.easeExpoOut(st.waveP);
+      var wScaleY = 1 + 0.95 * VibeRig.easeExpoOut(st.waveP);
+      clickWave.style.opacity = ((1 - st.waveP) * 0.76).toFixed(3);
+      clickWave.style.transform =
+        "translate3d(" + st.shellX.toFixed(2) + "px," + st.shellY.toFixed(2) + "px,0) " +
+        "scale(" + wScaleX.toFixed(3) + "," + wScaleY.toFixed(3) + ")";
+    } else {
+      clickWave.style.opacity = "0";
+      clickWave.style.transform = "translate3d(0,0,0) scale(0.92)";
+    }
+
+    valShell.textContent = formatSigned(st.shellX) + ", " + formatSigned(st.shellY) + " px";
+    valCore.textContent = formatSigned(st.coreX) + ", " + formatSigned(st.coreY) + " px";
+    if (st.isTouch) {
+      valFlux.textContent = UI.flux_touch;
+    } else if (st.flux > 0.03) {
+      valFlux.textContent = (st.flux * 1.45).toFixed(2) + " " + UI.flux_unit;
+    } else {
+      valFlux.textContent = UI.flux_idle;
+    }
+
+    rig.renderCursor(st.cursor);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var st = evalDeterministicState(lastSteppedT, lay, rig.getParams());
+    applyVisualState(lay, st);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var p = rig.getParams();
+    var s0 = evalDeterministicState(t0, lay, p);
+    var s1 = evalDeterministicState(t1, lay, p);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dShell = Math.hypot(s1.shellX - s0.shellX, s1.shellY - s0.shellY);
+    var dCore = Math.hypot(s1.coreX - s0.coreX, s1.coreY - s0.coreY);
+    return Math.max(dCur, dShell, dCore);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive loop
+  var humanActive = false;
+  var touchMode = false;
+  var liveDeployed = false;
+  var liveClickSec = -99;
+  var ptrX = -9999;
+  var ptrY = -9999;
+
+  var liveShX = 0;
+  var liveShY = 0;
+  var liveShVelX = 0;
+  var liveShVelY = 0;
+  var liveCoX = 0;
+  var liveCoY = 0;
+  var liveCoVelX = 0;
+  var liveCoVelY = 0;
+  var liveFlux = 0;
+
+  window.addEventListener("pointermove", function (ev) {
+    humanActive = true;
+    touchMode = ev.pointerType === "touch";
+    ptrX = ev.clientX;
+    ptrY = ev.clientY;
+  }, { passive: true });
+
+  window.addEventListener("pointerdown", function (ev) {
+    if (ev.pointerType === "touch") {
+      humanActive = true;
+      touchMode = true;
+    }
+  }, { passive: true });
+
+  function triggerToggle() {
+    humanActive = true;
+    liveDeployed = !liveDeployed;
+    liveClickSec = performance.now() * 0.001;
+  }
+
+  pillShell.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    triggerToggle();
+  });
+
+  statusBadge.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    triggerToggle();
+  });
+
+  var bootMs = performance.now();
+  var prevSec = bootMs * 0.001;
+
+  function tick(nowMs) {
+    var nowSec = nowMs * 0.001;
+    var dt = VibeRig.clamp(nowSec - prevSec, 0.001, 0.05);
+    prevSec = nowSec;
+
+    if (!humanActive) {
+      var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+      var autoLay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+      var autoSt = evalDeterministicState(loopT, autoLay, rig.getParams());
+      applyVisualState(autoLay, autoSt);
+    } else {
+      var lay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+      var params = rig.getParams();
+      var capR = (params.captureRadius || 215) * lay.pScale;
+      var shellRate = params.shellPull !== undefined ? params.shellPull : 0.34;
+      var coreRate = params.corePull !== undefined ? params.corePull : 0.68;
+      var omega = params.springOmega || 19;
+      var omegaCore = omega * 1.16;
+
+      var dx = ptrX - lay.arenaCx;
+      var dy = ptrY - lay.arenaCy;
+      var dist = Math.hypot(dx, dy);
+      var inside = !touchMode && dist <= capR;
+
+      var falloff = inside ? (1 - 0.18 * Math.pow(dist / Math.max(1, capR), 2)) : 0;
+      var targetShX = inside ? dx * shellRate * falloff : 0;
+      var targetShY = inside ? dy * shellRate * falloff : 0;
+      var targetCoX = inside ? dx * coreRate * falloff : 0;
+      var targetCoY = inside ? dy * coreRate * falloff : 0;
+
+      var zSh = inside ? 0.64 : 0.44;
+      var zCo = inside ? 0.58 : 0.39;
+
+      liveShVelX += (-omega * omega * (liveShX - targetShX) - 2 * zSh * omega * liveShVelX) * dt;
+      liveShVelY += (-omega * omega * (liveShY - targetShY) - 2 * zSh * omega * liveShVelY) * dt;
+      liveShX += liveShVelX * dt;
+      liveShY += liveShVelY * dt;
+
+      liveCoVelX += (-omegaCore * omegaCore * (liveCoX - targetCoX) - 2 * zCo * omegaCore * liveCoVelX) * dt;
+      liveCoVelY += (-omegaCore * omegaCore * (liveCoY - targetCoY) - 2 * zCo * omegaCore * liveCoVelY) * dt;
+      liveCoX += liveCoVelX * dt;
+      liveCoY += liveCoVelY * dt;
+
+      var instFlux = inside ? VibeRig.clamp(1 - dist / Math.max(1, capR), 0, 1) : 0;
+      liveFlux += (instFlux - liveFlux) * Math.min(1, dt * 11);
+
+      var dtClick = nowSec - liveClickSec;
+      var pressScale = 1.0;
+      var waveP = -1;
+      if (dtClick >= 0 && dtClick < 0.78) {
+        pressScale = 1.0 - 0.085 * Math.exp(-9.0 * dtClick) * Math.sin(omega * 1.15 * dtClick);
+        waveP = VibeRig.clamp(dtClick / 0.78, 0, 1);
+      }
+
+      applyVisualState(lay, {
+        cursor: null,
+        shellX: liveShX,
+        shellY: liveShY,
+        coreX: liveCoX,
+        coreY: liveCoY,
+        flux: liveFlux,
+        ambientBreath: 0.5 + 0.5 * Math.sin(nowSec * 2.1),
+        isLive: liveDeployed,
+        isTouch: touchMode,
+        pressScale: pressScale,
+        waveP: waveP,
+        capR: capR
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

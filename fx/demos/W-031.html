@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W-031 Dynamic Pill Multi-State Audio & Timer Pod</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F3F2EE;
+    background-image:
+      linear-gradient(to right, rgba(22, 25, 23, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 25, 23, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+  }
+
+  .crosshair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(22, 25, 23, 0.16);
+  }
+  .crosshair::before {
+    left: 7px;
+    top: 0;
+    width: 1px;
+    height: 15px;
+  }
+  .crosshair::after {
+    left: 0;
+    top: 7px;
+    width: 15px;
+    height: 1px;
+  }
+
+  #mat-card {
+    position: absolute;
+    background: #FAF9F5;
+    border: 1px solid #D8D6CE;
+    border-radius: 26px;
+    box-shadow:
+      0 24px 56px rgba(22, 25, 23, 0.065),
+      0 2px 8px rgba(22, 25, 23, 0.035);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .mat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 4;
+  }
+
+  .kicker {
+    font: 600 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: #575C59;
+  }
+
+  #mode-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mode-tab {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid #D6D4CC;
+    background: #F2F0E9;
+    color: #464B48;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mode-tab.is-active {
+    background: #161917;
+    border-color: #161917;
+    color: #FAF9F5;
+  }
+
+  #pod-arena {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #pod-halo {
+    position: absolute;
+    border-radius: 44px;
+    background: rgba(22, 25, 23, 0.14);
+    filter: blur(22px);
+    pointer-events: none;
+    will-change: width, height, transform;
+  }
+
+  #dynamic-pod {
+    position: relative;
+    background: #161917;
+    color: #FAF9F5;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      0 18px 40px rgba(22, 25, 23, 0.22);
+    overflow: hidden;
+    cursor: pointer;
+    will-change: width, height, border-radius, transform;
+  }
+
+  /* Critical invariant: fixed design width centered inside morphing capsule prevents label wrapping */
+  .pod-panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .pod-panel.is-interactive {
+    pointer-events: auto;
+  }
+
+  /* State 0: Compact Idle Pill */
+  #panel-compact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  .compact-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .disc-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, #FAF9F5 0 18%, #161917 19% 32%, #1F6B4F 33% 70%, #26302B 71% 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    flex-shrink: 0;
+  }
+
+  .compact-lbl {
+    font: 600 12px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #EAE9E4;
+  }
+
+  /* State 1: Precision Countdown Split Pod */
+  #panel-timer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    gap: 16px;
+  }
+
+  .timer-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .ring-box {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+  }
+
+  .timer-digits {
+    font: 700 24px/1.05 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #FAF9F5;
+    letter-spacing: -0.02em;
+  }
+
+  .timer-caption {
+    font: 600 10px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.07em;
+    color: #F59E0B;
+    margin-bottom: 3px;
+  }
+
+  .split-divider {
+    width: 1px;
+    height: 54px;
+    background: rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .timer-right {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 145px;
+  }
+
+  .timer-track-name {
+    font-size: 12.5px;
+    font-weight: 640;
+    color: #FAF9F5;
+  }
+
+  .timer-track-sub {
+    font: 500 10px/1.1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #9CA39F;
+  }
+
+  /* State 2: Expanded Live Multi-Bar SVG Audio Spectrum & Track Scrubber */
+  #panel-audio {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 22px;
+  }
+
+  .audio-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .audio-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .album-tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #1F6B4F 0%, #143F2F 58%, #C2591B 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .audio-title {
+    font-size: 14px;
+    font-weight: 680;
+    color: #FAF9F5;
+    margin-bottom: 3px;
+  }
+
+  .audio-meta {
+    font: 500 10.5px/1.1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #9AA19D;
+  }
+
+  .live-chip {
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    color: #34D399;
+    font: 600 10px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+  }
+
+  #spectrum-svg {
+    width: 100%;
+    height: 54px;
+    display: block;
+    margin: 6px 0 4px;
+  }
+
+  .scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 10.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #A3AAA6;
+  }
+
+  #scrubber-track {
+    position: relative;
+    flex: 1;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+  }
+
+  #scrubber-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #1F6B4F, #34D399);
+    transform-origin: left center;
+    transform: scaleX(0.45);
+  }
+
+  #scrubber-knob {
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    margin-left: -5.5px;
+    border-radius: 50%;
+    background: #FAF9F5;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  }
+
+  .audio-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .transport-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pod-mini-btn {
+    padding: 5px 11px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: #EAE9E4;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    cursor: pointer;
+  }
+  .pod-mini-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .tele-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 13px;
+    border-top: 1px solid #E5E3DC;
+    z-index: 4;
+  }
+
+  .tele-lbl {
+    display: block;
+    font: 600 10px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #707572;
+    margin-bottom: 3px;
+  }
+
+  .tele-val {
+    display: block;
+    font: 600 12px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #161917;
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="crosshair" id="ch-tl"></div>
+  <div class="crosshair" id="ch-tr"></div>
+  <div class="crosshair" id="ch-bl"></div>
+  <div class="crosshair" id="ch-br"></div>
+
+  <section id="mat-card" aria-label="Dynamic Multi-State Capsule Stage">
+    <header class="mat-head">
+      <span class="kicker" id="ui-kicker"></span>
+      <div id="mode-tabs">
+        <button type="button" class="mode-tab is-active" data-mode="0" id="tab-0"></button>
+        <button type="button" class="mode-tab" data-mode="1" id="tab-1"></button>
+        <button type="button" class="mode-tab" data-mode="2" id="tab-2"></button>
+      </div>
+    </header>
+
+    <div id="pod-arena">
+      <div id="pod-halo"></div>
+
+      <div id="dynamic-pod">
+        <!-- State 0: Compact Idle Pill -->
+        <div class="pod-panel" id="panel-compact">
+          <div class="compact-left">
+            <span class="disc-icon" id="compact-disc"></span>
+            <span class="compact-lbl" id="ui-compact-tag"></span>
+          </div>
+          <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true" id="mini-eq-svg"></svg>
+        </div>
+
+        <!-- State 1: Precision Countdown Split Pod -->
+        <div class="pod-panel" id="panel-timer">
+          <div class="timer-left">
+            <div class="ring-box">
+              <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+                <circle cx="29" cy="29" r="23" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4.2"/>
+                <circle id="timer-ring-arc" cx="29" cy="29" r="23" fill="none" stroke="#F59E0B" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="144.51" stroke-dashoffset="36" transform="rotate(-90 29 29)"/>
+              </svg>
+            </div>
+            <div>
+              <div class="timer-caption" id="ui-timer-lbl"></div>
+              <div class="timer-digits" id="timer-readout">04:28.4</div>
+            </div>
+          </div>
+          <div class="split-divider"></div>
+          <div class="timer-right">
+            <div class="timer-track-name" id="ui-timer-track"></div>
+            <div class="timer-track-sub" id="ui-timer-sub"></div>
+            <svg width="132" height="20" viewBox="0 0 132 20" aria-hidden="true" id="split-wave-svg"></svg>
+          </div>
+        </div>
+
+        <!-- State 2: Expanded Multi-Bar SVG Audio Spectrum & Track Scrubber -->
+        <div class="pod-panel" id="panel-audio">
+          <div class="audio-top">
+            <div class="audio-id">
+              <div class="album-tile">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#FAF9F5" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7.5"/>
+                  <circle cx="11" cy="11" r="2.2" fill="#FAF9F5"/>
+                </svg>
+              </div>
+              <div>
+                <div class="audio-title" id="ui-audio-title"></div>
+                <div class="audio-meta" id="ui-audio-meta"></div>
+              </div>
+            </div>
+            <span class="live-chip" id="ui-audio-live"></span>
+          </div>
+
+          <svg id="spectrum-svg" viewBox="0 0 420 54" aria-hidden="true"></svg>
+
+          <div class="scrubber-row">
+            <span id="time-cur">02:14</span>
+            <div id="scrubber-track">
+              <div id="scrubber-fill"></div>
+              <div id="scrubber-knob"></div>
+            </div>
+            <span id="time-rem">-01:46</span>
+          </div>
+
+          <div class="audio-actions">
+            <div class="transport-grp">
+              <button type="button" class="pod-mini-btn" id="btn-to-timer"></button>
+            </div>
+            <button type="button" class="pod-mini-btn" id="btn-collapse"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="tele-strip">
+      <div>
+        <span class="tele-lbl" id="ui-tele-size"></span>
+        <span class="tele-val" id="val-size">236 x 54 px</span>
+      </div>
+      <div>
+        <span class="tele-lbl" id="ui-tele-rad"></span>
+        <span class="tele-val" id="val-rad">27.0 px</span>
+      </div>
+      <div>
+        <span class="tele-lbl" id="ui-tele-mode"></span>
+        <span class="tele-val" id="val-mode"></span>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "W-031 Dynamic Pill Multi-State Audio & Timer Pod", "kicker": "031 / MULTI-STATE SPRING CAPSULE", "tab_compact": "01 COMPACT", "tab_timer": "02 SPLIT TIMER", "tab_audio": "03 AUDIO DECK", "compact_tag": "TAPE · 04", "timer_lbl": "FOCUS SPRINT", "timer_track": "Moss & Concrete", "timer_sub": "AMBIENT DUCK · -12dB", "audio_title": "Moss & Concrete (Tape Loop)", "audio_meta": "STUDIO STEM · 24-BIT / 48kHz", "audio_live": "SPECTRUM", "btn_to_timer": "Split Timer", "btn_collapse": "Collapse", "tele_size": "CAPSULE GEOMETRY", "tele_rad": "CORNER RADIUS", "tele_mode": "ACTIVE MORPH STATE", "state_names": ["01 · COMPACT PILL", "02 · SPLIT RING TIMER", "03 · FULL AUDIO SPECTRUM"], "copy_label": "Copy JSON Config", "ctrl_omega": "Morph Spring Omega", "ctrl_zeta": "Spring Damping Zeta", "ctrl_gain": "Spectrum Amplitude", "ctrl_rad": "Expanded Radius (px)"};
+  var SOUND_CUES = [{"t": 1.95, "type": "hover_air", "pan": -0.14, "gain": 0.68}, {"t": 2.04, "type": "soft_click", "pan": -0.1, "gain": 0.78}, {"t": 5.95, "type": "soft_click", "pan": 0.14, "gain": 0.88}, {"t": 6.02, "type": "glass_tap", "pan": 0.14, "gain": 0.82}, {"t": 10.75, "type": "spring_settle", "pan": 0.0, "gain": 0.76}];
+  var DURATION = 14.0;
+  var RING_CIRC = 2 * Math.PI * 23; // 144.513
+
+  window.__fxMeta = {
+    id: "W-031",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  var matCard = document.getElementById("mat-card");
+  var dynamicPod = document.getElementById("dynamic-pod");
+  var podHalo = document.getElementById("pod-halo");
+  var panelCompact = document.getElementById("panel-compact");
+  var panelTimer = document.getElementById("panel-timer");
+  var panelAudio = document.getElementById("panel-audio");
+  var compactDisc = document.getElementById("compact-disc");
+  var timerRingArc = document.getElementById("timer-ring-arc");
+  var timerReadout = document.getElementById("timer-readout");
+  var scrubberTrack = document.getElementById("scrubber-track");
+  var scrubberFill = document.getElementById("scrubber-fill");
+  var scrubberKnob = document.getElementById("scrubber-knob");
+  var timeCur = document.getElementById("time-cur");
+  var timeRem = document.getElementById("time-rem");
+
+  var valSize = document.getElementById("val-size");
+  var valRad = document.getElementById("val-rad");
+  var valMode = document.getElementById("val-mode");
+
+  var tabBtns = [
+    document.getElementById("tab-0"),
+    document.getElementById("tab-1"),
+    document.getElementById("tab-2")
+  ];
+
+  document.getElementById("ui-kicker").textContent = UI.kicker;
+  tabBtns[0].textContent = UI.tab_compact;
+  tabBtns[1].textContent = UI.tab_timer;
+  tabBtns[2].textContent = UI.tab_audio;
+  document.getElementById("ui-compact-tag").textContent = UI.compact_tag;
+  document.getElementById("ui-timer-lbl").textContent = UI.timer_lbl;
+  document.getElementById("ui-timer-track").textContent = UI.timer_track;
+  document.getElementById("ui-timer-sub").textContent = UI.timer_sub;
+  document.getElementById("ui-audio-title").textContent = UI.audio_title;
+  document.getElementById("ui-audio-meta").textContent = UI.audio_meta;
+  document.getElementById("ui-audio-live").textContent = UI.audio_live;
+  document.getElementById("btn-to-timer").textContent = UI.btn_to_timer;
+  document.getElementById("btn-collapse").textContent = UI.btn_collapse;
+  document.getElementById("ui-tele-size").textContent = UI.tele_size;
+  document.getElementById("ui-tele-rad").textContent = UI.tele_rad;
+  document.getElementById("ui-tele-mode").textContent = UI.tele_mode;
+
+  // Build SVG bar pools once (zero DOM churn per frame)
+  var miniEqSvg = document.getElementById("mini-eq-svg");
+  var splitWaveSvg = document.getElementById("split-wave-svg");
+  var spectrumSvg = document.getElementById("spectrum-svg");
+
+  var miniHtml = [];
+  for (var m = 0; m < 5; m++) {
+    miniHtml.push('<rect x="' + (2 + m * 7) + '" y="4" width="3.6" height="12" rx="1.8" fill="#34D399"/>');
+  }
+  miniEqSvg.innerHTML = miniHtml.join("");
+  var miniBars = miniEqSvg.querySelectorAll("rect");
+
+  var splitHtml = [];
+  for (var s = 0; s < 14; s++) {
+    splitHtml.push('<rect x="' + (s * 9.4).toFixed(1) + '" y="3" width="5.2" height="14" rx="2.5" fill="#34D399" fill-opacity="0.86"/>');
+  }
+  splitWaveSvg.innerHTML = splitHtml.join("");
+  var splitBars = splitWaveSvg.querySelectorAll("rect");
+
+  var specHtml = [];
+  var NUM_SPEC = 28;
+  for (var k = 0; k < NUM_SPEC; k++) {
+    var bx = (4 + k * 14.9).toFixed(1);
+    var fillCol = k % 4 === 0 ? "#A7F3D0" : (k % 2 === 0 ? "#34D399" : "#1F6B4F");
+    specHtml.push('<rect x="' + bx + '" y="8" width="9.5" height="38" rx="4.5" fill="' + fillCol + '"/>');
+  }
+  spectrumSvg.innerHTML = specHtml.join("");
+  var specBars = spectrumSvg.querySelectorAll("rect");
+
+  var chTL = document.getElementById("ch-tl");
+  var chTR = document.getElementById("ch-tr");
+  var chBL = document.getElementById("ch-bl");
+  var chBR = document.getElementById("ch-br");
+
+  var lastSteppedT = 0;
+
+  var rig = VibeRig.mountStage({
+    id: "W-031",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "springOmega", label: UI.ctrl_omega, min: 10, max: 30, step: 1, value: 18 },
+      { key: "springZeta", label: UI.ctrl_zeta, min: 0.44, max: 0.94, step: 0.02, value: 0.64 },
+      { key: "spectrumGain", label: UI.ctrl_gain, min: 0.40, max: 1.55, step: 0.05, value: 1.00 },
+      { key: "expandedRadius", label: UI.ctrl_rad, min: 20, max: 48, step: 2, value: 34 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeLayout(vw, vh) {
+    var isPortrait = vh > vw;
+    var unitScale = isPortrait
+      ? Math.min(vw / 1080, vh / 1920)
+      : Math.min(vw / 1920, vh / 1080);
+
+    var baseW = isPortrait ? 660 : 640;
+    var baseH = isPortrait ? 490 : 425;
+    var cardW = VibeRig.clamp(Math.round(baseW * unitScale), 340, Math.round(vw * 0.80));
+    var cardH = VibeRig.clamp(Math.round(baseH * unitScale), 290, Math.round(vh * 0.58));
+    var cardLeft = Math.round((vw - cardW) * 0.5);
+    var cardTop = Math.round((vh - cardH) * (isPortrait ? 0.48 : 0.50));
+
+    var pScale = VibeRig.clamp(cardW / 640, 0.58, 1.28);
+    var arenaCx = cardLeft + cardW * 0.5;
+    var arenaCy = cardTop + cardH * 0.50;
+
+    return {
+      vw: vw,
+      vh: vh,
+      unitScale: unitScale,
+      pScale: pScale,
+      cardW: cardW,
+      cardH: cardH,
+      cardLeft: cardLeft,
+      cardTop: cardTop,
+      arenaCx: arenaCx,
+      arenaCy: arenaCy,
+      pad: Math.max(18, Math.round(35 * unitScale))
+    };
+  }
+
+  function stateSpecs(params) {
+    var expR = params.expandedRadius || 34;
+    return [
+      { w: 236, h: 54, r: 27 },
+      { w: 448, h: 114, r: 57 },
+      { w: 492, h: 224, r: expR }
+    ];
+  }
+
+  function targetModeAt(t) {
+    if (t < 1.95) return 0;
+    if (t < 5.95) return 1;
+    if (t < 10.75) return 2;
+    return 0;
+  }
+
+  function buildKeyframes(lay) {
+    var vw = lay.vw;
+    var vh = lay.vh;
+    var cx = lay.arenaCx;
+    var cy = lay.arenaCy;
+    var s = lay.pScale;
+
+    var tab0X = lay.cardLeft + lay.cardW - 220 * s;
+    var tabY = lay.cardTop + 34 * s;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.04, 0.96); }
+
+    return [
+      { t: 0.00, x: nx(cx - 210 * s), y: ny(cy + 120 * s) },
+      { t: 1.35, x: nx(cx - 190 * s), y: ny(cy + 105 * s) },
+      { t: 1.95, x: nx(cx - 18 * s), y: ny(cy + 4 * s), click: true },
+      { t: 3.90, x: nx(cx + 85 * s), y: ny(cy - 14 * s) },
+      { t: 5.95, x: nx(cx + 22 * s), y: ny(cy + 12 * s), click: true },
+      { t: 7.75, x: nx(cx - 60 * s), y: ny(cy + 44 * s) },
+      { t: 9.60, x: nx(cx + 95 * s), y: ny(cy + 44 * s) },
+      { t: 10.75, x: nx(tab0X), y: ny(tabY), click: true },
+      { t: 12.10, x: nx(cx + 215 * s), y: ny(cy + 115 * s) },
+      { t: 14.00, x: nx(cx + 220 * s), y: ny(cy + 118 * s) }
+    ];
+  }
+
+  function evalWaveEnergy(t, idx, total) {
+    var u = idx / Math.max(1, total - 1);
+    var env = 0.35 + 0.65 * Math.sin(Math.PI * u);
+    var w1 = Math.sin(t * 5.4 + idx * 0.62);
+    var w2 = Math.cos(t * 8.7 - idx * 0.41);
+    var w3 = Math.sin(t * 3.1 + idx * 1.13);
+    var raw = 0.50 + 0.24 * w1 + 0.17 * w2 + 0.09 * w3;
+    return VibeRig.clamp(raw * env + 0.12, 0.10, 1.0);
+  }
+
+  function evalDeterministicState(t, lay, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var kfs = buildKeyframes(lay);
+    var cur = VibeRig.evalCursor(curT, kfs, lay.vw, lay.vh);
+
+    var omega = params.springOmega || 18;
+    var zeta = params.springZeta || 0.64;
+    var specs = stateSpecs(params);
+
+    var stepDt = 1 / 120;
+    var tau = 0;
+    var curW = specs[0].w;
+    var curH = specs[0].h;
+    var curR = specs[0].r;
+    var velW = 0;
+    var velH = 0;
+    var velR = 0;
+    var w0 = 1, w1 = 0, w2 = 0;
+
+    while (tau < curT) {
+      var h = Math.min(stepDt, curT - tau);
+      var sampleT = tau + h;
+      var m = targetModeAt(sampleT);
+      var goal = specs[m];
+
+      velW += (-omega * omega * (curW - goal.w) - 2 * zeta * omega * velW) * h;
+      velH += (-omega * omega * (curH - goal.h) - 2 * zeta * omega * velH) * h;
+      velR += (-omega * omega * (curR - goal.r) - 2 * zeta * omega * velR) * h;
+      curW += velW * h;
+      curH += velH * h;
+      curR += velR * h;
+
+      var fadeRate = Math.min(1, h * 13);
+      w0 += ((m === 0 ? 1 : 0) - w0) * fadeRate;
+      w1 += ((m === 1 ? 1 : 0) - w1) * fadeRate;
+      w2 += ((m === 2 ? 1 : 0) - w2) * fadeRate;
+      tau = sampleT;
+    }
+
+    var mode = targetModeAt(curT);
+    var scrubFrac = VibeRig.clamp(0.38 + 0.022 * curT, 0.12, 0.92);
+
+    return {
+      cursor: cur,
+      t: curT,
+      mode: mode,
+      podW: Math.max(150, curW),
+      podH: Math.max(42, curH),
+      podR: Math.max(14, curR),
+      alpha0: VibeRig.clamp(w0, 0, 1),
+      alpha1: VibeRig.clamp(w1, 0, 1),
+      alpha2: VibeRig.clamp(w2, 0, 1),
+      scrubFrac: scrubFrac
+    };
+  }
+
+  function formatClock(totalSec) {
+    var s = Math.max(0, Math.floor(totalSec));
+    var mm = Math.floor(s / 60);
+    var ss = s % 60;
+    return (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+
+  function applyVisualState(lay, st, params) {
+    var ps = lay.pScale;
+    var gain = params.spectrumGain !== undefined ? params.spectrumGain : 1.0;
+
+    chTL.style.left = (lay.cardLeft - lay.pad) + "px";
+    chTL.style.top = (lay.cardTop - lay.pad) + "px";
+    chTR.style.left = (lay.cardLeft + lay.cardW + lay.pad - 15) + "px";
+    chTR.style.top = (lay.cardTop - lay.pad) + "px";
+    chBL.style.left = (lay.cardLeft - lay.pad) + "px";
+    chBL.style.top = (lay.cardTop + lay.cardH + lay.pad - 15) + "px";
+    chBR.style.left = (lay.cardLeft + lay.cardW + lay.pad - 15) + "px";
+    chBR.style.top = (lay.cardTop + lay.cardH + lay.pad - 15) + "px";
+
+    matCard.style.width = lay.cardW + "px";
+    matCard.style.height = lay.cardH + "px";
+    matCard.style.left = lay.cardLeft + "px";
+    matCard.style.top = lay.cardTop + "px";
+    matCard.style.padding = Math.round(22 * ps) + "px " + Math.round(26 * ps) + "px";
+
+    for (var b = 0; b < tabBtns.length; b++) {
+      if (b === st.mode) {
+        tabBtns[b].classList.add("is-active");
+      } else {
+        tabBtns[b].classList.remove("is-active");
+      }
+    }
+
+    var scaledW = st.podW * ps;
+    var scaledH = st.podH * ps;
+    var scaledR = st.podR * ps;
+
+    dynamicPod.style.width = scaledW.toFixed(2) + "px";
+    dynamicPod.style.height = scaledH.toFixed(2) + "px";
+    dynamicPod.style.borderRadius = scaledR.toFixed(2) + "px";
+
+    podHalo.style.width = (scaledW * 0.92).toFixed(1) + "px";
+    podHalo.style.height = (scaledH * 0.88).toFixed(1) + "px";
+    podHalo.style.transform = "translate3d(0," + (12 * ps).toFixed(1) + "px,0)";
+
+    // Fixed design widths scaled uniformly via CSS transform so inner text never wraps during width morph
+    panelCompact.style.width = "236px";
+    panelCompact.style.height = "54px";
+    panelCompact.style.opacity = Math.pow(st.alpha0, 1.4).toFixed(3);
+    panelCompact.style.transform =
+      "translate3d(-50%, -50%, 0) scale(" + (ps * (0.94 + 0.06 * st.alpha0)).toFixed(4) + ")";
+    panelCompact.classList.toggle("is-interactive", st.mode === 0);
+
+    panelTimer.style.width = "448px";
+    panelTimer.style.height = "114px";
+    panelTimer.style.opacity = Math.pow(st.alpha1, 1.35).toFixed(3);
+    panelTimer.style.transform =
+      "translate3d(-50%, -50%, 0) scale(" + (ps * (0.94 + 0.06 * st.alpha1)).toFixed(4) + ")";
+    panelTimer.classList.toggle("is-interactive", st.mode === 1);
+
+    panelAudio.style.width = "492px";
+    panelAudio.style.height = "224px";
+    panelAudio.style.opacity = Math.pow(st.alpha2, 1.35).toFixed(3);
+    panelAudio.style.transform =
+      "translate3d(-50%, -50%, 0) scale(" + (ps * (0.94 + 0.06 * st.alpha2)).toFixed(4) + ")";
+    panelAudio.classList.toggle("is-interactive", st.mode === 2);
+
+    compactDisc.style.transform = "rotate(" + ((st.t * 68) % 360).toFixed(1) + "deg)";
+
+    for (var mIdx = 0; mIdx < miniBars.length; mIdx++) {
+      var me = VibeRig.clamp(evalWaveEnergy(st.t, mIdx, 5) * gain, 0.16, 1.0);
+      var mh = 4 + me * 14;
+      miniBars[mIdx].setAttribute("y", (10 - mh * 0.5).toFixed(2));
+      miniBars[mIdx].setAttribute("height", mh.toFixed(2));
+    }
+
+    // Countdown ring & tabular timer
+    var remainSec = Math.max(12.0, 272.0 - st.t * 3.2);
+    var mins = Math.floor(remainSec / 60);
+    var secs = remainSec - mins * 60;
+    timerReadout.textContent =
+      "0" + mins + ":" + (secs < 10 ? "0" : "") + secs.toFixed(1);
+    var ringFrac = VibeRig.clamp(0.76 - (st.t / DURATION) * 0.34, 0.12, 0.95);
+    timerRingArc.setAttribute("stroke-dashoffset", (RING_CIRC * (1 - ringFrac)).toFixed(2));
+
+    for (var sIdx = 0; sIdx < splitBars.length; sIdx++) {
+      var se = VibeRig.clamp(evalWaveEnergy(st.t * 0.9, sIdx, 14) * gain, 0.15, 1.0);
+      var sh = 3 + se * 15;
+      splitBars[sIdx].setAttribute("y", (10 - sh * 0.5).toFixed(2));
+      splitBars[sIdx].setAttribute("height", sh.toFixed(2));
+    }
+
+    // 28-bar SVG Audio Spectrum + Scrubber
+    for (var kIdx = 0; kIdx < specBars.length; kIdx++) {
+      var ke = VibeRig.clamp(evalWaveEnergy(st.t * 1.15, kIdx, NUM_SPEC) * gain, 0.12, 1.0);
+      var kh = 6 + ke * 44;
+      specBars[kIdx].setAttribute("y", (27 - kh * 0.5).toFixed(2));
+      specBars[kIdx].setAttribute("height", kh.toFixed(2));
+    }
+
+    var totalTrackSec = 240;
+    var curTrackSec = totalTrackSec * st.scrubFrac;
+    timeCur.textContent = formatClock(curTrackSec);
+    timeRem.textContent = "-" + formatClock(totalTrackSec - curTrackSec);
+    scrubberFill.style.transform = "scaleX(" + st.scrubFrac.toFixed(4) + ")";
+    scrubberKnob.style.left = (st.scrubFrac * 100).toFixed(2) + "%";
+
+    valSize.textContent = Math.round(st.podW) + " x " + Math.round(st.podH) + " px";
+    valRad.textContent = st.podR.toFixed(1) + " px";
+    valMode.textContent = UI.state_names[st.mode] || UI.state_names[0];
+
+    rig.renderCursor(st.cursor);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var params = rig.getParams();
+    var st = evalDeterministicState(lastSteppedT, lay, params);
+    applyVisualState(lay, st, params);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var p = rig.getParams();
+    var s0 = evalDeterministicState(t0, lay, p);
+    var s1 = evalDeterministicState(t1, lay, p);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dGeom = Math.hypot(s1.podW - s0.podW, s1.podH - s0.podH) * lay.pScale;
+    var dWave = Math.abs(evalWaveEnergy(s1.t, 12, NUM_SPEC) - evalWaveEnergy(s0.t, 12, NUM_SPEC)) * 32;
+    return Math.max(dCur, dGeom, dWave);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive mode
+  var humanActive = false;
+  var liveMode = 0;
+  var liveW = 236, liveH = 54, liveR = 27;
+  var liveVelW = 0, liveVelH = 0, liveVelR = 0;
+  var liveA0 = 1, liveA1 = 0, liveA2 = 0;
+  var liveScrub = 0.44;
+
+  function setLiveMode(nextM) {
+    humanActive = true;
+    liveMode = nextM % 3;
+  }
+
+  for (var ti = 0; ti < tabBtns.length; ti++) {
+    (function (mIdx) {
+      tabBtns[mIdx].addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        setLiveMode(mIdx);
+      });
+    })(ti);
+  }
+
+  dynamicPod.addEventListener("click", function () {
+    setLiveMode((liveMode + 1) % 3);
+  });
+
+  document.getElementById("btn-to-timer").addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    setLiveMode(1);
+  });
+
+  document.getElementById("btn-collapse").addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    setLiveMode(0);
+  });
+
+  scrubberTrack.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    humanActive = true;
+    var rect = scrubberTrack.getBoundingClientRect();
+    if (rect.width > 4) {
+      liveScrub = VibeRig.clamp((ev.clientX - rect.left) / rect.width, 0.02, 0.98);
+    }
+  });
+
+  var bootMs = performance.now();
+  var prevSec = bootMs * 0.001;
+
+  function tick(nowMs) {
+    var nowSec = nowMs * 0.001;
+    var dt = VibeRig.clamp(nowSec - prevSec, 0.001, 0.05);
+    prevSec = nowSec;
+
+    var lay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+    var params = rig.getParams();
+
+    if (!humanActive) {
+      var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+      var autoSt = evalDeterministicState(loopT, lay, params);
+      liveMode = autoSt.mode;
+      liveW = autoSt.podW;
+      liveH = autoSt.podH;
+      liveR = autoSt.podR;
+      liveA0 = autoSt.alpha0;
+      liveA1 = autoSt.alpha1;
+      liveA2 = autoSt.alpha2;
+      applyVisualState(lay, autoSt, params);
+    } else {
+      var omega = params.springOmega || 18;
+      var zeta = params.springZeta || 0.64;
+      var specs = stateSpecs(params);
+      var goal = specs[liveMode];
+
+      liveVelW += (-omega * omega * (liveW - goal.w) - 2 * zeta * omega * liveVelW) * dt;
+      liveVelH += (-omega * omega * (liveH - goal.h) - 2 * zeta * omega * liveVelH) * dt;
+      liveVelR += (-omega * omega * (liveR - goal.r) - 2 * zeta * omega * liveVelR) * dt;
+      liveW += liveVelW * dt;
+      liveH += liveVelH * dt;
+      liveR += liveVelR * dt;
+
+      var fade = Math.min(1, dt * 13);
+      liveA0 += ((liveMode === 0 ? 1 : 0) - liveA0) * fade;
+      liveA1 += ((liveMode === 1 ? 1 : 0) - liveA1) * fade;
+      liveA2 += ((liveMode === 2 ? 1 : 0) - liveA2) * fade;
+      liveScrub = (liveScrub + dt * 0.012) % 0.96;
+
+      applyVisualState(lay, {
+        cursor: null,
+        t: nowSec - bootMs * 0.001,
+        mode: liveMode,
+        podW: Math.max(150, liveW),
+        podH: Math.max(42, liveH),
+        podR: Math.max(14, liveR),
+        alpha0: VibeRig.clamp(liveA0, 0, 1),
+        alpha1: VibeRig.clamp(liveA1, 0, 1),
+        alpha2: VibeRig.clamp(liveA2, 0, 1),
+        scrubFrac: VibeRig.clamp(liveScrub, 0.04, 0.96)
+      }, params);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
