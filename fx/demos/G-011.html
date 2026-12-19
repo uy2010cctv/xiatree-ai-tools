@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-011 Velocity-Stretched Forge Spark Emitter</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111413;
+    color: #F4F3EF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #forge-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+<canvas id="forge-canvas"></canvas>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-011 Velocity-Stretched Forge Spark Emitter", "hud_title": "FORGE BALLISTICS // ANVIL THERMAL", "hud_sparks": "SPARKS", "floor_label": "TACTICAL REBOUND PLANE Y=74%", "copy_label": "Copy JSON Config", "ctrl_burst": "Sparks per Strike", "ctrl_stretch": "Velocity Stretch", "ctrl_gravity": "Gravity", "ctrl_bounce": "Floor Bounce"};
+  var SOUND_CUES = [{"t": 2.15, "type": "impact_thud", "pan": -0.14, "gain": 0.92}, {"t": 2.18, "type": "spark_crackle", "pan": -0.1, "gain": 0.84}, {"t": 4.95, "type": "impact_thud", "pan": 0.12, "gain": 0.96}, {"t": 4.98, "type": "spark_crackle", "pan": 0.15, "gain": 0.9}, {"t": 7.8, "type": "impact_thud", "pan": -0.06, "gain": 1.0}, {"t": 7.83, "type": "spark_crackle", "pan": 0.04, "gain": 0.95}, {"t": 10.45, "type": "glass_tap", "pan": 0.0, "gain": 0.68}];
+  var DURATION = 14.0;
+  var SIM_HZ = 240;
+  var SIM_MAX_SEC = 14.5;
+  var TOTAL_FRAMES = Math.round(SIM_MAX_SEC * SIM_HZ) + 1;
+  var SIM_ANVIL_H = 84.0; // canonical world units from anvil strike face down to floor Y=0 -> +84
+
+  window.__fxMeta = {
+    id: "G-011",
+    durationSec: DURATION,
+    bgColor: "#111413",
+    soundCues: SOUND_CUES
+  };
+
+  var canvas = document.getElementById("forge-canvas");
+  var ctx = canvas.getContext("2d");
+  var liveSim = null;
+  var lastSteppedT = 0;
+
+  var rig = VibeRig.mountStage({
+    id: "G-011",
+    theme: "dark",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "sparkBurst", label: UI.ctrl_burst, min: 30, max: 140, step: 2, value: 88 },
+      { key: "stretchScale", label: UI.ctrl_stretch, min: 0.015, max: 0.085, step: 0.005, value: 0.045 },
+      { key: "gravityAcc", label: UI.ctrl_gravity, min: 500, max: 1800, step: 50, value: 1120 },
+      { key: "floorBounce", label: UI.ctrl_bounce, min: 0.25, max: 0.88, step: 0.02, value: 0.62 }
+    ],
+    onParamChange: function () {
+      var nextParams = rig.getParams();
+      bakedFrames = bakeDeterministicTimeline(nextParams);
+      if (liveSim) {
+        liveSim.setParams(nextParams);
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeStageGeometry(vw, vh) {
+    var unitPx = Math.min(vw, vh) / 1000.0;
+    var floorY = vh * 0.74;
+    var anvilX = vw * 0.50;
+    var anvilTopY = floorY - SIM_ANVIL_H * unitPx;
+    var isPortrait = vh > vw;
+    var hudY = isPortrait ? Math.max(110, vh * 0.12) : Math.max(52, vh * 0.095);
+    var hudW = Math.round(VibeRig.clamp(380 * unitPx, 250, vw * 0.74));
+    return {
+      vw: vw,
+      vh: vh,
+      unitPx: unitPx,
+      floorY: floorY,
+      anvilX: anvilX,
+      anvilTopY: anvilTopY,
+      hudY: hudY,
+      hudW: hudW
+    };
+  }
+
+  function buildKeyframes(geo) {
+    var vw = geo.vw;
+    var vh = geo.vh;
+    var ax = geo.anvilX;
+    var ay = geo.anvilTopY;
+    var u = geo.unitPx;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.05, 0.95); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.05, 0.95); }
+
+    return [
+      { t: 0.00, x: nx(ax - 220 * u), y: ny(ay - 150 * u) },
+      { t: 1.15, x: nx(ax - 220 * u), y: ny(ay - 150 * u) },
+      { t: 1.95, x: nx(ax - 26 * u), y: ny(ay - 18 * u) },
+      { t: 2.15, x: nx(ax - 18 * u), y: ny(ay - 4 * u), click: true },
+      { t: 2.65, x: nx(ax - 68 * u), y: ny(ay - 95 * u) },
+      { t: 4.55, x: nx(ax + 34 * u), y: ny(ay - 28 * u) },
+      { t: 4.95, x: nx(ax + 16 * u), y: ny(ay - 4 * u), click: true },
+      { t: 5.55, x: nx(ax + 82 * u), y: ny(ay - 110 * u) },
+      { t: 7.35, x: nx(ax - 14 * u), y: ny(ay - 32 * u) },
+      { t: 7.80, x: nx(ax + 4 * u), y: ny(ay - 3 * u), click: true },
+      { t: 8.45, x: nx(ax + 150 * u), y: ny(ay - 125 * u) },
+      { t: 10.80, x: nx(ax + 235 * u), y: ny(ay - 85 * u) },
+      { t: 14.00, x: nx(ax + 235 * u), y: ny(ay - 85 * u) }
+    ];
+  }
+
+  function createForgeEngine(seed, params) {
+    var rng = VibeRig.mulberry32(seed);
+    var burstCount = 88;
+    var stretchMult = 0.045;
+    var gravity = 1120.0;
+    var restitution = 0.62;
+
+    function setParams(nextP) {
+      var p = nextP || {};
+      burstCount = Math.round(p.sparkBurst !== undefined ? p.sparkBurst : 88);
+      stretchMult = p.stretchScale !== undefined ? p.stretchScale : 0.045;
+      gravity = p.gravityAcc !== undefined ? p.gravityAcc : 1120.0;
+      restitution = p.floorBounce !== undefined ? p.floorBounce : 0.62;
+    }
+    setParams(params);
+
+    var state = {
+      simClock: 0,
+      billetHeat: 0.28,
+      contactFlash: 0,
+      strikeOffsetX: 0,
+      anvilSquash: 0,
+      anvilVelY: 0,
+      hammerAlpha: 0,
+      hammerAngle: 0,
+      hammerDrop: 0,
+      trauma: 0,
+      sparks: [],
+      rings: [],
+      floorPings: []
+    };
+
+    function triggerHammerStrike(offsetX, tiltRad, powerScale) {
+      var pwr = powerScale || 1.0;
+      var count = Math.max(12, Math.round(burstCount * pwr));
+      state.strikeOffsetX = offsetX;
+      state.billetHeat = Math.min(1.0, 0.82 + 0.18 * pwr);
+      state.contactFlash = 1.0;
+      state.anvilVelY = 185.0 * pwr;
+      state.trauma = Math.min(1.0, 0.48 * pwr);
+      state.hammerAlpha = 1.0;
+      state.hammerAngle = tiltRad;
+      state.hammerDrop = 1.0;
+
+      state.rings.push({
+        x: offsetX,
+        y: 0,
+        r: 12,
+        maxR: 185 + 75 * pwr,
+        age: 0,
+        dur: 0.44,
+        width: 2.8 * pwr
+      });
+
+      var biasX = Math.sin(tiltRad) * 260.0;
+      for (var i = 0; i < count; i++) {
+        // Twin lateral spray lobes + high ballistic crown
+        var lobe = (i % 3 === 0) ? 0 : (i % 2 === 0 ? -1 : 1);
+        var spreadAng = -Math.PI * 0.5 + lobe * (0.42 + rng() * 0.68) + (rng() - 0.5) * 0.44 + tiltRad * 0.55;
+        var spd = (260 + rng() * 590) * (0.84 + 0.24 * pwr);
+        var spdX = Math.cos(spreadAng) * spd + biasX * (0.35 + 0.65 * rng());
+        var spdY = Math.sin(spreadAng) * spd - (45 + rng() * 130);
+
+        // Ensure sparks launch upward or laterally above anvil surface
+        if (spdY > -35) {
+          spdY = -55 - rng() * 185;
+        }
+
+        var sx = offsetX + (rng() - 0.5) * 26.0;
+        var sy = -2.0 - rng() * 5.0;
+        state.sparks.push({
+          x: sx,
+          y: sy,
+          prevX: sx,
+          prevY: sy,
+          velX: spdX,
+          velY: spdY,
+          age: 0,
+          maxLife: 0.95 + rng() * 1.65,
+          size: 1.55 + rng() * 1.95,
+          bounces: 0,
+          isMicro: false
+        });
+      }
+    }
+
+    function spawnFloorFork(px, velXIn, impactSpeedY) {
+      var forkN = 2;
+      for (var k = 0; k < forkN; k++) {
+        var sgn = k === 0 ? -1 : 1;
+        var outVelX = velXIn * (0.45 + 0.35 * rng()) + sgn * (65 + rng() * 135);
+        var outVelY = -(impactSpeedY * (0.28 + 0.28 * rng()) + 45 + rng() * 75);
+        state.sparks.push({
+          x: px,
+          y: SIM_ANVIL_H - 0.5,
+          prevX: px,
+          prevY: SIM_ANVIL_H - 0.5,
+          velX: outVelX,
+          velY: outVelY,
+          age: 0,
+          maxLife: 0.34 + rng() * 0.48,
+          size: 1.05 + rng() * 0.85,
+          bounces: 1,
+          isMicro: true
+        });
+      }
+    }
+
+    function step(dt) {
+      state.simClock += dt;
+      state.contactFlash = Math.max(0, state.contactFlash - dt * 6.5);
+      state.billetHeat = Math.max(0.18, state.billetHeat - dt * 0.14);
+      state.trauma = Math.max(0, state.trauma - dt * 1.85);
+      state.hammerAlpha = Math.max(0, state.hammerAlpha - dt * 2.4);
+      state.hammerDrop = Math.max(0, state.hammerDrop - dt * 5.2);
+
+      // Anvil vertical compression spring
+      var omega = 38.0;
+      var zeta = 0.58;
+      var accY = -omega * omega * state.anvilSquash - 2 * zeta * omega * state.anvilVelY;
+      state.anvilVelY += accY * dt;
+      state.anvilSquash += state.anvilVelY * dt;
+
+      for (var r = state.rings.length - 1; r >= 0; r--) {
+        state.rings[r].age += dt;
+        if (state.rings[r].age >= state.rings[r].dur) {
+          state.rings.splice(r, 1);
+        }
+      }
+
+      for (var fp = state.floorPings.length - 1; fp >= 0; fp--) {
+        state.floorPings[fp].age += dt;
+        if (state.floorPings[fp].age >= state.floorPings[fp].dur) {
+          state.floorPings.splice(fp, 1);
+        }
+      }
+
+      // Verlet / ballistic integration with air drag, anvil deck deflection & floor fork bounce
+      for (var i = state.sparks.length - 1; i >= 0; i--) {
+        var sp = state.sparks[i];
+        sp.prevX = sp.x;
+        sp.prevY = sp.y;
+        sp.age += dt;
+        if (sp.age >= sp.maxLife) {
+          state.sparks.splice(i, 1);
+          continue;
+        }
+
+        var drag = sp.isMicro ? 1.65 : 0.82;
+        sp.velX *= Math.max(0, 1.0 - drag * dt);
+        sp.velY = sp.velY * Math.max(0, 1.0 - 0.35 * drag * dt) + gravity * dt;
+
+        sp.x += sp.velX * dt;
+        sp.y += sp.velY * dt;
+
+        // Anvil top face deflection (x within [-88, +88], y crossing 0 downward)
+        if (sp.prevY <= 0 && sp.y > 0 && Math.abs(sp.x) < 86.0 && sp.velY > 0) {
+          sp.y = 0;
+          sp.velY = -Math.abs(sp.velY) * (restitution * 0.76);
+          sp.velX *= 0.88;
+        }
+
+        // Tactical floor plane at y = SIM_ANVIL_H
+        if (sp.y >= SIM_ANVIL_H) {
+          var impactVy = Math.abs(sp.velY);
+          sp.y = SIM_ANVIL_H;
+          sp.velY = -impactVy * restitution;
+          sp.velX *= 0.80;
+
+          if (!sp.isMicro && sp.bounces === 0 && impactVy > 210 && state.sparks.length < 360) {
+            spawnFloorFork(sp.x, sp.velX, impactVy);
+            if (state.floorPings.length < 28) {
+              state.floorPings.push({ x: sp.x, age: 0, dur: 0.22 });
+            }
+          }
+          sp.bounces += 1;
+        }
+      }
+    }
+
+    function snapshot(tSec) {
+      var shake = state.trauma * state.trauma;
+      var camX = shake * 12.0 * Math.sin(tSec * 67.0);
+      var camY = shake * 10.0 * Math.cos(tSec * 79.0);
+
+      var ringsSnap = new Array(state.rings.length);
+      for (var r = 0; r < state.rings.length; r++) {
+        var rg = state.rings[r];
+        var rp = VibeRig.clamp(rg.age / rg.dur, 0, 1);
+        ringsSnap[r] = {
+          x: rg.x,
+          y: rg.y,
+          r: VibeRig.lerp(rg.r, rg.maxR, VibeRig.easeExpoOut(rp)),
+          alpha: (1 - rp) * 0.78,
+          width: rg.width * (1 - 0.5 * rp)
+        };
+      }
+
+      var pingsSnap = new Array(state.floorPings.length);
+      for (var fp = 0; fp < state.floorPings.length; fp++) {
+        var pg = state.floorPings[fp];
+        var pp = VibeRig.clamp(pg.age / pg.dur, 0, 1);
+        pingsSnap[fp] = {
+          x: pg.x,
+          r: VibeRig.lerp(2.5, 16.0, VibeRig.easeExpoOut(pp)),
+          alpha: (1 - pp) * 0.85
+        };
+      }
+
+      var sparksSnap = new Array(state.sparks.length);
+      for (var i = 0; i < state.sparks.length; i++) {
+        var sp = state.sparks[i];
+        var lifeFrac = VibeRig.clamp(sp.age / sp.maxLife, 0, 1);
+        sparksSnap[i] = {
+          x: sp.x,
+          y: sp.y,
+          velX: sp.velX,
+          velY: sp.velY,
+          heat: Math.pow(1.0 - lifeFrac, 0.88),
+          size: sp.size,
+          isMicro: sp.isMicro
+        };
+      }
+
+      return {
+        camX: camX,
+        camY: camY,
+        stretchMult: stretchMult,
+        billetHeat: state.billetHeat,
+        contactFlash: state.contactFlash,
+        strikeOffsetX: state.strikeOffsetX,
+        anvilSquash: state.anvilSquash,
+        hammerAlpha: state.hammerAlpha,
+        hammerAngle: state.hammerAngle,
+        hammerDrop: state.hammerDrop,
+        rings: ringsSnap,
+        pings: pingsSnap,
+        sparks: sparksSnap
+      };
+    }
+
+    return {
+      state: state,
+      setParams: setParams,
+      triggerHammerStrike: triggerHammerStrike,
+      step: step,
+      snapshot: snapshot
+    };
+  }
+
+  function bakeDeterministicTimeline(params) {
+    var sim = createForgeEngine(20260111, params);
+    var frames = new Array(TOTAL_FRAMES);
+    var dt = 1.0 / SIM_HZ;
+
+    var strike1 = Math.round(2.15 * SIM_HZ);
+    var strike2 = Math.round(4.95 * SIM_HZ);
+    var strike3 = Math.round(7.80 * SIM_HZ);
+
+    for (var f = 0; f < TOTAL_FRAMES; f++) {
+      var t = f * dt;
+      if (f === strike1) {
+        sim.triggerHammerStrike(-18.0, -0.34, 0.92);
+      } else if (f === strike2) {
+        sim.triggerHammerStrike(16.0, 0.28, 1.05);
+      } else if (f === strike3) {
+        sim.triggerHammerStrike(4.0, -0.42, 1.18);
+      }
+      frames[f] = sim.snapshot(t);
+      sim.step(dt);
+    }
+    return frames;
+  }
+
+  var bakedFrames = bakeDeterministicTimeline(rig.getParams());
+
+  function resizeCanvasIfNeeded() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    var targetW = Math.round(vw * dpr);
+    var targetH = Math.round(vh * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    return { vw: vw, vh: vh, dpr: dpr };
+  }
+
+  function sparkColorFromHeat(heat) {
+    if (heat > 0.78) return "#FFFBEB";
+    if (heat > 0.54) return "#FBBF24";
+    if (heat > 0.30) return "#F97316";
+    if (heat > 0.14) return "#DC2626";
+    return "#991B1B";
+  }
+
+  function renderSnapshot(snap, subDt, geo, dpr) {
+    var vw = geo.vw;
+    var vh = geo.vh;
+    var u = geo.unitPx;
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 1. Clean dark forge arena (#111413) with generous ~68% breathing space
+    ctx.fillStyle = "#111413";
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Subtle warm forge hearth glow localized around anvil
+    var glowR = (240 + 130 * snap.billetHeat) * u;
+    var amb = ctx.createRadialGradient(
+      geo.anvilX,
+      geo.anvilTopY,
+      8 * u,
+      geo.anvilX,
+      geo.anvilTopY,
+      glowR
+    );
+    amb.addColorStop(0, "rgba(245, 158, 11, " + (0.08 + 0.15 * snap.billetHeat).toFixed(3) + ")");
+    amb.addColorStop(0.55, "rgba(217, 119, 6, " + (0.025 + 0.05 * snap.billetHeat).toFixed(3) + ")");
+    amb.addColorStop(1, "rgba(17, 20, 19, 0)");
+    ctx.fillStyle = amb;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Architectural calibration grid
+    ctx.strokeStyle = "rgba(244, 243, 239, 0.03)";
+    ctx.lineWidth = 1;
+    var gridStep = Math.max(46, Math.round(70 * u));
+    var offX = (vw * 0.5) % gridStep;
+    var offY = geo.floorY % gridStep;
+    ctx.beginPath();
+    for (var gx = offX; gx < vw; gx += gridStep) {
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, vh);
+    }
+    for (var gy = offY; gy < vh; gy += gridStep) {
+      ctx.moveTo(0, gy);
+      ctx.lineTo(vw, gy);
+    }
+    ctx.stroke();
+
+    // 2. World transform with impact trauma
+    ctx.save();
+    ctx.translate(snap.camX * u, snap.camY * u);
+
+    // Tactical floor plane at Y=74%
+    var floorSpan = Math.min(vw * 0.80, 900 * u);
+    var floorLeft = (vw - floorSpan) * 0.5;
+    var floorRight = floorLeft + floorSpan;
+    var floorGrad = ctx.createLinearGradient(floorLeft, 0, floorRight, 0);
+    floorGrad.addColorStop(0, "rgba(244, 243, 239, 0)");
+    floorGrad.addColorStop(0.16, "rgba(244, 243, 239, 0.22)");
+    floorGrad.addColorStop(0.50, "rgba(245, 158, 11, 0.45)");
+    floorGrad.addColorStop(0.84, "rgba(244, 243, 239, 0.22)");
+    floorGrad.addColorStop(1, "rgba(244, 243, 239, 0)");
+    ctx.strokeStyle = floorGrad;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(floorLeft, geo.floorY);
+    ctx.lineTo(floorRight, geo.floorY);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(244, 243, 239, 0.24)";
+    for (var tk = -5; tk <= 5; tk++) {
+      var tx = geo.anvilX + tk * 76 * u;
+      if (tx > floorLeft + 18 && tx < floorRight - 18) {
+        ctx.fillRect(tx - 0.5, geo.floorY, 1, 6 * u);
+      }
+    }
+    ctx.font = "500 " + Math.max(9, Math.round(10 * u)) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = "rgba(244, 243, 239, 0.30)";
+    ctx.textAlign = "left";
+    ctx.fillText(UI.floor_label, floorLeft + 16 * u, geo.floorY + 18 * u);
+
+    // 3. Minimalist Precision Anvil Silhouette + Heated Steel Billet
+    var ax = geo.anvilX;
+    var topY = geo.anvilTopY + snap.anvilSquash * u;
+    var baseY = geo.floorY;
+
+    // Anvil pedestal base
+    ctx.fillStyle = "#1B201E";
+    ctx.strokeStyle = "rgba(244, 243, 239, 0.16)";
+    ctx.lineWidth = 1.3 * u;
+    ctx.beginPath();
+    ctx.moveTo(ax - 74 * u, baseY);
+    ctx.lineTo(ax - 54 * u, baseY - 22 * u);
+    ctx.lineTo(ax - 34 * u, topY + 26 * u);
+    ctx.lineTo(ax + 34 * u, topY + 26 * u);
+    ctx.lineTo(ax + 54 * u, baseY - 22 * u);
+    ctx.lineTo(ax + 74 * u, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Anvil upper horn & hardened face block
+    ctx.fillStyle = "#252B29";
+    ctx.beginPath();
+    ctx.moveTo(ax - 114 * u, topY + 8 * u);
+    ctx.lineTo(ax - 72 * u, topY);
+    ctx.lineTo(ax + 86 * u, topY);
+    ctx.lineTo(ax + 86 * u, topY + 18 * u);
+    ctx.lineTo(ax + 38 * u, topY + 27 * u);
+    ctx.lineTo(ax - 44 * u, topY + 27 * u);
+    ctx.lineTo(ax - 82 * u, topY + 17 * u);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular steel top edge
+    ctx.strokeStyle = "rgba(244, 243, 239, 0.34)";
+    ctx.lineWidth = 1.4 * u;
+    ctx.beginPath();
+    ctx.moveTo(ax - 72 * u, topY + 0.8 * u);
+    ctx.lineTo(ax + 85 * u, topY + 0.8 * u);
+    ctx.stroke();
+
+    // Glowing forged steel billet resting on anvil face
+    var bLeft = ax - 48 * u;
+    var bW = 96 * u;
+    var bH = 8.5 * u;
+    var bTop = topY - bH;
+    var billetGrad = ctx.createLinearGradient(bLeft, 0, bLeft + bW, 0);
+    billetGrad.addColorStop(0, "#7C2D12");
+    billetGrad.addColorStop(0.28, "#EA580C");
+    billetGrad.addColorStop(0.50, snap.contactFlash > 0.25 ? "#FFFFFF" : "#FBBF24");
+    billetGrad.addColorStop(0.72, "#EA580C");
+    billetGrad.addColorStop(1, "#7C2D12");
+    ctx.fillStyle = billetGrad;
+    ctx.fillRect(bLeft, bTop, bW, bH);
+
+    // Kinetic Striker Hammer Wedge Silhouette during strike window
+    if (snap.hammerAlpha > 0.02) {
+      var hx = ax + snap.strikeOffsetX * u;
+      var hy = bTop - (1.0 - snap.hammerDrop) * 44 * u;
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(snap.hammerAngle);
+      ctx.globalAlpha = VibeRig.clamp(snap.hammerAlpha, 0, 1);
+      ctx.fillStyle = snap.contactFlash > 0.4 ? "#FEF3C7" : "#363E3B";
+      ctx.strokeStyle = "#F59E0B";
+      ctx.lineWidth = 1.5 * u;
+      ctx.beginPath();
+      ctx.rect(-20 * u, -46 * u, 40 * u, 42 * u);
+      ctx.fill();
+      ctx.stroke();
+      // Handle shaft hint
+      ctx.fillStyle = "rgba(244, 243, 239, 0.22)";
+      ctx.fillRect(-5 * u, -96 * u, 10 * u, 50 * u);
+      ctx.restore();
+    }
+
+    // 4. Additive Blending Pass: Heat Rings, Floor Pings, Contact Flare & Velocity-Stretched Sparks
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    // Impact heat shockwaves
+    for (var r = 0; r < snap.rings.length; r++) {
+      var rg = snap.rings[r];
+      ctx.beginPath();
+      ctx.arc(ax + rg.x * u, topY + rg.y * u, rg.r * u, Math.PI, Math.PI * 2);
+      ctx.strokeStyle = "rgba(251, 191, 36, " + rg.alpha.toFixed(3) + ")";
+      ctx.lineWidth = Math.max(1, rg.width * u);
+      ctx.stroke();
+    }
+
+    // Contact white-gold star flare on hammer strike
+    if (snap.contactFlash > 0.03) {
+      var fx = ax + snap.strikeOffsetX * u;
+      var fy = bTop;
+      var fr = (18 + 38 * snap.contactFlash) * u;
+      var fGrad = ctx.createRadialGradient(fx, fy, 1, fx, fy, fr);
+      fGrad.addColorStop(0, "rgba(255, 255, 255, " + (0.95 * snap.contactFlash).toFixed(3) + ")");
+      fGrad.addColorStop(0.35, "rgba(251, 191, 36, " + (0.65 * snap.contactFlash).toFixed(3) + ")");
+      fGrad.addColorStop(1, "rgba(234, 88, 12, 0)");
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Floor bounce micro-pings
+    for (var fp = 0; fp < snap.pings.length; fp++) {
+      var pg = snap.pings[fp];
+      ctx.beginPath();
+      ctx.ellipse(ax + pg.x * u, geo.floorY, pg.r * u, pg.r * 0.36 * u, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(251, 191, 36, " + pg.alpha.toFixed(3) + ")";
+      ctx.lineWidth = 1.2 * u;
+      ctx.stroke();
+    }
+
+    // Velocity-stretched ballistic sparks (dual-pass glow + crisp incandescent core)
+    ctx.lineCap = "round";
+    for (var i = 0; i < snap.sparks.length; i++) {
+      var sp = snap.sparks[i];
+      var curX = sp.x + sp.velX * subDt;
+      var curY = Math.min(SIM_ANVIL_H, sp.y + sp.velY * subDt);
+      var px = ax + curX * u;
+      var py = geo.anvilTopY + curY * u;
+
+      var speed = Math.hypot(sp.velX, sp.velY);
+      var maxLen = sp.isMicro ? 18.0 : 48.0;
+      var stretch = VibeRig.clamp(speed * snap.stretchMult, 1.8, maxLen) * u;
+      var ang = Math.atan2(sp.velY, sp.velX);
+      var tailX = px - Math.cos(ang) * stretch;
+      var tailY = py - Math.sin(ang) * stretch;
+
+      var col = sparkColorFromHeat(sp.heat);
+      var alpha = VibeRig.clamp(sp.heat * 1.22, 0, 1);
+
+      // Soft outer thermal halo
+      if (!sp.isMicro && sp.heat > 0.25) {
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.strokeStyle = sp.heat > 0.6 ? "#F59E0B" : "#DC2626";
+        ctx.lineWidth = Math.max(2.4, sp.size * 2.5 * u);
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+      }
+
+      // Tapered bright core gradient from dim orange tail to incandescent head
+      var segGrad = ctx.createLinearGradient(tailX, tailY, px, py);
+      segGrad.addColorStop(0, "rgba(234, 88, 12, 0.04)");
+      segGrad.addColorStop(0.45, col);
+      segGrad.addColorStop(1, sp.heat > 0.55 ? "#FFFFFF" : col);
+
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = segGrad;
+      ctx.lineWidth = Math.max(1.05, sp.size * u * (0.52 + 0.48 * sp.heat));
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+    }
+
+    ctx.restore(); // end additive lighter pass
+    ctx.restore(); // end camera trauma
+
+    // 5. Minimal Top Telemetry Bar
+    var hudLeft = Math.round((vw - geo.hudW) * 0.5);
+    var hudTop = Math.round(geo.hudY);
+    ctx.font = "600 " + Math.max(10, Math.round(11 * u)) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = "rgba(244, 243, 239, 0.72)";
+    ctx.textAlign = "left";
+    ctx.fillText(UI.hud_title, hudLeft, hudTop);
+
+    var tempC = Math.round(760 + snap.billetHeat * 560);
+    ctx.textAlign = "right";
+    ctx.fillStyle = snap.billetHeat > 0.65 ? "#FBBF24" : "#34D399";
+    ctx.fillText(UI.hud_sparks + " " + snap.sparks.length + "  |  " + tempC + "C", hudLeft + geo.hudW, hudTop);
+
+    var barTop = hudTop + Math.round(9 * u);
+    var barH = Math.max(4, Math.round(5 * u));
+    ctx.fillStyle = "rgba(244, 243, 239, 0.10)";
+    ctx.fillRect(hudLeft, barTop, geo.hudW, barH);
+    ctx.fillStyle = snap.contactFlash > 0.25 ? "#FFFBEB" : "#F59E0B";
+    ctx.fillRect(hudLeft, barTop, Math.round(geo.hudW * VibeRig.clamp(snap.billetHeat, 0, 1)), barH);
+
+    ctx.restore();
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var sz = resizeCanvasIfNeeded();
+    var geo = computeStageGeometry(sz.vw, sz.vh);
+    var rawF = lastSteppedT * SIM_HZ;
+    var frameIdx = VibeRig.clamp(Math.floor(rawF), 0, bakedFrames.length - 1);
+    var subDt = (rawF - frameIdx) / SIM_HZ;
+    renderSnapshot(bakedFrames[frameIdx], subDt, geo, sz.dpr);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(geo), sz.vw, sz.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    var dtSpan = Math.abs(b - a);
+    if (dtSpan <= 1e-9) return 0;
+
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var geo = computeStageGeometry(vw, vh);
+    var kfs = buildKeyframes(geo);
+    var c0 = VibeRig.evalCursor(a, kfs, vw, vh);
+    var c1 = VibeRig.evalCursor(b, kfs, vw, vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var f0 = VibeRig.clamp(Math.floor(a * SIM_HZ), 0, bakedFrames.length - 1);
+    var f1 = VibeRig.clamp(Math.floor(b * SIM_HZ), 0, bakedFrames.length - 1);
+    var s0 = bakedFrames[f0];
+    var s1 = bakedFrames[f1];
+
+    var maxSpd = 0;
+    for (var i = 0; i < s0.sparks.length; i++) {
+      var v0 = Math.hypot(s0.sparks[i].velX, s0.sparks[i].velY);
+      if (v0 > maxSpd) maxSpd = v0;
+    }
+    for (var j = 0; j < s1.sparks.length; j++) {
+      var v1 = Math.hypot(s1.sparks[j].velX, s1.sparks[j].velY);
+      if (v1 > maxSpd) maxSpd = v1;
+    }
+    var dSparks = maxSpd * geo.unitPx * dtSpan * 2.8;
+    var dCam = Math.hypot(s1.camX - s0.camX, s1.camY - s0.camY) * geo.unitPx;
+    return Math.max(dCur, dSparks, dCam);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive mode: click anywhere around the anvil to hammer-strike with directional angle
+  var humanActive = false;
+  function ensureLiveSim() {
+    if (!liveSim) {
+      liveSim = createForgeEngine(20261199, rig.getParams());
+    }
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    humanActive = true;
+    ensureLiveSim();
+    var sz = resizeCanvasIfNeeded();
+    var geo = computeStageGeometry(sz.vw, sz.vh);
+    var relX = (ev.clientX - geo.anvilX) / Math.max(0.2, geo.unitPx);
+    var clampedOffset = VibeRig.clamp(relX, -42.0, 42.0);
+    var tilt = VibeRig.clamp(relX / 180.0, -0.52, 0.52);
+    liveSim.triggerHammerStrike(clampedOffset, tilt, 1.05);
+  });
+
+  var bootMs = performance.now();
+  var prevMs = bootMs;
+  var accum = 0;
+
+  function tick(nowMs) {
+    var dt = VibeRig.clamp((nowMs - prevMs) * 0.001, 0.001, 0.05);
+    prevMs = nowMs;
+
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      ensureLiveSim();
+      accum += dt;
+      var fixedDt = 1.0 / SIM_HZ;
+      while (accum >= fixedDt) {
+        liveSim.step(fixedDt);
+        accum -= fixedDt;
+      }
+      var sz = resizeCanvasIfNeeded();
+      var geo = computeStageGeometry(sz.vw, sz.vh);
+      renderSnapshot(liveSim.snapshot(liveSim.state.simClock), 0, geo, sz.dpr);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

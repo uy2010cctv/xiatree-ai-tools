@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-081 1D Coupled-Spring 2D Water Wave & Reflection</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #water-stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<canvas id="water-stage"></canvas>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-081 1D Coupled-Spring 2D Water Wave & Reflection", "kicker": "CROSS-SECTION DIORAMA // 140 COUPLED HOOKE SPRINGS", "hint": "Click above water to drop stone · Skim waterline for wake", "stat_cols": "COLUMNS: 140", "stat_energy": "WAVE ENERGY", "copy_label": "Copy JSON Config", "ctrl_k": "Spring Stiffness", "ctrl_spread": "Neighbor Spread", "ctrl_damp": "Damping Factor", "ctrl_warp": "Reflection Warp"};
+  var SOUND_CUES = [{"t": 1.65, "type": "soft_click", "pan": -0.22, "gain": 0.78}, {"t": 1.98, "type": "impact_thud", "pan": -0.22, "gain": 0.86}, {"t": 2.02, "type": "glass_tap", "pan": -0.18, "gain": 0.74}, {"t": 4.35, "type": "soft_click", "pan": 0.24, "gain": 0.8}, {"t": 4.7, "type": "impact_thud", "pan": 0.24, "gain": 0.96}, {"t": 8.2, "type": "hover_air", "pan": 0.0, "gain": 0.76}, {"t": 10.6, "type": "spring_settle", "pan": 0.0, "gain": 0.72}];
+  var DURATION = 14.0;
+  var SIM_HZ = 240;
+  var SIM_MAX_SEC = 14.5;
+  var TOTAL_FRAMES = Math.round(SIM_MAX_SEC * SIM_HZ) + 1;
+  var NUM_COLS = 140;
+
+  window.__fxMeta = {
+    id: "G-081",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  var canvas = document.getElementById("water-stage");
+  var ctx = canvas.getContext("2d");
+
+  // Offscreen sky & floating sanctuary buffer for scanline-warped reflection
+  var skyCanvas = document.createElement("canvas");
+  var skyCtx = skyCanvas.getContext("2d");
+
+  var lastSteppedT = 0;
+  var liveSim = null;
+
+  var rig = VibeRig.mountStage({
+    id: "G-081",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "springTension", label: UI.ctrl_k, min: 0.012, max: 0.075, step: 0.002, value: 0.030 },
+      { key: "waveSpread", label: UI.ctrl_spread, min: 0.08, max: 0.45, step: 0.01, value: 0.28 },
+      { key: "dampingFactor", label: UI.ctrl_damp, min: 0.960, max: 0.995, step: 0.001, value: 0.985 },
+      { key: "refractWarp", label: UI.ctrl_warp, min: 0.20, max: 2.20, step: 0.05, value: 1.15 }
+    ],
+    onParamChange: function () {
+      var nextP = rig.getParams();
+      bakedFrames = bakeDeterministicTimeline(nextP);
+      if (liveSim) {
+        liveSim.setParams(nextP);
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function createWaterEngine(seed, params) {
+    var rng = VibeRig.mulberry32(seed);
+    var k60 = 0.030;
+    var spreadCoeff = 0.28;
+    var damp60 = 0.985;
+
+    function setParams(nextP) {
+      var p = nextP || {};
+      k60 = p.springTension !== undefined ? p.springTension : 0.030;
+      // Strict Courant stability clamp (< 0.46 < 0.50 limit)
+      spreadCoeff = VibeRig.clamp(p.waveSpread !== undefined ? p.waveSpread : 0.28, 0.04, 0.46);
+      damp60 = VibeRig.clamp(p.dampingFactor !== undefined ? p.dampingFactor : 0.985, 0.94, 0.997);
+    }
+    setParams(params);
+
+    var heights = new Float32Array(NUM_COLS);
+    var vels = new Float32Array(NUM_COLS);
+    var accelBuf = new Float32Array(NUM_COLS);
+
+    var state = {
+      simClock: 0,
+      heights: heights,
+      vels: vels,
+      stones: [],
+      droplets: [],
+      rings: []
+    };
+
+    function injectPlunge(colFloat, impulse, dropletCount) {
+      var centerIdx = VibeRig.clamp(Math.round(colFloat), 3, NUM_COLS - 4);
+      for (var j = -6; j <= 6; j++) {
+        var idx = centerIdx + j;
+        if (idx > 0 && idx < NUM_COLS - 1) {
+          var weight = Math.exp(-0.16 * j * j);
+          vels[idx] += impulse * weight;
+        }
+      }
+
+      var count = Math.max(0, Math.round(dropletCount || 0));
+      for (var d = 0; d < count; d++) {
+        var normX = centerIdx / (NUM_COLS - 1);
+        var spreadAng = -Math.PI * 0.5 + (rng() - 0.5) * 1.18;
+        var spd = (0.36 + rng() * 0.62) * Math.min(1.6, Math.abs(impulse) * 0.055);
+        state.droplets.push({
+          nx: normX + (rng() - 0.5) * 0.02,
+          ny: 0.0,
+          velX: Math.cos(spreadAng) * spd * 0.55,
+          velY: Math.sin(spreadAng) * spd,
+          r: 2.0 + rng() * 2.6,
+          age: 0,
+          maxLife: 1.35
+        });
+      }
+
+      state.rings.push({
+        nx: centerIdx / (NUM_COLS - 1),
+        age: 0,
+        dur: 0.55
+      });
+    }
+
+    function dropStone(normX, startNy, radiusPx, mass) {
+      state.stones.push({
+        nx: VibeRig.clamp(normX, 0.06, 0.94),
+        ny: startNy !== undefined ? startNy : -0.62,
+        velY: 0.15,
+        r: radiusPx || 9,
+        mass: mass || 1.0,
+        plunged: false,
+        alpha: 1.0
+      });
+    }
+
+    function skimWake(normX, strength) {
+      var cIdx = VibeRig.clamp(Math.round(normX * (NUM_COLS - 1)), 2, NUM_COLS - 3);
+      for (var j = -3; j <= 3; j++) {
+        var idx = cIdx + j;
+        if (idx > 0 && idx < NUM_COLS - 1) {
+          vels[idx] += strength * Math.exp(-0.28 * j * j);
+        }
+      }
+      if (rng() < 0.25) {
+        state.droplets.push({
+          nx: normX,
+          ny: -0.01,
+          velX: (rng() - 0.5) * 0.16,
+          velY: -(0.18 + rng() * 0.22),
+          r: 1.8 + rng() * 1.5,
+          age: 0,
+          maxLife: 0.75
+        });
+      }
+    }
+
+    function step(dt) {
+      state.simClock += dt;
+
+      // Scale 60Hz canonical Hooke parameters to 240Hz fixed integration step
+      var ratio = 60.0 * dt; // 0.25 at 240Hz
+      var stepK = k60 * ratio * 0.45;
+      var stepDamp = Math.pow(damp60, ratio);
+      var stepSpread = spreadCoeff;
+
+      // Compute restoring Hooke force + Courant-safe Laplacian neighbor coupling
+      for (var i = 1; i < NUM_COLS - 1; i++) {
+        var lap = heights[i - 1] + heights[i + 1] - 2.0 * heights[i];
+        accelBuf[i] = -stepK * heights[i] + stepSpread * lap;
+      }
+      // Reflective tank boundary walls
+      accelBuf[0] = -stepK * heights[0] + stepSpread * (heights[1] - heights[0]);
+      accelBuf[NUM_COLS - 1] =
+        -stepK * heights[NUM_COLS - 1] + stepSpread * (heights[NUM_COLS - 2] - heights[NUM_COLS - 1]);
+
+      for (var c = 0; c < NUM_COLS; c++) {
+        vels[c] = (vels[c] + accelBuf[c]) * stepDamp;
+        heights[c] = VibeRig.clamp(heights[c] + vels[c] * ratio * 1.35, -85, 85);
+      }
+
+      // Falling river stones
+      for (var s = state.stones.length - 1; s >= 0; s--) {
+        var st = state.stones[s];
+        var grav = st.plunged ? 0.55 : 2.35;
+        st.velY += grav * dt;
+        if (st.plunged) {
+          st.velY *= (1.0 - 3.6 * dt);
+          st.alpha -= dt * 1.35;
+        }
+        st.ny += st.velY * dt;
+
+        if (!st.plunged && st.ny >= 0.0) {
+          st.plunged = true;
+          var colPos = st.nx * (NUM_COLS - 1);
+          injectPlunge(colPos, 24.0 * st.mass, Math.round(16 + 10 * st.mass));
+          st.velY *= 0.36;
+        }
+        if (st.ny > 0.85 || st.alpha <= 0.02) {
+          state.stones.splice(s, 1);
+        }
+      }
+
+      // Airborne splash droplets
+      for (var d = state.droplets.length - 1; d >= 0; d--) {
+        var dr = state.droplets[d];
+        dr.age += dt;
+        dr.velY += 2.15 * dt;
+        dr.nx += dr.velX * dt;
+        dr.ny += dr.velY * dt;
+
+        if (dr.age >= dr.maxLife || (dr.velY > 0 && dr.ny >= 0.01)) {
+          if (dr.nx > 0.03 && dr.nx < 0.97) {
+            var dCol = VibeRig.clamp(Math.round(dr.nx * (NUM_COLS - 1)), 1, NUM_COLS - 2);
+            vels[dCol] += 1.4;
+          }
+          state.droplets.splice(d, 1);
+        }
+      }
+
+      for (var r = state.rings.length - 1; r >= 0; r--) {
+        state.rings[r].age += dt;
+        if (state.rings[r].age >= state.rings[r].dur) {
+          state.rings.splice(r, 1);
+        }
+      }
+    }
+
+    function snapshot(tSec) {
+      var hCopy = new Float32Array(heights);
+      var energy = 0;
+      for (var i = 0; i < NUM_COLS; i++) {
+        energy += Math.abs(hCopy[i]);
+      }
+
+      var stonesSnap = new Array(state.stones.length);
+      for (var s = 0; s < state.stones.length; s++) {
+        var st = state.stones[s];
+        stonesSnap[s] = {
+          nx: st.nx,
+          ny: st.ny,
+          r: st.r,
+          alpha: VibeRig.clamp(st.alpha, 0, 1),
+          plunged: st.plunged
+        };
+      }
+
+      var dropsSnap = new Array(state.droplets.length);
+      for (var d = 0; d < state.droplets.length; d++) {
+        var dr = state.droplets[d];
+        dropsSnap[d] = {
+          nx: dr.nx,
+          ny: dr.ny,
+          r: dr.r,
+          velX: dr.velX,
+          velY: dr.velY
+        };
+      }
+
+      var ringsSnap = new Array(state.rings.length);
+      for (var r = 0; r < state.rings.length; r++) {
+        var rg = state.rings[r];
+        ringsSnap[r] = {
+          nx: rg.nx,
+          prog: VibeRig.clamp(rg.age / rg.dur, 0, 1)
+        };
+      }
+
+      return {
+        t: tSec,
+        heights: hCopy,
+        energy: energy / NUM_COLS,
+        stones: stonesSnap,
+        droplets: dropsSnap,
+        rings: ringsSnap
+      };
+    }
+
+    return {
+      state: state,
+      setParams: setParams,
+      dropStone: dropStone,
+      skimWake: skimWake,
+      injectPlunge: injectPlunge,
+      step: step,
+      snapshot: snapshot
+    };
+  }
+
+  function bakeDeterministicTimeline(params) {
+    var sim = createWaterEngine(20260811, params);
+    var frames = new Array(TOTAL_FRAMES);
+    var dt = 1.0 / SIM_HZ;
+
+    var drop1F = Math.round(1.65 * SIM_HZ);
+    var drop2F = Math.round(4.35 * SIM_HZ);
+    var skimStartF = Math.round(8.15 * SIM_HZ);
+    var skimEndF = Math.round(9.35 * SIM_HZ);
+
+    for (var f = 0; f < TOTAL_FRAMES; f++) {
+      var t = f * dt;
+      if (f === drop1F) {
+        sim.dropStone(0.27, -0.56, 8.5, 1.05);
+      } else if (f === drop2F) {
+        sim.dropStone(0.74, -0.60, 11.5, 1.48);
+      } else if (f >= skimStartF && f <= skimEndF && f % 6 === 0) {
+        var uSkim = (f - skimStartF) / Math.max(1, skimEndF - skimStartF);
+        var skimNx = VibeRig.lerp(0.30, 0.72, VibeRig.easeQuintInOut(uSkim));
+        sim.skimWake(skimNx, 4.2);
+      }
+
+      frames[f] = sim.snapshot(t);
+      sim.step(dt);
+    }
+    return frames;
+  }
+
+  var bakedFrames = bakeDeterministicTimeline(rig.getParams());
+
+  function computeDioramaRect(vw, vh) {
+    var isPortrait = vh > vw;
+    var boxW = Math.round(Math.min(vw * (isPortrait ? 0.88 : 0.68), 960));
+    var boxH = Math.round(Math.min(vh * (isPortrait ? 0.50 : 0.66), 600));
+    var boxX = Math.round((vw - boxW) * 0.5);
+    var boxY = Math.round((vh - boxH) * 0.5);
+    var waterBaseY = Math.round(boxH * 0.54);
+    return {
+      vw: vw,
+      vh: vh,
+      x: boxX,
+      y: boxY,
+      w: boxW,
+      h: boxH,
+      waterY: waterBaseY,
+      waterDepth: boxH - waterBaseY
+    };
+  }
+
+  function buildKeyframes(rect) {
+    function toScreenX(nx) {
+      return VibeRig.clamp((rect.x + nx * rect.w) / rect.vw, 0.05, 0.95);
+    }
+    function toScreenY(nyRelWater) {
+      return VibeRig.clamp((rect.y + rect.waterY + nyRelWater * rect.waterY) / rect.vh, 0.05, 0.95);
+    }
+
+    return [
+      { t: 0.00, x: toScreenX(0.16), y: toScreenY(-0.55) },
+      { t: 1.00, x: toScreenX(0.16), y: toScreenY(-0.55) },
+      { t: 1.55, x: toScreenX(0.27), y: toScreenY(-0.56) },
+      { t: 1.65, x: toScreenX(0.27), y: toScreenY(-0.56), click: true },
+      { t: 2.85, x: toScreenX(0.27), y: toScreenY(-0.44) },
+      { t: 4.20, x: toScreenX(0.74), y: toScreenY(-0.60) },
+      { t: 4.35, x: toScreenX(0.74), y: toScreenY(-0.60), click: true },
+      { t: 6.40, x: toScreenX(0.74), y: toScreenY(-0.40) },
+      { t: 8.10, x: toScreenX(0.30), y: toScreenY(-0.02) },
+      { t: 8.15, x: toScreenX(0.30), y: toScreenY(0.00), holdUntil: 9.35 },
+      { t: 9.36, x: toScreenX(0.72), y: toScreenY(0.00) },
+      { t: 11.40, x: toScreenX(0.84), y: toScreenY(-0.52) },
+      { t: 14.00, x: toScreenX(0.84), y: toScreenY(-0.52) }
+    ];
+  }
+
+  function renderSkyBuffer(rect, tSec) {
+    var w = rect.w;
+    var skyH = rect.waterY;
+    if (skyCanvas.width !== w || skyCanvas.height !== skyH) {
+      skyCanvas.width = w;
+      skyCanvas.height = skyH;
+    }
+
+    var sGrad = skyCtx.createLinearGradient(0, 0, 0, skyH);
+    sGrad.addColorStop(0, "#FFFFFF");
+    sGrad.addColorStop(0.65, "#F8F6F1");
+    sGrad.addColorStop(1, "#ECEAE3");
+    skyCtx.fillStyle = sGrad;
+    skyCtx.fillRect(0, 0, w, skyH);
+
+    var u = Math.min(w, skyH * 2) / 600.0;
+
+    // Warm sun disc
+    var sunX = w * 0.64;
+    var sunY = skyH * 0.34;
+    var sunR = 46 * u;
+    skyCtx.fillStyle = "rgba(245, 158, 11, 0.18)";
+    skyCtx.beginPath();
+    skyCtx.arc(sunX, sunY, sunR * 1.32, 0, Math.PI * 2);
+    skyCtx.fill();
+
+    skyCtx.fillStyle = "#F59E0B";
+    skyCtx.beginPath();
+    skyCtx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    skyCtx.fill();
+
+    // Distant low-contrast mountain strata
+    skyCtx.fillStyle = "#E3E5E0";
+    skyCtx.beginPath();
+    skyCtx.moveTo(0, skyH);
+    skyCtx.lineTo(0, skyH * 0.76);
+    skyCtx.lineTo(w * 0.24, skyH * 0.62);
+    skyCtx.lineTo(w * 0.46, skyH * 0.74);
+    skyCtx.lineTo(w * 0.74, skyH * 0.58);
+    skyCtx.lineTo(w, skyH * 0.71);
+    skyCtx.lineTo(w, skyH);
+    skyCtx.closePath();
+    skyCtx.fill();
+
+    // Floating Geometric Torii / Monolith Sanctuary above center waterline
+    var hoverOff = Math.sin(tSec * 1.85) * 5.5 * u;
+    var cx = w * 0.50;
+    var cy = skyH * 0.56 + hoverOff;
+
+    skyCtx.save();
+    skyCtx.translate(cx, cy);
+
+    // Central moss-green monolith diamond spire
+    skyCtx.fillStyle = "#1F6B4F";
+    skyCtx.beginPath();
+    skyCtx.moveTo(0, -64 * u);
+    skyCtx.lineTo(22 * u, -12 * u);
+    skyCtx.lineTo(0, 44 * u);
+    skyCtx.lineTo(-22 * u, -12 * u);
+    skyCtx.closePath();
+    skyCtx.fill();
+
+    skyCtx.fillStyle = "#34D399";
+    skyCtx.beginPath();
+    skyCtx.moveTo(0, -64 * u);
+    skyCtx.lineTo(22 * u, -12 * u);
+    skyCtx.lineTo(0, -12 * u);
+    skyCtx.closePath();
+    skyCtx.fill();
+
+    // Architectural Torii lintel & pillars framing the monolith
+    skyCtx.fillStyle = "#161917";
+    // Top curved kasagi beam
+    skyCtx.fillRect(-74 * u, -42 * u, 148 * u, 8 * u);
+    skyCtx.fillRect(-60 * u, -26 * u, 120 * u, 5.5 * u);
+    // Twin pillars
+    skyCtx.fillRect(-48 * u, -36 * u, 9 * u, 84 * u);
+    skyCtx.fillRect(39 * u, -36 * u, 9 * u, 84 * u);
+
+    // Warm gold core orb
+    skyCtx.fillStyle = "#FEF3C7";
+    skyCtx.beginPath();
+    skyCtx.arc(0, -12 * u, 6.5 * u, 0, Math.PI * 2);
+    skyCtx.fill();
+
+    skyCtx.restore();
+  }
+
+  function drawRoundedBox(x, y, w, h, r) {
+    var rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function renderSnapshot(snap, rect, dpr) {
+    var params = rig.getParams();
+    var warpScale = params.refractWarp !== undefined ? params.refractWarp : 1.15;
+
+    renderSkyBuffer(rect, snap.t);
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 1. Warm gallery paper ground (~60% clean surrounding space)
+    ctx.fillStyle = "#F3F2EE";
+    ctx.fillRect(0, 0, rect.vw, rect.vh);
+
+    // Subtle card elevation shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(22, 25, 23, 0.08)";
+    ctx.shadowBlur = 36;
+    ctx.shadowOffsetY = 14;
+    drawRoundedBox(rect.x, rect.y, rect.w, rect.h, 18);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Clip inside Diorama Card
+    ctx.save();
+    drawRoundedBox(rect.x, rect.y, rect.w, rect.h, 18);
+    ctx.clip();
+    ctx.translate(rect.x, rect.y);
+
+    // Draw crisp above-water sanctuary sky
+    ctx.drawImage(skyCanvas, 0, 0);
+
+    var heights = snap.heights;
+    var colStep = rect.w / (NUM_COLS - 1);
+    var ampScale = rect.h / 460.0;
+
+    // Draw falling stones above waterline
+    for (var s = 0; s < snap.stones.length; s++) {
+      var st = snap.stones[s];
+      var sx = st.nx * rect.w;
+      var sy = rect.waterY + st.ny * rect.waterY;
+      ctx.save();
+      ctx.globalAlpha = st.alpha;
+      ctx.fillStyle = "#2A2F2C";
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, st.r * 1.1, st.r * 0.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Build exact 140-column water cross-section polygon
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, rect.waterY + heights[0] * ampScale);
+    for (var i = 1; i < NUM_COLS; i++) {
+      var px = i * colStep;
+      var py = rect.waterY + heights[i] * ampScale;
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(rect.w, rect.h);
+    ctx.lineTo(0, rect.h);
+    ctx.closePath();
+    ctx.clip();
+
+    // Base water volume tint
+    var wGrad = ctx.createLinearGradient(0, rect.waterY - 24, 0, rect.h);
+    wGrad.addColorStop(0.0, "#D3E5DD");
+    wGrad.addColorStop(0.38, "#7FA998");
+    wGrad.addColorStop(1.0, "#1D4D3C");
+    ctx.fillStyle = wGrad;
+    ctx.fillRect(0, rect.waterY - 90, rect.w, rect.waterDepth + 100);
+
+    // 3. Scanline-Warped Monument Reflection sampled from skyCanvas
+    var stripH = 2;
+    var maxReflectH = Math.min(rect.waterDepth, rect.waterY - 4);
+    for (var dy = 0; dy < maxReflectH; dy += stripH) {
+      var srcY = rect.waterY - 1 - dy;
+      if (srcY < 0) break;
+
+      // Sample central & regional wave slope for horizontal refraction shift
+      var depthNorm = dy / Math.max(1, maxReflectH);
+      var sampleCol = VibeRig.clamp(
+        Math.round((0.5 + 0.22 * Math.sin(dy * 0.05 + snap.t * 1.8)) * (NUM_COLS - 1)),
+        2,
+        NUM_COLS - 3
+      );
+      var localSlope = heights[sampleCol + 1] - heights[sampleCol - 1];
+      var cenSlope = heights[71] - heights[69];
+      var combinedSlope = 0.65 * cenSlope + 0.35 * localSlope;
+
+      var rippleShimmer =
+        Math.sin(dy * 0.19 - snap.t * 5.2) * (1.2 + Math.min(10.0, snap.energy * 0.55));
+      var shiftX = (combinedSlope * 3.2 + rippleShimmer) * warpScale * (0.45 + 0.85 * depthNorm);
+      var dstY = rect.waterY + dy + heights[70] * ampScale * (1.0 - depthNorm * 0.65);
+
+      ctx.globalAlpha = VibeRig.clamp(0.54 * (1.0 - depthNorm * 0.82), 0.03, 0.58);
+      ctx.drawImage(skyCanvas, 0, srcY, rect.w, stripH, shiftX, dstY, rect.w, stripH + 0.5);
+    }
+    ctx.globalAlpha = 1.0;
+
+    // Subtle 1D spring column cross-section fibers
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var c = 4; c < NUM_COLS - 2; c += 4) {
+      var cxCol = c * colStep;
+      var topColY = rect.waterY + heights[c] * ampScale;
+      ctx.moveTo(cxCol, topColY);
+      ctx.lineTo(cxCol, topColY + Math.min(rect.waterDepth * 0.65, 95));
+    }
+    ctx.stroke();
+
+    ctx.restore(); // end water body clip
+
+    // 4. Crisp Meniscus Foam Crest Curve along the 140 coupled springs
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, rect.waterY + heights[0] * ampScale);
+    for (var m = 1; m < NUM_COLS; m++) {
+      ctx.lineTo(m * colStep, rect.waterY + heights[m] * ampScale);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(31, 107, 79, 0.55)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, rect.waterY + heights[0] * ampScale + 2.0);
+    for (var n = 1; n < NUM_COLS; n++) {
+      ctx.lineTo(n * colStep, rect.waterY + heights[n] * ampScale + 2.0);
+    }
+    ctx.stroke();
+
+    // Surface plunge rings
+    for (var r = 0; r < snap.rings.length; r++) {
+      var rg = snap.rings[r];
+      var rx = rg.nx * rect.w;
+      var rCol = VibeRig.clamp(Math.round(rg.nx * (NUM_COLS - 1)), 0, NUM_COLS - 1);
+      var ry = rect.waterY + heights[rCol] * ampScale;
+      ctx.strokeStyle = "rgba(255, 255, 255, " + ((1.0 - rg.prog) * 0.78).toFixed(3) + ")";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, 10 + rg.prog * 58, 3 + rg.prog * 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Airborne splash droplets
+    for (var d = 0; d < snap.droplets.length; d++) {
+      var dr = snap.droplets[d];
+      var dx = dr.nx * rect.w;
+      var dyDrop = rect.waterY + dr.ny * rect.waterY;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(dx, dyDrop, dr.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(31, 107, 79, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    ctx.restore(); // end diorama card clip
+
+    // Diorama crisp border
+    drawRoundedBox(rect.x, rect.y, rect.w, rect.h, 18);
+    ctx.strokeStyle = "#DCDEDB";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 5. Clean Gallery Caption & Telemetry around Diorama Frame
+    ctx.font = '600 11.5px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = "#5B615E";
+    ctx.textAlign = "left";
+    ctx.fillText(UI.kicker, rect.x + 4, Math.max(22, rect.y - 12));
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#1F6B4F";
+    ctx.fillText(
+      UI.stat_cols + "  //  " + UI.stat_energy + ": " + snap.energy.toFixed(2),
+      rect.x + rect.w - 4,
+      Math.max(22, rect.y - 12)
+    );
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#747A76";
+    ctx.fillText(UI.hint, rect.x + rect.w * 0.5, Math.min(rect.vh - 16, rect.y + rect.h + 24));
+
+    ctx.restore();
+  }
+
+  function resizeIfNeeded() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    var tw = Math.round(vw * dpr);
+    var th = Math.round(vh * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    return { vw: vw, vh: vh, dpr: dpr };
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var sz = resizeIfNeeded();
+    var rect = computeDioramaRect(sz.vw, sz.vh);
+    var idx = VibeRig.clamp(Math.round(lastSteppedT * SIM_HZ), 0, bakedFrames.length - 1);
+    renderSnapshot(bakedFrames[idx], rect, sz.dpr);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(rect), sz.vw, sz.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    if (Math.abs(b - a) <= 1e-9) return 0;
+
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var rect = computeDioramaRect(vw, vh);
+    var kfs = buildKeyframes(rect);
+    var c0 = VibeRig.evalCursor(a, kfs, vw, vh);
+    var c1 = VibeRig.evalCursor(b, kfs, vw, vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var f0 = VibeRig.clamp(Math.round(a * SIM_HZ), 0, bakedFrames.length - 1);
+    var f1 = VibeRig.clamp(Math.round(b * SIM_HZ), 0, bakedFrames.length - 1);
+    var s0 = bakedFrames[f0];
+    var s1 = bakedFrames[f1];
+
+    var sumWaveDiff = 0;
+    for (var i = 0; i < NUM_COLS; i += 2) {
+      sumWaveDiff += Math.abs(s1.heights[i] - s0.heights[i]);
+    }
+    var dWave = sumWaveDiff * 0.65;
+    return Math.max(dCur, dWave);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  var humanActive = false;
+  var pointerDown = false;
+
+  function ensureLive() {
+    if (!liveSim) {
+      liveSim = createWaterEngine(20260899, rig.getParams());
+    }
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    humanActive = true;
+    pointerDown = true;
+    ensureLive();
+    var sz = resizeIfNeeded();
+    var rect = computeDioramaRect(sz.vw, sz.vh);
+    var nx = VibeRig.clamp((ev.clientX - rect.x) / rect.w, 0.05, 0.95);
+    var relY = (ev.clientY - (rect.y + rect.waterY)) / rect.waterY;
+    if (relY < -0.06) {
+      liveSim.dropStone(nx, VibeRig.clamp(relY, -0.92, -0.08), 10, 1.25);
+    } else {
+      liveSim.injectPlunge(nx * (NUM_COLS - 1), 26.0, 20);
+    }
+  });
+
+  window.addEventListener("pointermove", function (ev) {
+    if (!pointerDown || !liveSim) return;
+    var sz = resizeIfNeeded();
+    var rect = computeDioramaRect(sz.vw, sz.vh);
+    var nx = VibeRig.clamp((ev.clientX - rect.x) / rect.w, 0.05, 0.95);
+    var distToWater = Math.abs(ev.clientY - (rect.y + rect.waterY));
+    if (distToWater < 64) {
+      liveSim.skimWake(nx, 3.6);
+    }
+  });
+
+  window.addEventListener("pointerup", function () {
+    pointerDown = false;
+  });
+
+  var bootMs = performance.now();
+  var prevMs = bootMs;
+  var accum = 0;
+
+  function tick(nowMs) {
+    var dt = VibeRig.clamp((nowMs - prevMs) * 0.001, 0.001, 0.05);
+    prevMs = nowMs;
+
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      ensureLive();
+      accum += dt;
+      var fixedDt = 1.0 / SIM_HZ;
+      while (accum >= fixedDt) {
+        liveSim.step(fixedDt);
+        accum -= fixedDt;
+      }
+      var sz = resizeIfNeeded();
+      var rect = computeDioramaRect(sz.vw, sz.vh);
+      renderSnapshot(liveSim.snapshot(liveSim.state.simClock), rect, sz.dpr);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

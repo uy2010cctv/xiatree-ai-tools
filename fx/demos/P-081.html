@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P-081 3-Option Architecture Fan-Out & Winner Center-Stage</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+  }
+  #deck-header {
+    position: absolute;
+    left: 6vw;
+    right: 6vw;
+    top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #DCDEDB;
+    z-index: 40;
+  }
+  .hdr-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kicker {
+    font: 600 11px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.09em;
+    color: #1F6B4F;
+  }
+  .deck-title {
+    margin: 0;
+    font-size: clamp(21px, 2.2vw, 31px);
+    font-weight: 730;
+    letter-spacing: -0.02em;
+    color: #161917;
+  }
+  .deck-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: #5A5F5C;
+  }
+  #mode-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    appearance: none;
+    border: 1px solid #D2D5D1;
+    background: #FFFFFF;
+    color: #2F3431;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: 600 12px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, sans-serif;
+    cursor: pointer;
+  }
+  .mode-btn.is-active {
+    background: #1F6B4F;
+    border-color: #1F6B4F;
+    color: #FFFFFF;
+  }
+  #cards-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 15;
+    pointer-events: none;
+  }
+  .opt-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: #FFFFFF;
+    border: 1.5px solid #DCDEDB;
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 18px 42px rgba(22, 25, 23, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: auto;
+    cursor: pointer;
+    transform-origin: center center;
+    will-change: transform, opacity, filter;
+  }
+  .opt-card.is-winner {
+    border: 2px solid #1F6B4F;
+    box-shadow: 0 26px 58px rgba(31, 107, 79, 0.16);
+  }
+  .opt-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .opt-code {
+    font: 700 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #EFF1EE;
+    color: #363C38;
+  }
+  .opt-card.is-winner .opt-code {
+    background: #E8F2ED;
+    color: #1F6B4F;
+  }
+  .rec-pill {
+    font: 700 10.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, sans-serif;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #1F6B4F;
+    color: #FFFFFF;
+    opacity: 0;
+    transform-origin: center center;
+  }
+  .opt-title {
+    margin: 0 0 4px 0;
+    font-size: 19px;
+    font-weight: 740;
+    letter-spacing: -0.015em;
+    color: #161917;
+    line-height: 1.24;
+  }
+  .opt-sub {
+    margin: 0 0 12px 0;
+    font-size: 12.5px;
+    color: #5E6460;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: #F8F8F6;
+    border: 1px solid #E7E9E6;
+    margin-bottom: 12px;
+  }
+  .kpi-cell span {
+    display: block;
+    font-size: 10.5px;
+    color: #666C68;
+    margin-bottom: 3px;
+  }
+  .kpi-cell strong {
+    font: 700 13.5px/1.1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #161917;
+  }
+  .opt-card.is-winner .kpi-cell strong {
+    color: #1F6B4F;
+  }
+  .tradeoff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tradeoff-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    color: #303532;
+    padding: 5px 7px;
+    border-radius: 8px;
+  }
+  .opt-card.is-winner .tradeoff-row.is-lit {
+    background: #F2F7F4;
+  }
+  .opt-card.is-winner .tradeoff-row.tone-warn.is-lit {
+    background: #FFFBEB;
+  }
+  .row-icon {
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <main id="stage">
+    <header id="deck-header">
+      <div class="hdr-left">
+        <div class="kicker" id="hdr-kicker"></div>
+        <h1 class="deck-title" id="hdr-title"></h1>
+        <p class="deck-sub" id="hdr-sub"></p>
+      </div>
+      <nav id="mode-nav"></nav>
+    </header>
+    <div id="cards-stage"></div>
+  </main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "P-081 3-Option Architecture Fan-Out & Winner Center-Stage", "kicker": "ARCHITECTURE REVIEW BOARD DECISION // 2026 Q4", "deck_title": "Gateway Migration Trade-Offs & Recommended Path", "deck_sub": "Click any option card to promote center-stage, or use mode pills to toggle Stack, Fan-Out, and Winner lockup", "modes": ["Stacked Deck", "Fan-Out Compare", "Select Option B"], "rec_badge": "RECOMMENDED PATH", "copy_label": "Copy JSON Config", "ctrl_arc": "Fan Arc Tilt (deg)", "ctrl_scale": "Winner Scale (x)", "ctrl_omega": "Spring Omega", "ctrl_zeta": "Spring Damping", "options": [{"code": "Option A", "name": "Option A: Legacy Lift", "sub": "Vertical Monolith Re-Host", "kpis": [["Lead Time", "6 wks"], ["p95 Latency", "48 ms"], ["Infra Run-Rate", "$14.2k/mo"]], "checks": [["ok", "Smallest initial diff; staging ready in 2 weeks"], ["warn", "Retains central DB lock contention above 45 ms"], ["warn", "Regional failover still requires manual DNS cutover"]]}, {"code": "Option B", "name": "Option B: Atomic Edge Core", "sub": "Stateless Edge Routing + Sharded State", "isRecommended": true, "kpis": [["Lead Time", "8 wks"], ["p95 Latency", "11 ms"], ["Infra Run-Rate", "$6.8k/mo"]], "checks": [["ok", "Stateless edge routing cuts p95 latency 77% to 11 ms"], ["ok", "Per-tenant dual-write canary enables zero-downtime cutover"], ["ok", "Saves $88k/yr in compute spend vs legacy cluster"], ["warn", "Requires 2-week schema contract freeze before cutover"]]}, {"code": "Option C", "name": "Option C: Full Rewrite", "sub": "Greenfield Rust + Custom Mesh", "kpis": [["Lead Time", "22 wks"], ["p95 Latency", "9 ms"], ["Infra Run-Rate", "$9.4k/mo"]], "checks": [["ok", "Cleanest greenfield domain model and lowest tail jitter"], ["warn", "5-month feature freeze stalls Q2-Q3 customer roadmap"], ["warn", "Dual-stack maintenance ties up 4 senior engineers"]]}]};
+  var SOUND_CUES = [{"t": 2.05, "type": "soft_click", "pan": 0.0, "gain": 0.84}, {"t": 2.18, "type": "hover_air", "pan": -0.16, "gain": 0.72}, {"t": 4.25, "type": "glass_tap", "pan": -0.22, "gain": 0.7}, {"t": 5.35, "type": "glass_tap", "pan": 0.22, "gain": 0.7}, {"t": 6.6, "type": "soft_click", "pan": 0.0, "gain": 0.88}, {"t": 7.65, "type": "spring_settle", "pan": 0.0, "gain": 0.78}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "P-081",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  document.getElementById("hdr-kicker").textContent = UI.kicker;
+  document.getElementById("hdr-title").textContent = UI.deck_title;
+  document.getElementById("hdr-sub").textContent = UI.deck_sub;
+
+  var modeNav = document.getElementById("mode-nav");
+  var modeBtns = [];
+  for (var m = 0; m < UI.modes.length; m++) {
+    var mb = document.createElement("button");
+    mb.type = "button";
+    mb.className = "mode-btn";
+    mb.textContent = UI.modes[m];
+    modeNav.appendChild(mb);
+    modeBtns.push(mb);
+  }
+
+  var cardsStage = document.getElementById("cards-stage");
+  var cardNodes = [];
+
+  for (var i = 0; i < 3; i++) {
+    var opt = UI.options[i];
+    var el = document.createElement("article");
+    el.className = "opt-card";
+    el.setAttribute("data-opt-idx", String(i));
+
+    var kpiHtml = [];
+    for (var k = 0; k < opt.kpis.length; k++) {
+      kpiHtml.push(
+        '<div class="kpi-cell"><span>' + opt.kpis[k][0] + '</span><strong>' + opt.kpis[k][1] + '</strong></div>'
+      );
+    }
+
+    var checkHtml = [];
+    for (var c = 0; c < opt.checks.length; c++) {
+      var tone = opt.checks[c][0];
+      var txt = opt.checks[c][1];
+      var svgIcon = tone === "ok"
+        ? '<svg class="row-icon" viewBox="0 0 16 16" fill="none" stroke="#1F6B4F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke-opacity="0.28"/><path d="M4.8 8.3L7.1 10.5L11.4 5.6"/></svg>'
+        : '<svg class="row-icon" viewBox="0 0 16 16" fill="none" stroke="#B45309" stroke-width="2.0" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke-opacity="0.32"/><line x1="8" y1="4.8" x2="8" y2="8.8"/><circle cx="8" cy="11.4" r="0.6" fill="#B45309"/></svg>';
+      checkHtml.push(
+        '<div class="tradeoff-row tone-' + tone + '">' + svgIcon + '<span>' + txt + '</span></div>'
+      );
+    }
+
+    el.innerHTML = [
+      '<div>',
+      '  <div class="opt-head-top">',
+      '    <span class="opt-code">' + opt.code + '</span>',
+      '    <span class="rec-pill">' + UI.rec_badge + '</span>',
+      '  </div>',
+      '  <h2 class="opt-title">' + opt.name + '</h2>',
+      '  <p class="opt-sub">' + opt.sub + '</p>',
+      '  <div class="kpi-grid">' + kpiHtml.join("") + '</div>',
+      '</div>',
+      '<div class="tradeoff-list">' + checkHtml.join("") + '</div>'
+    ].join("");
+
+    cardsStage.appendChild(el);
+    cardNodes.push({
+      el: el,
+      recPill: el.querySelector(".rec-pill"),
+      titleEl: el.querySelector(".opt-title"),
+      rows: el.querySelectorAll(".tradeoff-row")
+    });
+  }
+
+  var rig = VibeRig.mountStage({
+    id: "P-081",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "fanArcDeg", label: UI.ctrl_arc, min: 0.0, max: 10.0, step: 0.5, value: 4.5 },
+      { key: "winnerScale", label: UI.ctrl_scale, min: 1.04, max: 1.24, step: 0.02, value: 1.12 },
+      { key: "springOmega", label: UI.ctrl_omega, min: 8, max: 28, step: 1, value: 16 },
+      { key: "springDamping", label: UI.ctrl_zeta, min: 0.48, max: 0.96, step: 0.02, value: 0.70 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeStageMetrics(params) {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var isPortrait = vh > vw;
+    var hdrRect = document.getElementById("deck-header").getBoundingClientRect();
+    var topClear = Math.max(115, hdrRect.bottom + 20);
+    var availH = vh - topClear - 36;
+    var cx = vw * 0.50;
+    var cy = topClear + availH * 0.50;
+
+    var cardW = isPortrait ? Math.min(vw * 0.56, 520) : Math.min(vw * 0.255, 396);
+    var cardH = isPortrait ? Math.min(availH * 0.30, 390) : Math.min(availH * 0.78, 468);
+    var arcDeg = params.fanArcDeg !== undefined ? params.fanArcDeg : 4.5;
+    var winScale = params.winnerScale || 1.12;
+
+    // 3 Pose tables: stackPose[i], fanPose[i], winPose(winnerIdx)[i]
+    var stackPoses = [
+      { x: cx - 16, y: cy + 8, rot: -3.2, scale: 0.95, opacity: 0.88, sat: 1.0, z: 10 },
+      { x: cx, y: cy - 4, rot: 0.0, scale: 0.98, opacity: 1.00, sat: 1.0, z: 30 },
+      { x: cx + 16, y: cy + 10, rot: 3.2, scale: 0.95, opacity: 0.88, sat: 1.0, z: 20 }
+    ];
+
+    var fanPoses;
+    if (!isPortrait) {
+      var spreadX = cardW + Math.max(24, vw * 0.024);
+      fanPoses = [
+        { x: cx - spreadX, y: cy + 14, rot: -arcDeg, scale: 1.0, opacity: 1.0, sat: 1.0, z: 20 },
+        { x: cx, y: cy - 6, rot: 0.0, scale: 1.0, opacity: 1.0, sat: 1.0, z: 25 },
+        { x: cx + spreadX, y: cy + 14, rot: arcDeg, scale: 1.0, opacity: 1.0, sat: 1.0, z: 20 }
+      ];
+    } else {
+      // Portrait 9:16: clean 3-tier staggered vertical fan so all 3 cards remain crisp & wide
+      var spreadY = cardH * 0.90 + 18;
+      fanPoses = [
+        { x: cx - 26, y: cy - spreadY, rot: -arcDeg * 0.45, scale: 0.90, opacity: 1.0, sat: 1.0, z: 20 },
+        { x: cx, y: cy, rot: 0.0, scale: 0.94, opacity: 1.0, sat: 1.0, z: 25 },
+        { x: cx + 26, y: cy + spreadY, rot: arcDeg * 0.45, scale: 0.90, opacity: 1.0, sat: 1.0, z: 20 }
+      ];
+    }
+
+    function buildWinPoses(winnerIdx) {
+      var out = [];
+      var flankSlot = 0;
+      for (var i = 0; i < 3; i++) {
+        if (i === winnerIdx) {
+          out.push({
+            x: cx,
+            y: isPortrait ? cy - availH * 0.08 : cy - 6,
+            rot: 0.0,
+            scale: winScale,
+            opacity: 1.0,
+            sat: 1.0,
+            z: 50
+          });
+        } else {
+          var side = flankSlot === 0 ? -1 : 1;
+          flankSlot++;
+          if (!isPortrait) {
+            var flankX = cx + side * (cardW * winScale * 0.96 + 34);
+            out.push({
+              x: flankX,
+              y: cy + 36,
+              rot: side * (arcDeg * 0.7),
+              scale: 0.80,
+              opacity: 0.42,
+              sat: 0.15,
+              z: 12
+            });
+          } else {
+            out.push({
+              x: cx + side * (cardW * 0.36),
+              y: cy + availH * 0.33,
+              rot: side * (arcDeg * 0.6),
+              scale: 0.62,
+              opacity: 0.40,
+              sat: 0.15,
+              z: 12
+            });
+          }
+        }
+      }
+      return out;
+    }
+
+    var modeCenters = [];
+    for (var m = 0; m < modeBtns.length; m++) {
+      var mr = modeBtns[m].getBoundingClientRect();
+      modeCenters.push({ cx: mr.left + mr.width * 0.5, cy: mr.top + mr.height * 0.5 });
+    }
+
+    return {
+      vw: vw,
+      vh: vh,
+      isPortrait: isPortrait,
+      cx: cx,
+      cy: cy,
+      cardW: cardW,
+      cardH: cardH,
+      stackPoses: stackPoses,
+      fanPoses: fanPoses,
+      buildWinPoses: buildWinPoses,
+      modeCenters: modeCenters
+    };
+  }
+
+  function buildKeyframes(met) {
+    var vw = met.vw;
+    var vh = met.vh;
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.02, 0.96); }
+
+    var f0 = met.fanPoses[0];
+    var f1 = met.fanPoses[1];
+    var f2 = met.fanPoses[2];
+
+    return [
+      { t: 0.00, x: nx(met.cx + 120), y: ny(met.cy + 140) },
+      { t: 1.55, x: nx(met.cx), y: ny(met.cy) },
+      { t: 2.05, x: nx(met.cx), y: ny(met.cy), click: true },
+      { t: 3.45, x: nx(f0.x), y: ny(f0.y) },
+      { t: 4.85, x: nx(f2.x), y: ny(f2.y) },
+      { t: 6.15, x: nx(f1.x), y: ny(f1.y - 24) },
+      { t: 6.60, x: nx(f1.x), y: ny(f1.y - 24), click: true },
+      { t: 8.60, x: nx(met.cx + met.cardW * 0.28), y: ny(met.cy + met.cardH * 0.14) },
+      { t: 11.10, x: nx(met.cx - met.cardW * 0.22), y: ny(met.cy + met.cardH * 0.24) },
+      { t: 13.00, x: nx(met.cx + met.cardW * 0.34), y: ny(met.cy + met.cardH * 0.30) },
+      { t: 14.00, x: nx(met.cx + met.cardW * 0.34), y: ny(met.cy + met.cardH * 0.30) }
+    ];
+  }
+
+  function interpPoseSpring(curT, t0, fromP, toP, omega, zeta) {
+    var linP = VibeRig.easeExpoOut(VibeRig.clamp((curT - t0) / 0.65, 0, 1));
+    return {
+      x: VibeRig.springValue(curT, t0, fromP.x, toP.x, omega, zeta),
+      y: VibeRig.springValue(curT, t0, fromP.y, toP.y, omega, zeta),
+      rot: VibeRig.springValue(curT, t0, fromP.rot, toP.rot, omega, zeta),
+      scale: VibeRig.springValue(curT, t0, fromP.scale, toP.scale, omega, zeta),
+      opacity: VibeRig.lerp(fromP.opacity, toP.opacity, linP),
+      sat: VibeRig.lerp(fromP.sat, toP.sat, linP),
+      z: toP.z
+    };
+  }
+
+  function evalDeterministicState(t, met, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var omega = params.springOmega || 16;
+    var zeta = params.springDamping || 0.70;
+    var winPoses = met.buildWinPoses(1);
+
+    var poses = [];
+    var activeMode = 0;
+    var winnerIdx = -1;
+
+    if (curT < 2.05) {
+      activeMode = 0;
+      poses = [met.stackPoses[0], met.stackPoses[1], met.stackPoses[2]];
+    } else if (curT < 6.60) {
+      activeMode = 1;
+      for (var i = 0; i < 3; i++) {
+        var pFan = interpPoseSpring(curT, 2.05 + i * 0.06, met.stackPoses[i], met.fanPoses[i], omega, zeta);
+        // Gentle hover elevation while cursor inspects A (3.4..4.3s) and C (4.6..5.6s)
+        if (i === 0 && curT >= 3.2 && curT <= 4.4) {
+          pFan.y -= Math.sin(Math.PI * ((curT - 3.2) / 1.2)) * 12;
+        } else if (i === 2 && curT >= 4.5 && curT <= 5.7) {
+          pFan.y -= Math.sin(Math.PI * ((curT - 4.5) / 1.2)) * 12;
+        }
+        poses.push(pFan);
+      }
+    } else {
+      activeMode = 2;
+      winnerIdx = 1;
+      for (var j = 0; j < 3; j++) {
+        poses.push(interpPoseSpring(curT, 6.60 + (j === 1 ? 0 : 0.05), met.fanPoses[j], winPoses[j], omega, zeta));
+      }
+    }
+
+    var recOpacity = winnerIdx >= 0 ? VibeRig.clamp((curT - 6.85) / 0.35, 0, 1) : 0;
+    var recScale = winnerIdx >= 0 ? VibeRig.springValue(curT, 6.85, 0.82, 1.0, 22, 0.58) : 0.85;
+
+    var litRows = [false, false, false, false];
+    if (winnerIdx === 1) {
+      for (var r = 0; r < 4; r++) {
+        litRows[r] = curT >= (7.15 + r * 0.42);
+      }
+    }
+
+    var cursor = VibeRig.evalCursor(curT, buildKeyframes(met), met.vw, met.vh);
+
+    return {
+      activeMode: activeMode,
+      winnerIdx: winnerIdx,
+      poses: poses,
+      recOpacity: recOpacity,
+      recScale: recScale,
+      litRows: litRows,
+      cursor: cursor
+    };
+  }
+
+  function renderScene(met, st) {
+    for (var m = 0; m < modeBtns.length; m++) {
+      if (m === st.activeMode) modeBtns[m].classList.add("is-active");
+      else modeBtns[m].classList.remove("is-active");
+    }
+
+    for (var i = 0; i < 3; i++) {
+      var node = cardNodes[i];
+      var pose = st.poses[i];
+      var isWin = st.winnerIdx === i;
+
+      var left = pose.x - met.cardW * 0.5;
+      var top = pose.y - met.cardH * 0.5;
+
+      node.el.style.width = met.cardW.toFixed(1) + "px";
+      node.el.style.height = met.cardH.toFixed(1) + "px";
+      node.el.style.zIndex = String(pose.z);
+      node.el.style.opacity = pose.opacity.toFixed(3);
+      node.el.style.transform =
+        "translate3d(" + left.toFixed(2) + "px," + top.toFixed(2) + "px,0) " +
+        "rotate(" + pose.rot.toFixed(2) + "deg) " +
+        "scale(" + pose.scale.toFixed(4) + ")";
+
+      if (pose.sat < 0.96) {
+        node.el.style.filter = "saturate(" + pose.sat.toFixed(2) + ")";
+      } else {
+        node.el.style.filter = "none";
+      }
+
+      if (isWin) {
+        node.el.classList.add("is-winner");
+        node.recPill.style.opacity = st.recOpacity.toFixed(3);
+        node.recPill.style.transform = "scale(" + st.recScale.toFixed(4) + ")";
+      } else {
+        node.el.classList.remove("is-winner");
+        node.recPill.style.opacity = "0";
+      }
+
+      for (var r = 0; r < node.rows.length; r++) {
+        if (isWin && st.litRows[r]) {
+          node.rows[r].classList.add("is-lit");
+        } else {
+          node.rows[r].classList.remove("is-lit");
+        }
+      }
+    }
+
+    rig.renderCursor(st.cursor);
+  }
+
+  var lastSteppedT = 0;
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var params = rig.getParams();
+    var met = computeStageMetrics(params);
+    var st = evalDeterministicState(lastSteppedT, met, params);
+    renderScene(met, st);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var params = rig.getParams();
+    var met = computeStageMetrics(params);
+    var s0 = evalDeterministicState(t0, met, params);
+    var s1 = evalDeterministicState(t1, met, params);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dCards = 0;
+    for (var i = 0; i < 3; i++) {
+      dCards += Math.hypot(s1.poses[i].x - s0.poses[i].x, s1.poses[i].y - s0.poses[i].y);
+      dCards += Math.abs(s1.poses[i].scale - s0.poses[i].scale) * 200;
+    }
+    return Math.max(dCur, dCards);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive mode: click mode pills, click any card to promote winner, or press 0/1/2/A/B/C/Esc
+  var humanMode = false;
+  var liveMode = 1; // 0 = stack, 1 = fan, 2 = winner
+  var liveWinner = 1;
+  var transStartSec = 0;
+  var fromPoses = null;
+  var curPoses = null;
+
+  function triggerLiveState(nextMode, nextWinIdx) {
+    var params = rig.getParams();
+    var met = computeStageMetrics(params);
+    if (!curPoses) {
+      curPoses = [met.fanPoses[0], met.fanPoses[1], met.fanPoses[2]];
+    }
+    fromPoses = [
+      Object.assign({}, curPoses[0]),
+      Object.assign({}, curPoses[1]),
+      Object.assign({}, curPoses[2])
+    ];
+    humanMode = true;
+    liveMode = nextMode;
+    if (typeof nextWinIdx === "number") liveWinner = nextWinIdx;
+    transStartSec = performance.now() * 0.001;
+  }
+
+  modeBtns[0].addEventListener("click", function () { triggerLiveState(0); });
+  modeBtns[1].addEventListener("click", function () { triggerLiveState(1); });
+  modeBtns[2].addEventListener("click", function () { triggerLiveState(2, 1); });
+
+  for (var ci = 0; ci < 3; ci++) {
+    (function (idx) {
+      cardNodes[idx].el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (humanMode && liveMode === 2 && liveWinner === idx) {
+          triggerLiveState(1);
+        } else {
+          triggerLiveState(2, idx);
+        }
+      });
+    })(ci);
+  }
+
+  document.getElementById("stage").addEventListener("click", function () {
+    if (humanMode && liveMode === 2) triggerLiveState(1);
+  });
+
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "0") triggerLiveState(0);
+    else if (ev.key === "Escape") triggerLiveState(1);
+    else if (ev.key === "1" || ev.key === "a" || ev.key === "A") triggerLiveState(2, 0);
+    else if (ev.key === "2" || ev.key === "b" || ev.key === "B") triggerLiveState(2, 1);
+    else if (ev.key === "3" || ev.key === "c" || ev.key === "C") triggerLiveState(2, 2);
+  });
+
+  var bootMs = performance.now();
+
+  function tick(nowMs) {
+    if (!humanMode) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      var nowSec = nowMs * 0.001;
+      var params = rig.getParams();
+      var met = computeStageMetrics(params);
+      var omega = params.springOmega || 16;
+      var zeta = params.springDamping || 0.70;
+
+      var targetPoses = liveMode === 0
+        ? met.stackPoses
+        : liveMode === 1
+          ? met.fanPoses
+          : met.buildWinPoses(liveWinner);
+
+      curPoses = [];
+      for (var i = 0; i < 3; i++) {
+        curPoses.push(interpPoseSpring(nowSec, transStartSec, fromPoses[i], targetPoses[i], omega, zeta));
+      }
+
+      var elapsed = nowSec - transStartSec;
+      renderScene(met, {
+        activeMode: liveMode,
+        winnerIdx: liveMode === 2 ? liveWinner : -1,
+        poses: curPoses,
+        recOpacity: liveMode === 2 ? VibeRig.clamp((elapsed - 0.18) / 0.3, 0, 1) : 0,
+        recScale: liveMode === 2 ? VibeRig.springValue(nowSec, transStartSec + 0.18, 0.84, 1.0, 22, 0.58) : 1.0,
+        litRows: [elapsed > 0.25, elapsed > 0.42, elapsed > 0.58, elapsed > 0.74],
+        cursor: null
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

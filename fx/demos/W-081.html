@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W-081 Variable-Width Fountain Pen Signature Write-On</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F3F2EE;
+    background-image:
+      linear-gradient(to right, rgba(22, 25, 23, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 25, 23, 0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+  }
+  .crosshair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  .crosshair::before, .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(22, 25, 23, 0.16);
+  }
+  .crosshair::before { left: 7px; top: 0; width: 1px; height: 15px; }
+  .crosshair::after { left: 0; top: 7px; width: 15px; height: 1px; }
+
+  #letterhead-card {
+    position: absolute;
+    background-color: #FAF9F4;
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(22, 25, 23, 0.018) 0px,
+      rgba(22, 25, 23, 0.018) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+    border: 1px solid #D4D1C7;
+    border-radius: 22px;
+    box-shadow:
+      0 26px 58px rgba(22, 25, 23, 0.075),
+      0 3px 8px rgba(22, 25, 23, 0.035);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  #desk-lamp-wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #inner-rule {
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(22, 25, 23, 0.08);
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .cert-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #E3E0D6;
+    padding-bottom: 12px;
+  }
+  .cert-kicker {
+    font: 600 11.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: #1F6B4F;
+  }
+  .cert-no {
+    font: 500 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #626663;
+  }
+
+  .cert-copy {
+    position: relative;
+    z-index: 2;
+    margin-top: 8px;
+  }
+  .cert-heading {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #161917;
+  }
+  .cert-body {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: #525754;
+  }
+
+  .sig-stage-box {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    flex: 1;
+    min-height: 135px;
+    margin: 10px 0 6px 0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.54);
+    border: 1px solid #E4E1D7;
+    overflow: hidden;
+  }
+  #sig-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sig-baseline-meta {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 600 9.5px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: #6D726E;
+    pointer-events: none;
+  }
+
+  .cert-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #E3E0D6;
+    padding-top: 12px;
+  }
+  .foot-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #nib-btn {
+    border: 1px solid #161917;
+    background: #161917;
+    color: #FAF9F4;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  #nib-btn.is-flex {
+    border-color: #1F6B4F;
+    background: #1F6B4F;
+  }
+  #replay-sig-btn {
+    border: 1px solid #C8C5BA;
+    background: #FFFFFF;
+    color: #161917;
+    font: 600 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .pressure-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 10px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #5B605C;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-bar-bg {
+    width: 78px;
+    height: 5px;
+    border-radius: 999px;
+    background: #E4E2D8;
+    overflow: hidden;
+  }
+  #p-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: #1F6B4F;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="crosshair" id="ch-tl"></div>
+  <div class="crosshair" id="ch-tr"></div>
+  <div class="crosshair" id="ch-bl"></div>
+  <div class="crosshair" id="ch-br"></div>
+
+  <section id="letterhead-card">
+    <div id="desk-lamp-wash"></div>
+    <div id="inner-rule"></div>
+
+    <header class="cert-top">
+      <span class="cert-kicker" id="ui-kicker"></span>
+      <span class="cert-no" id="ui-no"></span>
+    </header>
+
+    <div class="cert-copy">
+      <h2 class="cert-heading" id="ui-heading"></h2>
+      <p class="cert-body" id="ui-body"></p>
+    </div>
+
+    <div class="sig-stage-box">
+      <svg id="sig-svg" viewBox="0 0 640 210" preserveAspectRatio="xMidYMid meet">
+        <defs id="sig-defs"></defs>
+        <line x1="38" y1="162" x2="518" y2="162" stroke="#D7D4C8" stroke-width="1" stroke-dasharray="4 4"/>
+        <g id="sig-ribbons"></g>
+        <g id="seal-group" transform="translate(548, 122) scale(1)">
+          <rect x="-26" y="-26" width="52" height="52" rx="7" fill="#FAF2EE" stroke="#B93815" stroke-width="2.4"/>
+          <rect x="-21" y="-21" width="42" height="42" rx="4" fill="none" stroke="#B93815" stroke-width="1"/>
+          <text id="seal-txt" x="0" y="5" text-anchor="middle" fill="#B93815" font-size="14" font-weight="800" letter-spacing="1"></text>
+        </g>
+        <g id="nib-guide">
+          <circle id="nib-halo" cx="0" cy="0" r="13" fill="rgba(31, 107, 79, 0.14)" stroke="#1F6B4F" stroke-width="1.2"/>
+          <line id="nib-slit" x1="-8" y1="-8" x2="8" y2="8" stroke="#C2591B" stroke-width="2.2" stroke-linecap="round"/>
+          <circle id="nib-dot" cx="0" cy="0" r="3.4" fill="#161917"/>
+        </g>
+      </svg>
+      <div class="sig-baseline-meta">
+        <span id="ui-sig-cap"></span>
+        <span id="ui-vel-readout">0 mm/s</span>
+      </div>
+    </div>
+
+    <footer class="cert-foot">
+      <div class="foot-btns">
+        <button type="button" id="nib-btn"></button>
+        <button type="button" id="replay-sig-btn"></button>
+      </div>
+      <div class="pressure-meter">
+        <span id="ui-press-lbl"></span>
+        <div class="p-bar-bg"><div id="p-bar-fill"></div></div>
+        <span id="ui-press-val">0%</span>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "W-081 Variable-Width Fountain Pen Signature Write-On", "cert_kicker": "W-081 / ARCHIVAL NIB SPECIMEN", "cert_no": "SPECIMEN NO. 2026-081", "cert_heading": "Verified Interactive Craft Specimen", "cert_body": "Segmented cubic-Bezier strokes modulate calligraphic ribbon width from nib angle and instantaneous velocity.", "sig_caption": "AUTHORIZED FOUNTAIN NIB SIGNATURE", "seal_char": "SEAL", "nib_italic": "Italic 42 deg · Ink", "nib_flex": "Flex 18 deg · Moss", "replay_label": "Write Again", "press_lbl": "NIB PRESSURE", "copy_label": "Copy JSON Config", "ctrl_width": "Max Nib Width (px)", "ctrl_angle": "Nib Angle (deg)", "ctrl_speed": "Write Speed (x)", "ctrl_contrast": "Pressure Contrast"};
+  var SOUND_CUES = [{"t": 1.45, "type": "hover_air", "pan": -0.26, "gain": 0.62}, {"t": 3.8, "type": "hover_air", "pan": 0.14, "gain": 0.64}, {"t": 7.75, "type": "impact_thud", "pan": 0.22, "gain": 0.72}, {"t": 9.4, "type": "soft_click", "pan": -0.14, "gain": 0.84}, {"t": 9.44, "type": "glass_tap", "pan": -0.14, "gain": 0.76}, {"t": 12.6, "type": "spring_settle", "pan": 0.08, "gain": 0.68}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "W-081",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  document.getElementById("ui-kicker").textContent = UI.cert_kicker;
+  document.getElementById("ui-no").textContent = UI.cert_no;
+  document.getElementById("ui-heading").textContent = UI.cert_heading;
+  document.getElementById("ui-body").textContent = UI.cert_body;
+  document.getElementById("ui-sig-cap").textContent = UI.sig_caption;
+  document.getElementById("seal-txt").textContent = UI.seal_char;
+  document.getElementById("ui-press-lbl").textContent = UI.press_lbl;
+  document.getElementById("replay-sig-btn").textContent = UI.replay_label;
+
+  var cardEl = document.getElementById("letterhead-card");
+  var lampWash = document.getElementById("desk-lamp-wash");
+  var sigDefs = document.getElementById("sig-defs");
+  var sigRibbons = document.getElementById("sig-ribbons");
+  var sealGroup = document.getElementById("seal-group");
+  var nibGuide = document.getElementById("nib-guide");
+  var nibSlit = document.getElementById("nib-slit");
+  var nibBtn = document.getElementById("nib-btn");
+  var replaySigBtn = document.getElementById("replay-sig-btn");
+  var pBarFill = document.getElementById("p-bar-fill");
+  var pressValEl = document.getElementById("ui-press-val");
+  var velReadoutEl = document.getElementById("ui-vel-readout");
+
+  var chTL = document.getElementById("ch-tl");
+  var chTR = document.getElementById("ch-tr");
+  var chBL = document.getElementById("ch-bl");
+  var chBR = document.getElementById("ch-br");
+
+  // 4 multi-segment cubic-Bezier calligraphic strokes in 640x210 viewBox:
+  // Stroke 0: Expressive capital 'K' stem + loop flourish
+  // Stroke 1: Diagonal K kick + flowing 'ris' cursive wave
+  // Stroke 2: Bold 'F' crossbar & sweeping descender loop ('Fang')
+  // Stroke 3: Tapered calligraphic underline sweep
+  var RAW_STROKES = [
+    {
+      durWeight: 0.24,
+      segs: [
+        [62, 46, 58, 92, 50, 134, 46, 156],
+        [46, 156, 44, 164, 54, 128, 86, 86],
+        [86, 86, 114, 50, 136, 44, 122, 76],
+        [122, 76, 108, 104, 72, 116, 114, 144]
+      ]
+    },
+    {
+      durWeight: 0.26,
+      segs: [
+        [114, 144, 136, 158, 152, 116, 164, 108],
+        [164, 108, 174, 104, 172, 144, 188, 142],
+        [188, 142, 204, 140, 210, 108, 224, 138],
+        [224, 138, 238, 152, 258, 106, 246, 146]
+      ]
+    },
+    {
+      durWeight: 0.32,
+      segs: [
+        [292, 52, 282, 102, 272, 148, 266, 174],
+        [266, 174, 260, 194, 246, 172, 276, 124],
+        [276, 124, 306, 82, 344, 62, 376, 66],
+        [332, 116, 356, 104, 372, 142, 394, 134],
+        [394, 134, 416, 126, 424, 104, 442, 136],
+        [442, 136, 462, 152, 484, 112, 470, 176],
+        [470, 176, 458, 198, 426, 182, 496, 142]
+      ]
+    },
+    {
+      durWeight: 0.18,
+      segs: [
+        [56, 174, 188, 156, 358, 154, 512, 168],
+        [512, 168, 536, 171, 504, 184, 466, 182]
+      ]
+    }
+  ];
+
+  function evalCubic(p0, p1, p2, p3, u) {
+    var inv = 1 - u;
+    return inv * inv * inv * p0 + 3 * inv * inv * u * p1 + 3 * inv * u * u * p2 + u * u * u * p3;
+  }
+
+  function sampleStrokes() {
+    var out = [];
+    for (var s = 0; s < RAW_STROKES.length; s++) {
+      var segs = RAW_STROKES[s].segs;
+      var pts = [];
+      var stepsPerSeg = 26;
+      for (var g = 0; g < segs.length; g++) {
+        var c = segs[g];
+        var startStep = g === 0 ? 0 : 1;
+        for (var k = startStep; k <= stepsPerSeg; k++) {
+          var u = k / stepsPerSeg;
+          pts.push({
+            x: evalCubic(c[0], c[2], c[4], c[6], u),
+            y: evalCubic(c[1], c[3], c[5], c[7], u)
+          });
+        }
+      }
+      var cumLen = [0];
+      var total = 0;
+      for (var i = 1; i < pts.length; i++) {
+        var dl = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        total += dl;
+        cumLen.push(total);
+      }
+      for (var m = 0; m < pts.length; m++) {
+        var prev = pts[Math.max(0, m - 1)];
+        var next = pts[Math.min(pts.length - 1, m + 1)];
+        var dx = next.x - prev.x;
+        var dy = next.y - prev.y;
+        var segSpeed = Math.hypot(dx, dy);
+        var angle = Math.atan2(dy, dx);
+        pts[m].angle = angle;
+        pts[m].speedNorm = VibeRig.clamp(segSpeed / 14.0, 0.15, 1.35);
+        pts[m].u = total > 0 ? cumLen[m] / total : 0;
+      }
+      out.push({
+        pts: pts,
+        totalLen: total,
+        durWeight: RAW_STROKES[s].durWeight
+      });
+    }
+    return out;
+  }
+
+  var STROKES = sampleStrokes();
+
+  // Build inline SVG mask centerlines (stroke-dashoffset) + variable-width calligraphic polygons
+  var maskPaths = [];
+  var ribbonPolys = [];
+  var SVG_NS = document.getElementById("sig-svg").namespaceURI;
+
+  for (var si = 0; si < STROKES.length; si++) {
+    var stData = STROKES[si];
+    var maskEl = document.createElementNS(SVG_NS, "mask");
+    maskEl.setAttribute("id", "sig-mask-" + si);
+    maskEl.setAttribute("maskUnits", "userSpaceOnUse");
+
+    var mPath = document.createElementNS(SVG_NS, "path");
+    var dParts = [];
+    for (var pi = 0; pi < stData.pts.length; pi++) {
+      var pt = stData.pts[pi];
+      dParts.push((pi === 0 ? "M" : "L") + pt.x.toFixed(2) + " " + pt.y.toFixed(2));
+    }
+    mPath.setAttribute("d", dParts.join(" "));
+    mPath.setAttribute("fill", "none");
+    mPath.setAttribute("stroke", "#FFFFFF");
+    mPath.setAttribute("stroke-width", "26");
+    mPath.setAttribute("stroke-linecap", "round");
+    mPath.setAttribute("stroke-linejoin", "round");
+    var dashLen = stData.totalLen + 36;
+    mPath.setAttribute("stroke-dasharray", dashLen.toFixed(2));
+    mPath.setAttribute("stroke-dashoffset", dashLen.toFixed(2));
+    maskEl.appendChild(mPath);
+    sigDefs.appendChild(maskEl);
+    maskPaths.push({ el: mPath, dashLen: dashLen });
+
+    var poly = document.createElementNS(SVG_NS, "polygon");
+    poly.setAttribute("mask", "url(#sig-mask-" + si + ")");
+    poly.setAttribute("fill", "#161917");
+    sigRibbons.appendChild(poly);
+    ribbonPolys.push(poly);
+  }
+
+  var cachedGeomKey = "";
+  function updateRibbonGeometry(baseWidth, nibAngleDeg, contrast, inkColor) {
+    var geomKey = baseWidth.toFixed(2) + "|" + nibAngleDeg.toFixed(1) + "|" + contrast.toFixed(2) + "|" + inkColor;
+    if (geomKey === cachedGeomKey) return;
+    cachedGeomKey = geomKey;
+
+    var nibRad = (nibAngleDeg * Math.PI) / 180.0;
+    for (var s = 0; s < STROKES.length; s++) {
+      var pts = STROKES[s].pts;
+      var leftSide = [];
+      var rightSide = [];
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        // Entry & exit taper envelope (calligraphic feathering taper)
+        var entryTaper = VibeRig.clamp(p.u / 0.08, 0.12, 1.0);
+        var exitTaper = VibeRig.clamp((1 - p.u) / 0.14, 0.06, 1.0);
+        var taper = Math.min(entryTaper, exitTaper);
+
+        // Broad-edge calligraphic nib angle factor + velocity pressure inverse
+        var angleFactor = 0.24 + 0.76 * Math.abs(Math.sin(p.angle - nibRad));
+        var velFactor = 1.0 - contrast * 0.58 * VibeRig.clamp((p.speedNorm - 0.25) / 0.95, 0, 1);
+        var halfW = Math.max(0.45, 0.5 * baseWidth * taper * VibeRig.lerp(1.0, angleFactor, contrast) * velFactor);
+
+        var nx = -Math.sin(p.angle) * halfW;
+        var ny = Math.cos(p.angle) * halfW;
+        leftSide.push((p.x + nx).toFixed(2) + "," + (p.y + ny).toFixed(2));
+        rightSide.push((p.x - nx).toFixed(2) + "," + (p.y - ny).toFixed(2));
+      }
+      rightSide.reverse();
+      ribbonPolys[s].setAttribute("points", leftSide.concat(rightSide).join(" "));
+      ribbonPolys[s].setAttribute("fill", inkColor);
+    }
+  }
+
+  var lastSteppedT = 0;
+  var rig = VibeRig.mountStage({
+    id: "W-081",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "nibWidth", label: UI.ctrl_width, min: 4, max: 16, step: 0.5, value: 9.5 },
+      { key: "nibAngle", label: UI.ctrl_angle, min: 0, max: 75, step: 1, value: 42 },
+      { key: "writeSpeed", label: UI.ctrl_speed, min: 0.5, max: 2.0, step: 0.05, value: 1.0 },
+      { key: "velocityContrast", label: UI.ctrl_contrast, min: 0.2, max: 1.0, step: 0.05, value: 0.80 }
+    ],
+    onParamChange: function () {
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeLayout(vw, vh) {
+    var isPortrait = vh > vw;
+    var unitScale = isPortrait
+      ? Math.min(vw / 1080, vh / 1920)
+      : Math.min(vw / 1920, vh / 1080);
+
+    var baseW = isPortrait ? 720 : 780;
+    var baseH = isPortrait ? 560 : 450;
+    var cardW = VibeRig.clamp(Math.round(baseW * unitScale), 320, Math.round(vw * 0.78));
+    var cardH = VibeRig.clamp(Math.round(baseH * unitScale), 270, Math.round(vh * 0.56));
+    var cardLeft = Math.round((vw - cardW) * 0.5);
+    var cardTop = Math.round((vh - cardH) * 0.50);
+    var pad = Math.max(18, Math.round(36 * unitScale));
+
+    return {
+      vw: vw,
+      vh: vh,
+      isPortrait: isPortrait,
+      unitScale: unitScale,
+      cardW: cardW,
+      cardH: cardH,
+      cardLeft: cardLeft,
+      cardTop: cardTop,
+      pad: pad
+    };
+  }
+
+  function buildKeyframes(lay) {
+    var vw = lay.vw;
+    var vh = lay.vh;
+    var L = lay.cardLeft;
+    var T = lay.cardTop;
+    var W = lay.cardW;
+    var H = lay.cardH;
+
+    var nibBtnX = L + 96 * (W / 780);
+    var footY = T + H - 30 * (H / 450);
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.04, 0.96); }
+
+    return [
+      { t: 0.00, x: nx(L + W * 0.10), y: ny(T + H * 0.62) },
+      { t: 1.20, x: nx(L + W * 0.14), y: ny(T + H * 0.58) },
+      { t: 4.10, x: nx(L + W * 0.48), y: ny(T + H * 0.56) },
+      { t: 7.40, x: nx(L + W * 0.80), y: ny(T + H * 0.60) },
+      { t: 9.40, x: nx(nibBtnX), y: ny(footY), click: true },
+      { t: 9.85, x: nx(nibBtnX), y: ny(footY) },
+      { t: 12.40, x: nx(L + W * 0.78), y: ny(T + H * 0.62) },
+      { t: 14.00, x: nx(L + W * 0.84), y: ny(T + H * 0.76) }
+    ];
+  }
+
+  // Smooth calligraphic cubic-bezier-like S-curve with brisk mid-stroke acceleration
+  function inkEase(u) {
+    var x = VibeRig.clamp(u, 0, 1);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  }
+
+  function evalSignatureProgress(writeElapsed, totalSpanSec) {
+    var progresses = [0, 0, 0, 0];
+    var tipX = 62;
+    var tipY = 46;
+    var nibActive = false;
+    var pressure = 0;
+    var speedMm = 0;
+
+    if (writeElapsed <= 0) {
+      return {
+        progresses: progresses,
+        tipX: tipX,
+        tipY: tipY,
+        nibActive: false,
+        pressure: 0,
+        speedMm: 0
+      };
+    }
+
+    var cursorSec = 0;
+    var pauseGap = 0.16 * (totalSpanSec / 5.8);
+    for (var s = 0; s < STROKES.length; s++) {
+      var stDur = STROKES[s].durWeight * (totalSpanSec - pauseGap * 3);
+      var local = writeElapsed - cursorSec;
+      if (local <= 0) {
+        progresses[s] = 0;
+      } else if (local >= stDur) {
+        progresses[s] = 1;
+        var lastPt = STROKES[s].pts[STROKES[s].pts.length - 1];
+        tipX = lastPt.x;
+        tipY = lastPt.y;
+      } else {
+        var rawP = local / Math.max(0.05, stDur);
+        var easedP = inkEase(rawP);
+        progresses[s] = easedP;
+        var pts = STROKES[s].pts;
+        var fIdx = easedP * (pts.length - 1);
+        var i0 = Math.floor(fIdx);
+        var i1 = Math.min(pts.length - 1, i0 + 1);
+        var frac = fIdx - i0;
+        tipX = VibeRig.lerp(pts[i0].x, pts[i1].x, frac);
+        tipY = VibeRig.lerp(pts[i0].y, pts[i1].y, frac);
+        nibActive = true;
+        var spd = VibeRig.lerp(pts[i0].speedNorm, pts[i1].speedNorm, frac);
+        speedMm = Math.round(42 + spd * 118);
+        pressure = VibeRig.clamp(0.92 - 0.52 * spd, 0.18, 0.96);
+      }
+      cursorSec += stDur + pauseGap;
+    }
+
+    return {
+      progresses: progresses,
+      tipX: tipX,
+      tipY: tipY,
+      nibActive: nibActive,
+      pressure: pressure,
+      speedMm: speedMm
+    };
+  }
+
+  function evalDeterministicState(t, lay, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var kfs = buildKeyframes(lay);
+    var cur = VibeRig.evalCursor(curT, kfs, lay.vw, lay.vh);
+
+    var speedMul = params.writeSpeed || 1.0;
+    var isFlex = curT >= 9.40;
+    var effAngle = isFlex
+      ? Math.max(8, (params.nibAngle !== undefined ? params.nibAngle : 42) - 24)
+      : (params.nibAngle !== undefined ? params.nibAngle : 42);
+    var effWidth = isFlex
+      ? (params.nibWidth || 9.5) * 1.18
+      : (params.nibWidth || 9.5);
+
+    var sigState;
+    var sealScale = 0;
+    var sealOpacity = 0;
+
+    if (curT < 9.40) {
+      var span1 = 6.0 / speedMul;
+      sigState = evalSignatureProgress(curT - 1.25, span1);
+      if (curT >= 7.65) {
+        sealOpacity = VibeRig.clamp((curT - 7.65) / 0.28, 0, 1);
+        sealScale = VibeRig.springValue(curT, 7.65, 1.48, 1.0, 22, 0.58);
+      }
+    } else {
+      // Second pass in Flex Moss archival ink after clicking Nib toggle at t=9.40s
+      var span2 = 2.95 / speedMul;
+      sigState = evalSignatureProgress(curT - 9.55, span2);
+      if (curT >= 12.55) {
+        sealOpacity = VibeRig.clamp((curT - 12.55) / 0.24, 0, 1);
+        sealScale = VibeRig.springValue(curT, 12.55, 1.42, 1.0, 22, 0.60);
+      }
+    }
+
+    // Natural calligrapher desk-lamp illumination follows writing hand across paper
+    var lampPctX = VibeRig.clamp((sigState.tipX / 640) * 100, 14, 88);
+    var lampPctY = VibeRig.clamp((sigState.tipY / 210) * 65 + 24, 20, 84);
+    var cardTiltY = ((lampPctX - 50) / 50) * 3.2;
+    var cardTiltX = -((lampPctY - 50) / 50) * 2.4;
+
+    return {
+      cursor: cur,
+      isFlex: isFlex,
+      effAngle: effAngle,
+      effWidth: effWidth,
+      sig: sigState,
+      sealScale: sealScale,
+      sealOpacity: sealOpacity,
+      lampPctX: lampPctX,
+      lampPctY: lampPctY,
+      cardTiltX: cardTiltX,
+      cardTiltY: cardTiltY
+    };
+  }
+
+  function applyVisualState(lay, st, params) {
+    chTL.style.left = (lay.cardLeft - lay.pad) + "px";
+    chTL.style.top = (lay.cardTop - lay.pad) + "px";
+    chTR.style.left = (lay.cardLeft + lay.cardW + lay.pad - 15) + "px";
+    chTR.style.top = (lay.cardTop - lay.pad) + "px";
+    chBL.style.left = (lay.cardLeft - lay.pad) + "px";
+    chBL.style.top = (lay.cardTop + lay.cardH + lay.pad - 15) + "px";
+    chBR.style.left = (lay.cardLeft + lay.cardW + lay.pad - 15) + "px";
+    chBR.style.top = (lay.cardTop + lay.cardH + lay.pad - 15) + "px";
+
+    var cScale = VibeRig.clamp(lay.cardW / 780, 0.54, 1.30);
+    cardEl.style.left = lay.cardLeft + "px";
+    cardEl.style.top = lay.cardTop + "px";
+    cardEl.style.width = lay.cardW + "px";
+    cardEl.style.height = lay.cardH + "px";
+    cardEl.style.padding = Math.round(24 * cScale) + "px " + Math.round(30 * cScale) + "px";
+    cardEl.style.transform =
+      "perspective(1200px) rotateX(" + st.cardTiltX.toFixed(2) + "deg) rotateY(" + st.cardTiltY.toFixed(2) + "deg)";
+
+    var warmTint = st.isFlex ? "rgba(31, 107, 79, 0.13)" : "rgba(194, 89, 27, 0.11)";
+    lampWash.style.background =
+      "radial-gradient(circle " + Math.round(lay.cardW * 0.62) + "px at " +
+      st.lampPctX.toFixed(1) + "% " + st.lampPctY.toFixed(1) + "%, " +
+      warmTint + " 0%, rgba(250, 249, 244, 0) 76%)";
+
+    var inkHex = st.isFlex ? "#15523C" : "#161917";
+    var contrast = params.velocityContrast !== undefined ? params.velocityContrast : 0.80;
+    updateRibbonGeometry(st.effWidth, st.effAngle, contrast, inkHex);
+
+    for (var s = 0; s < maskPaths.length; s++) {
+      var mp = maskPaths[s];
+      var prog = VibeRig.clamp(st.sig.progresses[s] || 0, 0, 1);
+      var off = mp.dashLen * (1 - prog);
+      mp.el.setAttribute("stroke-dashoffset", off.toFixed(2));
+    }
+
+    if (st.sig.nibActive) {
+      nibGuide.style.opacity = "1";
+      nibGuide.setAttribute(
+        "transform",
+        "translate(" + st.sig.tipX.toFixed(2) + "," + st.sig.tipY.toFixed(2) + ")"
+      );
+      var rad = (st.effAngle * Math.PI) / 180.0;
+      var dx = Math.cos(rad) * 9.5;
+      var dy = Math.sin(rad) * 9.5;
+      nibSlit.setAttribute("x1", (-dx).toFixed(2));
+      nibSlit.setAttribute("y1", (-dy).toFixed(2));
+      nibSlit.setAttribute("x2", dx.toFixed(2));
+      nibSlit.setAttribute("y2", dy.toFixed(2));
+    } else {
+      nibGuide.style.opacity = "0";
+    }
+
+    sealGroup.style.opacity = st.sealOpacity.toFixed(3);
+    sealGroup.setAttribute(
+      "transform",
+      "translate(548, 122) scale(" + Math.max(0.2, st.sealScale).toFixed(3) + ")"
+    );
+
+    if (st.isFlex) {
+      nibBtn.classList.add("is-flex");
+      nibBtn.textContent = UI.nib_flex;
+    } else {
+      nibBtn.classList.remove("is-flex");
+      nibBtn.textContent = UI.nib_italic;
+    }
+
+    pBarFill.style.transform = "scaleX(" + st.sig.pressure.toFixed(3) + ")";
+    pressValEl.textContent = Math.round(st.sig.pressure * 100) + "%";
+    velReadoutEl.textContent = st.sig.speedMm + " mm/s";
+
+    rig.renderCursor(st.cursor);
+  }
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var params = rig.getParams();
+    var st = evalDeterministicState(lastSteppedT, lay, params);
+    applyVisualState(lay, st, params);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var params = rig.getParams();
+    var s0 = evalDeterministicState(t0, lay, params);
+    var s1 = evalDeterministicState(t1, lay, params);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dNib = Math.hypot(s1.sig.tipX - s0.sig.tipX, s1.sig.tipY - s0.sig.tipY);
+    return Math.max(dCur, dNib);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  var humanActive = false;
+  var liveFlex = false;
+  var liveStartSec = performance.now() * 0.001;
+
+  nibBtn.addEventListener("click", function () {
+    humanActive = true;
+    liveFlex = !liveFlex;
+    liveStartSec = performance.now() * 0.001;
+  });
+
+  replaySigBtn.addEventListener("click", function () {
+    humanActive = true;
+    liveStartSec = performance.now() * 0.001;
+  });
+
+  cardEl.addEventListener("click", function (ev) {
+    if (ev.target.closest("button")) return;
+    humanActive = true;
+    liveStartSec = performance.now() * 0.001;
+  });
+
+  var bootMs = performance.now();
+  function tick(nowMs) {
+    var lay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+    var params = rig.getParams();
+    if (!humanActive) {
+      var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+      var autoSt = evalDeterministicState(loopT, lay, params);
+      applyVisualState(lay, autoSt, params);
+    } else {
+      var elapsed = nowMs * 0.001 - liveStartSec;
+      var speedMul = params.writeSpeed || 1.0;
+      var span = 4.6 / speedMul;
+      var sig = evalSignatureProgress(elapsed, span);
+      var sealOp = elapsed > span + 0.15 ? VibeRig.clamp((elapsed - span - 0.15) / 0.25, 0, 1) : 0;
+      var sealSc = elapsed > span + 0.15 ? VibeRig.springValue(elapsed, span + 0.15, 1.44, 1.0, 22, 0.60) : 1.0;
+      var effAngle = liveFlex
+        ? Math.max(8, (params.nibAngle !== undefined ? params.nibAngle : 42) - 24)
+        : (params.nibAngle !== undefined ? params.nibAngle : 42);
+      var effWidth = liveFlex ? (params.nibWidth || 9.5) * 1.18 : (params.nibWidth || 9.5);
+      var lx = VibeRig.clamp((sig.tipX / 640) * 100, 14, 88);
+      var ly = VibeRig.clamp((sig.tipY / 210) * 65 + 24, 20, 84);
+      applyVisualState(lay, {
+        cursor: null,
+        isFlex: liveFlex,
+        effAngle: effAngle,
+        effWidth: effWidth,
+        sig: sig,
+        sealScale: sealSc,
+        sealOpacity: sealOp,
+        lampPctX: lx,
+        lampPctY: ly,
+        cardTiltX: -((ly - 50) / 50) * 2.0,
+        cardTiltY: ((lx - 50) / 50) * 2.6
+      }, params);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
