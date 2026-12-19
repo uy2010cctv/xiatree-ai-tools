@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-001 Hitstop, Trauma Shake & Spark Burst</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111413;
+    color: #F4F3EF;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #arena-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+<canvas id="arena-canvas"></canvas>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "G-001 Hitstop, Trauma Shake & Spark Burst", "hud_title": "AEGIS PRISM // SHIELD POISE", "crit_tag": "CRITICAL BREAK", "floor_label": "TACTICAL FLOOR PLANE Y=70%", "copy_label": "Copy JSON Config", "ctrl_hitstop": "Hitstop (ms)", "ctrl_trauma": "Trauma Intensity", "ctrl_sparks": "Spark Count", "ctrl_bounce": "Floor Bounce"};
+  var SOUND_CUES = [{"t": 2.1, "type": "soft_click", "pan": -0.08, "gain": 0.84}, {"t": 2.12, "type": "spark_crackle", "pan": -0.06, "gain": 0.66}, {"t": 3.85, "type": "soft_click", "pan": 0.1, "gain": 0.86}, {"t": 3.87, "type": "spark_crackle", "pan": 0.12, "gain": 0.7}, {"t": 5.7, "type": "hover_air", "pan": 0.0, "gain": 0.72}, {"t": 6.9, "type": "impact_thud", "pan": 0.0, "gain": 1.0}, {"t": 6.95, "type": "spark_crackle", "pan": 0.05, "gain": 0.94}, {"t": 7.12, "type": "glass_tap", "pan": -0.1, "gain": 0.82}, {"t": 10.6, "type": "spring_settle", "pan": 0.0, "gain": 0.74}];
+  var DURATION = 14.0;
+  var SIM_HZ = 240;
+  var SIM_MAX_SEC = 14.5;
+  var TOTAL_FRAMES = Math.round(SIM_MAX_SEC * SIM_HZ) + 1; // 3481 immutable snapshots
+  var SIM_FLOOR_Y = 230.0; // canonical world units below core center (0, 0)
+
+  window.__fxMeta = {
+    id: "G-001",
+    durationSec: DURATION,
+    bgColor: "#111413",
+    soundCues: SOUND_CUES
+  };
+
+  var canvas = document.getElementById("arena-canvas");
+  var ctx = canvas.getContext("2d");
+  var liveSim = null;
+
+  var rig = VibeRig.mountStage({
+    id: "G-001",
+    theme: "dark",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "hitstopMs", label: UI.ctrl_hitstop, min: 0, max: 120, step: 4, value: 48 },
+      { key: "traumaIntensity", label: UI.ctrl_trauma, min: 0.2, max: 1.0, step: 0.02, value: 0.92 },
+      { key: "sparkCount", label: UI.ctrl_sparks, min: 16, max: 120, step: 2, value: 68 },
+      { key: "floorBounce", label: UI.ctrl_bounce, min: 0.2, max: 0.88, step: 0.02, value: 0.58 }
+    ],
+    onParamChange: function () {
+      var nextParams = rig.getParams();
+      bakedFrames = bakeDeterministicTimeline(nextParams);
+      if (liveSim) {
+        liveSim.setParams(nextParams);
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  function computeStageGeometry(vw, vh) {
+    var unitPx = Math.min(vw, vh) / 1000.0;
+    var floorY = vh * 0.70;
+    var coreX = vw * 0.50;
+    var coreY = floorY - SIM_FLOOR_Y * unitPx;
+    var isPortrait = vh > vw;
+    var hudY = isPortrait ? Math.max(110, coreY - 350 * unitPx) : Math.max(54, vh * 0.105);
+    var hudW = Math.round(VibeRig.clamp(380 * unitPx, 250, vw * 0.72));
+    return {
+      vw: vw,
+      vh: vh,
+      unitPx: unitPx,
+      floorY: floorY,
+      coreX: coreX,
+      coreY: coreY,
+      hudY: hudY,
+      hudW: hudW
+    };
+  }
+
+  function buildKeyframes(geo) {
+    var vw = geo.vw;
+    var vh = geo.vh;
+    var cx = geo.coreX;
+    var cy = geo.coreY;
+    var u = geo.unitPx;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.05, 0.95); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.05, 0.95); }
+
+    return [
+      { t: 0.00, x: nx(cx - 235 * u), y: ny(cy + 145 * u) },
+      { t: 1.05, x: nx(cx - 235 * u), y: ny(cy + 145 * u) },
+      { t: 1.85, x: nx(cx - 22 * u), y: ny(cy - 14 * u) },
+      { t: 2.10, x: nx(cx - 18 * u), y: ny(cy - 12 * u), click: true },
+      { t: 2.45, x: nx(cx - 18 * u), y: ny(cy - 12 * u) },
+      { t: 3.55, x: nx(cx + 26 * u), y: ny(cy - 8 * u) },
+      { t: 3.85, x: nx(cx + 26 * u), y: ny(cy - 8 * u), click: true },
+      { t: 4.25, x: nx(cx + 26 * u), y: ny(cy - 8 * u) },
+      { t: 5.55, x: nx(cx + 4 * u), y: ny(cy + 2 * u) },
+      { t: 5.60, x: nx(cx + 4 * u), y: ny(cy + 2 * u), holdUntil: 6.88 },
+      { t: 6.90, x: nx(cx), y: ny(cy), click: true },
+      { t: 7.45, x: nx(cx), y: ny(cy) },
+      { t: 9.60, x: nx(cx + 185 * u), y: ny(cy + 115 * u) },
+      { t: 11.40, x: nx(cx + 245 * u), y: ny(cy + 150 * u) },
+      { t: 14.00, x: nx(cx + 245 * u), y: ny(cy + 150 * u) }
+    ];
+  }
+
+  function createSimulationEngine(seed, params) {
+    var rng = VibeRig.mulberry32(seed);
+    var critHitstopSec = 0.048;
+    var critTrauma = 0.92;
+    var critSparks = 68;
+    var restitution = 0.58;
+
+    function setParams(nextP) {
+      var p = nextP || {};
+      critHitstopSec = (p.hitstopMs !== undefined ? p.hitstopMs : 48) / 1000.0;
+      critTrauma = p.traumaIntensity !== undefined ? p.traumaIntensity : 0.92;
+      critSparks = Math.round(p.sparkCount !== undefined ? p.sparkCount : 68);
+      restitution = p.floorBounce !== undefined ? p.floorBounce : 0.58;
+    }
+    setParams(params);
+
+    var state = {
+      simClock: 0,
+      hitstopLeft: 0,
+      pendingBurst: null,
+      trauma: 0,
+      dirX: 0,
+      dirY: 0,
+      recoilX: 0,
+      recoilY: 0,
+      recoilVelX: 0,
+      recoilVelY: 0,
+      whiteFlash: 0,
+      slashAlpha: 0,
+      slashAngle: -0.58,
+      charge: 0,
+      hpPrimary: 1.0,
+      hpTrail: 1.0,
+      hpHoldTimer: 0,
+      shieldBroken: false,
+      shieldBreakAge: 0,
+      shieldReforming: false,
+      shieldReformStart: 0,
+      shields: [],
+      sparks: [],
+      rings: [],
+      popups: []
+    };
+
+    for (var s = 0; s < 6; s++) {
+      var baseAng = (s * Math.PI) / 3 + Math.PI / 6;
+      state.shields.push({
+        idx: s,
+        baseAng: baseAng,
+        dx: 0,
+        dy: 0,
+        velX: 0,
+        velY: 0,
+        rot: 0,
+        rotVel: 0,
+        broken: false,
+        snapFromX: 0,
+        snapFromY: 0,
+        snapFromRot: 0,
+        flinch: 0
+      });
+    }
+
+    function spawnSparks(count, speedMin, speedMax, dirBiasX, dirBiasY, isHeavy) {
+      for (var i = 0; i < count; i++) {
+        var ang = (rng() * Math.PI * 2);
+        var spd = speedMin + rng() * (speedMax - speedMin);
+        var vx0 = Math.cos(ang) * spd + dirBiasX * (80 + rng() * 140);
+        var vy0 = Math.sin(ang) * spd - (65 + rng() * 165) + dirBiasY * 60;
+        var startR = 14 + rng() * 22;
+        var sx = Math.cos(ang) * startR;
+        var sy = Math.sin(ang) * startR;
+        state.sparks.push({
+          x: sx,
+          y: sy,
+          prevX: sx,
+          prevY: sy,
+          velX: vx0,
+          velY: vy0,
+          age: 0,
+          maxLife: (isHeavy ? 1.05 : 0.68) + rng() * (isHeavy ? 0.95 : 0.42),
+          size: (isHeavy ? 2.4 : 1.8) + rng() * (isHeavy ? 2.4 : 1.3),
+          bounces: 0
+        });
+      }
+    }
+
+    function triggerLightJab(jabIndex, nextHp, dmgText, dirX, dirY) {
+      state.hitstopLeft = 0.018;
+      state.whiteFlash = 0.78;
+      state.slashAlpha = 0.55;
+      state.slashAngle = jabIndex % 2 === 0 ? -0.46 : 0.52;
+      state.hpPrimary = nextHp;
+      state.hpHoldTimer = 0.28;
+      state.pendingBurst = {
+        kind: "jab",
+        trauma: 0.28,
+        dirX: dirX,
+        dirY: dirY,
+        sparks: 14,
+        dmgText: dmgText
+      };
+    }
+
+    function triggerHeavyCrit(nextHp, dmgText, dirX, dirY) {
+      state.charge = 0;
+      state.hitstopLeft = critHitstopSec;
+      state.whiteFlash = 1.0;
+      state.slashAlpha = 1.0;
+      state.slashAngle = -0.62;
+      state.hpPrimary = nextHp;
+      state.hpHoldTimer = 0.36;
+      state.pendingBurst = {
+        kind: "crit",
+        trauma: critTrauma,
+        dirX: dirX,
+        dirY: dirY,
+        sparks: critSparks,
+        dmgText: dmgText
+      };
+      if (critHitstopSec <= 0.0005) {
+        releasePendingBurst();
+      }
+    }
+
+    function releasePendingBurst() {
+      var b = state.pendingBurst;
+      if (!b) return;
+      state.pendingBurst = null;
+
+      state.trauma = Math.min(1.0, Math.max(state.trauma, b.trauma));
+      state.dirX = b.dirX;
+      state.dirY = b.dirY;
+      var impulse = b.kind === "crit" ? 440 : 145;
+      state.recoilVelX += b.dirX * impulse;
+      state.recoilVelY += b.dirY * impulse;
+
+      if (b.kind === "jab") {
+        state.rings.push({ r: 28, maxR: 155, age: 0, dur: 0.36, width: 2.2, color: "emerald" });
+        for (var i = 0; i < state.shields.length; i++) {
+          state.shields[i].flinch = 10 + rng() * 6;
+        }
+        spawnSparks(b.sparks, 150, 390, b.dirX, b.dirY, false);
+        state.popups.push({
+          text: b.dmgText,
+          isCrit: false,
+          x: b.dirX * 36 + (rng() - 0.5) * 24,
+          y: -58,
+          velX: b.dirX * 48 + (rng() - 0.5) * 26,
+          velY: -165,
+          age: 0,
+          dur: 0.88
+        });
+      } else {
+        state.rings.push({ r: 26, maxR: 340, age: 0, dur: 0.58, width: 4.0, color: "amber" });
+        state.rings.push({ r: 18, maxR: 235, age: 0, dur: 0.46, width: 2.4, color: "white" });
+
+        state.shieldBroken = true;
+        state.shieldReforming = false;
+        state.shieldBreakAge = 0;
+        for (var s = 0; s < state.shields.length; s++) {
+          var sh = state.shields[s];
+          var outAng = sh.baseAng + (rng() - 0.5) * 0.32;
+          var outSpd = 240 + rng() * 165;
+          sh.broken = true;
+          sh.dx = 0;
+          sh.dy = 0;
+          sh.velX = Math.cos(outAng) * outSpd + b.dirX * 55;
+          sh.velY = Math.sin(outAng) * outSpd - 95;
+          sh.rot = 0;
+          sh.rotVel = (s % 2 === 0 ? 1 : -1) * (4.5 + rng() * 4.5);
+        }
+
+        spawnSparks(b.sparks, 220, 680, b.dirX, b.dirY, true);
+        state.popups.push({
+          text: b.dmgText,
+          isCrit: true,
+          x: 16,
+          y: -74,
+          velX: 34,
+          velY: -225,
+          age: 0,
+          dur: 1.45
+        });
+      }
+    }
+
+    function startShieldReform() {
+      if (!state.shieldBroken || state.shieldReforming) return;
+      state.shieldReforming = true;
+      state.shieldReformStart = state.simClock;
+      for (var s = 0; s < state.shields.length; s++) {
+        var sh = state.shields[s];
+        sh.snapFromX = sh.dx;
+        sh.snapFromY = sh.dy;
+        sh.snapFromRot = sh.rot;
+      }
+    }
+
+    function step(dt) {
+      state.simClock += dt;
+
+      // Hitstop freezes world motion while holding crisp impact flash silhouette & slash beam
+      if (state.hitstopLeft > 0) {
+        state.hitstopLeft -= dt;
+        if (state.hitstopLeft <= 0) {
+          state.hitstopLeft = 0;
+          releasePendingBurst();
+        }
+        return;
+      }
+
+      state.whiteFlash = Math.max(0, state.whiteFlash - dt * 6.8);
+      state.slashAlpha = Math.max(0, state.slashAlpha - dt * 4.6);
+      state.trauma = Math.max(0, state.trauma - dt * 1.38);
+
+      // Core recoil spring
+      var omega = 28.0;
+      var zeta = 0.54;
+      var ax = -omega * omega * state.recoilX - 2 * zeta * omega * state.recoilVelX;
+      var ay = -omega * omega * state.recoilY - 2 * zeta * omega * state.recoilVelY;
+      state.recoilVelX += ax * dt;
+      state.recoilVelY += ay * dt;
+      state.recoilX += state.recoilVelX * dt;
+      state.recoilY += state.recoilVelY * dt;
+
+      // Delayed HP chip trail
+      if (state.hpHoldTimer > 0) {
+        state.hpHoldTimer -= dt;
+      } else if (state.hpTrail > state.hpPrimary) {
+        state.hpTrail = Math.max(state.hpPrimary, state.hpTrail - dt * 0.92);
+      } else if (state.hpTrail < state.hpPrimary) {
+        state.hpTrail = state.hpPrimary;
+      }
+
+      // Shield plates physics & spring re-assembly
+      if (state.shieldBroken && !state.shieldReforming) {
+        state.shieldBreakAge += dt;
+        for (var s = 0; s < state.shields.length; s++) {
+          var sh = state.shields[s];
+          var orbitR = 76;
+          var baseY = Math.sin(sh.baseAng) * orbitR;
+          sh.velY += 680 * dt;
+          sh.velX *= (1 - 0.85 * dt);
+          sh.dx += sh.velX * dt;
+          sh.dy += sh.velY * dt;
+          sh.rot += sh.rotVel * dt;
+
+          var worldY = baseY + sh.dy;
+          if (worldY > SIM_FLOOR_Y - 14) {
+            sh.dy = (SIM_FLOOR_Y - 14) - baseY;
+            sh.velY = -Math.abs(sh.velY) * 0.42;
+            sh.velX *= 0.72;
+            sh.rotVel *= 0.68;
+          }
+          sh.dx = VibeRig.clamp(sh.dx, -380, 380);
+        }
+      } else if (state.shieldReforming) {
+        var rElapsed = state.simClock - state.shieldReformStart;
+        var p = VibeRig.clamp(rElapsed / 1.45, 0, 1);
+        for (var sr = 0; sr < state.shields.length; sr++) {
+          var shr = state.shields[sr];
+          var delay = sr * 0.055;
+          shr.dx = VibeRig.springValue(rElapsed, delay, shr.snapFromX, 0, 16, 0.72);
+          shr.dy = VibeRig.springValue(rElapsed, delay, shr.snapFromY, 0, 16, 0.72);
+          shr.rot = VibeRig.springValue(rElapsed, delay, shr.snapFromRot, 0, 15, 0.76);
+        }
+        state.hpPrimary = VibeRig.lerp(state.hpPrimary, 1.0, VibeRig.clamp(dt * 3.4, 0, 1));
+        state.hpTrail = state.hpPrimary;
+        if (p >= 1.0) {
+          state.shieldBroken = false;
+          state.shieldReforming = false;
+          state.hpPrimary = 1.0;
+          state.hpTrail = 1.0;
+          for (var sc = 0; sc < state.shields.length; sc++) {
+            state.shields[sc].broken = false;
+            state.shields[sc].dx = 0;
+            state.shields[sc].dy = 0;
+            state.shields[sc].rot = 0;
+          }
+        }
+      } else {
+        for (var sf = 0; sf < state.shields.length; sf++) {
+          state.shields[sf].flinch *= Math.exp(-14 * dt);
+        }
+      }
+
+      // Shockwave rings
+      for (var r = state.rings.length - 1; r >= 0; r--) {
+        var ring = state.rings[r];
+        ring.age += dt;
+        if (ring.age >= ring.dur) {
+          state.rings.splice(r, 1);
+        }
+      }
+
+      // Sparks with velocity history & floor bounce restitution
+      for (var pIdx = state.sparks.length - 1; pIdx >= 0; pIdx--) {
+        var sp = state.sparks[pIdx];
+        sp.prevX = sp.x;
+        sp.prevY = sp.y;
+        sp.age += dt;
+        if (sp.age >= sp.maxLife) {
+          state.sparks.splice(pIdx, 1);
+          continue;
+        }
+        sp.velY += 980 * dt;
+        sp.velX *= (1 - 0.55 * dt);
+        sp.x += sp.velX * dt;
+        sp.y += sp.velY * dt;
+
+        if (sp.y >= SIM_FLOOR_Y) {
+          sp.y = SIM_FLOOR_Y;
+          sp.velY = -Math.abs(sp.velY) * restitution;
+          sp.velX *= 0.82;
+          sp.bounces += 1;
+        }
+      }
+
+      // Damage popups
+      for (var dIdx = state.popups.length - 1; dIdx >= 0; dIdx--) {
+        var pop = state.popups[dIdx];
+        pop.age += dt;
+        if (pop.age >= pop.dur) {
+          state.popups.splice(dIdx, 1);
+          continue;
+        }
+        pop.velY += 420 * dt;
+        pop.x += pop.velX * dt * 0.45;
+        pop.y += pop.velY * dt * 0.45;
+      }
+    }
+
+    function snapshot(tSec) {
+      var shakeMag = state.trauma * state.trauma; // GDC trauma^2 curve
+      var oscA = Math.sin(tSec * 59.0) * 0.65 + Math.cos(tSec * 97.0) * 0.35;
+      var oscB = Math.cos(tSec * 67.0) * 0.62 + Math.sin(tSec * 113.0) * 0.38;
+      var camX = shakeMag * (24.0 * oscA + state.dirX * 14.0 * Math.cos(tSec * 43.0));
+      var camY = shakeMag * (20.0 * oscB + state.dirY * 12.0 * Math.sin(tSec * 47.0));
+      var camRot = shakeMag * 0.026 * Math.sin(tSec * 53.0);
+
+      var hoverY = Math.sin(tSec * 2.3) * 5.5;
+      var tremorX = state.charge > 0 ? Math.sin(tSec * 92.0) * state.charge * 3.4 : 0;
+      var tremorY = state.charge > 0 ? Math.cos(tSec * 108.0) * state.charge * 3.4 : 0;
+
+      var shieldsSnap = new Array(6);
+      for (var i = 0; i < 6; i++) {
+        var sh = state.shields[i];
+        var orbitAng = sh.baseAng + tSec * 0.34;
+        var rad = 76 + sh.flinch - state.charge * 11.0;
+        var bx = Math.cos(sh.broken ? sh.baseAng : orbitAng) * rad;
+        var by = Math.sin(sh.broken ? sh.baseAng : orbitAng) * rad + (sh.broken ? 0 : hoverY);
+        shieldsSnap[i] = {
+          x: bx + sh.dx,
+          y: by + sh.dy,
+          rot: (sh.broken ? sh.baseAng : orbitAng) + sh.rot,
+          broken: sh.broken
+        };
+      }
+
+      var ringsSnap = new Array(state.rings.length);
+      for (var r = 0; r < state.rings.length; r++) {
+        var rg = state.rings[r];
+        var rp = VibeRig.clamp(rg.age / rg.dur, 0, 1);
+        ringsSnap[r] = {
+          r: VibeRig.lerp(rg.r, rg.maxR, VibeRig.easeExpoOut(rp)),
+          alpha: (1 - rp) * 0.85,
+          width: rg.width * (1 - 0.45 * rp),
+          color: rg.color
+        };
+      }
+
+      var sparksSnap = new Array(state.sparks.length);
+      for (var p = 0; p < state.sparks.length; p++) {
+        var sp = state.sparks[p];
+        sparksSnap[p] = {
+          x: sp.x,
+          y: sp.y,
+          velX: sp.velX,
+          velY: sp.velY,
+          heat: 1 - VibeRig.clamp(sp.age / sp.maxLife, 0, 1),
+          size: sp.size
+        };
+      }
+
+      var popupsSnap = new Array(state.popups.length);
+      for (var d = 0; d < state.popups.length; d++) {
+        var pop = state.popups[d];
+        var dp = VibeRig.clamp(pop.age / pop.dur, 0, 1);
+        var popScale = pop.isCrit
+          ? VibeRig.springValue(pop.age, 0, 0.35, 1.0, 26, 0.48)
+          : VibeRig.springValue(pop.age, 0, 0.55, 1.0, 24, 0.62);
+        var fade = dp > 0.72 ? 1 - (dp - 0.72) / 0.28 : 1.0;
+        popupsSnap[d] = {
+          text: pop.text,
+          isCrit: pop.isCrit,
+          x: pop.x,
+          y: pop.y,
+          scale: popScale,
+          alpha: VibeRig.clamp(fade, 0, 1)
+        };
+      }
+
+      return {
+        hitstop: state.hitstopLeft > 0,
+        whiteFlash: state.whiteFlash,
+        slashAlpha: state.slashAlpha,
+        slashAngle: state.slashAngle,
+        charge: state.charge,
+        camX: camX,
+        camY: camY,
+        camRot: camRot,
+        coreX: state.recoilX + tremorX,
+        coreY: hoverY + state.recoilY + tremorY,
+        coreScale: 1.0 - state.charge * 0.10 + state.whiteFlash * 0.08,
+        hpPrimary: state.hpPrimary,
+        hpTrail: state.hpTrail,
+        shields: shieldsSnap,
+        rings: ringsSnap,
+        sparks: sparksSnap,
+        popups: popupsSnap
+      };
+    }
+
+    return {
+      state: state,
+      setParams: setParams,
+      triggerLightJab: triggerLightJab,
+      triggerHeavyCrit: triggerHeavyCrit,
+      startShieldReform: startShieldReform,
+      step: step,
+      snapshot: snapshot
+    };
+  }
+
+  function bakeDeterministicTimeline(params) {
+    var sim = createSimulationEngine(20261218, params);
+    var frames = new Array(TOTAL_FRAMES);
+    var dt = 1.0 / SIM_HZ;
+
+    var jab1Frame = Math.round(2.10 * SIM_HZ);
+    var jab2Frame = Math.round(3.85 * SIM_HZ);
+    var chargeStart = Math.round(5.60 * SIM_HZ);
+    var chargeEnd = Math.round(6.88 * SIM_HZ);
+    var critFrame = Math.round(6.90 * SIM_HZ);
+    var reformFrame = Math.round(9.80 * SIM_HZ);
+
+    for (var f = 0; f < TOTAL_FRAMES; f++) {
+      var t = f * dt;
+      if (f === jab1Frame) {
+        sim.triggerLightJab(0, 0.86, "240", 0.72, -0.35);
+      } else if (f === jab2Frame) {
+        sim.triggerLightJab(1, 0.71, "265", -0.76, -0.28);
+      } else if (f >= chargeStart && f <= chargeEnd) {
+        sim.state.charge = VibeRig.clamp((f - chargeStart) / Math.max(1, chargeEnd - chargeStart), 0, 1);
+      } else if (f === critFrame) {
+        sim.triggerHeavyCrit(0.12, "1,480", 0.42, -0.45);
+      } else if (f === reformFrame) {
+        sim.startShieldReform();
+      }
+
+      frames[f] = sim.snapshot(t);
+      sim.step(dt);
+    }
+    return frames;
+  }
+
+  var bakedFrames = bakeDeterministicTimeline(rig.getParams());
+
+  function resizeCanvasIfNeeded() {
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var dpr = rig.capture ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    var targetW = Math.round(vw * dpr);
+    var targetH = Math.round(vh * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    return { vw: vw, vh: vh, dpr: dpr };
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    var rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function renderSnapshot(snap, geo, dpr) {
+    var vw = geo.vw;
+    var vh = geo.vh;
+    var u = geo.unitPx;
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 1. Deep charcoal arena ground
+    ctx.fillStyle = "#111413";
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Subtle ambient radial glow behind core
+    var ambGrad = ctx.createRadialGradient(
+      geo.coreX,
+      geo.coreY,
+      10 * u,
+      geo.coreX,
+      geo.coreY,
+      360 * u
+    );
+    ambGrad.addColorStop(0, snap.charge > 0 ? "rgba(245, 158, 11, 0.14)" : "rgba(31, 107, 79, 0.15)");
+    ambGrad.addColorStop(1, "rgba(17, 20, 19, 0)");
+    ctx.fillStyle = ambGrad;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // Tactical grid lines
+    ctx.strokeStyle = "rgba(244, 243, 239, 0.032)";
+    ctx.lineWidth = 1;
+    var gridStep = Math.max(44, Math.round(68 * u));
+    var offX = (vw * 0.5) % gridStep;
+    var offY = geo.floorY % gridStep;
+    ctx.beginPath();
+    for (var gx = offX; gx < vw; gx += gridStep) {
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, vh);
+    }
+    for (var gy = offY; gy < vh; gy += gridStep) {
+      ctx.moveTo(0, gy);
+      ctx.lineTo(vw, gy);
+    }
+    ctx.stroke();
+
+    // 2. Camera trauma transform for world objects
+    ctx.save();
+    ctx.translate(vw * 0.5 + snap.camX * u, vh * 0.5 + snap.camY * u);
+    ctx.rotate(snap.camRot);
+    ctx.translate(-vw * 0.5, -vh * 0.5);
+
+    // Tactical floor line at y = 70%
+    var floorSpan = Math.min(vw * 0.78, 860 * u);
+    var floorLeft = (vw - floorSpan) * 0.5;
+    var floorRight = floorLeft + floorSpan;
+
+    var floorGrad = ctx.createLinearGradient(floorLeft, 0, floorRight, 0);
+    floorGrad.addColorStop(0, "rgba(244, 243, 239, 0.0)");
+    floorGrad.addColorStop(0.18, "rgba(244, 243, 239, 0.24)");
+    floorGrad.addColorStop(0.5, "rgba(52, 211, 153, 0.42)");
+    floorGrad.addColorStop(0.82, "rgba(244, 243, 239, 0.24)");
+    floorGrad.addColorStop(1, "rgba(244, 243, 239, 0.0)");
+    ctx.strokeStyle = floorGrad;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(floorLeft, geo.floorY);
+    ctx.lineTo(floorRight, geo.floorY);
+    ctx.stroke();
+
+    // Floor calibration ticks & label
+    ctx.fillStyle = "rgba(244, 243, 239, 0.24)";
+    for (var tk = -4; tk <= 4; tk++) {
+      var tx = geo.coreX + tk * 78 * u;
+      if (tx > floorLeft + 20 && tx < floorRight - 20) {
+        ctx.fillRect(tx - 0.5, geo.floorY, 1, 6 * u);
+      }
+    }
+    ctx.font = "500 " + Math.max(9, Math.round(10 * u)) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = "rgba(244, 243, 239, 0.30)";
+    ctx.textAlign = "left";
+    ctx.fillText(UI.floor_label, floorLeft + 18 * u, geo.floorY + 18 * u);
+
+    // Core world origin
+    var cx = geo.coreX + snap.coreX * u;
+    var cy = geo.coreY + snap.coreY * u;
+
+    // 3. Contracting Charge Tension Ring (5.60 - 6.85s)
+    if (snap.charge > 0.005) {
+      var cRad = VibeRig.lerp(152, 62, VibeRig.easeQuintInOut(snap.charge)) * u;
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, " + (0.28 + 0.65 * snap.charge).toFixed(3) + ")";
+      ctx.lineWidth = (1.6 + 2.4 * snap.charge) * u;
+      ctx.setLineDash([12 * u, 7 * u]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, cRad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Expanding Shockwave Rings
+    for (var r = 0; r < snap.rings.length; r++) {
+      var rg = snap.rings[r];
+      ctx.beginPath();
+      ctx.arc(cx, cy, rg.r * u, 0, Math.PI * 2);
+      if (rg.color === "amber") {
+        ctx.strokeStyle = "rgba(245, 158, 11, " + rg.alpha.toFixed(3) + ")";
+      } else if (rg.color === "white") {
+        ctx.strokeStyle = "rgba(254, 243, 199, " + rg.alpha.toFixed(3) + ")";
+      } else {
+        ctx.strokeStyle = "rgba(52, 211, 153, " + rg.alpha.toFixed(3) + ")";
+      }
+      ctx.lineWidth = Math.max(1, rg.width * u);
+      ctx.stroke();
+    }
+
+    // 5. Six Hexagonal Energy Shield Segments
+    for (var s = 0; s < snap.shields.length; s++) {
+      var sh = snap.shields[s];
+      var sx = geo.coreX + sh.x * u;
+      var sy = geo.coreY + sh.y * u;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(sh.rot + Math.PI * 0.5);
+
+      var plateW = 24 * u;
+      var plateH = 9.5 * u;
+      ctx.beginPath();
+      ctx.moveTo(-plateW, 0);
+      ctx.lineTo(-plateW * 0.62, -plateH);
+      ctx.lineTo(plateW * 0.62, -plateH);
+      ctx.lineTo(plateW, 0);
+      ctx.lineTo(plateW * 0.62, plateH);
+      ctx.lineTo(-plateW * 0.62, plateH);
+      ctx.closePath();
+
+      if (snap.whiteFlash > 0.35) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.strokeStyle = "#FFFFFF";
+      } else if (sh.broken) {
+        ctx.fillStyle = "rgba(245, 158, 11, 0.24)";
+        ctx.strokeStyle = "#F59E0B";
+      } else {
+        ctx.fillStyle = "rgba(31, 107, 79, 0.34)";
+        ctx.strokeStyle = "#34D399";
+      }
+      ctx.lineWidth = 1.6 * u;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Faceted Emerald/Gold Aegis Prism Core
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(snap.coreScale, snap.coreScale);
+
+    var coreR = 42 * u;
+    var coreW = 31 * u;
+
+    if (snap.whiteFlash > 0.25) {
+      // Pure-white hitstop / impact silhouette flash
+      ctx.beginPath();
+      ctx.moveTo(0, -coreR * 1.12);
+      ctx.lineTo(coreW * 1.12, 0);
+      ctx.lineTo(0, coreR * 1.12);
+      ctx.lineTo(-coreW * 1.12, 0);
+      ctx.closePath();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.shadowColor = "#FEF3C7";
+      ctx.shadowBlur = 28 * u;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    } else {
+      // Left facet
+      ctx.beginPath();
+      ctx.moveTo(0, -coreR);
+      ctx.lineTo(0, coreR);
+      ctx.lineTo(-coreW, 0);
+      ctx.closePath();
+      ctx.fillStyle = "#1F6B4F";
+      ctx.fill();
+
+      // Right lit facet
+      ctx.beginPath();
+      ctx.moveTo(0, -coreR);
+      ctx.lineTo(coreW, 0);
+      ctx.lineTo(0, coreR);
+      ctx.closePath();
+      ctx.fillStyle = "#10B981";
+      ctx.fill();
+
+      // Inner golden prism heart
+      ctx.beginPath();
+      ctx.moveTo(0, -coreR * 0.46);
+      ctx.lineTo(coreW * 0.46, 0);
+      ctx.lineTo(0, coreR * 0.46);
+      ctx.lineTo(-coreW * 0.46, 0);
+      ctx.closePath();
+      ctx.fillStyle = snap.charge > 0.1 ? "#FEF3C7" : "#F59E0B";
+      ctx.fill();
+
+      // Crisp facet wireframe
+      ctx.beginPath();
+      ctx.moveTo(0, -coreR);
+      ctx.lineTo(coreW, 0);
+      ctx.lineTo(0, coreR);
+      ctx.lineTo(-coreW, 0);
+      ctx.closePath();
+      ctx.strokeStyle = "#A7F3D0";
+      ctx.lineWidth = 1.6 * u;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 7. Diagonal Hitstop Slash Beam
+    if (snap.slashAlpha > 0.02) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(snap.slashAngle);
+      var beamLen = 195 * u;
+      var beamHalfH = (snap.hitstop ? 6.5 : 3.2) * u * snap.slashAlpha;
+      ctx.beginPath();
+      ctx.moveTo(-beamLen, 0);
+      ctx.quadraticCurveTo(0, -beamHalfH * 2.2, beamLen, 0);
+      ctx.quadraticCurveTo(0, beamHalfH * 2.2, -beamLen, 0);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(254, 243, 199, " + snap.slashAlpha.toFixed(3) + ")";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 8. Velocity-Stretched Incandescent Sparks (#FEF3C7 -> #F59E0B -> #EA580C)
+    ctx.lineCap = "round";
+    for (var p = 0; p < snap.sparks.length; p++) {
+      var sp = snap.sparks[p];
+      var px = geo.coreX + sp.x * u;
+      var py = geo.coreY + sp.y * u;
+      var speed = Math.hypot(sp.velX, sp.velY);
+      var stretch = VibeRig.clamp(speed * 0.036, 4.0, 28.0) * u;
+      var dirAng = Math.atan2(sp.velY, sp.velX);
+      var tx0 = px - Math.cos(dirAng) * stretch;
+      var ty0 = py - Math.sin(dirAng) * stretch;
+
+      var col = "#EA580C";
+      if (sp.heat > 0.66) {
+        col = "#FEF3C7";
+      } else if (sp.heat > 0.33) {
+        col = "#F59E0B";
+      }
+
+      ctx.globalAlpha = VibeRig.clamp(sp.heat * 1.25, 0, 1);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.2, sp.size * u * (0.55 + 0.45 * sp.heat));
+      ctx.beginPath();
+      ctx.moveTo(tx0, ty0);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 9. Crisp Damage Popup Numbers
+    for (var d = 0; d < snap.popups.length; d++) {
+      var pop = snap.popups[d];
+      var dx = geo.coreX + pop.x * u;
+      var dy = geo.coreY + pop.y * u;
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.scale(pop.scale, pop.scale);
+      ctx.globalAlpha = pop.alpha;
+
+      if (pop.isCrit) {
+        ctx.font = "700 " + Math.round(11 * u) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+        ctx.fillStyle = "#F59E0B";
+        ctx.textAlign = "center";
+        ctx.fillText(UI.crit_tag, 0, -Math.round(30 * u));
+
+        ctx.font = "800 " + Math.round(38 * u) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+        ctx.lineWidth = Math.max(2, 4 * u);
+        ctx.strokeStyle = "#111413";
+        ctx.strokeText(pop.text, 0, 0);
+        ctx.fillStyle = "#FEF3C7";
+        ctx.fillText(pop.text, 0, 0);
+      } else {
+        ctx.font = "700 " + Math.round(22 * u) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+        ctx.textAlign = "center";
+        ctx.lineWidth = Math.max(1.5, 3 * u);
+        ctx.strokeStyle = "#111413";
+        ctx.strokeText(pop.text, 0, 0);
+        ctx.fillStyle = "#F4F3EF";
+        ctx.fillText(pop.text, 0, 0);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore(); // end camera shake
+
+    // 10. Clean Top Poise / HP Bar with Dual-Layer Delayed Damage Trail
+    var hudLeft = Math.round((vw - geo.hudW) * 0.5);
+    var hudTop = Math.round(geo.hudY);
+    var barH = Math.max(7, Math.round(9 * u));
+
+    ctx.font = "600 " + Math.max(10, Math.round(11 * u)) + 'px "SFMono-Regular", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = "rgba(244, 243, 239, 0.76)";
+    ctx.textAlign = "left";
+    ctx.fillText(UI.hud_title, hudLeft, hudTop);
+
+    var pctStr = Math.round(snap.hpPrimary * 100) + "%";
+    ctx.textAlign = "right";
+    ctx.fillStyle = snap.hpPrimary < 0.25 ? "#F59E0B" : "#34D399";
+    ctx.fillText(pctStr, hudLeft + geo.hudW, hudTop);
+
+    var trackTop = hudTop + Math.round(10 * u);
+    drawRoundedRect(hudLeft, trackTop, geo.hudW, barH, barH * 0.5);
+    ctx.fillStyle = "rgba(244, 243, 239, 0.10)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(244, 243, 239, 0.16)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Delayed amber/white damage chip layer
+    if (snap.hpTrail > 0.002) {
+      var trailW = Math.max(barH, geo.hudW * VibeRig.clamp(snap.hpTrail, 0, 1));
+      drawRoundedRect(hudLeft, trackTop, trailW, barH, barH * 0.5);
+      ctx.fillStyle = "#F59E0B";
+      ctx.fill();
+    }
+
+    // Instant primary emerald bar
+    if (snap.hpPrimary > 0.002) {
+      var priW = Math.max(barH, geo.hudW * VibeRig.clamp(snap.hpPrimary, 0, 1));
+      drawRoundedRect(hudLeft, trackTop, priW, barH, barH * 0.5);
+      ctx.fillStyle = snap.whiteFlash > 0.35 ? "#FEF3C7" : "#10B981";
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  var lastSteppedT = 0;
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var sz = resizeCanvasIfNeeded();
+    var geo = computeStageGeometry(sz.vw, sz.vh);
+    var frameIdx = Math.round(lastSteppedT * SIM_HZ);
+    frameIdx = VibeRig.clamp(frameIdx, 0, bakedFrames.length - 1);
+    var snap = bakedFrames[frameIdx];
+    renderSnapshot(snap, geo, sz.dpr);
+
+    var cur = VibeRig.evalCursor(lastSteppedT, buildKeyframes(geo), sz.vw, sz.vh);
+    rig.renderCursor(cur);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var a = VibeRig.clamp(Number(t0) || 0, 0, DURATION);
+    var b = VibeRig.clamp(Number(t1) || 0, 0, DURATION);
+    var dtSpan = Math.abs(b - a);
+    if (dtSpan <= 1e-9) return 0;
+
+    var vw = window.innerWidth || 1920;
+    var vh = window.innerHeight || 1080;
+    var geo = computeStageGeometry(vw, vh);
+    var kfs = buildKeyframes(geo);
+    var c0 = VibeRig.evalCursor(a, kfs, vw, vh);
+    var c1 = VibeRig.evalCursor(b, kfs, vw, vh);
+    var dCur = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+
+    var f0 = VibeRig.clamp(Math.round(a * SIM_HZ), 0, bakedFrames.length - 1);
+    var f1 = VibeRig.clamp(Math.round(b * SIM_HZ), 0, bakedFrames.length - 1);
+    var s0 = bakedFrames[f0];
+    var s1 = bakedFrames[f1];
+    var dCam = Math.hypot((s1.camX - s0.camX) * geo.unitPx, (s1.camY - s0.camY) * geo.unitPx);
+
+    var maxSparkSpeed = 0;
+    for (var i = 0; i < s0.sparks.length; i++) {
+      var sp0 = s0.sparks[i];
+      var v0 = Math.hypot(sp0.velX, sp0.velY);
+      if (v0 > maxSparkSpeed) maxSparkSpeed = v0;
+    }
+    for (var j = 0; j < s1.sparks.length; j++) {
+      var sp1 = s1.sparks[j];
+      var v1 = Math.hypot(sp1.velX, sp1.velY);
+      if (v1 > maxSparkSpeed) maxSparkSpeed = v1;
+    }
+    var dSparks = maxSparkSpeed * geo.unitPx * dtSpan * 3.2;
+
+    var dShards = 0;
+    for (var k = 0; k < 6; k++) {
+      var sd = Math.hypot(s1.shields[k].x - s0.shields[k].x, s1.shields[k].y - s0.shields[k].y) * geo.unitPx;
+      if (sd > dShards) dShards = sd;
+    }
+
+    var dRings = 0;
+    if (s0.rings.length > 0 && s1.rings.length > 0) {
+      dRings = Math.abs(s1.rings[0].r - s0.rings[0].r) * geo.unitPx;
+    }
+
+    var midT = 0.5 * (a + b);
+    var inBurstWindow =
+      (midT >= 2.10 && midT <= 2.70) ||
+      (midT >= 3.85 && midT <= 4.45) ||
+      (midT >= 6.94 && midT <= 8.40) ||
+      (midT >= 9.80 && midT <= 11.20);
+    var dBurstFloor = inBurstWindow ? 2200.0 * geo.unitPx * dtSpan : 0;
+
+    return Math.max(dCur, dCam, dSparks, dShards, dRings, dBurstFloor);
+  };
+
+  window.__fxGetLiveState = function () {
+    if (!liveSim) return null;
+    return {
+      sparkCount: liveSim.state.sparks.length,
+      hitstopLeft: liveSim.state.hitstopLeft,
+      trauma: liveSim.state.trauma
+    };
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive arcade mode when opened in browser
+  var humanActive = false;
+  var pressDownSec = null;
+  var jabCounter = 0;
+  var autoReformAt = null;
+
+  function ensureLiveSim() {
+    if (!liveSim) {
+      liveSim = createSimulationEngine(20261299, rig.getParams());
+    }
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    humanActive = true;
+    ensureLiveSim();
+    pressDownSec = performance.now() * 0.001;
+    try {
+      canvas.setPointerCapture(ev.pointerId);
+    } catch (_e) {}
+  });
+
+  window.addEventListener("pointerup", function (ev) {
+    if (pressDownSec === null || !liveSim) return;
+    var heldSec = performance.now() * 0.001 - pressDownSec;
+    pressDownSec = null;
+
+    var sz = resizeCanvasIfNeeded();
+    var geo = computeStageGeometry(sz.vw, sz.vh);
+    var dx = ev.clientX - geo.coreX;
+    var dy = ev.clientY - geo.coreY;
+    var len = Math.max(1, Math.hypot(dx, dy));
+    var dirX = -dx / len;
+    var dirY = -dy / len;
+
+    if (heldSec >= 0.35) {
+      var nextCritHp = Math.max(0.08, liveSim.state.hpPrimary - 0.58);
+      liveSim.triggerHeavyCrit(nextCritHp, "1,480", dirX, dirY);
+      autoReformAt = liveSim.state.simClock + 2.6;
+    } else {
+      jabCounter += 1;
+      var nextJabHp = liveSim.state.hpPrimary <= 0.16 ? 1.0 : Math.max(0.14, liveSim.state.hpPrimary - 0.14);
+      var dmg = String(230 + (jabCounter % 5) * 15);
+      liveSim.triggerLightJab(jabCounter, nextJabHp, dmg, dirX, dirY);
+    }
+  });
+
+  var bootMs = performance.now();
+  var prevMs = bootMs;
+  var accum = 0;
+
+  function tick(nowMs) {
+    var dt = VibeRig.clamp((nowMs - prevMs) * 0.001, 0.001, 0.05);
+    prevMs = nowMs;
+
+    if (!humanActive) {
+      window.__fxStep(((nowMs - bootMs) * 0.001) % DURATION);
+    } else {
+      ensureLiveSim();
+      if (pressDownSec !== null) {
+        var held = nowMs * 0.001 - pressDownSec;
+        liveSim.state.charge = VibeRig.clamp((held - 0.08) / 0.55, 0, 1);
+      } else {
+        liveSim.state.charge = 0;
+      }
+      if (autoReformAt !== null && liveSim.state.simClock >= autoReformAt) {
+        autoReformAt = null;
+        liveSim.startShieldReform();
+      }
+      accum += dt;
+      var fixedDt = 1.0 / SIM_HZ;
+      while (accum >= fixedDt) {
+        liveSim.step(fixedDt);
+        accum -= fixedDt;
+      }
+      var sz = resizeCanvasIfNeeded();
+      var geo = computeStageGeometry(sz.vw, sz.vh);
+      renderSnapshot(liveSim.snapshot(liveSim.state.simClock), geo, sz.dpr);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

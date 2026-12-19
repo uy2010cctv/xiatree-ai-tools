@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W-001 Liquid Glass Specular Spotlight Card</title>
+<style>
+  @property --spec-x {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 50%;
+  }
+  @property --spec-y {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 50%;
+  }
+  @property --spec-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 260px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html[data-capture="1"] *,
+  html[data-capture="1"] *::before,
+  html[data-capture="1"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #F3F2EE;
+    color: #161917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #F3F2EE;
+    background-image:
+      linear-gradient(to right, rgba(22, 25, 23, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 25, 23, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center center;
+  }
+
+  .crosshair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(22, 25, 23, 0.16);
+  }
+  .crosshair::before {
+    left: 7px;
+    top: 0;
+    width: 1px;
+    height: 15px;
+  }
+  .crosshair::after {
+    left: 0;
+    top: 7px;
+    width: 15px;
+    height: 1px;
+  }
+
+  .poster-surface {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: #FAF9F5;
+    border: 1px solid #D8D6CE;
+    border-radius: 24px;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  #base-poster {
+    box-shadow:
+      0 22px 54px rgba(22, 25, 23, 0.065),
+      0 2px 6px rgba(22, 25, 23, 0.035);
+  }
+
+  .poster-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #E2E0D8;
+    padding-bottom: 14px;
+  }
+  .poster-kicker {
+    font: 600 13px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    color: #1F6B4F;
+  }
+  .poster-tag {
+    font: 500 11px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.06em;
+    color: #5C605D;
+  }
+
+  .poster-mid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 20px;
+    align-items: center;
+    margin: 14px 0;
+  }
+
+  .poster-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .poster-headline {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    color: #161917;
+  }
+  .poster-subhead {
+    font: 600 14px/1.2 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.1em;
+    color: #C2591B;
+  }
+  .poster-ior-big {
+    margin-top: 6px;
+    font: 700 32px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: -0.02em;
+    color: #1F6B4F;
+  }
+
+  .kinetic-stripes {
+    height: 158px;
+    border-radius: 14px;
+    border: 1px solid #161917;
+    overflow: hidden;
+    position: relative;
+    background: repeating-linear-gradient(
+      -32deg,
+      #161917 0px,
+      #161917 12px,
+      #FAF9F5 12px,
+      #FAF9F5 24px,
+      #1F6B4F 24px,
+      #1F6B4F 36px,
+      #FAF9F5 36px,
+      #FAF9F5 48px,
+      #C2591B 48px,
+      #C2591B 58px,
+      #FAF9F5 58px,
+      #FAF9F5 70px
+    );
+  }
+  .kinetic-ring {
+    position: absolute;
+    inset: 22px;
+    border-radius: 999px;
+    border: 2.5px solid #FAF9F5;
+    box-shadow: inset 0 0 0 2px #161917;
+    background: rgba(250, 249, 245, 0.16);
+  }
+
+  .poster-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    border-top: 1px solid #E2E0D8;
+    padding-top: 14px;
+  }
+  .spec-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .spec-lbl {
+    font: 500 10px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.07em;
+    color: #6B706C;
+  }
+  .spec-val {
+    font: 600 13px/1.1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    color: #161917;
+  }
+
+  #lens-wrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+    z-index: 20;
+    cursor: grab;
+  }
+
+  #glass-lens {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 28px 64px rgba(22, 25, 23, 0.18),
+      0 6px 18px rgba(22, 25, 23, 0.08),
+      inset 1.5px 1px 0 rgba(56, 189, 248, 0.58),
+      inset -1.5px -1px 0 rgba(217, 119, 6, 0.52),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.78);
+  }
+
+  #refracted-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    filter: url(#liquid-lens);
+    pointer-events: none;
+  }
+
+  #glass-lens.is-lite #refracted-viewport {
+    filter: none !important;
+  }
+  #glass-lens.is-lite {
+    background: rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-capture="0"] #refracted-viewport {
+      filter: none !important;
+    }
+    html[data-capture="0"] #glass-lens {
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  #refracted-poster {
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  #lens-frost-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.30) 0%,
+      rgba(250, 250, 248, 0.08) 48%,
+      rgba(31, 107, 79, 0.07) 100%
+    );
+    pointer-events: none;
+  }
+
+  #lens-specular {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle var(--spec-r) at var(--spec-x) var(--spec-y),
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.24) 36%,
+      rgba(255, 255, 255, 0.0) 74%
+    );
+    mix-blend-mode: screen;
+  }
+
+  #lens-caustic-rim {
+    position: absolute;
+    inset: 1px;
+    border-radius: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    pointer-events: none;
+  }
+
+  .lens-hud-top {
+    position: absolute;
+    left: 20px;
+    top: 18px;
+    font: 600 10px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.09em;
+    color: #161917;
+    background: rgba(250, 249, 245, 0.78);
+    border: 1px solid rgba(22, 25, 23, 0.14);
+    padding: 6px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  #ior-pill {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(22, 25, 23, 0.22);
+    background: rgba(250, 249, 245, 0.90);
+    color: #161917;
+    font: 600 12px/1 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(22, 25, 23, 0.10);
+    z-index: 5;
+  }
+  #ior-pill.is-flint {
+    border-color: #1F6B4F;
+    background: rgba(244, 250, 247, 0.94);
+    color: #1F6B4F;
+  }
+  .ior-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #C2591B;
+  }
+  #ior-pill.is-flint .ior-dot {
+    background: #1F6B4F;
+  }
+
+  #lens-pulse-ring {
+    position: absolute;
+    right: 26px;
+    bottom: 22px;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1.8px solid #1F6B4F;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.4);
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <filter id="liquid-lens" x="-18%" y="-18%" width="136%" height="136%" color-interpolation-filters="sRGB">
+      <feTurbulence id="fx-turb" type="fractalNoise" baseFrequency="0.013 0.017" numOctaves="2" seed="11" result="rawNoise"/>
+      <feGaussianBlur in="rawNoise" stdDeviation="3.2" result="smoothMap"/>
+      <feDisplacementMap id="fx-disp" in="SourceGraphic" in2="smoothMap" scale="24" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
+      <feGaussianBlur id="fx-frost" in="refracted" stdDeviation="0.9" result="frosted"/>
+    </filter>
+  </defs>
+</svg>
+
+<main id="stage">
+  <div class="crosshair" id="ch-tl"></div>
+  <div class="crosshair" id="ch-tr"></div>
+  <div class="crosshair" id="ch-bl"></div>
+  <div class="crosshair" id="ch-br"></div>
+
+  <section id="base-poster" class="poster-surface"></section>
+
+  <div id="lens-wrap">
+    <div id="glass-lens">
+      <div id="refracted-viewport">
+        <div id="refracted-poster" class="poster-surface"></div>
+      </div>
+      <div id="lens-frost-tint"></div>
+      <div id="lens-specular"></div>
+      <div id="lens-caustic-rim"></div>
+      <div class="lens-hud-top" id="lens-badge"></div>
+      <div id="lens-pulse-ring"></div>
+      <button type="button" id="ior-pill">
+        <span class="ior-dot"></span>
+        <span id="ior-pill-text"></span>
+      </button>
+    </div>
+  </div>
+</main>
+
+<script>
+/*!
+ * VibeRig - Deterministic Stage, Spring, Cursor & Parameter Drawer Runtime
+ * License: MIT
+ * Zero external dependencies; safe for offline inline embedding.
+ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function easeQuintInOut(t) {
+    var u = clamp(t, 0, 1);
+    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+  }
+
+  function easeExpoOut(t) {
+    var u = clamp(t, 0, 1);
+    return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+  }
+
+  function easeExpoInOut(t) {
+    var u = clamp(t, 0, 1);
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    return u < 0.5
+      ? Math.pow(2, 20 * u - 10) / 2
+      : (2 - Math.pow(2, -20 * u + 10)) / 2;
+  }
+
+  function springValue(t, t0, from, to, omega, zeta) {
+    var curT = Number.isFinite(t) ? t : 0;
+    var startT = Number.isFinite(t0) ? t0 : 0;
+    var startVal = Number.isFinite(from) ? from : 0;
+    var endVal = Number.isFinite(to) ? to : 0;
+    if (curT <= startT) return startVal;
+    var dt = curT - startT;
+    var w = omega !== undefined && Number.isFinite(omega) && omega > 0 ? omega : 18;
+    var z = zeta !== undefined && Number.isFinite(zeta) && zeta >= 0 ? zeta : 0.68;
+    var delta = startVal - endVal;
+    if (Math.abs(delta) < 1e-12) return endVal;
+
+    if (z < 0.9999) {
+      var s = Math.sqrt(1 - z * z);
+      var wd = w * s;
+      var env = Math.exp(-z * w * dt);
+      return endVal + delta * env * (Math.cos(wd * dt) + (z / s) * Math.sin(wd * dt));
+    }
+    if (z <= 1.0001) {
+      var envCrit = Math.exp(-w * dt);
+      return endVal + delta * envCrit * (1 + w * dt);
+    }
+    var sOver = Math.sqrt(z * z - 1);
+    var r1 = -w * (z - sOver);
+    var r2 = -w * (z + sOver);
+    return (
+      endVal +
+      delta * ((r2 * Math.exp(r1 * dt) - r1 * Math.exp(r2 * dt)) / (r2 - r1))
+    );
+  }
+
+  function parseQuery(searchOverride) {
+    var raw =
+      typeof searchOverride === "string"
+        ? searchOverride
+        : typeof window !== "undefined" && window.location
+          ? window.location.search
+          : "";
+    var params = new URLSearchParams(raw);
+    var capture = params.get("capture") === "1";
+    var aspect = params.get("aspect") || "free";
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.capture = capture ? "1" : "0";
+      document.documentElement.dataset.aspect = aspect;
+    }
+    return { capture: capture, aspect: aspect };
+  }
+
+  function evalCursor(t, keyframes, stageWidth, stageHeight) {
+    t = Number.isFinite(t) ? t : 0;
+    var w =
+      Number.isFinite(stageWidth) && stageWidth > 0
+        ? stageWidth
+        : typeof window !== "undefined" && window.innerWidth
+          ? window.innerWidth
+          : 1920;
+    var h =
+      Number.isFinite(stageHeight) && stageHeight > 0
+        ? stageHeight
+        : typeof window !== "undefined" && window.innerHeight
+          ? window.innerHeight
+          : 1080;
+
+    if (!Array.isArray(keyframes) || keyframes.length === 0) {
+      return {
+        normX: 0.5,
+        normY: 0.5,
+        x: 0.5 * w,
+        y: 0.5 * h,
+        pressed: false,
+        clickAge: -1
+      };
+    }
+
+    var normX = keyframes[0].x;
+    var normY = keyframes[0].y;
+    var lastIdx = keyframes.length - 1;
+
+    if (t <= keyframes[0].t) {
+      normX = keyframes[0].x;
+      normY = keyframes[0].y;
+    } else if (t >= keyframes[lastIdx].t) {
+      normX = keyframes[lastIdx].x;
+      normY = keyframes[lastIdx].y;
+    } else {
+      var segIdx = 0;
+      for (var i = 0; i < lastIdx; i++) {
+        if (t >= keyframes[i].t && t < keyframes[i + 1].t) {
+          segIdx = i;
+          break;
+        }
+      }
+      var k0 = keyframes[segIdx];
+      var k1 = keyframes[segIdx + 1];
+      var moveStart = k0.t;
+      if (typeof k0.holdUntil === "number" && k0.holdUntil > k0.t) {
+        moveStart = Math.min(k0.holdUntil, k1.t);
+      }
+
+      if (t <= moveStart || k1.t <= moveStart) {
+        normX = k0.x;
+        normY = k0.y;
+      } else {
+        var rawU = clamp((t - moveStart) / (k1.t - moveStart), 0, 1);
+        var easedU = easeQuintInOut(rawU);
+        var dx = k1.x - k0.x;
+        var dy = k1.y - k0.y;
+        var dist = Math.hypot(dx, dy);
+
+        if (dist < 1e-6 || rawU <= 0 || rawU >= 1) {
+          normX = lerp(k0.x, k1.x, easedU);
+          normY = lerp(k0.y, k1.y, easedU);
+        } else {
+          var rng = mulberry32(((segIdx + 1) * 2654435761) >>> 0);
+          var arcSign = rng() < 0.5 ? -1 : 1;
+          var arcScale = 0.014 + 0.012 * rng();
+          var env = Math.sin(Math.PI * easedU);
+          var arcMag = arcSign * Math.min(dist * arcScale, 0.018) * (env * env);
+          var px = -dy / dist;
+          var py = dx / dist;
+          normX = clamp(lerp(k0.x, k1.x, easedU) + px * arcMag, 0, 1);
+          normY = clamp(lerp(k0.y, k1.y, easedU) + py * arcMag, 0, 1);
+        }
+      }
+    }
+
+    var pressed = false;
+    var latestClickT = -Infinity;
+    for (var j = 0; j < keyframes.length; j++) {
+      var kf = keyframes[j];
+      if (kf.click) {
+        if (t >= kf.t && t <= kf.t + 0.14) {
+          pressed = true;
+        }
+        if (kf.t <= t && kf.t > latestClickT) {
+          latestClickT = kf.t;
+        }
+      }
+      if (typeof kf.holdUntil === "number" && kf.holdUntil > kf.t) {
+        if (t >= kf.t && t <= kf.holdUntil) {
+          pressed = true;
+        }
+      }
+    }
+
+    var clickAge = -1;
+    if (latestClickT > -Infinity) {
+      var age = t - latestClickT;
+      if (age >= 0 && age <= 0.55) {
+        clickAge = age;
+      }
+    }
+
+    return {
+      normX: normX,
+      normY: normY,
+      x: normX * w,
+      y: normY * h,
+      pressed: pressed,
+      clickAge: clickAge
+    };
+  }
+
+  var activeCleanup = null;
+
+  function normalizeControlValue(raw) {
+    var num = Number(raw);
+    return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(num)
+      ? num
+      : 0;
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try {
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  function mountStage(opts) {
+    var cfg = opts || {};
+    if (typeof activeCleanup === "function") {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var query = parseQuery();
+    var theme = cfg.theme === "dark" ? "dark" : "light";
+    var controls = Array.isArray(cfg.controls) ? cfg.controls : [];
+    var params = {};
+    for (var i = 0; i < controls.length; i++) {
+      var c = controls[i];
+      if (c && c.key) {
+        params[c.key] = normalizeControlValue(c.value);
+      }
+    }
+
+    var wmColor = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.94)" : "rgba(255, 255, 255, 0.95)";
+    var panelInk = theme === "dark" ? "#F4F3EF" : "#161917";
+    var panelBorder =
+      theme === "dark" ? "rgba(244, 243, 239, 0.16)" : "#E4E6E3";
+    var btnBg =
+      theme === "dark" ? "rgba(22, 25, 23, 0.78)" : "rgba(255, 255, 255, 0.86)";
+
+    var styleEl = document.createElement("style");
+    styleEl.id = "vibe-rig-style";
+    styleEl.textContent = [
+      "#vibe-watermark {",
+      "  position: fixed;",
+      "  right: 36px;",
+      "  bottom: 32px;",
+      '  font: 500 13px/1 "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;',
+      "  letter-spacing: 0.06em;",
+      "  opacity: 0.42;",
+      "  color: " + wmColor + ";",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  z-index: 9000;",
+      "}",
+      "#vibe-sim-cursor {",
+      "  position: fixed;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 0;",
+      "  height: 0;",
+      "  pointer-events: none;",
+      "  z-index: 9100;",
+      "  will-change: transform, opacity;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-ripple {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  width: 44px;",
+      "  height: 44px;",
+      "  margin-left: -22px;",
+      "  margin-top: -22px;",
+      "  border-radius: 50%;",
+      "  border: 1.6px solid #1F6B4F;",
+      "  opacity: 0;",
+      "  transform: scale(0.25);",
+      "  pointer-events: none;",
+      "}",
+      "#vibe-sim-cursor .vibe-cursor-arrow {",
+      "  position: absolute;",
+      "  left: -2px;",
+      "  top: -2px;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  transform-origin: 3px 3px;",
+      "  transition: transform 65ms ease-out;",
+      "  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));",
+      "}",
+      "#vibe-tuning-toggle {",
+      "  position: fixed;",
+      "  top: 20px;",
+      "  right: 20px;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  padding: 0;",
+      "  margin: 0;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  border-radius: 7px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + btnBg + ";",
+      "  color: " + panelInk + ";",
+      "  cursor: pointer;",
+      "  z-index: 9200;",
+      "  backdrop-filter: blur(8px);",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "}",
+      "#vibe-tuning-toggle:hover {",
+      "  border-color: #1F6B4F;",
+      "}",
+      "#vibe-tuning-drawer {",
+      "  position: fixed;",
+      "  top: 56px;",
+      "  right: 20px;",
+      "  width: 248px;",
+      "  padding: 14px 14px 12px;",
+      "  border-radius: 10px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: " + panelBg + ";",
+      "  color: " + panelInk + ";",
+      '  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;',
+      "  z-index: 9200;",
+      "  display: none;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);",
+      "  backdrop-filter: blur(12px);",
+      "  -webkit-backdrop-filter: blur(12px);",
+      "}",
+      "#vibe-tuning-drawer.is-open {",
+      "  display: block;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-row {",
+      "  margin-bottom: 10px;",
+      "}",
+      "#vibe-tuning-drawer .vibe-ctrl-head {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 4px;",
+      "  font-size: 11px;",
+      "  opacity: 0.88;",
+      "}",
+      "#vibe-tuning-drawer input[type=range] {",
+      "  width: 100%;",
+      "  margin: 0;",
+      "  accent-color: #1F6B4F;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn {",
+      "  width: 100%;",
+      "  margin-top: 4px;",
+      "  padding: 6px 10px;",
+      "  border-radius: 6px;",
+      "  border: 1px solid " + panelBorder + ";",
+      "  background: transparent;",
+      "  color: " + panelInk + ";",
+      "  font-size: 11px;",
+      "  cursor: pointer;",
+      "}",
+      "#vibe-tuning-drawer .vibe-copy-btn:hover {",
+      "  border-color: #1F6B4F;",
+      "  color: #1F6B4F;",
+      "}",
+      'html[data-capture="1"] #vibe-sim-cursor,',
+      'html[data-capture="1"] #vibe-sim-cursor * {',
+      "  transition: none !important;",
+      "}",
+      'html[data-capture="1"] #vibe-tuning-toggle,',
+      'html[data-capture="1"] #vibe-tuning-drawer {',
+      "  display: none !important;",
+      "}"
+    ].join("\n");
+    document.head.appendChild(styleEl);
+
+    var wmEl = document.createElement("div");
+    wmEl.id = "vibe-watermark";
+    wmEl.setAttribute("data-vibe-watermark", "1");
+    wmEl.textContent = cfg.id ? String(cfg.id) : "";
+    document.body.appendChild(wmEl);
+
+    var cursorEl = document.createElement("div");
+    cursorEl.id = "vibe-sim-cursor";
+    cursorEl.innerHTML =
+      '<div class="vibe-cursor-ripple"></div>' +
+      '<svg class="vibe-cursor-arrow" viewBox="0 0 26 26" aria-hidden="true">' +
+      '<path d="M3.2 2.4L21.4 11.1C22.3 11.5 22.2 12.8 21.3 13.1L13.7 15.3L10.3 22.4C9.9 23.3 8.6 23.2 8.3 22.3L2.2 3.6C1.9 2.8 2.5 2.1 3.2 2.4Z" fill="#161917" stroke="#FAFAF9" stroke-width="1.5" stroke-linejoin="round"/>' +
+      "</svg>";
+    document.body.appendChild(cursorEl);
+    var rippleEl = cursorEl.querySelector(".vibe-cursor-ripple");
+    var arrowEl = cursorEl.querySelector(".vibe-cursor-arrow");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.id = "vibe-tuning-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("data-vibe-tuning-toggle", "1");
+    toggleBtn.setAttribute("aria-label", "Toggle parameter drawer");
+    toggleBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<line x1="2.5" y1="4" x2="13.5" y2="4"/>' +
+      '<circle cx="6" cy="4" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="8" x2="13.5" y2="8"/>' +
+      '<circle cx="10.5" cy="8" r="1.5" fill="currentColor"/>' +
+      '<line x1="2.5" y1="12" x2="13.5" y2="12"/>' +
+      '<circle cx="5.5" cy="12" r="1.5" fill="currentColor"/>' +
+      "</svg>";
+    document.body.appendChild(toggleBtn);
+
+    var drawerEl = document.createElement("aside");
+    drawerEl.id = "vibe-tuning-drawer";
+    drawerEl.setAttribute("data-vibe-tuning-drawer", "1");
+
+    controls.forEach(function (ctrl) {
+      if (!ctrl || !ctrl.key) return;
+      var initVal = normalizeControlValue(ctrl.value);
+      var row = document.createElement("div");
+      row.className = "vibe-ctrl-row";
+
+      var head = document.createElement("div");
+      head.className = "vibe-ctrl-head";
+
+      var lbl = document.createElement("span");
+      lbl.textContent = ctrl.label || ctrl.key;
+
+      var valSpan = document.createElement("span");
+      valSpan.textContent = String(initVal);
+
+      head.appendChild(lbl);
+      head.appendChild(valSpan);
+
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = String(ctrl.min !== undefined ? ctrl.min : 0);
+      input.max = String(ctrl.max !== undefined ? ctrl.max : 100);
+      input.step = String(ctrl.step !== undefined ? ctrl.step : 1);
+      input.value = String(initVal);
+      input.setAttribute("data-param-key", ctrl.key);
+
+      input.addEventListener("input", function () {
+        var num = Number(input.value);
+        params[ctrl.key] = num;
+        valSpan.textContent = String(num);
+        if (typeof cfg.onParamChange === "function") {
+          cfg.onParamChange(ctrl.key, num, Object.assign({}, params));
+        }
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      drawerEl.appendChild(row);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "vibe-copy-btn";
+    var defaultCopyLabel = cfg.copyLabel || "Copy JSON Config";
+    copyBtn.textContent = defaultCopyLabel;
+    var copyResetTimer = null;
+    function showCopyResult(copiedOk) {
+      copyBtn.textContent = copiedOk ? "Copied" : "Copy Failed";
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 1200);
+    }
+    copyBtn.addEventListener("click", function () {
+      var payload = JSON.stringify(params, null, 2);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        try {
+          Promise.resolve(navigator.clipboard.writeText(payload)).then(
+            function () {
+              showCopyResult(true);
+            },
+            function () {
+              showCopyResult(fallbackCopy(payload));
+            }
+          );
+        } catch (_err) {
+          showCopyResult(fallbackCopy(payload));
+        }
+      } else {
+        showCopyResult(fallbackCopy(payload));
+      }
+    });
+    drawerEl.appendChild(copyBtn);
+    document.body.appendChild(drawerEl);
+
+    var drawerOpen = false;
+    function setDrawerOpen(next) {
+      if (document.documentElement.dataset.capture === "1") {
+        drawerOpen = false;
+        drawerEl.classList.remove("is-open");
+        return;
+      }
+      drawerOpen = Boolean(next);
+      if (drawerOpen) {
+        drawerEl.classList.add("is-open");
+      } else {
+        drawerEl.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      setDrawerOpen(!drawerOpen);
+    });
+
+    function onKeyDown(ev) {
+      if (document.documentElement.dataset.capture === "1") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (ev.target && ev.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.key === "t" || ev.key === "T") {
+        setDrawerOpen(!drawerOpen);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    var humanPointerActive = false;
+    function onHumanInput() {
+      if (document.documentElement.dataset.capture === "1") return;
+      humanPointerActive = true;
+      cursorEl.style.opacity = "0";
+      cursorEl.style.display = "none";
+    }
+    window.addEventListener("mousemove", onHumanInput, { passive: true });
+    window.addEventListener("touchstart", onHumanInput, { passive: true });
+    window.addEventListener("mousedown", onHumanInput, { passive: true });
+
+    function renderCursor(cursorState) {
+      var isCapture = document.documentElement.dataset.capture === "1";
+      if (!cursorState || (!isCapture && humanPointerActive)) {
+        cursorEl.style.opacity = "0";
+        cursorEl.style.display = "none";
+        return;
+      }
+      cursorEl.style.display = "block";
+      cursorEl.style.opacity = "1";
+      cursorEl.style.transform =
+        "translate3d(" +
+        Number(cursorState.x || 0).toFixed(2) +
+        "px," +
+        Number(cursorState.y || 0).toFixed(2) +
+        "px,0)";
+      arrowEl.style.transform = cursorState.pressed ? "scale(0.86)" : "scale(1)";
+
+      if (
+        typeof cursorState.clickAge === "number" &&
+        cursorState.clickAge >= 0 &&
+        cursorState.clickAge <= 0.55
+      ) {
+        var p = clamp(cursorState.clickAge / 0.55, 0, 1);
+        var ringScale = 0.28 + 1.05 * easeExpoOut(p);
+        rippleEl.style.opacity = ((1 - p) * 0.62).toFixed(3);
+        rippleEl.style.transform = "scale(" + ringScale.toFixed(3) + ")";
+      } else {
+        rippleEl.style.opacity = "0";
+        rippleEl.style.transform = "scale(0.25)";
+      }
+    }
+
+    activeCleanup = function () {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousemove", onHumanInput);
+      window.removeEventListener("touchstart", onHumanInput);
+      window.removeEventListener("mousedown", onHumanInput);
+      styleEl.remove();
+      wmEl.remove();
+      cursorEl.remove();
+      toggleBtn.remove();
+      drawerEl.remove();
+    };
+
+    return {
+      capture: query.capture,
+      aspect: query.aspect,
+      params: params,
+      getParams: function () {
+        return Object.assign({}, params);
+      },
+      setDrawerOpen: setDrawerOpen,
+      renderCursor: renderCursor,
+      elements: {
+        watermark: wmEl,
+        cursor: cursorEl,
+        toggleButton: toggleBtn,
+        drawer: drawerEl
+      }
+    };
+  }
+
+  var VibeRig = {
+    parseQuery: parseQuery,
+    mulberry32: mulberry32,
+    clamp: clamp,
+    lerp: lerp,
+    easeQuintInOut: easeQuintInOut,
+    easeExpoOut: easeExpoOut,
+    easeExpoInOut: easeExpoInOut,
+    springValue: springValue,
+    evalCursor: evalCursor,
+    mountStage: mountStage
+  };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    parseQuery();
+  }
+
+  global.VibeRig = VibeRig;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var UI = {"lang_attr": "en", "page_title": "W-001 Liquid Glass Specular Spotlight Card", "poster_kicker": "01 / OPTICS", "poster_tag": "IOR SPECIMEN · BK7 / SF10", "poster_headline": "OPTICAL", "poster_subhead": "CAUSTIC LENS 01", "spec_a_lbl": "ABBE NUMBER", "spec_a_val": "Vd 64.17", "spec_b_lbl": "FLATNESS", "spec_b_val": "L/4 @ 546nm", "spec_c_lbl": "DISPERSION RIM", "spec_c_val": "1.0 px C/A", "lens_badge": "LIQUID REFRACTION LENS", "pill_crown": "Crown 1.52", "pill_flint": "Flint 1.74", "copy_label": "Copy JSON Config", "ctrl_refract": "Refraction Scale", "ctrl_specular": "Specular Radius", "ctrl_frost": "Glass Frost Blur", "ctrl_omega": "Spring Omega", "ctrl_lite": "CSS Lite Fallback (0/1)", "lens_badge_lite": "CSS SPECULAR LITE"};
+  var SOUND_CUES = [{"t": 1.8, "type": "hover_air", "pan": -0.22, "gain": 0.68}, {"t": 5.2, "type": "hover_air", "pan": 0.24, "gain": 0.72}, {"t": 8.2, "type": "soft_click", "pan": 0.14, "gain": 0.88}, {"t": 8.24, "type": "glass_tap", "pan": 0.14, "gain": 0.86}, {"t": 11.1, "type": "spring_settle", "pan": 0.0, "gain": 0.7}];
+  var DURATION = 14.0;
+
+  window.__fxMeta = {
+    id: "W-001",
+    durationSec: DURATION,
+    bgColor: "#F3F2EE",
+    soundCues: SOUND_CUES
+  };
+
+  function posterHTML() {
+    return [
+      '<div class="poster-top">',
+      '  <span class="poster-kicker">' + UI.poster_kicker + '</span>',
+      '  <span class="poster-tag">' + UI.poster_tag + '</span>',
+      '</div>',
+      '<div class="poster-mid">',
+      '  <div class="poster-title-group">',
+      '    <div class="poster-headline">' + UI.poster_headline + '</div>',
+      '    <div class="poster-subhead">' + UI.poster_subhead + '</div>',
+      '    <div class="poster-ior-big" data-ior-readout="1">n = 1.52</div>',
+      '  </div>',
+      '  <div class="kinetic-stripes"><div class="kinetic-ring"></div></div>',
+      '</div>',
+      '<div class="poster-specs">',
+      '  <div class="spec-cell"><span class="spec-lbl">' + UI.spec_a_lbl + '</span><span class="spec-val">' + UI.spec_a_val + '</span></div>',
+      '  <div class="spec-cell"><span class="spec-lbl">' + UI.spec_b_lbl + '</span><span class="spec-val">' + UI.spec_b_val + '</span></div>',
+      '  <div class="spec-cell"><span class="spec-lbl">' + UI.spec_c_lbl + '</span><span class="spec-val">' + UI.spec_c_val + '</span></div>',
+      '</div>'
+    ].join("");
+  }
+
+  var basePoster = document.getElementById("base-poster");
+  var refractedPoster = document.getElementById("refracted-poster");
+  var lensWrap = document.getElementById("lens-wrap");
+  var glassLens = document.getElementById("glass-lens");
+  var lensSpecular = document.getElementById("lens-specular");
+  var lensBadge = document.getElementById("lens-badge");
+  var iorPill = document.getElementById("ior-pill");
+  var iorPillText = document.getElementById("ior-pill-text");
+  var pulseRing = document.getElementById("lens-pulse-ring");
+  var dispNode = document.getElementById("fx-disp");
+  var frostNode = document.getElementById("fx-frost");
+
+  basePoster.innerHTML = posterHTML();
+  refractedPoster.innerHTML = posterHTML();
+  lensBadge.textContent = UI.lens_badge;
+
+  var cachedHeadlines = document.querySelectorAll(".poster-headline");
+  var cachedStripes = document.querySelectorAll(".kinetic-stripes");
+  var cachedIorNodes = document.querySelectorAll("[data-ior-readout]");
+  var prevDispAttr = "";
+  var prevFrostAttr = "";
+
+  var chTL = document.getElementById("ch-tl");
+  var chTR = document.getElementById("ch-tr");
+  var chBL = document.getElementById("ch-bl");
+  var chBR = document.getElementById("ch-br");
+
+  var userToggledLite = false;
+
+  var rig = VibeRig.mountStage({
+    id: "W-001",
+    theme: "light",
+    copyLabel: UI.copy_label,
+    controls: [
+      { key: "refractionScale", label: UI.ctrl_refract, min: 8, max: 48, step: 1, value: 24 },
+      { key: "specularRadius", label: UI.ctrl_specular, min: 120, max: 420, step: 10, value: 260 },
+      { key: "frostBlur", label: UI.ctrl_frost, min: 2, max: 20, step: 1, value: 5 },
+      { key: "springOmega", label: UI.ctrl_omega, min: 10, max: 30, step: 1, value: 18 },
+      { key: "liteFallback", label: UI.ctrl_lite, min: 0, max: 1, step: 1, value: 0 }
+    ],
+    onParamChange: function (key) {
+      if (key === "liteFallback") {
+        userToggledLite = true;
+      }
+      if (rig.capture) {
+        window.__fxStep(lastSteppedT);
+      }
+    }
+  });
+
+  var reducedMotionMQ = (!rig.capture && typeof window.matchMedia === "function")
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+
+  function isReducedMotionActive() {
+    return !rig.capture && Boolean(reducedMotionMQ && reducedMotionMQ.matches);
+  }
+
+  function isLiteModeActive(params) {
+    if (rig.capture) return false;
+    if (userToggledLite) return (params.liteFallback || 0) >= 0.5;
+    return (params.liteFallback || 0) >= 0.5 || isReducedMotionActive();
+  }
+
+  if (isReducedMotionActive()) {
+    rig.params.liteFallback = 1;
+    var liteInput = document.querySelector('#vibe-tuning-drawer input[data-param-key="liteFallback"]');
+    if (liteInput) {
+      liteInput.value = "1";
+      if (liteInput.previousSibling && liteInput.previousSibling.lastChild) {
+        liteInput.previousSibling.lastChild.textContent = "1";
+      }
+    }
+  }
+
+  function computeLayout(vw, vh) {
+    var isPortrait = vh > vw;
+    var unitScale = isPortrait
+      ? Math.min(vw / 1080, vh / 1920)
+      : Math.min(vw / 1920, vh / 1080);
+
+    var baseW = isPortrait ? 640 : 620;
+    var baseH = isPortrait ? 450 : 390;
+    var posterW = Math.round(baseW * unitScale);
+    var posterH = Math.round(baseH * unitScale);
+    posterW = VibeRig.clamp(posterW, 320, Math.round(vw * 0.74));
+    posterH = VibeRig.clamp(posterH, 240, Math.round(vh * 0.56));
+
+    var posterLeft = Math.round((vw - posterW) * 0.5);
+    var posterTop = Math.round((vh - posterH) * (isPortrait ? 0.47 : 0.50));
+
+    var lensW = Math.round(posterW * 0.66);
+    var lensH = Math.round(posterH * 0.76);
+
+    var pad = Math.round(38 * unitScale);
+    return {
+      vw: vw,
+      vh: vh,
+      unitScale: unitScale,
+      posterW: posterW,
+      posterH: posterH,
+      posterLeft: posterLeft,
+      posterTop: posterTop,
+      posterCx: posterLeft + posterW * 0.5,
+      posterCy: posterTop + posterH * 0.5,
+      lensW: lensW,
+      lensH: lensH,
+      pad: Math.max(18, pad)
+    };
+  }
+
+  function buildKeyframes(lay) {
+    var vw = lay.vw;
+    var vh = lay.vh;
+    var cx = lay.posterCx;
+    var cy = lay.posterCy;
+    var rx = lay.posterW * 0.22;
+    var ry = lay.posterH * 0.19;
+
+    // Pill position when lens rests slightly right-of-center at t=8.2s
+    var clickLensCx = cx + rx * 0.28;
+    var clickLensCy = cy + ry * 0.16;
+    var pillX = clickLensCx + lay.lensW * 0.5 - 66;
+    var pillY = clickLensCy + lay.lensH * 0.5 - 32;
+
+    function nx(px) { return VibeRig.clamp(px / vw, 0.04, 0.96); }
+    function ny(py) { return VibeRig.clamp(py / vh, 0.04, 0.96); }
+
+    return [
+      { t: 0.00, x: nx(cx - lay.posterW * 0.58), y: ny(cy + lay.posterH * 0.48) },
+      { t: 1.55, x: nx(cx - lay.posterW * 0.58), y: ny(cy + lay.posterH * 0.48) },
+      { t: 2.55, x: nx(cx - rx * 0.95), y: ny(cy - ry * 0.85) },
+      { t: 4.15, x: nx(cx + rx * 1.05), y: ny(cy - ry * 0.55) },
+      { t: 5.85, x: nx(cx - rx * 0.72), y: ny(cy + ry * 0.92) },
+      { t: 7.35, x: nx(clickLensCx), y: ny(clickLensCy) },
+      { t: 8.20, x: nx(pillX), y: ny(pillY), click: true },
+      { t: 8.55, x: nx(pillX), y: ny(pillY) },
+      { t: 10.10, x: nx(cx + rx * 0.42), y: ny(cy - ry * 0.28) },
+      { t: 11.45, x: nx(cx + lay.posterW * 0.62), y: ny(cy + lay.posterH * 0.52) },
+      { t: 14.00, x: nx(cx + lay.posterW * 0.62), y: ny(cy + lay.posterH * 0.52) }
+    ];
+  }
+
+  function evalDeterministicState(t, lay, params) {
+    var curT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var kfs = buildKeyframes(lay);
+    var cur = VibeRig.evalCursor(curT, kfs, lay.vw, lay.vh);
+
+    var rx = lay.posterW * 0.22;
+    var ry = lay.posterH * 0.19;
+
+    // Rest offset shows clear split boundary between sharp poster and refracted glass
+    var restOffX = -lay.posterW * 0.085;
+    var restOffY = -lay.posterH * 0.055;
+
+    var engage = 0;
+    if (curT > 1.6 && curT < 10.8) {
+      var fadeIn = VibeRig.easeQuintInOut(VibeRig.clamp((curT - 1.6) / 0.95, 0, 1));
+      var fadeOut = 1 - VibeRig.easeQuintInOut(VibeRig.clamp((curT - 9.95) / 0.85, 0, 1));
+      engage = fadeIn * fadeOut;
+    }
+
+    var relX = VibeRig.clamp((cur.x - lay.posterCx) / (lay.posterW * 0.5), -1.1, 1.1);
+    var relY = VibeRig.clamp((cur.y - lay.posterCy) / (lay.posterH * 0.5), -1.1, 1.1);
+
+    // At t=8.2s pill click, hold lens steady near clickLensCx/Cy
+    var clickHold = 0;
+    if (curT >= 7.35 && curT <= 9.20) {
+      var cIn = VibeRig.easeQuintInOut(VibeRig.clamp((curT - 7.35) / 0.55, 0, 1));
+      var cOut = 1 - VibeRig.easeQuintInOut(VibeRig.clamp((curT - 8.65) / 0.55, 0, 1));
+      clickHold = cIn * cOut;
+    }
+
+    var trackOffX = VibeRig.lerp(relX * rx, rx * 0.28, clickHold);
+    var trackOffY = VibeRig.lerp(relY * ry, ry * 0.16, clickHold);
+
+    var offX = VibeRig.lerp(restOffX, trackOffX, engage);
+    var offY = VibeRig.lerp(restOffY, trackOffY, engage);
+
+    // Add gentle underdamped settle oscillation after cursor exits at 10.8s
+    var omega = params.springOmega || 18;
+    if (curT > 10.65) {
+      var settleMix = VibeRig.springValue(curT, 10.65, 1.0, 0.0, omega * 0.82, 0.58);
+      offX += settleMix * (lay.posterW * 0.022);
+      offY -= settleMix * (lay.posterH * 0.016);
+    }
+
+    var tiltY = VibeRig.clamp((offX / Math.max(1, rx)) * 8.5 * engage, -11, 11);
+    var tiltX = VibeRig.clamp((-offY / Math.max(1, ry)) * 7.5 * engage, -10, 10);
+
+    var isFlint = curT >= 8.20;
+    var pressScale = 1.0;
+    var dispBoost = 1.0;
+    var pulseP = -1;
+
+    if (curT >= 8.20) {
+      var dtClick = curT - 8.20;
+      // Closed-form spring impulse: quick dip to 0.942 then overshoot rebound to 1.0
+      var dip = Math.exp(-9.5 * dtClick) * Math.sin(omega * dtClick);
+      pressScale = 1.0 - 0.068 * dip;
+      dispBoost = VibeRig.springValue(curT, 8.20, 1.0, 1.62, omega, 0.56);
+      if (dtClick <= 0.75) {
+        pulseP = dtClick / 0.75;
+      }
+    }
+
+    var lensCx = lay.posterCx + offX;
+    var lensCy = lay.posterCy + offY;
+    var lensLeft = lensCx - lay.lensW * 0.5;
+    var lensTop = lensCy - lay.lensH * 0.5;
+
+    var specPctX = VibeRig.clamp(((cur.x - lensLeft) / Math.max(1, lay.lensW)) * 100, -15, 115);
+    var specPctY = VibeRig.clamp(((cur.y - lensTop) / Math.max(1, lay.lensH)) * 100, -15, 115);
+    if (engage < 0.05) {
+      specPctX = 34;
+      specPctY = 28;
+    }
+
+    return {
+      cursor: cur,
+      lensLeft: lensLeft,
+      lensTop: lensTop,
+      lensCx: lensCx,
+      lensCy: lensCy,
+      tiltX: tiltX,
+      tiltY: tiltY,
+      pressScale: pressScale,
+      dispScale: (params.refractionScale || 24) * dispBoost,
+      frostStd: (params.frostBlur || 5) * 0.18,
+      specRadius: (params.specularRadius || 260) * lay.unitScale,
+      specPctX: specPctX,
+      specPctY: specPctY,
+      isFlint: isFlint,
+      pulseP: pulseP
+    };
+  }
+
+  function applyVisualState(lay, st) {
+    chTL.style.left = (lay.posterLeft - lay.pad) + "px";
+    chTL.style.top = (lay.posterTop - lay.pad) + "px";
+    chTR.style.left = (lay.posterLeft + lay.posterW + lay.pad - 15) + "px";
+    chTR.style.top = (lay.posterTop - lay.pad) + "px";
+    chBL.style.left = (lay.posterLeft - lay.pad) + "px";
+    chBL.style.top = (lay.posterTop + lay.posterH + lay.pad - 15) + "px";
+    chBR.style.left = (lay.posterLeft + lay.posterW + lay.pad - 15) + "px";
+    chBR.style.top = (lay.posterTop + lay.posterH + lay.pad - 15) + "px";
+
+    var pScale = VibeRig.clamp(lay.posterW / 620, 0.56, 1.35);
+
+    basePoster.style.width = lay.posterW + "px";
+    basePoster.style.height = lay.posterH + "px";
+    basePoster.style.left = lay.posterLeft + "px";
+    basePoster.style.top = lay.posterTop + "px";
+    basePoster.style.padding = Math.round(26 * pScale) + "px " + Math.round(30 * pScale) + "px";
+
+    refractedPoster.style.width = lay.posterW + "px";
+    refractedPoster.style.height = lay.posterH + "px";
+    refractedPoster.style.padding = Math.round(26 * pScale) + "px " + Math.round(30 * pScale) + "px";
+
+    for (var i = 0; i < cachedHeadlines.length; i++) {
+      cachedHeadlines[i].style.fontSize = Math.round(46 * pScale) + "px";
+    }
+    for (var j = 0; j < cachedStripes.length; j++) {
+      cachedStripes[j].style.height = Math.round(154 * pScale) + "px";
+    }
+
+    var iorStr = st.isFlint ? "n = 1.74" : "n = 1.52";
+    for (var k = 0; k < cachedIorNodes.length; k++) {
+      cachedIorNodes[k].textContent = iorStr;
+    }
+
+    var liteActive = Boolean(st.liteMode);
+    if (liteActive) {
+      glassLens.classList.add("is-lite");
+      lensBadge.textContent = UI.lens_badge_lite;
+    } else {
+      glassLens.classList.remove("is-lite");
+      lensBadge.textContent = UI.lens_badge;
+    }
+
+    var effTiltX = st.reducedMotion ? 0 : st.tiltX;
+    var effTiltY = st.reducedMotion ? 0 : st.tiltY;
+    var effScale = st.reducedMotion ? 1.0 : st.pressScale;
+
+    lensWrap.style.width = lay.lensW + "px";
+    lensWrap.style.height = lay.lensH + "px";
+    lensWrap.style.transform =
+      "translate3d(" + st.lensLeft.toFixed(2) + "px," + st.lensTop.toFixed(2) + "px,0) " +
+      "perspective(1100px) " +
+      "rotateX(" + effTiltX.toFixed(3) + "deg) " +
+      "rotateY(" + effTiltY.toFixed(3) + "deg) " +
+      "scale(" + effScale.toFixed(4) + ")";
+
+    // Counter-translate inner poster so it refracts the exact underlying world region
+    var innerLeft = lay.posterLeft - st.lensLeft;
+    var innerTop = lay.posterTop - st.lensTop;
+    var mag = liteActive ? "1.0" : "1.045";
+    refractedPoster.style.transform =
+      "translate3d(" + innerLeft.toFixed(2) + "px," + innerTop.toFixed(2) + "px,0) scale(" + mag + ")";
+
+    var nextDispAttr = st.dispScale.toFixed(2);
+    if (nextDispAttr !== prevDispAttr) {
+      dispNode.setAttribute("scale", nextDispAttr);
+      prevDispAttr = nextDispAttr;
+    }
+    var nextFrostAttr = st.frostStd.toFixed(2);
+    if (nextFrostAttr !== prevFrostAttr) {
+      frostNode.setAttribute("stdDeviation", nextFrostAttr);
+      prevFrostAttr = nextFrostAttr;
+    }
+
+    lensSpecular.style.setProperty("--spec-x", st.specPctX.toFixed(2) + "%");
+    lensSpecular.style.setProperty("--spec-y", st.specPctY.toFixed(2) + "%");
+    lensSpecular.style.setProperty("--spec-r", Math.max(90, st.specRadius).toFixed(1) + "px");
+
+    if (st.isFlint) {
+      iorPill.classList.add("is-flint");
+      iorPillText.textContent = UI.pill_flint;
+    } else {
+      iorPill.classList.remove("is-flint");
+      iorPillText.textContent = UI.pill_crown;
+    }
+
+    if (st.pulseP >= 0 && st.pulseP <= 1) {
+      var ps = 0.5 + 2.1 * VibeRig.easeExpoOut(st.pulseP);
+      pulseRing.style.opacity = ((1 - st.pulseP) * 0.72).toFixed(3);
+      pulseRing.style.transform = "scale(" + ps.toFixed(3) + ")";
+    } else {
+      pulseRing.style.opacity = "0";
+      pulseRing.style.transform = "scale(0.4)";
+    }
+
+    rig.renderCursor(st.cursor);
+  }
+
+  var lastSteppedT = 0;
+
+  window.__fxStep = function (t) {
+    lastSteppedT = VibeRig.clamp(Number(t) || 0, 0, DURATION);
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var st = evalDeterministicState(lastSteppedT, lay, rig.getParams());
+    applyVisualState(lay, st);
+  };
+
+  window.__fxMotion = function (t0, t1) {
+    var lay = computeLayout(window.innerWidth || 1920, window.innerHeight || 1080);
+    var p = rig.getParams();
+    var s0 = evalDeterministicState(t0, lay, p);
+    var s1 = evalDeterministicState(t1, lay, p);
+    var dCur = Math.hypot(s1.cursor.x - s0.cursor.x, s1.cursor.y - s0.cursor.y);
+    var dLens = Math.hypot(s1.lensCx - s0.lensCx, s1.lensCy - s0.lensCy);
+    return Math.max(dCur, dLens);
+  };
+
+  if (rig.capture) {
+    window.__fxStep(0);
+    return;
+  }
+
+  // Live interactive mode when opened directly in browser
+  var humanActive = false;
+  var liveFlint = false;
+  var liveClickTime = -99;
+  var pointerX = (window.innerWidth || 1280) * 0.5;
+  var pointerY = (window.innerHeight || 720) * 0.5;
+  var liveOffX = -40;
+  var liveOffY = -24;
+  var liveVelX = 0;
+  var liveVelY = 0;
+
+  window.addEventListener("pointermove", function (ev) {
+    humanActive = true;
+    pointerX = ev.clientX;
+    pointerY = ev.clientY;
+  }, { passive: true });
+
+  iorPill.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    humanActive = true;
+    liveFlint = !liveFlint;
+    liveClickTime = performance.now() * 0.001;
+  });
+
+  glassLens.addEventListener("click", function () {
+    humanActive = true;
+    liveFlint = !liveFlint;
+    liveClickTime = performance.now() * 0.001;
+  });
+
+  var bootMs = performance.now();
+  var prevSec = bootMs * 0.001;
+
+  function tick(nowMs) {
+    var nowSec = nowMs * 0.001;
+    var dt = VibeRig.clamp(nowSec - prevSec, 0.001, 0.05);
+    prevSec = nowSec;
+
+    if (!humanActive) {
+      var loopT = ((nowMs - bootMs) * 0.001) % DURATION;
+      var autoLay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+      var autoParams = rig.getParams();
+      var autoSt = evalDeterministicState(loopT, autoLay, autoParams);
+      autoSt.liteMode = isLiteModeActive(autoParams);
+      autoSt.reducedMotion = isReducedMotionActive();
+      applyVisualState(autoLay, autoSt);
+    } else {
+      var lay = computeLayout(window.innerWidth || 1280, window.innerHeight || 720);
+      var params = rig.getParams();
+      var omega = params.springOmega || 18;
+      var zeta = 0.68;
+
+      var targetX = VibeRig.clamp(pointerX - lay.posterCx, -lay.posterW * 0.34, lay.posterW * 0.34);
+      var targetY = VibeRig.clamp(pointerY - lay.posterCy, -lay.posterH * 0.32, lay.posterH * 0.32);
+
+      var ax = -omega * omega * (liveOffX - targetX) - 2 * zeta * omega * liveVelX;
+      var ay = -omega * omega * (liveOffY - targetY) - 2 * zeta * omega * liveVelY;
+      liveVelX += ax * dt;
+      liveVelY += ay * dt;
+      liveOffX += liveVelX * dt;
+      liveOffY += liveVelY * dt;
+
+      var lensCx = lay.posterCx + liveOffX;
+      var lensCy = lay.posterCy + liveOffY;
+      var lensLeft = lensCx - lay.lensW * 0.5;
+      var lensTop = lensCy - lay.lensH * 0.5;
+
+      var dtClick = nowSec - liveClickTime;
+      var pressScale = 1.0;
+      var pulseP = -1;
+      if (dtClick >= 0 && dtClick < 0.8) {
+        pressScale = 1.0 - 0.068 * Math.exp(-9.5 * dtClick) * Math.sin(omega * dtClick);
+        pulseP = VibeRig.clamp(dtClick / 0.75, 0, 1);
+      }
+      var dispBoost = liveFlint
+        ? VibeRig.springValue(nowSec, liveClickTime, 1.0, 1.62, omega, 0.56)
+        : VibeRig.springValue(nowSec, liveClickTime, 1.62, 1.0, omega, 0.56);
+
+      applyVisualState(lay, {
+        cursor: null,
+        lensLeft: lensLeft,
+        lensTop: lensTop,
+        lensCx: lensCx,
+        lensCy: lensCy,
+        tiltX: VibeRig.clamp((-liveOffY / Math.max(1, lay.posterH * 0.25)) * 8.0, -11, 11),
+        tiltY: VibeRig.clamp((liveOffX / Math.max(1, lay.posterW * 0.25)) * 9.0, -12, 12),
+        pressScale: pressScale,
+        dispScale: (params.refractionScale || 24) * dispBoost,
+        frostStd: (params.frostBlur || 5) * 0.18,
+        specRadius: (params.specularRadius || 260) * lay.unitScale,
+        specPctX: VibeRig.clamp(((pointerX - lensLeft) / Math.max(1, lay.lensW)) * 100, -15, 115),
+        specPctY: VibeRig.clamp(((pointerY - lensTop) / Math.max(1, lay.lensH)) * 100, -15, 115),
+        isFlint: liveFlint,
+        pulseP: pulseP,
+        liteMode: isLiteModeActive(params),
+        reducedMotion: isReducedMotionActive()
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
