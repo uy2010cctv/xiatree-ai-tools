@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>欧盟数字电池护照 71 项纯静态样板演示（LMT / &gt;2kWh 储能）</title>
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --card: #FFFFFF;
+      --border: #E4E6E3;
+      --ink: #161917;
+      --muted: #5A635E;
+      --brand: #1F6B4F;
+      --brand-soft: #ECF4F0;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --info: #1D4ED8;
+      --info-soft: #EFF6FF;
+      --slate: #475569;
+      --slate-soft: #F1F5F9;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .banner {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #161917;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 16px;
+      border-bottom: 2px solid var(--brand);
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header.hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .fact-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .fact-card strong {
+      display: block;
+      font-size: 12px;
+      color: var(--brand);
+      margin-bottom: 2px;
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    button.pill:hover {
+      border-color: var(--brand);
+    }
+    button.pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .meta-strip span.label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .meta-strip strong {
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    button.tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+    button.tab .count {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    button.tab.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    button.tab.active .count {
+      color: var(--brand);
+    }
+    .layer-note {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: var(--card);
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+    .field-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .field-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .field-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field-id {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand);
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .field-en {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-factory { background: var(--brand-soft); color: var(--brand); border-color: #C7E2D5; }
+    .badge-importer { background: var(--info-soft); color: var(--info); border-color: #BFDBFE; }
+    .badge-nb { background: var(--warn-soft); color: var(--warn); border-color: #FDE68A; }
+    .badge-req { background: #F0FDF4; color: #166534; }
+    .badge-blank { background: #FFFBEB; color: #92400E; }
+    .badge-delay { background: var(--slate-soft); color: var(--slate); }
+    .badge-ref { background: var(--bg); color: var(--muted); border-color: var(--border); }
+    .sample-val {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--ink);
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+    .gap-line {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer.disclaimer {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    footer.disclaimer h2 {
+      font-size: 15px;
+      margin: 0 0 10px;
+    }
+    footer.disclaimer ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    footer.disclaimer li {
+      margin-bottom: 6px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .summary-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (min-width: 720px) {
+      h1 { font-size: 26px; }
+      .wrap { padding: 28px 24px 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">纯静态字段样板演示 · 一次性 71 项结构化整理服务 · 不含 10 年托管与公告机构认证</div>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">EU (EU) 2023/1542 · Annex XIII &amp; Art. 77 · 无后端纯前端演示</div>
+      <h1>欧盟数字电池护照 71 项结构化字段样板</h1>
+      <p class="subtitle">本页用于直观核对三层访问权限（公开层 / 维修回收层 / 监管层）全部 71 项数据属性、三方责任归属与 2027-02-18 首日填报状态。所有示例值均为虚构演示数据，不连接任何数据库或接口。</p>
+      <div class="facts">
+        <div class="fact-card"><strong>适用范围（剔除充电宝）</strong>LMT 轻型交通工具、&gt;2kWh 工业/储能、EV 动力电池；普通便携充电宝不在第 77 条范围内。</div>
+        <div class="fact-card"><strong>关键节点核验</strong>EU DPP Registry 已于 2026-07-20 上线；护照强制日 2027-02-18 未延期。</div>
+        <div class="fact-card"><strong>延期与留空实情</strong>供应链尽调已延至 2027-08-18；碳足迹二级细则尚未全落地，部分字段首日允许留空。</div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="样板切换与筛选">
+      <div class="control-row">
+        <div class="btn-group" role="group" aria-label="电池类型切换">
+          <button type="button" class="pill active" data-sample="lmt">LMT 电动自行车电池（48V 20Ah）</button>
+          <button type="button" class="pill" data-sample="ess">&gt;2kWh 户用/户外储能电池（51.2V 100Ah）</button>
+        </div>
+        <div class="summary-count" id="visible-count">当前显示 29 / 71 项</div>
+      </div>
+
+      <div class="meta-strip" id="sample-meta"></div>
+
+      <div class="tabs" role="tablist" aria-label="三层访问权限切换">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-layer="public">
+          公开层（Public）
+          <span class="count">29 项 · 扫码可见</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-layer="repair">
+          维修回收层（Legitimate Interest）
+          <span class="count">30 项 · 授权维修/回收</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-layer="regulatory">
+          监管层（Authorities / NB）
+          <span class="count">12 项 · 执法与公告机构</span>
+        </button>
+      </div>
+
+      <div class="control-row">
+        <input type="search" class="search-box" id="search-input" placeholder="按编号、中英文字段名、填报主体或首日状态筛选（如：碳足迹、eIDAS、延期）">
+      </div>
+    </section>
+
+    <div class="layer-note" id="layer-note"></div>
+    <section class="field-list" id="field-list" aria-live="polite"></section>
+
+    <footer class="disclaimer">
+      <h2>服务口径与法律责任切割说明</h2>
+      <ul>
+        <li><strong>唯一对外服务口径</strong>：一次性 71 项中英对照数据结构化整理与交付给欧盟进口商（¥1,980–¥3,980/型号，夏树深圳公司对公户开普票）。</li>
+        <li><strong>不含数据托管 SLA</strong>：本页面仅展示纯静态字段结构样板；后续动态 BMS 数据更新与 10 年期数据留存需由欧盟进口商或其选定的平台承担，夏树深圳公司不承诺 10 年全生命周期托管 SLA。</li>
+        <li><strong>非公告机构声明</strong>：夏树深圳公司不是欧盟公告机构（Notified Body），不提供碳足迹（Art.7）或再生材料（Art.8）第三方认证，也不作清关免责担保。</li>
+        <li><strong>法定注册主体</strong>：中国出口工厂无法绕过欧盟进口商直接完成欧盟官方注册；法定责任与 eIDAS 电子印章签署主体为欧盟进口商。</li>
+        <li><strong>隐私说明</strong>：本页为纯静态 HTML，零后端 API、零表单提交、零 Cookie 与零第三方跟踪脚本。</li>
+      </ul>
+    </footer>
+  </main>
+
+  <script>
+    const FIELDS = [{"id": 1, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "唯一电池标识符", "en": "Unique battery identifier (UID)", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "GS1 Digital Link / ISO 标准编码；常见缺口：工厂仅有内部 SN，未映射 EU 规范 URI", "lmt": "urn:gs1:01:06970000100124/21/LMT2612001", "ess": "urn:gs1:01:06970000200588/21/ESS2612009"}, {"id": 2, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "电池型号标识符", "en": "Battery model identifier", "owner": "工厂自填", "status": "首日必填", "gap": "规格书/BOM；常见缺口：内外销型号命名不一致", "lmt": "SZ-LMT-4820-E2", "ess": "SZ-ESS-51100-H1"}, {"id": 3, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "制造商名称/注册商号", "en": "Manufacturer name / registered trademark", "owner": "工厂自填", "status": "首日必填", "gap": "营业执照英文注册名；常见缺口：品牌简称代替法人全称", "lmt": "Shenzhen Sample Power Co., Ltd. (DEMO)", "ess": "Shenzhen Sample Energy Co., Ltd. (DEMO)"}, {"id": 4, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "制造商注册地址", "en": "Manufacturer postal address", "owner": "工厂自填", "status": "首日必填", "gap": "营业执照英文地址；常见缺口：缺邮编或省市区拼写不统一", "lmt": "Bao'an District, Shenzhen 518100, CN", "ess": "Pingshan District, Shenzhen 518118, CN"}, {"id": 5, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "制造商官网与联系邮箱", "en": "Manufacturer website & email contact", "owner": "工厂自填", "status": "首日必填", "gap": "对外合规邮箱；常见缺口：仅填业务员私人邮箱", "lmt": "demo-compliance@example.invalid", "ess": "demo-ess@example.invalid"}, {"id": 6, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "欧盟进口商/经济运营商标识", "en": "EU economic operator / importer identifier", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "EORI/税号/欧代协议；常见缺口：工厂误以为可绕过欧盟进口商直填", "lmt": "EU-IMP-DEMO-NL-001 (eIDAS 绑定)", "ess": "EU-IMP-DEMO-DE-002 (eIDAS 绑定)"}, {"id": 7, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "制造地点", "en": "Place of manufacturing", "owner": "工厂自填", "status": "首日必填", "gap": "生产基地地址及 ISO 3166 国家码；常见缺口：代工多厂区未区分批次", "lmt": "CN-GD Shenzhen Plant A", "ess": "CN-GD Shenzhen Plant B"}, {"id": 8, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "制造日期（年-月）", "en": "Manufacturing date (YYYY-MM)", "owner": "工厂自填", "status": "首日必填", "gap": "MES/出货记录；常见缺口：与包装标签日期格式不统一", "lmt": "2026-12", "ess": "2026-12"}, {"id": 9, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "投放欧盟市场日期", "en": "Date of placing on the EU market", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "清关放行/商业发票；常见缺口：工厂仅知离岸日期，需进口商回填", "lmt": "2027-02-20", "ess": "2027-02-25"}, {"id": 10, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "电池类别", "en": "Battery category", "owner": "工厂自填", "status": "首日必填", "gap": "法规分类字典（LMT/Industrial >2kWh/EV）；常见缺口：户外储能误标便携电池", "lmt": "LMT (轻型交通工具电池)", "ess": "Industrial >2 kWh (储能电池)"}, {"id": 11, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "电池重量（kg）", "en": "Battery mass (kg)", "owner": "工厂自填", "status": "首日必填", "gap": "出厂称重/规格书；常见缺口：未区分裸包与含支架毛重", "lmt": "4.85 kg", "ess": "46.2 kg"}, {"id": 12, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "电池化学体系", "en": "Battery chemistry", "owner": "工厂自填", "status": "首日必填", "gap": "电芯规格书；常见缺口：笼统写锂电，未注明 NMC/LFP 具体体系", "lmt": "Lithium-ion (NMC 811)", "ess": "Lithium-ion (LFP / LiFePO4)"}, {"id": 13, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "额定容量（Ah）", "en": "Rated capacity (Ah)", "owner": "工厂自填", "status": "首日必填", "gap": "规格书/UN38.3 报告；常见缺口：标称与实测最低值混淆", "lmt": "20 Ah", "ess": "100 Ah"}, {"id": 14, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "额定能量（kWh/Wh）", "en": "Rated energy (Wh / kWh)", "owner": "工厂自填", "status": "首日必填", "gap": "电压×容量核算值；常见缺口：未核对 2kWh 判定阈值", "lmt": "0.96 kWh (960 Wh)", "ess": "5.12 kWh (5120 Wh)"}, {"id": 15, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "标称电压（V）", "en": "Nominal voltage (V)", "owner": "工厂自填", "status": "首日必填", "gap": "规格书/BMS 参数；常见缺口：与工作电压区间混填", "lmt": "48.0 V", "ess": "51.2 V"}, {"id": 16, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "最低与最高电压（V）", "en": "Minimum and maximum voltage (V)", "owner": "工厂自填", "status": "首日必填", "gap": "电芯与保护板窗口；常见缺口：缺单体串联换算说明", "lmt": "39.0 V – 54.6 V", "ess": "40.0 V – 58.4 V"}, {"id": 17, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "电池商业质保期", "en": "Commercial warranty period", "owner": "工厂自填", "status": "首日必填", "gap": "销售合同/质保书；常见缺口：仅写年限，漏写容量保持率条件", "lmt": "24 months (SOH ≥ 75%)", "ess": "120 months / 6000 cycles"}, {"id": 18, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "单独收集标识（带叉垃圾桶）", "en": "Separate collection symbol confirmation", "owner": "工厂自填", "status": "首日必填", "gap": "丝印标签设计稿；常见缺口：电子版缺图文矢量链接", "lmt": "符合 Annex VI（带叉垃圾桶）", "ess": "符合 Annex VI（带叉垃圾桶）"}, {"id": 19, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "危险物质标识与符号", "en": "Hazardous substance labelling symbol", "owner": "工厂自填", "status": "首日必填", "gap": "标签/SDS；常见缺口：Cd/Pb 阈值超限核对缺失", "lmt": "无超标 Cd/Pb（示例）", "ess": "无超标 Cd/Pb（示例）"}, {"id": 20, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "CE 标志与合规标识", "en": "CE marking status", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "CE 技术文档与标签；常见缺口：缺少对应版本指令号", "lmt": "CE Marked (Sample)", "ess": "CE Marked (Sample)"}, {"id": 21, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "欧盟符合性声明（DoC）链接", "en": "EU Declaration of Conformity (DoC) link", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "签署版 EU DoC PDF；常见缺口：未由欧盟责任方签章归档", "lmt": "示例占位（需进口商签章版 URL）", "ess": "示例占位（需进口商签章版 URL）"}, {"id": 22, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(a)", "zh": "生产者延伸责任（EPR）注册号", "en": "EPR registration number (by member state)", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "各成员国回收组织回执；常见缺口：销往多国仅填德国号", "lmt": "DE-BattG-DEMO / NL-STIBAT-DEMO", "ess": "DE-BattG-DEMO / FR-COREPILE-DEMO"}, {"id": 23, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(b)", "zh": "碳足迹总量（kg CO2e/kWh）", "en": "Carbon footprint per functional unit", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "生命周期评估报告；常见缺口：LMT/储能细分二级授权法案未全落地，不可伪造数值", "lmt": "待二级细则落地（首日留空）", "ess": "待二级细则落地（首日留空）"}, {"id": 24, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(b)", "zh": "碳足迹分阶段占比（原材/生产/分销/回收）", "en": "Carbon footprint share per lifecycle stage", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "LCA 分项建模；常见缺口：电芯供应商未提供上游排放因子", "lmt": "待二级细则落地（首日留空）", "ess": "待二级细则落地（首日留空）"}, {"id": 25, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(b)", "zh": "碳足迹性能等级（A–E）", "en": "Carbon footprint performance class", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "欧盟分级授权法案；常见缺口：等级阈值尚未正式发布", "lmt": "待二级细则落地（首日留空）", "ess": "待二级细则落地（首日留空）"}, {"id": 26, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(c)", "zh": "再生钴/锂/镍/铅占比（公开摘要）", "en": "Recycled content share (Co/Li/Ni/Pb summary)", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "上游溯源与第三方核验；常见缺口：缺核算细则且无采购证明", "lmt": "待二级细则落地（首日留空）", "ess": "待二级细则落地（首日留空）"}, {"id": 27, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(d)", "zh": "预期循环寿命（标称循环次数）", "en": "Expected lifetime in cycles", "owner": "工厂自填", "status": "首日必填", "gap": "规格书/循环测试曲线；常见缺口：未写明充放电倍率与终止 SOH", "lmt": "800 cycles @0.5C (80% SOH)", "ess": "6000 cycles @0.5C (80% SOH)"}, {"id": 28, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(e)", "zh": "灭火剂与安全警示摘要", "en": "Extinguishing agent & safety summary", "owner": "工厂自填", "status": "首日必填", "gap": "MSDS/SDS 第 5 节；常见缺口：中英文灭火指引口径冲突", "lmt": "干粉/大量冷水持续降温（参考 SDS）", "ess": "干粉/专用储能灭火与喷淋降温"}, {"id": 29, "layer": "public", "layerLabel": "公开层", "ref": "Annex XIII.1(f)", "zh": "欧盟电池护照注册表状态", "en": "EU DPP Registry linkage status", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "EU DPP Registry（2026-07-20 已上线）；常见缺口：误传无需经进口商注册", "lmt": "待欧盟进口商持 eIDAS 绑定", "ess": "待欧盟进口商持 eIDAS 绑定"}, {"id": 30, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "正极材料详细化学组成", "en": "Detailed cathode material composition", "owner": "工厂自填", "status": "首日必填", "gap": "电芯材料清单/MSDS；常见缺口：供应商以保密为由拒给比例区间", "lmt": "LiNi0.8Co0.1Mn0.1O2 (示例)", "ess": "LiFePO4 (示例)"}, {"id": 31, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "负极材料详细化学组成", "en": "Detailed anode material composition", "owner": "工厂自填", "status": "首日必填", "gap": "电芯材料清单；常见缺口：未区分人造石墨/天然石墨/硅碳", "lmt": "人造石墨 (示例)", "ess": "人造石墨 (示例)"}, {"id": 32, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "电解液主要成分", "en": "Electrolyte composition", "owner": "工厂自填", "status": "首日必填", "gap": "SDS 成分表；常见缺口：缺溶剂与锂盐 CAS 对应", "lmt": "LiPF6 + EC/EMC/DMC (示例)", "ess": "LiPF6 + EC/DEC/EMC (示例)"}, {"id": 33, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "隔膜与关键辅材说明", "en": "Separator & auxiliary material specs", "owner": "工厂自填", "status": "首日必填", "gap": "电芯结构表；常见缺口：仅写 PP/PE，漏涂层信息", "lmt": "PE+陶瓷涂层隔膜", "ess": "PP/PE 复合隔膜"}, {"id": 34, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "关键原材料（CRM）清单及质量占比", "en": "Critical raw materials (CRM) mass share", "owner": "工厂自填", "status": "首日必填", "gap": "BOM 重量拆解；常见缺口：缺 Co/Li/Ni/天然石墨克重明细", "lmt": "Co/Li/Ni/Mn 区间（需 BOM 核算）", "ess": "Li/P/Graphite 区间（需 BOM 核算）"}, {"id": 35, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "有害物质名称及 CAS 编号", "en": "Hazardous substances (name & CAS No.)", "owner": "工厂自填", "status": "首日必填", "gap": "SDS 第 3 节/RoHS/REACH；常见缺口：缺超过 0.1% 阈值声明", "lmt": "碳酸乙烯酯等（见 SDS，示例）", "ess": "六氟磷酸锂等（见 SDS，示例）"}, {"id": 36, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(a)", "zh": "有害物质对健康与环境影响说明", "en": "Impact of hazardous substances", "owner": "工厂自填", "status": "首日必填", "gap": "SDS 第 2/11/12 节；常见缺口：仅贴中文版，无规范英文术语", "lmt": "按 EU CLP H/P 短语录入", "ess": "按 EU CLP H/P 短语录入"}, {"id": 37, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(b)", "zh": "电池包结构与电芯排布图纸", "en": "Pack architecture & cell arrangement", "owner": "工厂自填", "status": "首日必填", "gap": "结构 exploded view/CAD PDF；常见缺口：仅有总装外观图", "lmt": "13S8P 软包/圆柱排布图（受限访问）", "ess": "16S1P 方形铝壳排布图（受限访问）"}, {"id": 38, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(b)", "zh": "模组/电芯拆解步骤与工具清单", "en": "Dismantling instructions & tool list", "owner": "工厂自填", "status": "首日必填", "gap": "维修 SOP；常见缺口：焊接结构无非破坏拆解路径说明", "lmt": "绝缘扭矩扳手 T20/防静电SOP（示例）", "ess": "1000V 绝缘工具/高压断开SOP（示例）"}, {"id": 39, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(b)", "zh": "备件清单及订购渠道信息", "en": "Spare parts list & ordering contact", "owner": "工厂自填", "status": "首日必填", "gap": "售后 BOM；常见缺口：缺 BMS 板/线束/外壳备件料号", "lmt": "BMS-4820-R2 / 充电口组件", "ess": "BMS-51100-M1 / 断路器组件"}, {"id": 40, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(b)", "zh": "防触电/防热失控安全操作规程", "en": "Safety precautions for handling & repair", "owner": "工厂自填", "status": "首日必填", "gap": "安全操作手册；常见缺口：缺静置放电与绝缘测试阈值", "lmt": "断电静置 ≥15 min，戴绝缘手套", "ess": "DC 断路器分断，确认 <60V"}, {"id": 41, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(b)", "zh": "废旧电池储存与运输安全说明", "en": "End-of-life storage & transport guidance", "owner": "工厂自填", "status": "首日必填", "gap": "UN38.3 概要/ADR 指引；常见缺口：缺受损电池隔离运输要求", "lmt": "UN3480 锂电池防护箱规程", "ess": "UN3480 受损包阻燃隔离规程"}, {"id": 42, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(c)", "zh": "再生钴含量（消费前/后明细）", "en": "Recycled cobalt (pre-/post-consumer)", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "二级核算方法未全落地；常见缺口：无上游闭环发票链", "lmt": "待细则落地（首日留空）", "ess": "不适用（LFP 无钴，填 N/A 注明）"}, {"id": 43, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(c)", "zh": "再生锂含量（消费前/后明细）", "en": "Recycled lithium (pre-/post-consumer)", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "二级核算方法未全落地；常见缺口：无法区分原生与再生源", "lmt": "待细则落地（首日留空）", "ess": "待细则落地（首日留空）"}, {"id": 44, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(c)", "zh": "再生镍含量（消费前/后明细）", "en": "Recycled nickel (pre-/post-consumer)", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "二级核算方法未全落地；常见缺口：供应商无核验声明", "lmt": "待细则落地（首日留空）", "ess": "不适用（LFP 无镍，填 N/A 注明）"}, {"id": 45, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.2(c)", "zh": "再生铅含量（如适用）", "en": "Recycled lead (if applicable)", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "仅含铅体系需填报；常见缺口：未显式标注 N/A 易被判缺项", "lmt": "N/A（锂电无铅，需显式说明）", "ess": "N/A（锂电无铅，需显式说明）"}, {"id": 46, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(a)", "zh": "原始最大功率能力（W）", "en": "Original power capability (W)", "owner": "工厂自填", "status": "首日必填", "gap": "规格书/充放电测试；常见缺口：瞬时峰值与持续功率未区分", "lmt": "1440 W 持续 / 2400 W 峰值", "ess": "5120 W 持续 / 10240 W 峰值"}, {"id": 47, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(a)", "zh": "标称循环与日历寿命参考条件", "en": "Expected lifetime test conditions", "owner": "工厂自填", "status": "首日必填", "gap": "实验室测试 SOP；常见缺口：漏填温度/倍率/DOD 工况", "lmt": "25°C, 0.5C/0.5C, 100% DOD", "ess": "25°C, 0.5C/0.5C, 80% DOD"}, {"id": 48, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(a)", "zh": "初始往返能量效率（%）", "en": "Initial round-trip energy efficiency", "owner": "工厂自填", "status": "首日必填", "gap": "充放电效率测试报告；常见缺口：LMT/储能常缺该项实测记录", "lmt": "93.5% (示例)", "ess": "95.2% (示例)"}, {"id": 49, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(a)", "zh": "初始内阻（mΩ）", "en": "Initial internal resistance (pack/cell)", "owner": "工厂自填", "status": "首日必填", "gap": "出厂 EOL 测试；常见缺口：仅有电芯内阻，缺整包交流/直流内阻", "lmt": "≤45 mΩ (DC, 示例)", "ess": "≤18 mΩ (DC, 示例)"}, {"id": 50, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(a)", "zh": "允许工作温度范围（充/放电）", "en": "Permitted temperature range (charge/discharge)", "owner": "工厂自填", "status": "首日必填", "gap": "BMS 保护阈值；常见缺口：未拆分充电与放电低温下限", "lmt": "充电 0~45°C / 放电 -20~60°C", "ess": "充电 0~55°C / 放电 -20~55°C"}, {"id": 51, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(a)", "zh": "容量衰减与倍率定义阈值", "en": "Capacity fade & power fade thresholds", "owner": "工厂自填", "status": "首日必填", "gap": "质保/EOL 判定基准；常见缺口：缺梯次利用判定百分比", "lmt": "EOL 75% SOH (示例)", "ess": "EOL 70% SOH (示例)"}, {"id": 52, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "当前剩余容量 / 健康状态（SoH）", "en": "Remaining capacity / State of Health (SoH)", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "出厂初值为 100%；使用期由 BMS/进口商体系按规范接口更新（本服务仅整理数据结构，不含 10 年托管）", "lmt": "100%（出厂初始静态值）", "ess": "100%（出厂初始静态值）"}, {"id": 53, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "当前功率能力衰减（动态）", "en": "Power capability fade (dynamic)", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "出厂为 0%；常见缺口：工厂 BMS 通信协议无对应寄存器映射", "lmt": "0%（出厂初始态，需 BMS 字段映射）", "ess": "0%（出厂初始态，需 BMS 字段映射）"}, {"id": 54, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "内阻演化记录（动态）", "en": "Internal resistance evolution (dynamic)", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "BMS/运维平台侧读取字段；常见缺口：缺少采样周期与单位约定", "lmt": "待运维阶段回写（接口结构已定义）", "ess": "待运维阶段回写（接口结构已定义）"}, {"id": 55, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "累计充放电循环次数（动态）", "en": "Cumulative full charge/discharge cycles", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "BMS 寄存器；常见缺口：部分简易保护板无掉电记忆计数", "lmt": "0 cycles（出厂初始值）", "ess": "0 cycles（出厂初始值）"}, {"id": 56, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "超温/低温运行累计时长与事件", "en": "Negative events: extreme temp exposure", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "BMS 日志字段；常见缺口：未定义高低温告警阈值", "lmt": "0 events（模板含告警枚举）", "ess": "0 events（模板含告警枚举）"}, {"id": 57, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "深度放电/过充异常事件记录", "en": "Negative events: deep discharge/overcharge", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "BMS 异常日志；常见缺口：工厂导出表缺时间戳字段", "lmt": "0 events（出厂初始值）", "ess": "0 events（出厂初始值）"}, {"id": 58, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "事故/维修/模组更换记录", "en": "Accident & maintenance history log", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "售后工单结构；常见缺口：无标准化维修事件代码表", "lmt": "None（无事故/更换记录）", "ess": "None（无事故/更换记录）"}, {"id": 59, "layer": "repair", "layerLabel": "维修回收层", "ref": "Annex XIII.4(b)", "zh": "电池当前生命周期状态", "en": "Battery lifecycle status", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "枚举：Original/Repurposed/Remanufactured/Waste", "lmt": "Original（全新出厂）", "ess": "Original（全新出厂）"}, {"id": 60, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "电化学性能与耐久性测试报告", "en": "Performance & durability test report", "owner": "工厂自填", "status": "首日必填", "gap": "实验室完整测试 PDF（ISO/IEC 17025 优先）；常见缺口：仅摘要无原始曲线", "lmt": "DEMO-LAB-PERF-LMT-2026.pdf", "ess": "DEMO-LAB-PERF-ESS-2026.pdf"}, {"id": 61, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "电池安全与滥用测试报告", "en": "Safety & abuse test report (incl. thermal)", "owner": "工厂自填", "status": "首日必填", "gap": "EN 50604-1 / IEC 62619 / UN38.3；常见缺口：标准版本过期", "lmt": "EN 50604-1 / UN38.3 报告占位", "ess": "IEC 62619 / UN38.3 报告占位"}, {"id": 62, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "BMS 过充/过流/热失控保护验证报告", "en": "BMS protective function verification", "owner": "工厂自填", "status": "首日必填", "gap": "功能安全/保护板验证报告；常见缺口：仅填原理图无实测结果", "lmt": "DEMO-BMS-TEST-LMT.pdf", "ess": "DEMO-BMS-TEST-ESS.pdf"}, {"id": 63, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "碳足迹研究报告全文（Art. 7）", "en": "Full carbon footprint study report", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "须符合后续授权法案；常见缺口：本服务不做第三方认证", "lmt": "待二级细则落地（首日留空）", "ess": "待二级细则落地（首日留空）"}, {"id": 64, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "碳足迹公告机构核验编号与证书", "en": "Notified Body carbon footprint verification", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "NANDO 名录公告机构编号；常见缺口：误将普通咨询报告当证书", "lmt": "待公告机构核验（首日留空）", "ess": "待公告机构核验（首日留空）"}, {"id": 65, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "再生材料第三方审计与核验凭据（Art. 8）", "en": "Recycled content audit proof", "owner": "欧盟公告机构 Notified Body 认证", "status": "二级细则待落地·首日可留空", "gap": "质量平衡/物料发票链；常见缺口：缺上游冶炼厂级证据", "lmt": "待细则及公告机构核验（留空）", "ess": "待细则及公告机构核验（留空）"}, {"id": 66, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "供应链尽职调查政策与年度报告（Art. 48–52）", "en": "Supply chain due diligence policy & report", "owner": "欧盟公告机构 Notified Body 认证", "status": "2027-08-18 尽调延期项", "gap": "依 (EU) 2025/1561 已延至 2027-08-18；常见缺口：被部分服务商夸大为 2027-02 强制", "lmt": "延期至 2027-08-18", "ess": "延期至 2027-08-18"}, {"id": 67, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "尽职调查第三方审核结论", "en": "Due diligence third-party audit verdict", "owner": "欧盟公告机构 Notified Body 认证", "status": "2027-08-18 尽调延期项", "gap": "钴/锂/镍/天然石墨溯源审核；常见缺口：中小企业提前恐慌误购认证", "lmt": "延期至 2027-08-18", "ess": "延期至 2027-08-18"}, {"id": 68, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "有害物质合规测试报告（RoHS/REACH/Cd/Pb）", "en": "Hazardous substance restriction test report", "owner": "工厂自填", "status": "首日必填", "gap": "第三方实验室化学测试报告；常见缺口：按整机测而非关键材质拆分", "lmt": "DEMO-CHEM-LMT-2026.pdf", "ess": "DEMO-CHEM-ESS-2026.pdf"}, {"id": 69, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(a)", "zh": "欧盟符合性评估模块及证书编号", "en": "Conformity assessment module & certificate", "owner": "欧盟公告机构 Notified Body 认证", "status": "首日必填", "gap": "Module A/D1/G 等适用记录；常见缺口：混淆自声明与第三方模块", "lmt": "需进口商与公告机构确认", "ess": "需进口商与公告机构确认"}, {"id": 70, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(b)", "zh": "欧盟市场监督机构（MSA）追溯联络链", "en": "EU MSA traceability & dossier contact", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "欧盟境内法定责任人档案；常见缺口：仅填中国工厂座机", "lmt": "欧盟进口商法定档案占位", "ess": "欧盟进口商法定档案占位"}, {"id": 71, "layer": "regulatory", "layerLabel": "监管层", "ref": "Annex XIII.3(b)", "zh": "eIDAS 电子印章签名与注册表回执摘要", "en": "eIDAS electronic seal & Registry receipt", "owner": "欧盟进口商持 eIDAS 电子印章注册", "status": "首日必填", "gap": "EU DPP Registry 写入回执；常见缺口：中国工厂无欧盟 eIDAS 资质，须交欧盟进口商签章", "lmt": "须欧盟进口商持 eIDAS 签署", "ess": "须欧盟进口商持 eIDAS 签署"}];
+    const SAMPLES = {
+      lmt: {
+        title: "LMT 电动自行车电池（演示样板）",
+        spec: "48V 20Ah / 0.96 kWh (NMC 811)",
+        model: "SZ-LMT-4820-E2",
+        category: "LMT 轻型交通工具电池（Art.77 强制）",
+        importer: "欧盟进口商（持 eIDAS 电子印章签署注册）"
+      },
+      ess: {
+        title: ">2kWh 户用/户外储能电池（演示样板）",
+        spec: "51.2V 100Ah / 5.12 kWh (LFP)",
+        model: "SZ-ESS-51100-H1",
+        category: "Industrial >2 kWh 储能电池（Art.77 强制）",
+        importer: "欧盟进口商（持 eIDAS 电子印章签署注册）"
+      }
+    };
+    const LAYER_NOTES = {
+      public: "公开层（Annex XIII Point 1，#1–#29）：任何扫码者可见，涵盖制造商身份、基础规格、质保、法规标识及部分待细则落地的摘要字段。",
+      repair: "维修回收层（Annex XIII Points 2 & 4，#30–#59）：仅限独立维修商、梯次利用与回收机构等合法利益方访问，涵盖详尽材料化学成分、拆解指引与动态 SoH 结构。",
+      regulatory: "监管层（Annex XIII Point 3，#60–#71）：仅限欧盟市场监督机构（MSA）、公告机构（Notified Body）及欧盟委员会查阅，涵盖检测报告、核验凭证与 eIDAS 注册回执。"
+    };
+
+    let currentSample = "lmt";
+    let currentLayer = "public";
+    let query = "";
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function ownerBadgeClass(owner) {
+      if (owner.includes("公告机构")) return "badge-nb";
+      if (owner.includes("欧盟进口商")) return "badge-importer";
+      return "badge-factory";
+    }
+
+    function statusBadgeClass(status) {
+      if (status.includes("延期")) return "badge-delay";
+      if (status.includes("留空")) return "badge-blank";
+      return "badge-req";
+    }
+
+    function renderMeta() {
+      const s = SAMPLES[currentSample];
+      document.getElementById("sample-meta").innerHTML =
+        `<div><span class="label">当前演示型号</span><strong>${escapeHtml(s.model)}</strong></div>` +
+        `<div><span class="label">规格参数</span><strong>${escapeHtml(s.spec)}</strong></div>` +
+        `<div><span class="label">法规分类</span><strong>${escapeHtml(s.category)}</strong></div>` +
+        `<div><span class="label">法定注册方</span><strong>${escapeHtml(s.importer)}</strong></div>`;
+    }
+
+    function renderList() {
+      const q = query.trim().toLowerCase();
+      const matched = FIELDS.filter((f) => {
+        if (f.layer !== currentLayer) return false;
+        if (!q) return true;
+        const hay = `${f.id} ${f.ref} ${f.zh} ${f.en} ${f.owner} ${f.status} ${f.gap} ${f[currentSample]}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById("layer-note").textContent = LAYER_NOTES[currentLayer];
+      document.getElementById("visible-count").textContent =
+        `当前层显示 ${matched.length} / 71 项（总字段 71 项）`;
+
+      const container = document.getElementById("field-list");
+      if (!matched.length) {
+        container.innerHTML = '<div class="empty">当前筛选条件下没有匹配字段，请清空关键词或切换其他权限层。</div>';
+        return;
+      }
+
+      container.innerHTML = matched.map((f) => `
+        <article class="field-card">
+          <div class="field-head">
+            <div class="field-title"><span class="field-id">#${f.id}</span>${escapeHtml(f.zh)}</div>
+            <span class="badge badge-ref">${escapeHtml(f.ref)}</span>
+          </div>
+          <div class="field-en">${escapeHtml(f.en)}</div>
+          <div class="badges">
+            <span class="badge ${ownerBadgeClass(f.owner)}">${escapeHtml(f.owner)}</span>
+            <span class="badge ${statusBadgeClass(f.status)}">${escapeHtml(f.status)}</span>
+          </div>
+          <div class="sample-val">${escapeHtml(f[currentSample])}</div>
+          <div class="gap-line">资料来源与常见缺口：${escapeHtml(f.gap)}</div>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentSample = btn.dataset.sample;
+        document.querySelectorAll("[data-sample]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderMeta();
+        renderList();
+      });
+    });
+
+    document.querySelectorAll("[data-layer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLayer = btn.dataset.layer;
+        document.querySelectorAll("[data-layer]").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        renderList();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      query = e.target.value;
+      renderList();
+    });
+
+    renderMeta();
+    renderList();
+  </script>
+</body>
+</html>
