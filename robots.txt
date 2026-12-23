@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /fx/deliveries/
 Allow: /
 
 User-agent: GPTBot
