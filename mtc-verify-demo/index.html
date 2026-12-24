@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F6B4F'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h7' stroke='%23FFFFFF' stroke-width='2.3' stroke-linecap='round'/%3E%3Ccircle cx='22.5' cy='20.5' r='3.5' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3C/svg%3E">
+  <title>EN 10204 3.1 MTC Heat-No. Verification &amp; 2026 CBAM Precursor Mapping — Static Demo</title>
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --card: #FFFFFF;
+      --border: #E4E6E3;
+      --border-strong: #CBD0CC;
+      --ink: #161917;
+      --muted: #5A635E;
+      --brand: #1F6B4F;
+      --brand-soft: #ECF4F0;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #991B1B;
+      --danger-soft: #FEE2E2;
+      --slate: #334155;
+      --slate-soft: #F1F5F9;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top-banner {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #161917;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 9px 14px;
+      border-bottom: 2px solid var(--brand);
+      letter-spacing: 0.01em;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .brand-tag {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    header.hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .zh-inline {
+      display: block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .switcher-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 16px 0 8px;
+    }
+    .sample-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      color: var(--ink);
+      font: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+    }
+    .tab-btn[aria-selected="true"] {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .tab-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tab-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .tab-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .cert-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .mode-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .mode-pill.factory {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid #C6DFD4;
+    }
+    .mode-pill.distributor {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid #F6D58D;
+    }
+    .cert-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .cert-meta-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .verify-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-width: 250px;
+      flex: 0 0 auto;
+    }
+    .verify-status {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .verify-status.ok { color: var(--brand); }
+    .verify-status.bad { color: var(--danger); }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: currentColor;
+      display: inline-block;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kv-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .kv-k {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .kv-v {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .mono { font-family: var(--mono); }
+    .hash-bar {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hash-bar.tampered {
+      background: var(--danger-soft);
+      border-color: #FCA5A5;
+    }
+    .hash-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hash-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate);
+    }
+    .hash-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--ink);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      appearance: none;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--slate-soft); }
+    .btn-sm.active-warn {
+      border-color: #DC2626;
+      color: var(--danger);
+      background: #FFFFFF;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .section-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+    .pass-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .chain-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+    }
+    .chain-node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .chain-node strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .chain-arrow {
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .callout {
+      border-left: 3px solid var(--warn);
+      background: var(--warn-soft);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 12.5px;
+      color: #78350F;
+      margin-top: 12px;
+    }
+    .callout.green {
+      border-left-color: var(--brand);
+      background: var(--brand-soft);
+      color: #144332;
+    }
+    .signoff-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .scope-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      font-size: 12.5px;
+    }
+    .scope-card h3 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .scope-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+    footer.disclaimer-footer {
+      margin-top: 20px;
+      background: #161917;
+      color: #F3F4F6;
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .disclaimer-title {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #FCD34D;
+      margin-bottom: 6px;
+    }
+    .disclaimer-exact {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .footer-meta {
+      font-size: 11.5px;
+      color: #9CA3AF;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 820px) {
+      .sample-tabs, .scope-grid { grid-template-columns: 1fr; }
+      .kv-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .signoff-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner">
+    STATIC SAMPLE DEMO · Fictional industrial lots for workflow illustration only · Zero backend / zero form submission / 静态演示页（虚构样本）
+  </div>
+
+  <main class="wrap">
+    <div class="brand-bar">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#1F6B4F"></rect>
+          <path d="M9 11h14M9 16h10M9 21h7" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path>
+          <circle cx="22.5" cy="20.5" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="2"></circle>
+        </svg>
+        <span>LichenAgent</span>
+      </div>
+      <div class="brand-tag">EN 10204 3.1 MTC + 2026 CBAM Precursor Demo</div>
+    </div>
+
+    <header class="hero">
+      <span class="eyebrow">Static Workflow Preview · 静态合规演示</span>
+      <h1>EN 10204 3.1 Mill Test Certificate Heat-No. Verification &amp; 2026 EU CBAM Precursor Mapping</h1>
+      <p class="subtitle">
+        Reference view showing how a licensed manufacturer hosts its own EN 10204 3.1 certificate PDF under its own domain, or how an exporter/distributor links split-lot shipments to an unmodified original mill PDF with SHA-256 integrity checks and CBAM precursor heat tracking.
+        <span class="zh-inline">演示合法生产厂自有域名签发 EN 10204 3.1 材质单，以及贸易商关联原厂 PDF 原件做拆单追溯（原件与抬头完整保留，零篡改），同步映射 2026 欧盟 CBAM 炉号前体。</span>
+      </p>
+    </header>
+
+    <div class="switcher-label">Switch Illustrative Sample Lot / 切换 3 组典型出口样本</div>
+    <div class="sample-tabs" role="tablist" aria-label="Sample MTC Records">
+      <button type="button" class="tab-btn" role="tab" id="tab-fastener" aria-selected="true" data-sample="fastener">
+        <div class="tab-kicker"><span>01 · Fasteners / 紧固件</span><span>Self-Issued 3.1</span></div>
+        <div class="tab-title">ASTM A193 Gr.B7 / ISO 898-1 10.9</div>
+        <div class="tab-sub">Yongnian Alloy Steel Stud Bolts · 永年合金钢螺栓</div>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-valve" aria-selected="false" data-sample="valve">
+        <div class="tab-kicker"><span>02 · Valves / 承压阀门</span><span>Self-Issued 3.1</span></div>
+        <div class="tab-title">ASTM A351 CF8M / EN 1.4408</div>
+        <div class="tab-sub">Wenzhou Valve Body Casting · 温州不锈钢阀体</div>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-pipe" aria-selected="false" data-sample="pipe">
+        <div class="tab-kicker"><span>03 · Stainless Pipe / 管材</span><span>Original Mill PDF</span></div>
+        <div class="tab-title">ASTM A312 TP316L / EN 1.4404</div>
+        <div class="tab-sub">Wuxi/Foshan Split-Lot Traceability · 拆单关联原件</div>
+      </button>
+    </div>
+
+    <section id="cert-root" aria-live="polite"></section>
+
+    <section class="card" aria-label="Legal Issuance Boundaries">
+      <div class="section-head">
+        <h2>Compliance &amp; Issuance Boundaries / 合法签发与追溯边界</h2>
+        <span class="section-note">Zero alteration of original mill documents</span>
+      </div>
+      <div class="scope-grid">
+        <div class="scope-card">
+          <h3>Manufacturer Self-Issued 3.1 / 生产厂自签</h3>
+          <p>Issued exclusively by the licensed producing mill's QA department independent of manufacturing, hosted on the mill's own domain (e.g. <code>mtc.yourmill.com</code>) with immutable PDF checksum.</p>
+        </div>
+        <div class="scope-card">
+          <h3>Distributor Split-Lot Link / 贸易商原件拆单</h3>
+          <p>When a trader splits one mill coil/bar heat across multiple buyers, the portal attaches the <strong>unmodified original mill PDF</strong> and records delivery-note allocation quantity. Original mill letterhead stays intact.</p>
+        </div>
+        <div class="scope-card">
+          <h3>3.2 &amp; CBAM Verifier Separation / 独立核查边界</h3>
+          <p>Pressure-equipment 3.2 certificates require an independent third-party inspection body. CBAM actual emissions reporting requires an EU-accredited verifier; unverified lots fall back to EU default values with mark-ups.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="disclaimer-footer">
+      <div class="disclaimer-title">Mandatory Legal Disclaimer / 强制法律免责声明</div>
+      <p class="disclaimer-exact" id="mandatory-disclaimer">Not an EN 10204 3.2 independent third-party inspection body; not an EU CBAM accredited verifier / 非 EN 10204 3.2 第三方独立检验机构、非 EU CBAM 认可核查机构，仅提供合规文档托管与炉号防伪展示工具</p>
+      <div class="footer-meta">
+        <span>All company names, certificate numbers, heat IDs, SHA-256 hashes, and emission numbers on this page are fictional illustrative samples.</span>
+        <span>Zero backend · Zero cookies · Zero form collection · LichenAgent Static Demo</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const SAMPLES = {
+      fastener: {
+        modeClass: "factory",
+        modeLabel: "Manufacturer Self-Issued EN 10204 3.1 / 合法生产厂自签 3.1",
+        domain: "mtc.sample-yongnian-fastener.example",
+        certNo: "SAMPLE-YN-31-2026-0418",
+        issuer: "Sample Yongnian Precision Fastener Co., Ltd. (QA Dept.)",
+        issuerZh: "示例：河北永年某合金钢紧固件生产厂（质量检验部独立签发）",
+        standard: "EN 10204 3.1 · ASTM A193 Gr.B7 / ISO 898-1 10.9",
+        product: "M24 × 180 mm Alloy Steel Stud Bolts + 2H Heavy Hex Nuts",
+        heatNo: "HT-26B7-09142",
+        lotQty: "2,400 pcs (1.92 t net)",
+        issueDate: "2026-12-18",
+        pdfName: "SAMPLE_EN10204_3.1_HT-26B7-09142.pdf (original signed)",
+        sha256: "8f4e2a91c6d07b35e12a9840f3b7c6d1a5e2f9084c7b1d3e6a0f5c8b2d4e7a19",
+        tamperedSha256: "0a1b9d44e2f78c1033a8b5d2e9f1c4a7b0e3d6f8a2c5b9e1d4f7a0c3b6e9d2f0",
+        chem: [
+          ["C (Carbon)", "0.37 – 0.49", "0.42", "Spectrometer"],
+          ["Si (Silicon)", "0.15 – 0.35", "0.24", "Spectrometer"],
+          ["Mn (Manganese)", "0.65 – 1.10", "0.88", "Spectrometer"],
+          ["P (Phosphorus)", "≤ 0.035", "0.014", "Spectrometer"],
+          ["S (Sulfur)", "≤ 0.040", "0.009", "Spectrometer"],
+          ["Cr (Chromium)", "0.75 – 1.20", "0.97", "Spectrometer"],
+          ["Mo (Molybdenum)", "0.15 – 0.25", "0.20", "Spectrometer"]
+        ],
+        mech: [
+          ["Tensile Strength Rm", "≥ 860 MPa (A193 B7)", "942 MPa", "ISO 6892-1"],
+          ["Yield Strength Rp0.2", "≥ 725 MPa", "815 MPa", "ISO 6892-1"],
+          ["Elongation A5", "≥ 16 %", "19.4 %", "ISO 6892-1"],
+          ["Reduction of Area Z", "≥ 50 %", "58.2 %", "ISO 6892-1"],
+          ["Hardness HRC", "≤ 35 HRC (29–34 target)", "31.5 HRC", "ISO 6508-1"],
+          ["Proof Load (Full-Size)", "ISO 898-1 Cl. 10.9 Pass", "Passed (0 crack)", "ISO 898-1"]
+        ],
+        processNote: "Heat Treatment: Quenched 860 °C (oil) + Tempered 610 °C (min 2 h). Thread rolling after Q&T; 100% visual & Go/No-Go gauge checked.",
+        inspector: "QA Authorized Representative · L. Zhang (Sample ID: QA-07)",
+        inspectorNote: "Declared independent of production department under EN 10204 clause 4.1.2 (illustrative record).",
+        cbam: {
+          cnCode: "7318 15 88",
+          cnDesc: "Other screws and bolts, iron/steel, tensile strength ≥ 800 MPa (CBAM Annex I covered)",
+          route: "EAF (Scrap-based Electric Arc Furnace wire rod)",
+          directSee: "0.74 tCO2e / t product (illustrative)",
+          indirectSee: "0.31 tCO2e / t product (illustrative)",
+          precursorChain: [
+            ["Raw Steel Billet / 钢坯母炉号", "EAF-BL-260883"],
+            ["42CrMo4 Wire Rod / 盘条批号", "WR-26B7-4410"],
+            ["Finished Stud Lot / 紧固件炉批", "HT-26B7-09142"]
+          ],
+          tip: "Definitive CBAM period began 2026-01-01. Confirm CN 7318 15 88 with your EU declarant; actual embedded emissions must be verified by an EU-accredited CBAM verifier, otherwise EU default values with statutory mark-up apply.",
+          tipTone: "green"
+        }
+      },
+      valve: {
+        modeClass: "factory",
+        modeLabel: "Manufacturer Self-Issued EN 10204 3.1 / 合法生产厂自签 3.1",
+        domain: "mtc.sample-wenzhou-valve.example",
+        certNo: "SAMPLE-WZ-31-2026-0702",
+        issuer: "Sample Wenzhou Stainless Valve Foundry Co., Ltd. (QA Lab)",
+        issuerZh: "示例：浙江温州某承压阀门铸造生产厂（理化检验室独立签发）",
+        standard: "EN 10204 3.1 · ASTM A351 CF8M / EN 1.4408",
+        product: "DN80 PN40 316SS Floating Ball Valve Body Casting",
+        heatNo: "HT-CF8M-61108",
+        lotQty: "180 pcs (1.46 t rough casting)",
+        issueDate: "2026-12-20",
+        pdfName: "SAMPLE_EN10204_3.1_HT-CF8M-61108.pdf (original signed)",
+        sha256: "3c7a1e55b8d90f42a6c1e8b3d7f04a92c5e8b1d4f7a03c6e9b2d5f8a1c4e7b09",
+        tamperedSha256: "f12d44a8c9b03e6617f5a2d8c4b1e906a3d7f2c8b5e1a4d9c0b7e3f6a2d5c8b1",
+        chem: [
+          ["C (Carbon)", "≤ 0.08", "0.052", "OES"],
+          ["Si (Silicon)", "≤ 1.50", "0.86", "OES"],
+          ["Mn (Manganese)", "≤ 1.50", "0.94", "OES"],
+          ["P (Phosphorus)", "≤ 0.040", "0.024", "OES"],
+          ["S (Sulfur)", "≤ 0.040", "0.011", "OES"],
+          ["Cr (Chromium)", "18.0 – 21.0", "18.72", "OES"],
+          ["Ni (Nickel)", "9.0 – 12.0", "9.68", "OES"],
+          ["Mo (Molybdenum)", "2.0 – 3.0", "2.19", "OES"]
+        ],
+        mech: [
+          ["Tensile Strength Rm", "≥ 485 MPa (A351 CF8M)", "548 MPa", "ASTM A370"],
+          ["Yield Strength Rp0.2", "≥ 205 MPa", "262 MPa", "ASTM A370"],
+          ["Elongation A5", "≥ 30 %", "41.6 %", "ASTM A370"],
+          ["Hardness HBW", "≤ 190 HBW (internal)", "162 HBW", "ISO 6506-1"],
+          ["Impact KV2 (optional -20°C)", "≥ 40 J (if PED spec)", "68 / 71 / 65 J", "ISO 148-1"],
+          ["Hydrostatic Shell Test", "60 bar × 3 min (EN 12266)", "No leakage", "EN 12266-1"]
+        ],
+        processNote: "Solution annealed 1,080 °C + rapid water quench. Intergranular corrosion check ref. ASTM A262 Practice E (sample). Note: if buyer contract mandates PED Category III/IV independent witnessing, EN 10204 3.2 is required separately.",
+        inspector: "QA Authorized Representative · H. Chen (Sample ID: NDT-03)",
+        inspectorNote: "Self-issued 3.1 by foundry QA only. Does not replace third-party EN 10204 3.2 inspection where required by contract or PED.",
+        cbam: {
+          cnCode: "8481 80 81 (valve) / Precursor 7222 · 7325",
+          cnDesc: "Finished valves (HS 8481) require precursor heat mapping when EU buyers request embedded steel/casting data",
+          route: "Induction Furnace (Stainless Scrap + FeCr / FeMo)",
+          directSee: "1.62 tCO2e / t casting (illustrative)",
+          indirectSee: "0.49 tCO2e / t casting (illustrative)",
+          precursorChain: [
+            ["Master Alloy & Scrap / 合金原料批", "MA-316-26105"],
+            ["Rough Valve Body Heat / 铸造炉号", "HT-CF8M-61108"],
+            ["Machined Assembly Lot / 成品装配批", "VAL-PN40-0702"]
+          ],
+          tip: "Scope check: verify with the EU importer whether your customs CN code is inside CBAM Annex I. Finished valves (8481) differ from covered crude iron/steel/castings, yet EU buyers still ask for precursor heat IDs and supplier emissions sheets in advance.",
+          tipTone: "warn"
+        }
+      },
+      pipe: {
+        modeClass: "distributor",
+        modeLabel: "Distributor Split-Lot Linked to Original Mill PDF / 贸易商关联原厂 PDF 拆单追溯（抬头保留）",
+        domain: "trace.sample-wuxi-stainless.example",
+        certNo: "ORIG-MILL-31-2026-88412 (Split Ref: SP-02/05)",
+        issuer: "Original Producing Mill PDF preserved unmodified (Sample: Large Stainless Mill Group)",
+        issuerZh: "原厂 PDF 原件与出厂抬头 100% 保留未改 · 仅附加贸易商拆单交货数量关联记录",
+        standard: "EN 10204 3.1 (original mill) · ASTM A312 TP316L / EN 1.4404",
+        product: "Ø60.3 × 3.91 mm Seamless Austenitic Stainless Steel Pipe (Split Delivery: 38 / 120 pcs)",
+        heatNo: "HT-316L-265094",
+        lotQty: "Allocated 38 pcs (1.24 t) from 120 pcs (3.92 t) master heat",
+        issueDate: "2026-12-12 (Split link: 2026-12-22)",
+        pdfName: "ORIGINAL_MILL_EN10204_3.1_HT-316L-265094.pdf (unmodified)",
+        sha256: "d41e7b09c2f86a35e094b7d2c1a8f5e3b6d0c9a2e4f7b1d8a3c6e9f2b5d8a1c4",
+        tamperedSha256: "9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c",
+        chem: [
+          ["C (Carbon)", "≤ 0.030 (EN 1.4404)", "0.019", "Original Mill OES"],
+          ["Si (Silicon)", "≤ 1.00", "0.48", "Original Mill OES"],
+          ["Mn (Manganese)", "≤ 2.00", "1.34", "Original Mill OES"],
+          ["P (Phosphorus)", "≤ 0.045", "0.029", "Original Mill OES"],
+          ["S (Sulfur)", "≤ 0.015 (EN)", "0.004", "Original Mill OES"],
+          ["Cr (Chromium)", "16.5 – 18.5", "16.95", "Original Mill OES"],
+          ["Ni (Nickel)", "10.0 – 13.0", "10.22", "Original Mill OES"],
+          ["Mo (Molybdenum)", "2.00 – 2.50", "2.08", "Original Mill OES"]
+        ],
+        mech: [
+          ["Tensile Strength Rm", "490 – 690 MPa (EN) / ≥485", "574 MPa", "Original Mill Test"],
+          ["Yield Strength Rp0.2", "≥ 190 MPa (EN) / ≥170", "258 MPa", "Original Mill Test"],
+          ["Elongation A5", "≥ 40 % (longitudinal)", "49.5 %", "Original Mill Test"],
+          ["Hardness HRB", "≤ 90 HRB", "79 HRB", "Original Mill Test"],
+          ["Eddy Current / Hydro", "100% EN 10893-1 / ASTM A999", "Passed", "Original Mill NDT"],
+          ["Split-Lot Quantity Check", "38 pcs ≤ 120 pcs remaining", "Verified Balance", "Distributor Log"]
+        ],
+        processNote: "Original Mill PDF hash matches master archive. Distributor record ONLY links delivery note DN-2026-1222-B (38 pcs) to remaining balance (82 pcs left across future shipments). No original mill letterhead or lab numbers are modified.",
+        inspector: "Original Mill Sign-off Preserved · Distributor Link by Traceability Admin",
+        inspectorNote: "Distributor does NOT sign as manufacturer. Downstream EU buyer verifies original mill SHA-256 directly plus split quantity balance.",
+        cbam: {
+          cnCode: "7304 41 00",
+          cnDesc: "Seamless tubes and pipes, circular cross-section, cold-drawn, stainless steel (CBAM Annex I covered)",
+          route: "EAF + AOD Refining (Primary stainless billet)",
+          directSee: "1.48 tCO2e / t pipe (illustrative)",
+          indirectSee: "0.62 tCO2e / t pipe (illustrative)",
+          precursorChain: [
+            ["AOD Steel Billet Heat / 原厂圆坯炉号", "AOD-BL-261742"],
+            ["Seamless Mother Pipe / 母管炉批号", "HT-316L-265094"],
+            ["Split Delivery Ref / 贸易商拆单号", "SP-02/05 (38 pcs)"]
+          ],
+          tip: "Definitive CBAM compliance note: CN 7304 41 00 falls directly inside CBAM Annex I. Preserve the original mill heat ID and mill operator identification unmodified across every split lot so the EU declarant can attach accredited verifier reports.",
+          tipTone: "green"
+        }
+      }
+    };
+
+    let currentKey = "fastener";
+    let tamperMode = false;
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const s = SAMPLES[currentKey];
+      const shownHash = tamperMode ? s.tamperedSha256 : s.sha256;
+      const hashStatusText = tamperMode
+        ? "HASH MISMATCH — 1-BYTE CHANGE DETECTED (模拟文件被改动报警)"
+        : "SHA-256 MATCHED · ILLUSTRATIVE ORIGINAL PDF (哈希一致示例)";
+      const chemRows = s.chem.map(r => `
+        <tr>
+          <td><strong>${esc(r[0])}</strong></td>
+          <td class="mono">${esc(r[1])}</td>
+          <td class="mono"><strong>${esc(r[2])}</strong></td>
+          <td>${esc(r[3])}</td>
+          <td><span class="pass-badge">OK</span></td>
+        </tr>`).join("");
+      const mechRows = s.mech.map(r => `
+        <tr>
+          <td><strong>${esc(r[0])}</strong></td>
+          <td>${esc(r[1])}</td>
+          <td class="mono"><strong>${esc(r[2])}</strong></td>
+          <td>${esc(r[3])}</td>
+          <td><span class="pass-badge">PASS</span></td>
+        </tr>`).join("");
+      const chainHtml = s.cbam.precursorChain.map((n, i) => `
+        ${i > 0 ? '<span class="chain-arrow" aria-hidden="true">→</span>' : ""}
+        <div class="chain-node"><span>${esc(n[0])}</span><strong>${esc(n[1])}</strong></div>`).join("");
+
+      document.getElementById("cert-root").innerHTML = `
+        <article class="card">
+          <div class="cert-head">
+            <div>
+              <span class="mode-pill ${s.modeClass}">${esc(s.modeLabel)}</span>
+              <h2 class="cert-title">${esc(s.product)}</h2>
+              <p class="cert-meta-sub">${esc(s.issuer)}<br>${esc(s.issuerZh)}</p>
+            </div>
+            <div class="verify-box">
+              <div class="verify-status ${tamperMode ? "bad" : "ok"}">
+                <span class="dot"></span>
+                <span>${tamperMode ? "TAMPER ALERT (SIMULATED)" : "PDF INTEGRITY OK (SAMPLE)"}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">Host Domain (Example):</div>
+              <div class="mono" style="font-size:12px;font-weight:700;word-break:break-all;">${esc(s.domain)}</div>
+            </div>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv-item">
+              <div class="kv-k">Certificate No. / 质保书号</div>
+              <div class="kv-v mono">${esc(s.certNo)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Heat / Batch No. / 炉批号</div>
+              <div class="kv-v mono">${esc(s.heatNo)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Quantity / 数量</div>
+              <div class="kv-v">${esc(s.lotQty)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Issue Date / 签发日期</div>
+              <div class="kv-v mono">${esc(s.issueDate)}</div>
+            </div>
+          </div>
+
+          <div class="hash-bar ${tamperMode ? "tampered" : ""}">
+            <div class="hash-row">
+              <span class="hash-label">${esc(hashStatusText)}</span>
+              <div class="btn-row">
+                <button type="button" class="btn-sm" id="btn-copy-hash">Copy SHA-256</button>
+                <button type="button" class="btn-sm ${tamperMode ? "active-warn" : ""}" id="btn-toggle-tamper">
+                  ${tamperMode ? "Restore Original Hash / 恢复原件指纹" : "Simulate 1-Byte Tamper / 模拟篡改检测"}
+                </button>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">Linked PDF: <span class="mono">${esc(s.pdfName)}</span></div>
+            <div class="hash-val" id="hash-text">SHA-256: ${esc(shownHash)}</div>
+          </div>
+        </article>
+
+        <section class="two-col">
+          <div class="card">
+            <div class="section-head">
+              <h2>Chemical Composition / 化学成分 (Wt %)</h2>
+              <span class="section-note">${esc(s.standard)}</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Element</th><th>Spec Range</th><th>Heat Value</th><th>Method</th><th>Status</th></tr>
+                </thead>
+                <tbody>${chemRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>Mechanical &amp; NDT Results / 力学与无损检测</h2>
+              <span class="section-note">Sample lot record</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Test Item</th><th>Standard / Spec</th><th>Measured</th><th>Ref.</th><th>Status</th></tr>
+                </thead>
+                <tbody>${mechRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>Heat Treatment &amp; Inspector Declaration / 热处理与签发声明</h2>
+            <span class="section-note">EN 10204 Clause 4.1.2</span>
+          </div>
+          <div class="signoff-grid">
+            <p style="margin:0;font-size:13px;color:var(--slate);">${esc(s.processNote)}</p>
+            <div class="kv-item">
+              <div class="kv-k">Authorized Sign-off / 签发核验</div>
+              <div class="kv-v" style="font-size:12.5px;">${esc(s.inspector)}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">${esc(s.inspectorNote)}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>2026 EU CBAM Precursor &amp; Heat-No. Mapping / CBAM 炉号前体映射区块</h2>
+            <span class="section-note">Illustrative structure · Not verified emissions</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-item">
+              <div class="kv-k">CN Code (8-digit) / 欧盟海关编码</div>
+              <div class="kv-v mono">${esc(s.cbam.cnCode)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Production Route / 冶炼路径</div>
+              <div class="kv-v" style="font-size:12.5px;">${esc(s.cbam.route)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Direct SEE / 直接碳排（示例）</div>
+              <div class="kv-v mono" style="font-size:12.5px;">${esc(s.cbam.directSee)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Indirect SEE / 间接碳排（示例）</div>
+              <div class="kv-v mono" style="font-size:12.5px;">${esc(s.cbam.indirectSee)}</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);">${esc(s.cbam.cnDesc)}</div>
+          <div class="chain-box" aria-label="Precursor Heat Number Chain">${chainHtml}</div>
+          <div class="callout ${s.cbam.tipTone === "green" ? "green" : ""}">${esc(s.cbam.tip)}</div>
+        </section>
+      `;
+
+      document.getElementById("btn-toggle-tamper").addEventListener("click", () => {
+        tamperMode = !tamperMode;
+        render();
+      });
+      document.getElementById("btn-copy-hash").addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shownHash).then(() => {
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy SHA-256"; }, 1400);
+          }).catch(() => {
+            btn.textContent = "Copy N/A";
+          });
+        }
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentKey = btn.dataset.sample;
+        tamperMode = false;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
