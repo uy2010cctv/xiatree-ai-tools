@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support | CubiRule 3D Box Packer</title>
+  <meta name="description" content="Support contact, SLA, and troubleshooting FAQ for CubiRule 3D Box Packer.">
+  <link rel="canonical" href="https://lichenagent.com/apps/cubirule/support.html">
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --border-strong: #ccd5e0;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --warn-bg: #fffbeb;
+  --warn-border: #f59e0b;
+  --warn-text: #78350f;
+  --radius: 10px;
+  --max-w: 920px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --accent: #60a5fa;
+    --accent-hover: #bfdbfe;
+    --accent-soft: #172554;
+    --accent-border: #1e3a8a;
+    --warn-bg: #291c05;
+    --warn-border: #d97706;
+    --warn-text: #fde68a;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  word-break: break-word;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: 6px;
+}
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.brand-tagline {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.page-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.doc-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.meta-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.card > section:first-of-type > h2,
+.toc + section > h2,
+.callout + section > h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 1.03rem;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+ul, ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.42rem;
+}
+
+.toc {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.6rem;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  column-count: 2;
+  column-gap: 2rem;
+  font-size: 0.9rem;
+}
+
+.toc li {
+  margin-bottom: 0.28rem;
+  break-inside: avoid;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  border-right: 1px solid var(--accent-border);
+  border-bottom: 1px solid var(--accent-border);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.callout-warn {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+  border-top-color: rgba(245, 158, 11, 0.35);
+  border-right-color: rgba(245, 158, 11, 0.35);
+  border-bottom-color: rgba(245, 158, 11, 0.35);
+  color: var(--warn-text);
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  text-align: left;
+}
+
+thead {
+  background: var(--surface-alt);
+}
+
+th, td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.stat-note {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: 8px;
+  margin-top: 0.4rem;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+
+.faq-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+  background: var(--surface-alt);
+}
+
+.faq-item h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.faq-item p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+.footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.35rem 1.1rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+  }
+  .toc ol {
+    column-count: 1;
+  }
+  .header-inner {
+    padding: 0.75rem 1rem;
+  }
+  .page-wrap {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+}
+
+@media print {
+  .site-header, .skip-link {
+    position: static;
+  }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  a {
+    color: #000000;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="support.html">
+        <span class="brand-mark" aria-hidden="true">CR</span>
+        <span class="brand-text">
+          <span class="brand-name">CubiRule 3D Box Packer</span>
+          <span class="brand-tagline">3D carton packing, bulk CSV sizes, and live shipping rates</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="App documentation">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="support.html" aria-current="page">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <article class="card">
+      <header class="doc-header">
+        <span class="eyebrow">Support</span>
+        <h1>Support for CubiRule 3D Box Packer</h1>
+        <p class="lead">Direct email support, response expectations, ticket checklist, and common troubleshooting answers.</p>
+        <div class="meta-row">
+          <span><strong>App:</strong> CubiRule 3D Box Packer</span>
+          <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
+          <span><strong>Effective:</strong> December 24, 2026</span>
+          <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
+        </div>
+      </header>
+
+      <div class="support-grid">
+        <div class="stat-card">
+          <div class="stat-label">Support email</div>
+          <div class="stat-value"><a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></div>
+          <div class="stat-note">Direct inbox monitored by our engineering team</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Response SLA</div>
+          <div class="stat-value">Within 1 business day</div>
+          <div class="stat-note">24 hours Monday&ndash;Friday; priority response for Pro Rates outages</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Documentation</div>
+          <div class="stat-value"><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a></div>
+          <div class="stat-note">Data handling, GDPR webhooks, and Shopify Billing rules</div>
+        </div>
+      </div>
+
+      <section id="contact">
+        <h2>How to submit a support ticket</h2>
+        <p>Email <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> with the details below so we can reproduce the issue on the first reply:</p>
+        <ol>
+          <li>Your <code>.myshopify.com</code> store domain.</li>
+          <li>Your active app plan (Development store, Basic Pack, or Pro Rates) and Shopify plan tier (Basic, Grow annual, Grow monthly with CCS, Advanced, or Plus).</li>
+          <li>The affected order number, SKU, or CSV row (never send passwords, API secrets, or shopper credit card details).</li>
+          <li>A screenshot of any error banner or unexpected packing result.</li>
+        </ol>
+        <a class="btn" href="mailto:kris@lichenagent.com?subject=CubiRule%20Support%20Request">Email Support</a>
+      </section>
+
+      <section id="faq">
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Does CubiRule work on the Shopify Basic plan?</h3>
+            <p>Yes. On Shopify Basic, CubiRule runs bulk CSV dimension imports, custom carton selection, multi-box order splits, and 3D warehouse packing guides on Basic Pack ($29/month). Shopify restricts third-party CarrierService live checkout rates to Advanced, Plus, Grow annual, and Grow monthly with the paid carrier-calculated shipping (CCS) add-on.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Why do live checkout shipping rates not appear at checkout?</h3>
+            <p>Confirm your Shopify plan has CarrierService enabled. After enabling CCS, open CubiRule Settings and re-register the shipping rate service so checkout callbacks point to your active Pro Rates ($69/month) profile.</p>
+          </div>
+          <div class="faq-item">
+            <h3>My CSV upload fails validation. What format is required?</h3>
+            <p>Save your file as UTF-8 CSV with the exact template headers (<code>sku,product_title,variant_title,length_cm,width_cm,height_cm,weight_kg,fragile,keep_upright,stackable,pack_separately,notes</code>). All dimensions and weights must be positive numbers greater than zero, and boolean flags accept <code>true</code> or <code>false</code>.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Items do not fit in the real box or fragile items stack poorly. How do I adjust rules?</h3>
+            <p>Increase carton bulge tolerance (default 2 cm or 2%) in CubiRule Settings and enter outer packaged dimensions rather than bare product dimensions. On breakable SKUs, set <code>fragile</code> to <code>true</code>, <code>keep_upright</code> to <code>true</code>, and <code>stackable</code> to <code>false</code>. Use <code>pack_separately</code> for items that ship alone.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Will this app edit my theme, and how do I cancel billing?</h3>
+            <p>No. CubiRule makes zero Liquid theme edits and adds no storefront scripts. To change plans, open the billing screen hosted by Shopify App Pricing. To cancel completely, uninstall the App from <strong>Shopify Admin &gt; Settings &gt; Apps</strong> and Shopify stops future recurring charges immediately.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="legal-links">
+        <h2>Related policies</h2>
+        <p>Read how the App processes store data and handles mandatory Shopify GDPR webhooks in our <a href="privacy.html">Privacy Policy</a>, or review subscription, cancellation, and liability terms in our <a href="terms.html">Terms of Service</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
+        Effective date: December 24, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

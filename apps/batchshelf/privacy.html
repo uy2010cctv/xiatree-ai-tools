@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy | BatchShelf COA &amp; SDS Docs</title>
+  <meta name="description" content="Privacy policy and Shopify GDPR webhook disclosures for BatchShelf COA &amp; SDS Docs.">
+  <link rel="canonical" href="https://lichenagent.com/apps/batchshelf/privacy.html">
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --border-strong: #ccd5e0;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --accent-border: #99f6e4;
+  --warn-bg: #fffbeb;
+  --warn-border: #f59e0b;
+  --warn-text: #78350f;
+  --radius: 10px;
+  --max-w: 920px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --accent: #2dd4bf;
+    --accent-hover: #99f6e4;
+    --accent-soft: #042f2e;
+    --accent-border: #115e59;
+    --warn-bg: #291c05;
+    --warn-border: #d97706;
+    --warn-text: #fde68a;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  word-break: break-word;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: 6px;
+}
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.brand-tagline {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.page-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.doc-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.meta-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.card > section:first-of-type > h2,
+.toc + section > h2,
+.callout + section > h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 1.03rem;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+ul, ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.42rem;
+}
+
+.toc {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.6rem;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  column-count: 2;
+  column-gap: 2rem;
+  font-size: 0.9rem;
+}
+
+.toc li {
+  margin-bottom: 0.28rem;
+  break-inside: avoid;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  border-right: 1px solid var(--accent-border);
+  border-bottom: 1px solid var(--accent-border);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.callout-warn {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+  border-top-color: rgba(245, 158, 11, 0.35);
+  border-right-color: rgba(245, 158, 11, 0.35);
+  border-bottom-color: rgba(245, 158, 11, 0.35);
+  color: var(--warn-text);
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  text-align: left;
+}
+
+thead {
+  background: var(--surface-alt);
+}
+
+th, td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.stat-note {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: 8px;
+  margin-top: 0.4rem;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+
+.faq-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+  background: var(--surface-alt);
+}
+
+.faq-item h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.faq-item p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+.footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.35rem 1.1rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+  }
+  .toc ol {
+    column-count: 1;
+  }
+  .header-inner {
+    padding: 0.75rem 1rem;
+  }
+  .page-wrap {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+}
+
+@media print {
+  .site-header, .skip-link {
+    position: static;
+  }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  a {
+    color: #000000;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="support.html">
+        <span class="brand-mark" aria-hidden="true">BS</span>
+        <span class="brand-text">
+          <span class="brand-name">BatchShelf COA &amp; SDS Docs</span>
+          <span class="brand-tagline">COA batch lookup, AB 899 QR codes, EU GPSR, and SDS library</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="App documentation">
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <article class="card">
+      <header class="doc-header">
+        <span class="eyebrow">Privacy Policy</span>
+        <h1>Privacy Policy for BatchShelf COA &amp; SDS Docs</h1>
+        <p class="lead">How we handle merchant-uploaded compliance documents, batch records, and Shopify API data.</p>
+        <div class="meta-row">
+          <span><strong>App:</strong> BatchShelf COA &amp; SDS Docs</span>
+          <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
+          <span><strong>Effective:</strong> December 24, 2026</span>
+          <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#data-collected">1. Data we collect</a></li>
+          <li><a href="#how-we-use">2. How we use data</a></li>
+          <li><a href="#no-sale">3. No sale, tracking, or ad use</a></li>
+          <li><a href="#retention">4. Data retention and deletion</a></li>
+          <li><a href="#gdpr-webhooks">5. Shopify GDPR compliance webhooks</a></li>
+          <li><a href="#security">6. Security practices</a></li>
+          <li><a href="#subprocessors">7. Hosting and service providers</a></li>
+          <li><a href="#disclaimer">8. Document hosting tool notice</a></li>
+          <li><a href="#rights-contact">9. Privacy rights and contact</a></li>
+          <li><a href="#changes">10. Changes to this policy</a></li>
+        </ol>
+      </nav>
+
+      <div class="callout callout-warn">
+        <strong>Document Hosting &amp; QR Lookup Tool Only</strong>
+        BatchShelf COA &amp; SDS Docs is a document hosting, indexing, and QR lookup tool. Merchant is solely responsible for document accuracy, regulatory compliance (including EU GPSR, California AB 899, and OSHA/GHS SDS obligations), and lawful product sales.
+      </div>
+
+      <section id="data-collected">
+        <h2>1. Data we collect</h2>
+        <p>The App requests only the minimum Shopify scopes and merchant-supplied records needed to store and display compliance documents. It does not request <code>write_themes</code>.</p>
+        <ul>
+          <li><strong>Shop configuration data.</strong> Shop domain, default language, currency, and App Proxy path configuration.</li>
+          <li><strong>Product and variant references.</strong> Product titles, variant titles, product IDs, variant IDs, and SKUs needed to link uploaded PDFs and batch codes to catalog items.</li>
+          <li><strong>Merchant-uploaded documents and metadata.</strong> PDF files, batch numbers, revision dates, expiration dates, report numbers, lab or issuer names, heavy-metal disclosure figures, GHS codes, applicable standard references, safety warnings, and EU responsible person contact details provided directly by the merchant.</li>
+          <li><strong>Optional B2B customer tag check (Growth and Pro / Compliance).</strong> When a merchant restricts a document to a Shopify customer tag, the App checks only the logged-in customer tag flag required to allow or deny access.</li>
+          <li><strong>Optional order dispatch reference (Growth and Pro / Compliance).</strong> When a merchant enables order-attached document emails, the App processes the order webhook transiently to send the matching SKU document link to the order email address provided by Shopify.</li>
+          <li><strong>No public shopper PII collection.</strong> Public App Proxy batch lookup pages require no shopper login, no shopper name, no email capture, and no advertising cookies. We do not collect shopper payment card data, phone numbers, or marketing preferences.</li>
+        </ul>
+      </section>
+
+      <section id="how-we-use">
+        <h2>2. How we use data</h2>
+        <p>We use the records listed above solely to operate the App for the installing merchant:</p>
+        <ul>
+          <li>Store, index, and serve merchant-uploaded PDF documents and batch metadata.</li>
+          <li>Match ZIP filename patterns to Shopify SKUs and batch codes using deterministic rules.</li>
+          <li>Render QR lookup pages on the merchant&apos;s App Proxy path and Theme App Extension block.</li>
+          <li>Automatically hide expired files and send 14-day pre-expiry reminders to the merchant on eligible plans.</li>
+          <li>Dispatch optional order-attached COA or SDS links when enabled by the merchant.</li>
+          <li>Produce aggregate or audit-grade download event counts (file ID, batch ID, UTC timestamp, and anonymized request metadata without shopper names or payment details) for Pro / Compliance stores.</li>
+        </ul>
+      </section>
+
+      <section id="no-sale">
+        <h2>3. No sale, tracking, or ad use</h2>
+        <p>We do not sell, rent, or trade merchant data or shopper data to third parties. We do not use store data for behavioral advertising, cross-site tracking, or third-party ad networks.</p>
+      </section>
+
+      <section id="retention">
+        <h2>4. Data retention and deletion</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data category</th>
+                <th>Retention window</th>
+                <th>Deletion rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Uploaded PDFs, batch metadata, and QR settings</td>
+                <td>Duration of active installation</td>
+                <td>Deleted within 30 days after <code>shop/redact</code> fires (48 hours post-uninstall)</td>
+              </tr>
+              <tr>
+                <td>Transient order webhook and email delivery logs</td>
+                <td>Rolling window of 30 days or fewer</td>
+                <td>Automatically purged on schedule</td>
+              </tr>
+              <tr>
+                <td>Shopify API access tokens</td>
+                <td>Duration of active installation</td>
+                <td>Invalidated immediately on app uninstall</td>
+              </tr>
+              <tr>
+                <td>Encrypted automated backups</td>
+                <td>Standard rotation cycle</td>
+                <td>Automatically overwritten on backup expiry</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="gdpr-webhooks">
+        <h2>5. Shopify GDPR compliance webhooks</h2>
+        <p>To satisfy GDPR, CPRA, and Shopify App Store requirements, the App registers all three mandatory Shopify compliance webhooks in <code>shopify.app.toml</code>. Every incoming webhook request is verified with HMAC-SHA256 against the app secret, and requests with missing or invalid signatures are rejected with HTTP <code>401</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Webhook topic</th>
+                <th>How the App handles it</th>
+                <th>SLA / Deletion timing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>customers/data_request</code></td>
+                <td>We inspect our database for any customer-identifying record. Because the App does not store shopper profiles or public lookup PII, we respond within 30 days confirming zero stored personal profiles or reporting any matching transient dispatch log still inside its 30-day window.</td>
+                <td>Confirmed or exported within 30 days of verified request</td>
+              </tr>
+              <tr>
+                <td><code>customers/redact</code></td>
+                <td>We erase any transient order-email dispatch log linked to that customer or order ID within 30 days, unless retention is strictly required by applicable law.</td>
+                <td>Completed within 30 days unless retention is required by law</td>
+              </tr>
+              <tr>
+                <td><code>shop/redact</code></td>
+                <td>We permanently delete the shop record, API credentials, uploaded documents, batch metadata, QR configurations, and cached logs within 30 days.</td>
+                <td>Triggered 48 hours after uninstall; permanently deleted within 30 days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="security">
+        <h2>6. Security practices</h2>
+        <p>All communication between Shopify, merchants, shoppers, and the App uses HTTPS/TLS encryption in transit. Uploaded PDFs and database records use encrypted cloud storage at rest. API tokens, signing secrets, and storage credentials stay outside source code with restricted least-privilege access.</p>
+      </section>
+
+      <section id="subprocessors">
+        <h2>7. Hosting and service providers</h2>
+        <p>We operate the App using commercial cloud object storage, managed databases, serverless compute, and transactional email services bound by written confidentiality and security commitments. These providers process data solely to deliver the App.</p>
+      </section>
+
+      <section id="disclaimer">
+        <h2>8. Document hosting tool notice</h2>
+        <p>BatchShelf COA &amp; SDS Docs does not test, verify, audit, or certify uploaded documents, and does not provide legal or regulatory advice. Merchants must independently verify report authenticity, EU GPSR responsible person details, California AB 899 disclosures, OSHA/GHS SDS accuracy, and compliance with applicable laws before publishing files or printing QR codes.</p>
+      </section>
+
+      <section id="rights-contact">
+        <h2>9. Privacy rights and contact</h2>
+        <p>Merchants and individuals in the EEA, UK, California, or other jurisdictions with statutory privacy rights may request access, correction, export, or deletion by emailing <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>. Include the relevant <code>.myshopify.com</code> domain so we can verify store ownership before acting.</p>
+      </section>
+
+      <section id="changes">
+        <h2>10. Changes to this policy</h2>
+        <p>We update the effective date above whenever data practices change. Material updates affecting installed stores are posted inside the app admin or sent by email.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
+        Effective date: December 24, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

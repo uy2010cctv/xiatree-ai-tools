@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy | SplitQuill Partner Ledger</title>
+  <meta name="description" content="Privacy policy, Level 1 non-PII scope, and GDPR webhook disclosures for SplitQuill Partner Ledger.">
+  <link rel="canonical" href="https://lichenagent.com/apps/splitquill/privacy.html">
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --border-strong: #ccd5e0;
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --warn-bg: #fffbeb;
+  --warn-border: #f59e0b;
+  --warn-text: #78350f;
+  --radius: 10px;
+  --max-w: 920px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --accent: #818cf8;
+    --accent-hover: #c7d2fe;
+    --accent-soft: #1e1b4b;
+    --accent-border: #312e81;
+    --warn-bg: #291c05;
+    --warn-border: #d97706;
+    --warn-text: #fde68a;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  word-break: break-word;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: 6px;
+}
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.brand-tagline {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.page-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.doc-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.meta-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.card > section:first-of-type > h2,
+.toc + section > h2,
+.callout + section > h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 1.03rem;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+ul, ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.42rem;
+}
+
+.toc {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.6rem;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  column-count: 2;
+  column-gap: 2rem;
+  font-size: 0.9rem;
+}
+
+.toc li {
+  margin-bottom: 0.28rem;
+  break-inside: avoid;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  border-right: 1px solid var(--accent-border);
+  border-bottom: 1px solid var(--accent-border);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.callout-warn {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+  border-top-color: rgba(245, 158, 11, 0.35);
+  border-right-color: rgba(245, 158, 11, 0.35);
+  border-bottom-color: rgba(245, 158, 11, 0.35);
+  color: var(--warn-text);
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  text-align: left;
+}
+
+thead {
+  background: var(--surface-alt);
+}
+
+th, td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.stat-note {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: 8px;
+  margin-top: 0.4rem;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+
+.faq-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+  background: var(--surface-alt);
+}
+
+.faq-item h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.faq-item p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+.footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.35rem 1.1rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+  }
+  .toc ol {
+    column-count: 1;
+  }
+  .header-inner {
+    padding: 0.75rem 1rem;
+  }
+  .page-wrap {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+}
+
+@media print {
+  .site-header, .skip-link {
+    position: static;
+  }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  a {
+    color: #000000;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="support.html">
+        <span class="brand-mark" aria-hidden="true">SQ</span>
+        <span class="brand-text">
+          <span class="brand-name">SplitQuill Partner Ledger</span>
+          <span class="brand-tagline">SKU split ledger, refund rollover, and read-only partner hub</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="App documentation">
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <article class="card">
+      <header class="doc-header">
+        <span class="eyebrow">Privacy Policy</span>
+        <h1>Privacy Policy for SplitQuill Partner Ledger</h1>
+        <p class="lead">Level 1 non-PII data scope, zero buyer PII storage, retention rules, and GDPR webhook handling.</p>
+        <div class="meta-row">
+          <span><strong>App:</strong> SplitQuill Partner Ledger</span>
+          <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
+          <span><strong>Effective:</strong> December 24, 2026</span>
+          <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#data-collected">1. Data we collect (Level 1 non-PII)</a></li>
+          <li><a href="#how-we-use">2. How we use data</a></li>
+          <li><a href="#no-sale">3. No sale, tracking, or ad use</a></li>
+          <li><a href="#retention">4. Data retention and deletion</a></li>
+          <li><a href="#gdpr-webhooks">5. Shopify GDPR compliance webhooks</a></li>
+          <li><a href="#security">6. Security practices</a></li>
+          <li><a href="#subprocessors">7. Hosting and service providers</a></li>
+          <li><a href="#disclaimer">8. Non-custodial ledger and tax notice</a></li>
+          <li><a href="#rights-contact">9. Privacy rights and contact</a></li>
+          <li><a href="#changes">10. Changes to this policy</a></li>
+        </ol>
+      </nav>
+
+      <div class="callout callout-warn">
+        <strong>Non-Custodial Calculation Ledger &amp; Read-Only Portal</strong>
+        SplitQuill Partner Ledger is strictly a non-custodial calculation ledger and read-only partner portal. It never holds, transmits, or settles funds, does not issue IRS Form <code>1099-NEC</code> or other tax forms, and does not provide tax, accounting, or legal advice.
+      </div>
+
+      <section id="data-collected">
+        <h2>1. Data we collect (Level 1 non-PII)</h2>
+        <p>The App requests only <code>read_orders</code>, <code>read_products</code>, and Shopify Protected Customer Data Level 1 (non-PII fields). It does not request <code>read_all_orders</code>, <code>write_themes</code>, or any Protected Customer Data Level 2 PII field.</p>
+        <ul>
+          <li><strong>Shop configuration data.</strong> Shop domain, store currency (<code>shop_money</code>), time zone, and payout batch schedule settings.</li>
+          <li><strong>Product and split-rule references.</strong> Product IDs, variant IDs, SKUs, collection IDs, and <code>vendor</code> names used to match order lines to split rules.</li>
+          <li><strong>Level 1 non-PII order and refund fields.</strong> <code>order_id</code> (<code>order_gid</code>), order number, sales channel flag (online store or Shopify POS), line-item SKU, <code>vendor</code>, quantity, gross merchandise amount, allocated order-level discount, tax and shipping totals (when excluded from splits), refund line items, currency, and timestamps.</li>
+          <li><strong>Zero end-buyer PII.</strong> The App does not read, store, process, or display buyer names, email addresses, phone numbers, billing or shipping addresses, IP addresses, or payment card numbers. Webhook handlers accept <code>customer: null</code> payloads safely.</li>
+          <li><strong>Merchant-entered partner contact records.</strong> Partner display name, internal partner code, payout method hint, and an optional partner email address supplied by the merchant solely to send magic-link URLs or 6-digit email OTP verification codes.</li>
+        </ul>
+      </section>
+
+      <section id="how-we-use">
+        <h2>2. How we use data</h2>
+        <p>We use the records above solely to run the revenue-split ledger for the installing merchant:</p>
+        <ul>
+          <li>Match online store and Shopify POS order lines to versioned SKU, vendor, or collection split rules.</li>
+          <li>Append immutable integer-cent sale, discount allocation, fee deduction, refund reversal, and opening rollover rows.</li>
+          <li>Serve read-only partner portal views isolated strictly by <code>shop_id</code> and <code>vendor_id</code>.</li>
+          <li>Send optional magic-link portal invites or 6-digit email OTP codes when enabled by the merchant.</li>
+          <li>Generate monthly PDF partner statements and PayPal MassPay, Wise Batch, bank transfer, or store credit CSV exports.</li>
+        </ul>
+      </section>
+
+      <section id="no-sale">
+        <h2>3. No sale, tracking, or ad use</h2>
+        <p>We do not sell, rent, or trade merchant data or partner contact records to third parties. We do not use store data for behavioral advertising, cross-site tracking, or third-party ad networks.</p>
+      </section>
+
+      <section id="retention">
+        <h2>4. Data retention and deletion</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data category</th>
+                <th>Retention window</th>
+                <th>Deletion rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ledger entries, split rule versions, partner contact records, and payout batches</td>
+                <td>Duration of active installation</td>
+                <td>Deleted within 30 days after <code>shop/redact</code> fires (48 hours post-uninstall)</td>
+              </tr>
+              <tr>
+                <td>Transient webhook verification and processing logs</td>
+                <td>Rolling window of 30 days or fewer</td>
+                <td>Automatically purged on schedule</td>
+              </tr>
+              <tr>
+                <td>Shopify API access tokens and portal magic-link tokens</td>
+                <td>Duration of active installation (or until rotated)</td>
+                <td>Revoked immediately on rotation or app uninstall</td>
+              </tr>
+              <tr>
+                <td>Encrypted automated backups</td>
+                <td>Standard rotation cycle</td>
+                <td>Automatically overwritten on backup expiry</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="gdpr-webhooks">
+        <h2>5. Shopify GDPR compliance webhooks</h2>
+        <p>To satisfy GDPR, CPRA, and Shopify App Store requirements, the App registers all three mandatory Shopify compliance webhooks in <code>shopify.app.toml</code>. Every incoming webhook request is verified with HMAC-SHA256 against the app secret, and requests with missing or invalid signatures are rejected with HTTP <code>401</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Webhook topic</th>
+                <th>How the App handles it</th>
+                <th>SLA / Deletion timing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>customers/data_request</code></td>
+                <td>We check our database for any personal record tied to that customer. Because the App reads only Level 1 non-PII order line fields and stores zero buyer profiles, we respond within 30 days confirming zero stored end-buyer personal data.</td>
+                <td>Confirmed or exported within 30 days of verified request</td>
+              </tr>
+              <tr>
+                <td><code>customers/redact</code></td>
+                <td>We verify that no buyer PII exists in the App database and confirm completion within 30 days. Non-PII immutable accounting rows keyed solely by <code>order_id</code> and <code>sku</code> remain unlinked to any customer identity.</td>
+                <td>Completed within 30 days unless retention is required by law</td>
+              </tr>
+              <tr>
+                <td><code>shop/redact</code></td>
+                <td>We permanently delete the shop record, API credentials, ledger entries, split rules, partner contact emails, portal tokens, and cached exports within 30 days.</td>
+                <td>Triggered 48 hours after uninstall; permanently deleted within 30 days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="security">
+        <h2>6. Security practices</h2>
+        <p>All traffic between Shopify, merchants, partners, and the App uses HTTPS/TLS encryption in transit. Stored records and backups use encrypted storage at rest. API secrets and signing keys live outside source code with least-privilege access controls. Partner portal magic links use signed tokens scoped strictly to <code>(shop_id, vendor_id)</code> and can be rotated or revoked immediately from the admin.</p>
+      </section>
+
+      <section id="subprocessors">
+        <h2>7. Hosting and service providers</h2>
+        <p>We operate the App on commercial cloud database, serverless compute, object storage, and transactional email providers bound by written confidentiality and security obligations. These providers process data strictly on our instructions to deliver the App.</p>
+      </section>
+
+      <section id="disclaimer">
+        <h2>8. Non-custodial ledger and tax notice</h2>
+        <p>SplitQuill Partner Ledger never holds, pools, transmits, or settles merchant or partner funds, and does not initiate PayPal, Wise, ACH, wire, or card transfers. It is not a bank, money transmitter, escrow service, payroll provider, accounting firm, or tax service. The App does not prepare, issue, or file IRS Form <code>1099-NEC</code>, <code>1099-K</code>, VAT, GST, or sales tax returns, and does not provide tax, accounting, or legal advice.</p>
+      </section>
+
+      <section id="rights-contact">
+        <h2>9. Privacy rights and contact</h2>
+        <p>Merchants and individuals in the EEA, UK, California, or other jurisdictions with statutory privacy rights may request access, correction, export, or deletion by emailing <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>. Include the relevant <code>.myshopify.com</code> domain so we can verify store ownership.</p>
+      </section>
+
+      <section id="changes">
+        <h2>10. Changes to this policy</h2>
+        <p>We revise the effective date above when data practices change. Material updates affecting active installations are posted inside the app admin or sent by email.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
+        Effective date: December 24, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
