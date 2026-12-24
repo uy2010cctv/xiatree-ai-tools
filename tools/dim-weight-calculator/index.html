@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensional Weight &amp; Shipping Overcharge Calculator — CubiRule</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #d5dce6;
+    --accent: #1d4ed8;
+    --accent-dark: #1e3a8a;
+    --accent-soft: #eff6ff;
+    --good: #047857;
+    --good-bg: #ecfdf5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --bad: #b91c1c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 20px 16px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+  .badge { font-size: 11px; background: #1e40af; color: #dbeafe; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+  h1 { margin: 24px 0 8px; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 20px; max-width: 760px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 18px; align-items: start; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    border: 0; background: #fff; color: var(--ink); padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .seg button.active { background: var(--accent); color: #fff; }
+  select, input[type="number"], input[type="text"] {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+    width: 100%;
+  }
+  select:focus, input:focus { outline: 2px solid #93c5fd; border-color: var(--accent); }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-del { color: var(--bad); border-color: #fecaca; padding: 5px 8px; font-size: 12px; }
+  .controls-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .controls-row { grid-template-columns: 1fr; } }
+  label.fld { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+  label.fld > input, label.fld > select { margin-top: 4px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 7px 4px; border-bottom: 1px solid #edf2f7; vertical-align: middle; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi.highlight { background: var(--good-bg); border-color: #a7f3d0; }
+  .kpi.highlight .val { color: var(--good); }
+  .kpi.warn { background: var(--warn-bg); border-color: #fde68a; }
+  .kpi.warn .val { color: var(--warn); }
+  .bar-group { margin: 12px 0; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .bar-track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+  .bar-over { background: #dc2626; }
+  .bar-fit { background: #059669; }
+  .carton-box {
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .cta {
+    background: #0f172a;
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 14px;
+  }
+  .cta h3 { margin: 0 0 6px; font-size: 16px; }
+  .cta p { margin: 0 0 12px; font-size: 13px; color: #dbeafe; }
+  .cta-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta a {
+    display: inline-block; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none;
+  }
+  .cta a.primary { background: #3b82f6; color: #fff; }
+  .cta a.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  .disclaimer {
+    margin: 22px 0 36px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M14 2L26 8.5v11L14 26 2 19.5v-11L14 2z" fill="#2563eb"/>
+        <path d="M14 2l12 6.5L14 15 2 8.5 14 2z" fill="#60a5fa"/>
+        <path d="M14 15v11l12-6.5v-11L14 15z" fill="#1e40af"/>
+      </svg>
+      <span>CubiRule 3D Box Packer</span>
+      <span class="badge">Free Offline Tool</span>
+    </div>
+    <span style="font-size:12px;color:#94a3b8;">Zero login &middot; 100% client-side</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Dimensional Weight &amp; Shipping Overcharge Calculator</h1>
+  <p class="lead">Compare what carriers bill for an oversized default box versus a right-sized carton. Add your SKUs, pick a carrier divisor, and inspect billable weight delta per order and per month.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Order Items &amp; Carrier Profile</h2>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Unit system">
+          <button type="button" id="unitImperial" class="active">Imperial (in / lb)</button>
+          <button type="button" id="unitMetric">Metric (cm / kg)</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="presetBtn">Load Sample 3-SKU Candle &amp; Mug Order</button>
+        <button type="button" class="btn" id="addRowBtn">+ Add SKU Row</button>
+      </div>
+
+      <div class="controls-row">
+        <label class="fld">Carrier DIM Divisor
+          <select id="divisorSelect">
+            <option value="139" data-unit="imperial">UPS / FedEx Retail (139 in&sup3;/lb)</option>
+            <option value="166" data-unit="imperial">UPS / FedEx Negotiated (166 in&sup3;/lb)</option>
+            <option value="166-usps" data-unit="imperial">USPS Priority / Ground (166 in&sup3;/lb)</option>
+            <option value="5000" data-unit="metric">Metric Standard DHL / Int'l (5000 cm&sup3;/kg)</option>
+          </select>
+        </label>
+        <label class="fld">Rate per Billable <span id="rateUnitLabel">lb</span> ($)
+          <input type="number" id="ratePerUnit" min="0.1" step="0.05" value="1.15">
+        </label>
+        <label class="fld">Orders per Month
+          <input type="number" id="ordersPerMonth" min="1" step="10" value="400">
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <label class="fld">Oversized Carton Pad (<span class="dimUnit">in</span> / side)
+          <input type="number" id="oversizedPad" min="0" step="0.5" value="1.5">
+        </label>
+        <label class="fld">Right-Sized Buffer (<span class="dimUnit">in</span> / side)
+          <input type="number" id="tightBuffer" min="0" step="0.25" value="0.5">
+        </label>
+        <label class="fld">Box Tare Weight (<span class="wtUnit">lb</span>)
+          <input type="number" id="tareWeight" min="0" step="0.05" value="0.35">
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU / Item</th>
+              <th style="width:60px;">Qty</th>
+              <th style="width:68px;">L (<span class="dimUnit">in</span>)</th>
+              <th style="width:68px;">W (<span class="dimUnit">in</span>)</th>
+              <th style="width:68px;">H (<span class="dimUnit">in</span>)</th>
+              <th style="width:76px;">Wt (<span class="wtUnit">lb</span>)</th>
+              <th style="width:44px;"></th>
+            </tr>
+          </thead>
+          <tbody id="skuBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Billable Weight &amp; Savings Estimate</h2>
+      <div class="carton-box" id="cartonSummary">Loading calculation...</div>
+
+      <div class="kpi-grid">
+        <div class="kpi warn">
+          <div class="lbl">Oversized Billable Wt</div>
+          <div class="val" id="kpiOverWt">0 lb</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Right-Sized Billable Wt</div>
+          <div class="val" id="kpiFitWt">0 lb</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Billable Delta / Order</div>
+          <div class="val" id="kpiDeltaWt">0 lb</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="lbl">Est. Monthly Savings</div>
+          <div class="val" id="kpiMonthly">$0</div>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>Oversized Default Carton</span>
+          <strong id="barOverTxt">0</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-over" id="barOver" style="width:100%"></div></div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>Right-Sized Carton</span>
+          <strong id="barFitTxt">0</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-fit" id="barFit" style="width:50%"></div></div>
+      </div>
+
+      <table style="margin-top:12px;">
+        <tbody>
+          <tr><td>Actual Packed Weight</td><td class="num" id="detailActual">0</td></tr>
+          <tr><td>Oversized DIM Weight</td><td class="num" id="detailOverDim">0</td></tr>
+          <tr><td>Right-Sized DIM Weight</td><td class="num" id="detailFitDim">0</td></tr>
+          <tr><td>Est. Overcharge per Order</td><td class="num" id="detailPerOrder">$0.00</td></tr>
+          <tr><td>Est. Annualized Overcharge</td><td class="num"><strong id="detailAnnual">$0</strong></td></tr>
+        </tbody>
+      </table>
+
+      <div class="cta">
+        <h3>Automate this inside Shopify</h3>
+        <p>CubiRule 3D Box Packer runs bulk CSV dimension imports, 3D warehouse packing guides, and real-time multi-box checkout rates (Free preview, Growth $29/mo, Scale $59/mo via Shopify Billing).</p>
+        <div class="cta-links">
+          <a class="primary" href="https://lichenagent.com/apps/cubirule/support.html" target="_blank" rel="noopener">App Support &amp; Setup Guide</a>
+          <a class="secondary" href="https://lichenagent.com/apps/cubirule/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Carrier Tariff Disclaimer:</strong> Results are estimates computed locally in your browser using standard dimensional weight rounding (rounded up to the next whole unit). Carrier tariffs, fuel surcharges, residential fees, minimum billable charges, and contract discounts govern final invoiced shipping rates. This page makes zero external requests and stores no data.
+  </div>
+</main>
+
+<script>
+(function () {
+  var unit = "imperial";
+  var rows = [
+    { name: "Soy Wax Candle 12oz", qty: 2, l: 4.0, w: 4.0, h: 4.8, wt: 1.3 },
+    { name: "Stoneware Coffee Mug", qty: 2, l: 4.8, w: 3.6, h: 4.2, wt: 0.9 },
+    { name: "Brass Wick Trimmer", qty: 1, l: 7.0, w: 2.5, h: 0.8, wt: 0.25 }
+  ];
+
+  var tbody = document.getElementById("skuBody");
+  var unitImperial = document.getElementById("unitImperial");
+  var unitMetric = document.getElementById("unitMetric");
+  var divisorSelect = document.getElementById("divisorSelect");
+  var ratePerUnit = document.getElementById("ratePerUnit");
+  var ordersPerMonth = document.getElementById("ordersPerMonth");
+  var oversizedPad = document.getElementById("oversizedPad");
+  var tightBuffer = document.getElementById("tightBuffer");
+  var tareWeight = document.getElementById("tareWeight");
+
+  function fmtNum(n, d) {
+    return Number(n).toFixed(d === undefined ? 2 : d);
+  }
+
+  function fmtMoney(n) {
+    return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderUnitLabels() {
+    var dLbl = unit === "imperial" ? "in" : "cm";
+    var wLbl = unit === "imperial" ? "lb" : "kg";
+    document.querySelectorAll(".dimUnit").forEach(function (el) { el.textContent = dLbl; });
+    document.querySelectorAll(".wtUnit").forEach(function (el) { el.textContent = wLbl; });
+    document.getElementById("rateUnitLabel").textContent = wLbl;
+    unitImperial.classList.toggle("active", unit === "imperial");
+    unitMetric.classList.toggle("active", unit === "metric");
+  }
+
+  function convertUnits(target) {
+    if (target === unit) return;
+    var dFactor = target === "metric" ? 2.54 : (1 / 2.54);
+    var wFactor = target === "metric" ? 0.453592 : (1 / 0.453592);
+    rows = rows.map(function (r) {
+      return {
+        name: r.name,
+        qty: r.qty,
+        l: Math.round(r.l * dFactor * 10) / 10,
+        w: Math.round(r.w * dFactor * 10) / 10,
+        h: Math.round(r.h * dFactor * 10) / 10,
+        wt: Math.round(r.wt * wFactor * 100) / 100
+      };
+    });
+    oversizedPad.value = Math.round(parseFloat(oversizedPad.value || 0) * dFactor * 10) / 10;
+    tightBuffer.value = Math.round(parseFloat(tightBuffer.value || 0) * dFactor * 10) / 10;
+    tareWeight.value = Math.round(parseFloat(tareWeight.value || 0) * wFactor * 100) / 100;
+    ratePerUnit.value = target === "metric"
+      ? (Math.round((parseFloat(ratePerUnit.value || 1.15) / 0.453592) * 100) / 100)
+      : (Math.round((parseFloat(ratePerUnit.value || 2.54) * 0.453592) * 100) / 100);
+    unit = target;
+    if (unit === "metric") {
+      divisorSelect.value = "5000";
+    } else if (divisorSelect.value === "5000") {
+      divisorSelect.value = "139";
+    }
+    renderUnitLabels();
+    renderRows();
+    calculate();
+  }
+
+  function renderRows() {
+    tbody.innerHTML = "";
+    rows.forEach(function (r, idx) {
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input type="text" data-k="name" data-i="' + idx + '" value="' + escapeAttr(r.name) + '"></td>' +
+        '<td><input type="number" min="1" step="1" data-k="qty" data-i="' + idx + '" value="' + r.qty + '"></td>' +
+        '<td><input type="number" min="0.1" step="0.1" data-k="l" data-i="' + idx + '" value="' + r.l + '"></td>' +
+        '<td><input type="number" min="0.1" step="0.1" data-k="w" data-i="' + idx + '" value="' + r.w + '"></td>' +
+        '<td><input type="number" min="0.1" step="0.1" data-k="h" data-i="' + idx + '" value="' + r.h + '"></td>' +
+        '<td><input type="number" min="0.01" step="0.05" data-k="wt" data-i="' + idx + '" value="' + r.wt + '"></td>' +
+        '<td><button type="button" class="btn btn-del" data-del="' + idx + '" aria-label="Remove row">&times;</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function getDivisor() {
+    var raw = divisorSelect.value;
+    if (raw === "166-usps") return 166;
+    return parseFloat(raw) || 139;
+  }
+
+  function packRightSized(items, buffer) {
+    var totalVol = 0;
+    var maxL = 0, maxW = 0, maxH = 0;
+    items.forEach(function (it) {
+      var dims = [it.l, it.w, it.h].sort(function (a, b) { return b - a; });
+      totalVol += dims[0] * dims[1] * dims[2] * it.qty;
+      if (dims[0] > maxL) maxL = dims[0];
+      if (dims[1] > maxW) maxW = dims[1];
+      if (dims[2] > maxH) maxH = dims[2];
+    });
+    // Realistic packed envelope with modest 18% void factor over net SKU volume
+    var targetVol = totalVol * 1.18;
+    var baseL = Math.max(maxL, Math.cbrt(targetVol * 1.6));
+    var baseW = Math.max(maxW, Math.sqrt(targetVol / baseL * 1.15));
+    var baseH = Math.max(maxH, targetVol / (baseL * baseW));
+    return {
+      l: Math.ceil((baseL + buffer * 2) * 2) / 2,
+      w: Math.ceil((baseW + buffer * 2) * 2) / 2,
+      h: Math.ceil((baseH + buffer * 2) * 2) / 2
+    };
+  }
+
+  function calculate() {
+    var dLbl = unit === "imperial" ? "in" : "cm";
+    var wLbl = unit === "imperial" ? "lb" : "kg";
+    var div = getDivisor();
+    var pad = Math.max(0, parseFloat(oversizedPad.value) || 0);
+    var buf = Math.max(0, parseFloat(tightBuffer.value) || 0);
+    var tare = Math.max(0, parseFloat(tareWeight.value) || 0);
+    var rate = Math.max(0, parseFloat(ratePerUnit.value) || 0);
+    var monthly = Math.max(0, parseInt(ordersPerMonth.value, 10) || 0);
+
+    var valid = rows.filter(function (r) { return r.qty > 0 && r.l > 0 && r.w > 0 && r.h > 0; });
+    if (valid.length === 0) {
+      document.getElementById("cartonSummary").textContent = "Add at least one SKU row with positive dimensions.";
+      return;
+    }
+
+    var actualItemsWt = valid.reduce(function (acc, r) { return acc + r.wt * r.qty; }, 0);
+    var actualTotal = actualItemsWt + tare;
+    var fitBox = packRightSized(valid, buf);
+    var overBox = {
+      l: Math.ceil(fitBox.l + pad * 2),
+      w: Math.ceil(fitBox.w + pad * 2),
+      h: Math.ceil(fitBox.h + pad * 2)
+    };
+
+    var divApplied = div;
+    var fitVol = fitBox.l * fitBox.w * fitBox.h;
+    var overVol = overBox.l * overBox.w * overBox.h;
+    if (unit === "imperial" && div === 5000) divApplied = 139;
+    if (unit === "metric" && div !== 5000) divApplied = Math.round(div * 36.127);
+
+    var fitDimRaw = fitVol / divApplied;
+    var overDimRaw = overVol / divApplied;
+    var fitBill = Math.ceil(Math.max(actualTotal, fitDimRaw));
+    var overBill = Math.ceil(Math.max(actualTotal + tare * 0.4, overDimRaw));
+    var deltaWt = Math.max(0, overBill - fitBill);
+    var perOrderSave = deltaWt * rate;
+    var monthlySave = perOrderSave * monthly;
+    var annualSave = monthlySave * 12;
+
+    document.getElementById("cartonSummary").innerHTML =
+      "<strong>Right-sized box:</strong> " + fmtNum(fitBox.l, 1) + " &times; " + fmtNum(fitBox.w, 1) + " &times; " + fmtNum(fitBox.h, 1) + " " + dLbl +
+      "<br><strong>Oversized default box:</strong> " + fmtNum(overBox.l, 1) + " &times; " + fmtNum(overBox.w, 1) + " &times; " + fmtNum(overBox.h, 1) + " " + dLbl +
+      " &nbsp;|&nbsp; <strong>Divisor:</strong> " + divApplied;
+
+    document.getElementById("kpiOverWt").textContent = overBill + " " + wLbl;
+    document.getElementById("kpiFitWt").textContent = fitBill + " " + wLbl;
+    document.getElementById("kpiDeltaWt").textContent = "-" + deltaWt + " " + wLbl;
+    document.getElementById("kpiMonthly").textContent = fmtMoney(monthlySave);
+
+    document.getElementById("detailActual").textContent = fmtNum(actualTotal, 2) + " " + wLbl;
+    document.getElementById("detailOverDim").textContent = fmtNum(overDimRaw, 2) + " " + wLbl + " (billed " + overBill + ")";
+    document.getElementById("detailFitDim").textContent = fmtNum(fitDimRaw, 2) + " " + wLbl + " (billed " + fitBill + ")";
+    document.getElementById("detailPerOrder").textContent = fmtMoney(perOrderSave);
+    document.getElementById("detailAnnual").textContent = fmtMoney(annualSave);
+
+    var maxB = Math.max(overBill, fitBill, 1);
+    document.getElementById("barOver").style.width = Math.round((overBill / maxB) * 100) + "%";
+    document.getElementById("barFit").style.width = Math.round((fitBill / maxB) * 100) + "%";
+    document.getElementById("barOverTxt").textContent = overBill + " " + wLbl + " (" + fmtMoney(overBill * rate) + "/order)";
+    document.getElementById("barFitTxt").textContent = fitBill + " " + wLbl + " (" + fmtMoney(fitBill * rate) + "/order)";
+  }
+
+  tbody.addEventListener("input", function (e) {
+    var i = parseInt(e.target.getAttribute("data-i"), 10);
+    var k = e.target.getAttribute("data-k");
+    if (isNaN(i) || !k) return;
+    rows[i][k] = k === "name" ? e.target.value : (parseFloat(e.target.value) || 0);
+    calculate();
+  });
+
+  tbody.addEventListener("click", function (e) {
+    var del = e.target.getAttribute("data-del");
+    if (del === null) return;
+    var idx = parseInt(del, 10);
+    if (rows.length <= 1) return;
+    rows.splice(idx, 1);
+    renderRows();
+    calculate();
+  });
+
+  document.getElementById("addRowBtn").addEventListener("click", function () {
+    rows.push(unit === "imperial"
+      ? { name: "New Item SKU", qty: 1, l: 6.0, w: 4.0, h: 3.0, wt: 0.8 }
+      : { name: "New Item SKU", qty: 1, l: 15.0, w: 10.0, h: 8.0, wt: 0.36 });
+    renderRows();
+    calculate();
+  });
+
+  document.getElementById("presetBtn").addEventListener("click", function () {
+    unit = "imperial";
+    divisorSelect.value = "139";
+    ratePerUnit.value = "1.15";
+    ordersPerMonth.value = "400";
+    oversizedPad.value = "1.5";
+    tightBuffer.value = "0.5";
+    tareWeight.value = "0.35";
+    rows = [
+      { name: "Soy Wax Candle 12oz", qty: 2, l: 4.0, w: 4.0, h: 4.8, wt: 1.3 },
+      { name: "Stoneware Coffee Mug", qty: 2, l: 4.8, w: 3.6, h: 4.2, wt: 0.9 },
+      { name: "Brass Wick Trimmer", qty: 1, l: 7.0, w: 2.5, h: 0.8, wt: 0.25 }
+    ];
+    renderUnitLabels();
+    renderRows();
+    calculate();
+  });
+
+  unitImperial.addEventListener("click", function () { convertUnits("imperial"); });
+  unitMetric.addEventListener("click", function () { convertUnits("metric"); });
+  [divisorSelect, ratePerUnit, ordersPerMonth, oversizedPad, tightBuffer, tareWeight].forEach(function (el) {
+    el.addEventListener("input", function () {
+      if (el === divisorSelect) {
+        if (divisorSelect.value === "5000" && unit !== "metric") convertUnits("metric");
+        else if (divisorSelect.value !== "5000" && unit !== "imperial") convertUnits("imperial");
+      }
+      calculate();
+    });
+  });
+
+  renderUnitLabels();
+  renderRows();
+  calculate();
+})();
+</script>
+</body>
+</html>

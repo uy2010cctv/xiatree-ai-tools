@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB 899, EU GPSR &amp; SDS Batch Compliance Self-Check — BatchShelf</title>
+<style>
+  :root {
+    --bg: #f3f6f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #d1d9e4;
+    --accent: #0f4c81;
+    --accent-dark: #0a355b;
+    --accent-soft: #edf4fb;
+    --good: #047857;
+    --good-bg: #ecfdf5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --bad: #b91c1c;
+    --bad-bg: #fef2f2;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header { background: #0b2540; color: #fff; padding: 20px 16px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .badge { font-size: 11px; background: #1e4b7a; color: #dbeafe; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+  h1 { margin: 24px 0 8px; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 18px; max-width: 780px; font-size: 15px; }
+  .tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: #fff; margin-bottom: 18px; }
+  .tab-btn { border: 0; background: #fff; color: var(--ink); padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 18px; align-items: start; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .cat-title {
+    margin: 16px 0 8px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-weight: 700;
+    border-bottom: 1px solid #e5ebf3;
+    padding-bottom: 4px;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .check-row:hover { background: #f8fafc; }
+  .check-row input[type="checkbox"] { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+  .check-row .desc { font-size: 12px; color: var(--muted); display: block; }
+  .score-ring {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    border: 1px solid #c5daf0;
+    margin-bottom: 14px;
+  }
+  .score-num { font-size: 38px; font-weight: 800; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .score-meta .status { font-weight: 700; font-size: 15px; }
+  .score-meta .sub { font-size: 13px; color: var(--muted); }
+  .bar-row { margin: 10px 0; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
+  .gap-list { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink); }
+  .gap-list li { margin-bottom: 6px; }
+  .gap-ok { background: var(--good-bg); border: 1px solid #a7f3d0; color: var(--good); padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  label.fld { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+  label.fld input, label.fld select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  label.fld input:focus { outline: 2px solid #93c5fd; border-color: var(--accent); }
+  .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .form-2 { grid-template-columns: 1fr; } }
+  .label-card {
+    border: 2px solid #0b2540;
+    border-radius: 10px;
+    padding: 18px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 520px) { .label-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .qr-box {
+    width: 148px;
+    height: 148px;
+    padding: 6px;
+    border: 1px solid #d1d9e4;
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-box svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+  .pdp-meta .pill { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+  .pdp-meta h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.25; }
+  .pdp-meta dl { margin: 0; font-size: 12px; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+  .pdp-meta dt { color: var(--muted); font-weight: 600; }
+  .pdp-meta dd { margin: 0; color: var(--ink); word-break: break-word; }
+  .pdp-url { margin-top: 8px; font-size: 11px; color: var(--accent); word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cta {
+    background: #0b2540;
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .cta h3 { margin: 0 0 6px; font-size: 16px; }
+  .cta p { margin: 0 0 12px; font-size: 13px; color: #dbeafe; }
+  .cta-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta a { display: inline-block; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .cta a.primary { background: #2b7bc4; color: #fff; }
+  .cta a.secondary { background: #163a5f; color: #e2e8f0; border: 1px solid #2b547e; }
+  .disclaimer {
+    margin: 22px 0 36px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  @media print {
+    header, .tabs, .no-print, .cta, .disclaimer { display: none !important; }
+    body { background: #fff; }
+    .card { border: 1px solid #999; box-shadow: none; }
+    .tab-panel.active { display: block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="2" y="2" width="24" height="24" rx="5" fill="#1e4b7a"/>
+        <rect x="6" y="6" width="6" height="6" fill="#fff"/>
+        <rect x="16" y="6" width="6" height="6" fill="#fff"/>
+        <rect x="6" y="16" width="6" height="6" fill="#fff"/>
+        <rect x="16" y="16" width="3" height="3" fill="#93c5fd"/>
+        <rect x="19" y="19" width="3" height="3" fill="#fff"/>
+      </svg>
+      <span>BatchShelf COA &amp; SDS Docs</span>
+      <span class="badge">Zero Watermark</span>
+    </div>
+    <span style="font-size:12px;color:#b8cbe0;">Zero login &middot; 100% client-side SVG QR</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>AB 899, EU GPSR &amp; SDS Batch Compliance Self-Check</h1>
+  <p class="lead">Audit your storefront documentation readiness and generate a clean, scannable batch QR code card preview right in your browser. Zero external API calls, zero login, and zero storefront watermark.</p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" id="tabChecklistBtn" role="tab" aria-selected="true">1. Compliance Self-Check</button>
+    <button type="button" class="tab-btn" id="tabQrBtn" role="tab" aria-selected="false">2. Live Batch QR &amp; Card Preview</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section class="tab-panel active" id="tabChecklist">
+    <div class="grid">
+      <div class="card">
+        <h2>Interactive Readiness Checklist</h2>
+        <div class="btn-row no-print">
+          <button type="button" class="btn" id="checkAllBtn">Mark All Ready</button>
+          <button type="button" class="btn" id="resetChecksBtn">Reset All</button>
+          <button type="button" class="btn btn-primary" id="printChecklistBtn">Print Gap Summary</button>
+        </div>
+        <div id="checklistContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>Readiness Score &amp; Gap Summary</h2>
+        <div class="score-ring">
+          <div class="score-num" id="scorePct">0%</div>
+          <div class="score-meta">
+            <div class="status" id="scoreStatus">Action Required</div>
+            <div class="sub" id="scoreCount">0 of 12 checks complete</div>
+          </div>
+        </div>
+        <div id="catBars"></div>
+        <h3 style="margin:16px 0 6px;font-size:14px;">Remaining Gaps</h3>
+        <div id="gapContainer"></div>
+
+        <div class="cta">
+          <h3>Host batch documents on your Shopify domain</h3>
+          <p>BatchShelf organizes COAs, SDS sheets, and EU GPSR files with zero storefront watermark across all plans (Free 3 products / 5 batches, Starter $19/mo, Pro $39/mo, Scale $79/mo via Shopify Billing).</p>
+          <div class="cta-links">
+            <a class="primary" href="https://lichenagent.com/apps/batchshelf/support.html" target="_blank" rel="noopener">App Support &amp; Setup Guide</a>
+            <a class="secondary" href="https://lichenagent.com/apps/batchshelf/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="tab-panel" id="tabQr">
+    <div class="grid">
+      <div class="card">
+        <h2>Batch Label &amp; QR Input</h2>
+        <div class="btn-row no-print">
+          <button type="button" class="btn" data-preset="puree">Baby Puree (AB 899)</button>
+          <button type="button" class="btn" data-preset="serum">Vitamin C Serum (GPSR)</button>
+          <button type="button" class="btn" data-preset="blocks">Beechwood Blocks (Toy)</button>
+        </div>
+        <label class="fld">Product Name
+          <input type="text" id="qrProduct" value="Organic Apple Pear Baby Puree Pouch 113g">
+        </label>
+        <div class="form-2">
+          <label class="fld">Lot / Batch Code
+            <input type="text" id="qrLot" value="LOT-2026-AB01">
+          </label>
+          <label class="fld">Document Type / Framework
+            <input type="text" id="qrDocType" value="AB 899 Heavy-Metal COA">
+          </label>
+        </div>
+        <div class="form-2">
+          <label class="fld">Test / Revision Date
+            <input type="text" id="qrDate" value="2026-10-15">
+          </label>
+          <label class="fld">Issuing Lab / Organization
+            <input type="text" id="qrLab" value="Pacific Foods Testing Lab">
+          </label>
+        </div>
+        <label class="fld">Public COA / SDS / GPSR URL (encoded directly in QR)
+          <input type="text" id="qrUrl" value="https://example-store.com/apps/coa/LOT-2026-AB01">
+        </label>
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" id="downloadSvgBtn">Download Clean SVG QR</button>
+          <button type="button" class="btn" id="printLabelBtn">Print Label Card</button>
+        </div>
+        <div id="qrStatus" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <h2>Live PDP &amp; Print Label Preview</h2>
+        <div class="label-card" id="labelPreview">
+          <div class="qr-box" id="qrSvgWrap" aria-label="Generated QR code"></div>
+          <div class="pdp-meta">
+            <span class="pill" id="pvDocType">AB 899 Heavy-Metal COA</span>
+            <h3 id="pvProduct">Organic Apple Pear Baby Puree Pouch 113g</h3>
+            <dl>
+              <dt>Batch / Lot</dt><dd id="pvLot">LOT-2026-AB01</dd>
+              <dt>Test Date</dt><dd id="pvDate">2026-10-15</dd>
+              <dt>Lab / Issuer</dt><dd id="pvLab">Pacific Foods Testing Lab</dd>
+            </dl>
+            <div class="pdp-url" id="pvUrl">https://example-store.com/apps/coa/LOT-2026-AB01</div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">Clean output with zero watermark or vendor branding badge. QR code is encoded locally using pure JavaScript ISO/IEC 18004 (Byte mode, Error Correction M) and can be scanned directly from this screen or exported as vector SVG.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    <strong>Documentation Tool Disclaimer:</strong> This self-check and QR previewer is for operational organization only. It does not constitute legal advice, laboratory certification, or a guarantee of regulatory conformance. Merchants remain responsible for verifying applicable laws and the accuracy of their uploaded documents. Zero external requests are made by this page.
+  </div>
+</main>
+
+<script>
+(function () {
+  // ---------------- Tabs ----------------
+  var tabChecklistBtn = document.getElementById("tabChecklistBtn");
+  var tabQrBtn = document.getElementById("tabQrBtn");
+  var tabChecklist = document.getElementById("tabChecklist");
+  var tabQr = document.getElementById("tabQr");
+
+  function switchTab(which) {
+    var isCheck = which === "checklist";
+    tabChecklistBtn.classList.toggle("active", isCheck);
+    tabChecklistBtn.setAttribute("aria-selected", String(isCheck));
+    tabQrBtn.classList.toggle("active", !isCheck);
+    tabQrBtn.setAttribute("aria-selected", String(!isCheck));
+    tabChecklist.classList.toggle("active", isCheck);
+    tabQr.classList.toggle("active", !isCheck);
+    if (!isCheck) updateQr();
+  }
+  tabChecklistBtn.addEventListener("click", function () { switchTab("checklist"); });
+  tabQrBtn.addEventListener("click", function () { switchTab("qr"); });
+
+  // ---------------- Checklist ----------------
+  var items = [
+    { id: "ab1", cat: "AB 899 Baby Food Disclosure", title: "Lot-level heavy-metal test reports archived", desc: "Lead, arsenic, cadmium, and mercury results mapped to SKU and production lot code." },
+    { id: "ab2", cat: "AB 899 Baby Food Disclosure", title: "Public lookup URL & scannable packaging QR", desc: "Permanent URL on your store domain so printed pouches remain resolvable after shelf placement." },
+    { id: "ab3", cat: "AB 899 Baby Food Disclosure", title: "Public FDA heavy-metal reference link displayed", desc: "Batch disclosure page links shoppers to the official FDA environmental contaminants page." },
+    { id: "gp1", cat: "EU GPSR Safety File", title: "EU Responsible Person name & address visible", desc: "Displayed directly on the product page prior to checkout alongside manufacturer details." },
+    { id: "gp2", cat: "EU GPSR Safety File", title: "Age / usage safety warnings published", desc: "Required warnings and applicable standard references (such as EN 71 or EC 1223/2009) shown clearly." },
+    { id: "gp3", cat: "EU GPSR Safety File", title: "Multilingual PDF manuals downloadable", desc: "Safety sheets and instructions accessible in the languages of each destination EU market." },
+    { id: "sd1", cat: "GHS / OSHA SDS Library", title: "Current 16-section SDS uploaded per SKU", desc: "Revision date, version number, and GHS hazard pictogram codes tracked cleanly." },
+    { id: "sd2", cat: "GHS / OSHA SDS Library", title: "Pre-purchase & post-purchase buyer access", desc: "Download links live on product pages and sent automatically with B2B fulfillment confirmations." },
+    { id: "sd3", cat: "GHS / OSHA SDS Library", title: "B2B customer tag restriction (if applicable)", desc: "Wholesale-only technical sheets restricted to tagged B2B accounts where needed." },
+    { id: "bt1", cat: "Batch Expiry & Portability", title: "Automatic expiry hiding configured", desc: "Outdated lots archive automatically past retention window with advance email reminders." },
+    { id: "bt2", cat: "Batch Expiry & Portability", title: "Filename convention ready for ZIP import", desc: "Consistent naming like SKU_LOT_COA.pdf avoids manual one-by-one attachment errors." },
+    { id: "bt3", cat: "Batch Expiry & Portability", title: "One-click full archive export verified", desc: "All original PDFs plus SKU-lot-URL CSV mapping stay downloadable without vendor lock-in." }
+  ];
+
+  var state = {};
+  var checklistEl = document.getElementById("checklistContainer");
+  var cats = ["AB 899 Baby Food Disclosure", "EU GPSR Safety File", "GHS / OSHA SDS Library", "Batch Expiry & Portability"];
+
+  function renderChecklist() {
+    checklistEl.innerHTML = "";
+    cats.forEach(function (cat) {
+      var h = document.createElement("div");
+      h.className = "cat-title";
+      h.textContent = cat;
+      checklistEl.appendChild(h);
+      items.filter(function (it) { return it.cat === cat; }).forEach(function (it) {
+        var lbl = document.createElement("label");
+        lbl.className = "check-row";
+        lbl.innerHTML =
+          '<input type="checkbox" data-id="' + it.id + '"' + (state[it.id] ? " checked" : "") + '>' +
+          '<span><strong>' + it.title + '</strong><span class="desc">' + it.desc + '</span></span>';
+        checklistEl.appendChild(lbl);
+      });
+    });
+    updateScore();
+  }
+
+  function updateScore() {
+    var done = items.filter(function (it) { return !!state[it.id]; }).length;
+    var pct = Math.round((done / items.length) * 100);
+    document.getElementById("scorePct").textContent = pct + "%";
+    document.getElementById("scoreCount").textContent = done + " of " + items.length + " checks complete";
+    var st = pct === 100 ? "Audit Ready" : (pct >= 67 ? "Nearly Ready" : (pct >= 34 ? "In Progress" : "Action Required"));
+    document.getElementById("scoreStatus").textContent = st;
+
+    var barsEl = document.getElementById("catBars");
+    barsEl.innerHTML = "";
+    cats.forEach(function (cat) {
+      var group = items.filter(function (it) { return it.cat === cat; });
+      var gDone = group.filter(function (it) { return !!state[it.id]; }).length;
+      var gPct = Math.round((gDone / group.length) * 100);
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML =
+        '<div class="bar-top"><span>' + cat + '</span><strong>' + gDone + '/' + group.length + '</strong></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + gPct + '%"></div></div>';
+      barsEl.appendChild(row);
+    });
+
+    var gapEl = document.getElementById("gapContainer");
+    var missing = items.filter(function (it) { return !state[it.id]; });
+    if (missing.length === 0) {
+      gapEl.innerHTML = '<div class="gap-ok">All 12 documentation readiness items are checked off.</div>';
+    } else {
+      gapEl.innerHTML = '<ul class="gap-list">' + missing.map(function (m) {
+        return "<li><strong>" + m.title + "</strong> (" + m.cat + ")</li>";
+      }).join("") + "</ul>";
+    }
+  }
+
+  checklistEl.addEventListener("change", function (e) {
+    var id = e.target.getAttribute("data-id");
+    if (!id) return;
+    state[id] = !!e.target.checked;
+    updateScore();
+  });
+  document.getElementById("checkAllBtn").addEventListener("click", function () {
+    items.forEach(function (it) { state[it.id] = true; });
+    renderChecklist();
+  });
+  document.getElementById("resetChecksBtn").addEventListener("click", function () {
+    state = {};
+    renderChecklist();
+  });
+  document.getElementById("printChecklistBtn").addEventListener("click", function () { window.print(); });
+  renderChecklist();
+
+  // ---------------- Pure-JS ISO/IEC 18004 QR Encoder (V1-V10, Byte, EC Level M) ----------------
+  var GF_EXP = new Uint8Array(512);
+  var GF_LOG = new Uint8Array(256);
+  (function initGF() {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      GF_EXP[i] = x;
+      GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+  })();
+  function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+  function rsGenPoly(ecLen) {
+    var p = [1];
+    for (var i = 0; i < ecLen; i++) {
+      var np = new Array(p.length + 1).fill(0);
+      var f = GF_EXP[i];
+      for (var j = 0; j < p.length; j++) {
+        np[j] ^= p[j];
+        np[j + 1] ^= gfMul(p[j], f);
+      }
+      p = np;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen) {
+    var gen = rsGenPoly(ecLen);
+    var res = new Uint8Array(data.length + ecLen);
+    for (var i = 0; i < data.length; i++) res[i] = data[i];
+    for (var i = 0; i < data.length; i++) {
+      var coef = res[i];
+      if (coef !== 0) {
+        for (var j = 0; j < gen.length; j++) {
+          res[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+    }
+    return Array.from(res.slice(data.length));
+  }
+
+  // EC Level M specs for Versions 1..10: [totalCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data, alignCenters]
+  var VER_SPEC = {
+    1:  [26,  10, 1, 16, 0,  0, []],
+    2:  [44,  16, 1, 28, 0,  0, [6, 18]],
+    3:  [70,  26, 1, 44, 0,  0, [6, 22]],
+    4:  [100, 18, 2, 32, 0,  0, [6, 26]],
+    5:  [134, 24, 2, 43, 0,  0, [6, 30]],
+    6:  [172, 16, 4, 27, 0,  0, [6, 34]],
+    7:  [196, 18, 4, 31, 0,  0, [6, 22, 38]],
+    8:  [242, 22, 2, 38, 2, 39, [6, 24, 42]],
+    9:  [292, 22, 3, 36, 2, 37, [6, 26, 46]],
+    10: [346, 26, 4, 43, 1, 44, [6, 28, 50]]
+  };
+
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(++i);
+        var cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return out;
+  }
+
+  function bchFormat(data5) {
+    var d = data5 << 10;
+    var g = 0x537;
+    for (var i = 14; i >= 10; i--) {
+      if ((d >> i) & 1) d ^= g << (i - 10);
+    }
+    return ((data5 << 10) | d) ^ 0x5412;
+  }
+
+  function bchVersion(ver) {
+    var d = ver << 12;
+    var g = 0x1f25;
+    for (var i = 17; i >= 12; i--) {
+      if ((d >> i) & 1) d ^= g << (i - 12);
+    }
+    return (ver << 12) | d;
+  }
+
+  function encodeQrMatrix(text) {
+    var bytes = utf8Bytes(text || "https://lichenagent.com");
+    var ver = 0;
+    for (var v = 1; v <= 10; v++) {
+      var sp = VER_SPEC[v];
+      var dataCap = sp[2] * sp[3] + sp[4] * sp[5];
+      var hdrBits = 4 + (v >= 10 ? 16 : 8);
+      var maxBytes = Math.floor((dataCap * 8 - hdrBits) / 8);
+      if (bytes.length <= maxBytes) { ver = v; break; }
+    }
+    if (ver === 0) throw new Error("URL too long for Version 10 QR (max 213 bytes).");
+
+    var spec = VER_SPEC[ver];
+    var ecLen = spec[1], g1B = spec[2], g1D = spec[3], g2B = spec[4], g2D = spec[5], align = spec[6];
+    var dataCapBytes = g1B * g1D + g2B * g2D;
+
+    var bits = [];
+    function pushBits(val, len) {
+      for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    }
+    pushBits(4, 4); // Byte mode
+    pushBits(bytes.length, ver >= 10 ? 16 : 8);
+    bytes.forEach(function (b) { pushBits(b, 8); });
+    var term = Math.min(4, dataCapBytes * 8 - bits.length);
+    pushBits(0, term);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    var codewords = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var cw = 0;
+      for (var k = 0; k < 8; k++) cw = (cw << 1) | bits[i + k];
+      codewords.push(cw);
+    }
+    var padSeq = [0xec, 0x11], pi = 0;
+    while (codewords.length < dataCapBytes) codewords.push(padSeq[pi++ % 2]);
+
+    // Split into RS blocks
+    var dataBlocks = [], ecBlocks = [], offset = 0;
+    for (var b = 0; b < g1B; b++) {
+      var db = codewords.slice(offset, offset + g1D);
+      offset += g1D;
+      dataBlocks.push(db);
+      ecBlocks.push(rsEncode(db, ecLen));
+    }
+    for (var b = 0; b < g2B; b++) {
+      var db2 = codewords.slice(offset, offset + g2D);
+      offset += g2D;
+      dataBlocks.push(db2);
+      ecBlocks.push(rsEncode(db2, ecLen));
+    }
+
+    var interleaved = [];
+    var maxD = Math.max(g1D, g2D);
+    for (var i = 0; i < maxD; i++) {
+      for (var b = 0; b < dataBlocks.length; b++) {
+        if (i < dataBlocks[b].length) interleaved.push(dataBlocks[b][i]);
+      }
+    }
+    for (var i = 0; i < ecLen; i++) {
+      for (var b = 0; b < ecBlocks.length; b++) interleaved.push(ecBlocks[b][i]);
+    }
+
+    var stream = [];
+    interleaved.forEach(function (cw) {
+      for (var i = 7; i >= 0; i--) stream.push((cw >> i) & 1);
+    });
+
+    var size = ver * 4 + 17;
+    var mat = Array.from({ length: size }, function () { return new Array(size).fill(0); });
+    var isFunc = Array.from({ length: size }, function () { return new Array(size).fill(false); });
+
+    function setMod(r, c, v, fn) {
+      mat[r][c] = v ? 1 : 0;
+      if (fn) isFunc[r][c] = true;
+    }
+
+    function placeFinder(r0, c0) {
+      for (var dr = -1; dr <= 7; dr++) {
+        for (var dc = -1; dc <= 7; dc++) {
+          var r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= size || c < 0 || c >= size) continue;
+          var dark = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setMod(r, c, dark, true);
+        }
+      }
+    }
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    // Alignment patterns
+    for (var ai = 0; ai < align.length; ai++) {
+      for (var aj = 0; aj < align.length; aj++) {
+        var ar = align[ai], ac = align[aj];
+        if ((ai === 0 && aj === 0) || (ai === 0 && aj === align.length - 1) || (ai === align.length - 1 && aj === 0)) continue;
+        for (var dr = -2; dr <= 2; dr++) {
+          for (var dc = -2; dc <= 2; dc++) {
+            var d = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            setMod(ar + dr, ac + dc, d, true);
+          }
+        }
+      }
+    }
+
+    // Timing patterns
+    for (var i = 8; i < size - 8; i++) {
+      if (!isFunc[6][i]) setMod(6, i, i % 2 === 0, true);
+      if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0, true);
+    }
+
+    // Dark module + reserve format info
+    setMod(4 * ver + 9, 8, 1, true);
+    for (var i = 0; i < 9; i++) {
+      if (i !== 6) {
+        isFunc[8][i] = true;
+        isFunc[i][8] = true;
+      }
+    }
+    for (var i = 0; i < 8; i++) {
+      isFunc[8][size - 1 - i] = true;
+      if (i < 7) isFunc[size - 1 - i][8] = true;
+    }
+
+    // Version info for V7+
+    if (ver >= 7) {
+      var vbits = bchVersion(ver);
+      for (var i = 0; i < 18; i++) {
+        var bit = (vbits >> i) & 1;
+        var a = Math.floor(i / 3), b = (i % 3) + size - 11;
+        setMod(a, b, bit, true);
+        setMod(b, a, bit, true);
+      }
+    }
+
+    // Place data bits in zigzag
+    var bitIdx = 0;
+    var up = true;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var step = 0; step < size; step++) {
+        var r = up ? (size - 1 - step) : step;
+        for (var dx = 0; dx < 2; dx++) {
+          var c = right - dx;
+          if (!isFunc[r][c]) {
+            mat[r][c] = bitIdx < stream.length ? stream[bitIdx++] : 0;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    function applyFormat(m, maskId) {
+      // EC Level M = 00; ISO/IEC 18004 MSB (bit 14) at (8,0) and (size-1,8)
+      var fmt = bchFormat((0 << 3) | maskId);
+      // Copy 1 (top-left finder)
+      for (var i = 0; i < 6; i++) m[8][i] = (fmt >> (14 - i)) & 1;
+      m[8][7] = (fmt >> 8) & 1;
+      m[8][8] = (fmt >> 7) & 1;
+      m[7][8] = (fmt >> 6) & 1;
+      for (var i = 0; i < 6; i++) m[5 - i][8] = (fmt >> (5 - i)) & 1;
+      // Copy 2 (bottom-left & top-right finders)
+      for (var i = 0; i < 7; i++) m[size - 1 - i][8] = (fmt >> (14 - i)) & 1;
+      for (var i = 0; i < 8; i++) m[8][size - 8 + i] = (fmt >> (7 - i)) & 1;
+      m[4 * ver + 9][8] = 1;
+    }
+
+    function maskFn(id, r, c) {
+      if (id === 0) return (r + c) % 2 === 0;
+      if (id === 1) return r % 2 === 0;
+      if (id === 2) return c % 3 === 0;
+      if (id === 3) return (r + c) % 3 === 0;
+      if (id === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      if (id === 5) return ((r * c) % 2) + ((r * c) % 3) === 0;
+      if (id === 6) return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+
+    function penalty(m) {
+      var p = 0;
+      for (var r = 0; r < size; r++) {
+        var run = 1;
+        for (var c = 1; c < size; c++) {
+          if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; }
+          else run = 1;
+        }
+      }
+      for (var c = 0; c < size; c++) {
+        var run = 1;
+        for (var r = 1; r < size; r++) {
+          if (m[r][c] === m[r - 1][c]) { run++; if (run === 5) p += 3; else if (run > 5) p++; }
+          else run = 1;
+        }
+      }
+      for (var r = 0; r < size - 1; r++) {
+        for (var c = 0; c < size - 1; c++) {
+          var s = m[r][c] + m[r][c + 1] + m[r + 1][c] + m[r + 1][c + 1];
+          if (s === 0 || s === 4) p += 3;
+        }
+      }
+      var dark = 0;
+      for (var r = 0; r < size; r++) for (var c = 0; c < size; c++) dark += m[r][c];
+      p += Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5) * 10;
+      return p;
+    }
+
+    var bestMat = null, bestScore = Infinity, bestMask = 0;
+    for (var mid = 0; mid < 8; mid++) {
+      var copy = mat.map(function (row) { return row.slice(); });
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          if (!isFunc[r][c] && maskFn(mid, r, c)) copy[r][c] ^= 1;
+        }
+      }
+      applyFormat(copy, mid);
+      var sc = penalty(copy);
+      if (sc < bestScore) { bestScore = sc; bestMat = copy; bestMask = mid; }
+    }
+    return { matrix: bestMat, size: size, version: ver, mask: bestMask };
+  }
+
+  function renderQrSvg(url) {
+    var qr = encodeQrMatrix(url);
+    var q = 4; // quiet zone
+    var dim = qr.size + q * 2;
+    var rects = [];
+    for (var r = 0; r < qr.size; r++) {
+      for (var c = 0; c < qr.size; c++) {
+        if (qr.matrix[r][c]) {
+          rects.push('<rect x="' + (c + q) + '" y="' + (r + q) + '" width="1" height="1"/>');
+        }
+      }
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + ' ' + dim + '" width="320" height="320" shape-rendering="crispEdges">' +
+      '<rect width="' + dim + '" height="' + dim + '" fill="#ffffff"/>' +
+      '<g fill="#0b2540">' + rects.join("") + '</g></svg>';
+    return { svg: svg, version: qr.version, size: qr.size, mask: qr.mask };
+  }
+
+  var presets = {
+    puree: {
+      product: "Organic Apple Pear Baby Puree Pouch 113g",
+      lot: "LOT-2026-AB01",
+      docType: "AB 899 Heavy-Metal COA",
+      date: "2026-10-15",
+      lab: "Pacific Foods Testing Lab",
+      url: "https://example-store.com/apps/coa/LOT-2026-AB01"
+    },
+    serum: {
+      product: "Vitamin C Brightening Serum 30ml",
+      lot: "GPSR-2026-V09",
+      docType: "EU GPSR Safety Dossier",
+      date: "2026-11-08",
+      lab: "Coastal Derm Doc Lab",
+      url: "https://example-store.com/apps/coa/GPSR-2026-V09"
+    },
+    blocks: {
+      product: "Natural Beechwood Building Blocks 24pc",
+      lot: "GPSR-2026-T01",
+      docType: "EN 71 & EU GPSR Safety File",
+      date: "2026-09-12",
+      lab: "Nordic Toy Safety Desk",
+      url: "https://example-store.com/apps/coa/GPSR-2026-T01"
+    }
+  };
+
+  var lastSvg = "";
+  function updateQr() {
+    var prod = document.getElementById("qrProduct").value.trim() || "Sample Product";
+    var lot = document.getElementById("qrLot").value.trim() || "LOT-001";
+    var docType = document.getElementById("qrDocType").value.trim() || "Batch Document";
+    var dt = document.getElementById("qrDate").value.trim() || "2026-12-24";
+    var lab = document.getElementById("qrLab").value.trim() || "Independent Lab";
+    var url = document.getElementById("qrUrl").value.trim() || "https://example-store.com/apps/coa/LOT-001";
+
+    document.getElementById("pvProduct").textContent = prod;
+    document.getElementById("pvLot").textContent = lot;
+    document.getElementById("pvDocType").textContent = docType;
+    document.getElementById("pvDate").textContent = dt;
+    document.getElementById("pvLab").textContent = lab;
+    document.getElementById("pvUrl").textContent = url;
+
+    try {
+      var res = renderQrSvg(url);
+      lastSvg = res.svg;
+      document.getElementById("qrSvgWrap").innerHTML = res.svg;
+      document.getElementById("qrStatus").textContent = "Encoded ISO/IEC 18004 QR Version " + res.version + " (" + res.size + "x" + res.size + " modules, EC-M, mask " + res.mask + "). Zero watermark.";
+    } catch (err) {
+      document.getElementById("qrSvgWrap").innerHTML = '<span style="font-size:11px;color:#b91c1c;padding:8px;">' + err.message + '</span>';
+      document.getElementById("qrStatus").textContent = err.message;
+    }
+  }
+
+  ["qrProduct", "qrLot", "qrDocType", "qrDate", "qrLab", "qrUrl"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateQr);
+  });
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = presets[btn.getAttribute("data-preset")];
+      if (!p) return;
+      document.getElementById("qrProduct").value = p.product;
+      document.getElementById("qrLot").value = p.lot;
+      document.getElementById("qrDocType").value = p.docType;
+      document.getElementById("qrDate").value = p.date;
+      document.getElementById("qrLab").value = p.lab;
+      document.getElementById("qrUrl").value = p.url;
+      updateQr();
+    });
+  });
+
+  document.getElementById("downloadSvgBtn").addEventListener("click", function () {
+    if (!lastSvg) updateQr();
+    if (!lastSvg) return;
+    var lot = (document.getElementById("qrLot").value.trim() || "batch").replace(/[^a-zA-Z0-9_-]/g, "_");
+    var blob = new Blob([lastSvg], { type: "image/svg+xml;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "BatchShelf_QR_" + lot + ".svg";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+  });
+
+  document.getElementById("printLabelBtn").addEventListener("click", function () { window.print(); });
+  updateQr();
+})();
+</script>
+</body>
+</html>

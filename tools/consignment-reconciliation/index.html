@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund-Safe Consignment &amp; Collab Payout Calculator — SplitQuill</title>
+<style>
+  :root {
+    --bg: #f3f6f5;
+    --card: #ffffff;
+    --ink: #0f1f1c;
+    --muted: #4b5d58;
+    --border: #cdd9d5;
+    --accent: #1e4d42;
+    --accent-dark: #14362e;
+    --accent-soft: #e8f1ee;
+    --good: #047857;
+    --good-bg: #ecfdf5;
+    --warn: #92400e;
+    --warn-bg: #fffbeb;
+    --bad: #b91c1c;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header { background: #14362e; color: #fff; padding: 20px 16px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .badge { font-size: 11px; background: #266052; color: #d1fae5; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+  h1 { margin: 24px 0 8px; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 820px; font-size: 15px; }
+  .notice-banner {
+    background: var(--warn-bg);
+    border: 1px solid #f5d08a;
+    color: var(--warn);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(15, 31, 28, 0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+  label.fld { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+  label.fld input, label.fld select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+  }
+  label.fld input:focus, label.fld select:focus { outline: 2px solid #86efac; border-color: var(--accent); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-xlsx { background: #047857; color: #fff; border-color: #047857; }
+  .btn-xlsx:hover { background: #065f46; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #f8faf9; }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi.highlight { background: var(--good-bg); border-color: #a7f3d0; }
+  .kpi.highlight .val { color: var(--good); }
+  .kpi.neg .val { color: var(--bad); }
+  .formula-box {
+    background: var(--accent-soft);
+    border: 1px solid #b9d1c9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #14362e;
+    word-break: break-word;
+  }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 7px 6px; border-bottom: 1px solid #e6edea; vertical-align: middle; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .neg-txt { color: var(--bad); font-weight: 600; }
+  .pos-txt { color: var(--good); font-weight: 600; }
+  .cta {
+    background: #14362e;
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .cta h3 { margin: 0 0 4px; font-size: 16px; }
+  .cta p { margin: 0; font-size: 13px; color: #d1fae5; max-width: 680px; }
+  .cta-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta a { display: inline-block; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .cta a.primary { background: #10b981; color: #062b22; }
+  .cta a.secondary { background: #1e4d42; color: #e2f5ee; border: 1px solid #397566; }
+  .disclaimer {
+    margin: 18px 0 36px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="2" y="4" width="24" height="8" rx="2" fill="#34d399"/>
+        <rect x="2" y="16" width="14" height="8" rx="2" fill="#a7f3d0"/>
+        <rect x="18" y="16" width="8" height="8" rx="2" fill="#6ee7b7"/>
+      </svg>
+      <span>SplitQuill Partner Ledger</span>
+      <span class="badge">Exact Integer-Cent Math</span>
+    </div>
+    <span style="font-size:12px;color:#b4d6cb;">Zero login &middot; Non-custodial &middot; No 1099-NEC</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Refund-Safe Consignment &amp; Collab Payout Reconciliation</h1>
+  <p class="lead">Model vendor revenue splits, order discount sharing, partial refunds, fixed handling fees, and prior-cycle negative clawback rollovers using exact integer-cent arithmetic. Export a CSV audit trail or download the ready-to-use multi-sheet Excel template.</p>
+
+  <div class="notice-banner">
+    <strong>Non-Custodial Calculation Tool Only:</strong> SplitQuill never holds, pools, or transmits money, never runs Stripe Connect KYC, does NOT issue IRS Form 1099-NEC, and does not provide tax, accounting, or legal advice. Always pay partners directly from your own bank, Wise, or PayPal account.
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Reconciliation Inputs</h2>
+      <div class="form-grid">
+        <label class="fld">Partner Name
+          <input type="text" id="partnerName" value="Northside Press">
+        </label>
+        <label class="fld">Partner Split (%)
+          <input type="number" id="splitPct" min="0" max="100" step="0.5" value="60">
+        </label>
+        <label class="fld">Gross Sales ($)
+          <input type="number" id="grossSales" min="0" step="0.01" value="500.00">
+        </label>
+        <label class="fld">Order Discount ($)
+          <input type="number" id="orderDiscount" min="0" step="0.01" value="40.00">
+        </label>
+        <label class="fld">Discount Allocation Policy
+          <select id="discountPolicy">
+            <option value="proportional">Shared (deducted before split)</option>
+            <option value="merchant_absorbs">Merchant absorbs 100%</option>
+            <option value="partner_absorbs">Partner absorbs 100%</option>
+          </select>
+        </label>
+        <label class="fld">Partial / Full Refunds ($)
+          <input type="number" id="refundAmount" min="0" step="0.01" value="75.00">
+        </label>
+        <label class="fld">Fixed Handling Fee ($)
+          <input type="number" id="handlingFee" min="0" step="0.01" value="12.00">
+        </label>
+        <label class="fld">Prior-Cycle Rollover Clawback ($)
+          <input type="number" id="priorRollover" min="0" step="0.01" value="19.50">
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="addToLedgerBtn">+ Append Line to Audit Table</button>
+        <button type="button" class="btn" id="exportCsvBtn">Export Audit CSV</button>
+        <a class="btn btn-xlsx" href="./SplitQuill_Consignment_Reconciliation_Template.xlsx" download>Download Excel (.xlsx) Template</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Exact Integer-Cent Breakdown</h2>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">Net Base After Refund</div>
+          <div class="val" id="kpiBase">$0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Partner Earned (Cycle)</div>
+          <div class="val" id="kpiEarned">$0.00</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="lbl">Net Payable Now</div>
+          <div class="val" id="kpiPayable">$0.00</div>
+        </div>
+        <div class="kpi" id="kpiCarryCard">
+          <div class="lbl">Carryforward to Next Cycle</div>
+          <div class="val" id="kpiCarry">$0.00</div>
+        </div>
+      </div>
+      <div class="formula-box" id="formulaReadout">Calculating...</div>
+      <table style="margin-top:12px;">
+        <tbody>
+          <tr><td>Gross Sales (cents)</td><td class="num" id="dtGross">$0.00</td></tr>
+          <tr><td>Discount Charged to Base</td><td class="num" id="dtDisc">$0.00</td></tr>
+          <tr><td>Refund Reversal (Gross &times; Split %)</td><td class="num" id="dtRef">$0.00</td></tr>
+          <tr><td>Fixed Handling Fee Deducted</td><td class="num" id="dtFee">$0.00</td></tr>
+          <tr><td>Prior-Cycle Negative Rollover</td><td class="num" id="dtRoll">$0.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 style="margin:0;">3. Sample Line-Item Audit Table (Aligned with Demo Ledger)</h2>
+      <button type="button" class="btn" id="resetLedgerBtn">Reset Sample Rows</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Entry ID</th>
+            <th>Period</th>
+            <th>Partner</th>
+            <th>Type</th>
+            <th style="text-align:right;">Gross</th>
+            <th style="text-align:right;">Disc/Fee</th>
+            <th style="text-align:right;">Split %</th>
+            <th style="text-align:right;">Earned</th>
+            <th style="text-align:right;">Rollover</th>
+            <th style="text-align:right;">Net Payable</th>
+            <th>Formula</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+        <tfoot>
+          <tr style="background:#e8f1ee;font-weight:700;">
+            <td colspan="4">TOTAL (ALL ROWS)</td>
+            <td class="num" id="totGross">$0.00</td>
+            <td class="num" id="totAdj">$0.00</td>
+            <td class="num">&mdash;</td>
+            <td class="num" id="totEarned">$0.00</td>
+            <td class="num" id="totRoll">$0.00</td>
+            <td class="num" id="totNet">$0.00</td>
+            <td>Exact sum in cents</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h3>Automate consignment ledgers inside Shopify</h3>
+      <p>SplitQuill Partner Ledger connects SKU/vendor split rules, refund negative rollovers, and read-only partner portals (Free 1 consignor / 10 entries, Growth $29/mo unlimited + CSV/PDF, White-Label $59/mo via Shopify Billing).</p>
+    </div>
+    <div class="cta-links">
+      <a class="primary" href="https://lichenagent.com/apps/splitquill/support.html" target="_blank" rel="noopener">App Support &amp; Setup Guide</a>
+      <a class="secondary" href="https://lichenagent.com/apps/splitquill/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Non-Custodial &amp; Tax Disclaimer:</strong> All math runs locally in your browser using integer cents to avoid floating-point rounding drift. SplitQuill does NOT hold funds, execute automatic transfers, collect KYC paperwork, or prepare/file IRS Form 1099-NEC. This page and the downloadable Excel template are informational reconciliation tools and do not constitute tax, accounting, or legal advice.
+  </div>
+</main>
+
+<script>
+(function () {
+  function toCents(val) {
+    var n = parseFloat(val);
+    if (!isFinite(n)) return 0;
+    return Math.round(n * 100);
+  }
+  function fmtCents(c) {
+    var neg = c < 0;
+    var abs = Math.abs(c);
+    var dollars = Math.floor(abs / 100);
+    var rem = abs % 100;
+    var s = "$" + dollars.toLocaleString("en-US") + "." + (rem < 10 ? "0" + rem : rem);
+    return neg ? "-" + s : s;
+  }
+  function mulBpsHalfUp(cents, bps) {
+    // Exact integer arithmetic with round half away from zero
+    var sign = cents < 0 ? -1 : 1;
+    var num = Math.abs(cents) * Math.abs(bps);
+    var out = Math.floor((num + 5000) / 10000);
+    return sign * (bps < 0 ? -out : out);
+  }
+
+  var initialRows = [
+    { id: "LED-202612-0001", period: "2026-11", partner: "Northside Press", type: "sale", grossC: 5000, adjC: 0, bps: 6000, rollC: 0, formula: "5000 * 6000 bps = 3000c" },
+    { id: "LED-202612-0002", period: "2026-12", partner: "Moss Studio", type: "sale", grossC: 8000, adjC: -262, bps: 7000, rollC: 0, formula: "(8000 - 262) * 7000 bps = 5417c" },
+    { id: "LED-202612-0003", period: "2026-11", partner: "Northside Press", type: "sale", grossC: 2000, adjC: -334, bps: 6000, rollC: 0, formula: "(2000 - 334) * 6000 bps = 1000c" },
+    { id: "LED-202612-0004", period: "2026-11", partner: "Moss Studio", type: "sale", grossC: 2000, adjC: -333, bps: 7000, rollC: 0, formula: "(2000 - 333) * 7000 bps = 1167c" },
+    { id: "LED-202612-0005", period: "2026-11", partner: "Kiln Ceramics", type: "sale", grossC: 2000, adjC: -333, bps: 6500, rollC: 0, formula: "(2000 - 333) * 6500 bps = 1084c" },
+    { id: "LED-202612-0008", period: "2026-12", partner: "Northside Press", type: "refund_reversal", grossC: -2500, adjC: 0, bps: 6000, rollC: 0, formula: "-2500 * 6000 bps = -1500c" },
+    { id: "LED-202612-0010", period: "2026-12", partner: "Kiln Ceramics", type: "opening_rollover", grossC: 0, adjC: 0, bps: 0, rollC: -1950, formula: "Rollover from 2026-11-ADJ = -1950c" },
+    { id: "LED-202612-0011", period: "2026-12", partner: "Kiln Ceramics", type: "sale", grossC: 6000, adjC: 0, bps: 6500, rollC: 0, formula: "6000 * 6500 bps = 3900c" }
+  ];
+
+  var ledgerRows = initialRows.map(function (r) { return Object.assign({}, r); });
+
+  function computeCurrent() {
+    var partner = document.getElementById("partnerName").value.trim() || "Partner";
+    var splitPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("splitPct").value) || 0));
+    var bps = Math.round(splitPct * 100);
+    var grossC = Math.max(0, toCents(document.getElementById("grossSales").value));
+    var discC = Math.max(0, toCents(document.getElementById("orderDiscount").value));
+    var policy = document.getElementById("discountPolicy").value;
+    var refundC = Math.max(0, toCents(document.getElementById("refundAmount").value));
+    var feeC = Math.max(0, toCents(document.getElementById("handlingFee").value));
+    var rollC = Math.max(0, toCents(document.getElementById("priorRollover").value));
+
+    var discAppliedC = 0;
+    var partnerDiscDirectC = 0;
+    if (policy === "proportional") discAppliedC = discC;
+    else if (policy === "partner_absorbs") partnerDiscDirectC = discC;
+
+    var netBaseC = grossC - discAppliedC - refundC;
+    var earnedBeforeAdjC = mulBpsHalfUp(netBaseC, bps);
+    var earnedC = earnedBeforeAdjC - partnerDiscDirectC - feeC;
+    var netAfterRollC = earnedC - rollC;
+    var payableC = netAfterRollC > 0 ? netAfterRollC : 0;
+    var carryC = netAfterRollC < 0 ? netAfterRollC : 0;
+    var refundEarnedC = mulBpsHalfUp(-refundC, bps);
+
+    document.getElementById("kpiBase").textContent = fmtCents(netBaseC);
+    document.getElementById("kpiEarned").textContent = fmtCents(earnedC);
+    document.getElementById("kpiPayable").textContent = fmtCents(payableC);
+    document.getElementById("kpiCarry").textContent = fmtCents(carryC);
+    document.getElementById("kpiCarryCard").classList.toggle("neg", carryC < 0);
+
+    document.getElementById("dtGross").textContent = fmtCents(grossC) + " (" + grossC + "c)";
+    document.getElementById("dtDisc").textContent = policy === "merchant_absorbs"
+      ? "$0.00 (merchant absorbs)"
+      : "-" + fmtCents(discC) + " (" + policy.replace("_", " ") + ")";
+    document.getElementById("dtRef").textContent = fmtCents(refundEarnedC);
+    document.getElementById("dtFee").textContent = "-" + fmtCents(feeC);
+    document.getElementById("dtRoll").textContent = "-" + fmtCents(rollC);
+
+    var formula = "base = " + grossC + "c - " + discAppliedC + "c - " + refundC + "c = " + netBaseC + "c; " +
+      "earned = (" + netBaseC + "c * " + bps + " bps)" +
+      (partnerDiscDirectC ? " - " + partnerDiscDirectC + "c(disc)" : "") +
+      (feeC ? " - " + feeC + "c(fee)" : "") +
+      " = " + earnedC + "c; after -" + rollC + "c rollover => payable " + payableC + "c, carry " + carryC + "c.";
+    document.getElementById("formulaReadout").textContent = formula;
+
+    return { partner: partner, bps: bps, grossC: grossC, discAppliedC: discAppliedC, refundC: refundC, feeC: feeC, rollC: rollC, partnerDiscDirectC: partnerDiscDirectC, earnedC: earnedC, netAfterRollC: netAfterRollC, formula: formula };
+  }
+
+  function rowEarned(r) {
+    if (r.type === "opening_rollover") return 0;
+    return mulBpsHalfUp(r.grossC + r.adjC, r.bps);
+  }
+
+  function renderLedger() {
+    var tbody = document.getElementById("ledgerBody");
+    tbody.innerHTML = "";
+    var sGross = 0, sAdj = 0, sEarned = 0, sRoll = 0, sNet = 0;
+
+    ledgerRows.forEach(function (r) {
+      var earned = typeof r.customEarnedC === "number" ? r.customEarnedC : rowEarned(r);
+      var net = earned + r.rollC;
+      sGross += r.grossC;
+      sAdj += r.adjC;
+      sEarned += earned;
+      sRoll += r.rollC;
+      sNet += net;
+
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + r.id + "</td>" +
+        "<td>" + r.period + "</td>" +
+        "<td>" + escapeHtml(r.partner) + "</td>" +
+        "<td>" + r.type + "</td>" +
+        '<td class="num">' + fmtCents(r.grossC) + "</td>" +
+        '<td class="num">' + fmtCents(r.adjC) + "</td>" +
+        '<td class="num">' + (r.bps / 100).toFixed(1) + "%</td>" +
+        '<td class="num ' + (earned < 0 ? "neg-txt" : "pos-txt") + '">' + fmtCents(earned) + "</td>" +
+        '<td class="num ' + (r.rollC < 0 ? "neg-txt" : "") + '">' + fmtCents(r.rollC) + "</td>" +
+        '<td class="num ' + (net < 0 ? "neg-txt" : "") + '"><strong>' + fmtCents(net) + "</strong></td>" +
+        '<td style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#334155;">' + escapeHtml(r.formula) + "</td>";
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("totGross").textContent = fmtCents(sGross);
+    document.getElementById("totAdj").textContent = fmtCents(sAdj);
+    document.getElementById("totEarned").textContent = fmtCents(sEarned);
+    document.getElementById("totRoll").textContent = fmtCents(sRoll);
+    document.getElementById("totNet").textContent = fmtCents(sNet);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function csvCell(s) {
+    var str = String(s);
+    if (/[",\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+    return str;
+  }
+
+  document.getElementById("addToLedgerBtn").addEventListener("click", function () {
+    var c = computeCurrent();
+    var idx = ledgerRows.length + 1;
+    var netGross = c.grossC - c.refundC;
+    ledgerRows.push({
+      id: "LED-CALC-" + String(idx).padStart(4, "0"),
+      period: "2026-12",
+      partner: c.partner,
+      type: "calc_batch",
+      grossC: netGross,
+      adjC: -(c.discAppliedC + c.partnerDiscDirectC + c.feeC),
+      bps: c.bps,
+      rollC: -c.rollC,
+      customEarnedC: c.earnedC,
+      formula: c.formula
+    });
+    renderLedger();
+  });
+
+  document.getElementById("resetLedgerBtn").addEventListener("click", function () {
+    ledgerRows = initialRows.map(function (r) { return Object.assign({}, r); });
+    renderLedger();
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", function () {
+    var header = ["ledger_entry_id", "payout_period", "partner", "entry_type", "gross_cents", "adj_cents", "split_bps", "earned_cents", "rollover_cents", "net_payable_cents", "formula"];
+    var lines = [header.join(",")];
+    ledgerRows.forEach(function (r) {
+      var earned = typeof r.customEarnedC === "number" ? r.customEarnedC : rowEarned(r);
+      var net = earned + r.rollC;
+      lines.push([r.id, r.period, r.partner, r.type, r.grossC, r.adjC, r.bps, earned, r.rollC, net, r.formula].map(csvCell).join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "SplitQuill_Audit_Ledger.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+  });
+
+  ["partnerName", "splitPct", "grossSales", "orderDiscount", "discountPolicy", "refundAmount", "handlingFee", "priorRollover"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", computeCurrent);
+    document.getElementById(id).addEventListener("change", computeCurrent);
+  });
+
+  computeCurrent();
+  renderLedger();
+})();
+</script>
+</body>
+</html>
