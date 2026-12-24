@@ -562,7 +562,7 @@ th {
         <div class="stat-card">
           <div class="stat-label">Response SLA</div>
           <div class="stat-value">Within 1 business day</div>
-          <div class="stat-note">24 hours Monday&ndash;Friday; priority response for Pro Rates outages</div>
+          <div class="stat-note">24 hours Monday&ndash;Friday; priority response for Growth and Scale live-rate outages</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Documentation</div>
@@ -576,7 +576,7 @@ th {
         <p>Email <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> with the details below so we can reproduce the issue on the first reply:</p>
         <ol>
           <li>Your <code>.myshopify.com</code> store domain.</li>
-          <li>Your active app plan (Development store, Basic Pack, or Pro Rates) and Shopify plan tier (Basic, Grow annual, Grow monthly with CCS, Advanced, or Plus).</li>
+          <li>Your active app plan (Free, Growth, or Scale) and Shopify plan tier (Basic, Grow annual, Grow monthly with CCS, Advanced, or Plus).</li>
           <li>The affected order number, SKU, or CSV row (never send passwords, API secrets, or shopper credit card details).</li>
           <li>A screenshot of any error banner or unexpected packing result.</li>
         </ol>
@@ -588,11 +588,11 @@ th {
         <div class="faq-list">
           <div class="faq-item">
             <h3>Does CubiRule work on the Shopify Basic plan?</h3>
-            <p>Yes. On Shopify Basic, CubiRule runs bulk CSV dimension imports, custom carton selection, multi-box order splits, and 3D warehouse packing guides on Basic Pack ($29/month). Shopify restricts third-party CarrierService live checkout rates to Advanced, Plus, Grow annual, and Grow monthly with the paid carrier-calculated shipping (CCS) add-on.</p>
+            <p>Yes. On Shopify Basic, CubiRule runs bulk CSV dimension imports, custom carton selection, multi-box order splits, and 3D warehouse packing guides on Free ($0/month, up to 3 box types and 10 monthly orders) and Growth ($29/month, unlimited). Shopify restricts third-party CarrierService live checkout rates to Advanced, Plus, Grow annual, and Grow monthly with the paid carrier-calculated shipping (CCS) add-on.</p>
           </div>
           <div class="faq-item">
             <h3>Why do live checkout shipping rates not appear at checkout?</h3>
-            <p>Confirm your Shopify plan has CarrierService enabled. After enabling CCS, open CubiRule Settings and re-register the shipping rate service so checkout callbacks point to your active Pro Rates ($69/month) profile.</p>
+            <p>Confirm your Shopify plan has CarrierService enabled. After enabling CCS, open CubiRule Settings and re-register the shipping rate service so checkout callbacks point to your active Growth ($29/month) or Scale ($59/month) profile.</p>
           </div>
           <div class="faq-item">
             <h3>My CSV upload fails validation. What format is required?</h3>

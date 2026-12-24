@@ -580,7 +580,7 @@ th {
         <ul>
           <li><strong>Shop configuration data.</strong> Shop domain, store currency, weight and dimension unit settings, Shopify plan tier (used solely to detect CarrierService eligibility), and active fulfillment locations.</li>
           <li><strong>Product and variant catalog data.</strong> Product titles, variant titles, SKUs, weights, and merchant-supplied dimensions and packing rules (<code>length_cm</code>, <code>width_cm</code>, <code>height_cm</code>, <code>weight_kg</code>, <code>fragile</code>, <code>keep_upright</code>, <code>stackable</code>, and <code>pack_separately</code>).</li>
-          <li><strong>Cart and rate-request payloads (Pro Rates only).</strong> During checkout, Shopify sends cart line-item quantities, SKU or variant references, and destination postal code or country to the CarrierService callback so we can calculate carton rates. We do not request or store shopper payment card numbers.</li>
+          <li><strong>Cart and rate-request payloads (Growth and Scale only).</strong> During checkout, Shopify sends cart line-item quantities, SKU or variant references, and destination postal code or country to the CarrierService callback so we can calculate carton rates. We do not request or store shopper payment card numbers.</li>
           <li><strong>Order packing references (optional admin view).</strong> Order ID, order number, line-item SKUs, quantities, and fulfillment location so warehouse staff can view the 3D packing diagram for an order. We do not request shopper phone numbers, payment instruments, or marketing preferences.</li>
         </ul>
       </section>
