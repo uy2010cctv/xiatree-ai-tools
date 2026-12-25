@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopify 原生 OS 2.0 Liquid 落地页 CRO 重构 | 工程交付样板</title>
+<meta name="description" content="针对正在投放 Meta/TikTok 广告的跨境 DTC 独立站，48 小时交付原生 Shopify OS 2.0 Liquid 落地页模块。无第三方页面构建器拖慢，严格命名空间隔离，按工程验收。">
+<link rel="canonical" href="https://lichenagent.com/shopify-cro-demo/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #475569;
+  --subtle: #64748B;
+  --line: #E2E8F0;
+  --navy: #0B1220;
+  --accent: #1D4ED8;
+  --accent-soft: #EFF6FF;
+  --green: #047857;
+  --green-soft: #ECFDF5;
+  --red: #B91C1C;
+  --red-soft: #FEF2F2;
+  --amber: #92400E;
+  --amber-soft: #FFFBEB;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "STHeiti", sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: #F1F5F9;
+  color: #1E3A8A;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid #E2E8F0;
+  word-break: break-word;
+}
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.topbar {
+  background: var(--navy);
+  color: #E2E8F0;
+  border-bottom: 1px solid #1E293B;
+}
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  flex-wrap: wrap;
+}
+.brand {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #FFFFFF;
+}
+.nav-links {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.nav-links a { color: #CBD5E1; font-weight: 600; }
+.nav-links a:hover { color: #FFFFFF; text-decoration: none; }
+
+.hero {
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 48px 0 56px;
+  border-bottom: 4px solid var(--accent);
+}
+.hero-tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #DBEAFE;
+  background: rgba(29, 78, 216, 0.28);
+  border: 1px solid #60A5FA;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: clamp(28px, 4.4vw, 44px);
+  line-height: 1.18;
+  margin: 0 0 16px;
+  letter-spacing: -0.5px;
+}
+.hero-desc {
+  font-size: 17px;
+  color: #CBD5E1;
+  max-width: 780px;
+  margin: 0 0 26px;
+}
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+.metric-card {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.metric-card strong {
+  display: block;
+  font-size: 20px;
+  color: #FFFFFF;
+  margin-bottom: 2px;
+}
+.metric-card span {
+  font-size: 13px;
+  color: #94A3B8;
+}
+
+.section {
+  padding: 52px 0;
+}
+.section-alt {
+  background: #FFFFFF;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.section-head {
+  margin-bottom: 28px;
+}
+.section-head h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+.section-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+/* Case Tabs + Gallery */
+.case-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.case-tab {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.case-tab[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.case-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.case-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+.case-card.hidden-case { display: none; }
+.case-img-wrap {
+  background: #E2E8F0;
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--line);
+}
+.case-img-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.case-info {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.case-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.case-pill {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.case-no {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--subtle);
+  font-weight: 700;
+}
+.case-info h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.diff-box {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.diff-box.before {
+  background: var(--red-soft);
+  border: 1px solid #FECACA;
+}
+.diff-box.after {
+  background: var(--green-soft);
+  border: 1px solid #A7F3D0;
+}
+.diff-box strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.diff-box.before strong { color: var(--red); }
+.diff-box.after strong { color: var(--green); }
+.diff-box ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #1E293B;
+}
+.diff-box li { margin-bottom: 4px; }
+.diff-box li:last-child { margin-bottom: 0; }
+.zoom-hint {
+  margin-top: auto;
+  font-size: 13px;
+  color: var(--subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.btn-outline {
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Pricing */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.price-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.price-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px rgba(29, 78, 216, 0.08);
+}
+.tier-badge {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #334155;
+}
+.price-card.featured .tier-badge {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+.price-card h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.price-num {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.price-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.price-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Transparency & Guardrails */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.info-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+}
+.info-panel h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.info-panel ul, .info-panel ol {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14.5px;
+  color: #1E293B;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.guardrail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.guard-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--navy);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.guard-card h3 {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+}
+.guard-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #334155;
+}
+
+/* Intake Box (ZERO backend forms) */
+.intake-box {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 32px;
+  border: 1px solid #334155;
+}
+.intake-box h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+}
+.intake-prompt {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid #60A5FA;
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #EFF6FF;
+  margin: 16px 0;
+}
+.intake-meta {
+  font-size: 14.5px;
+  color: #CBD5E1;
+  margin: 0;
+}
+.intake-meta a {
+  color: #93C5FD;
+  font-weight: 700;
+}
+
+.site-footer {
+  padding: 28px 0 40px;
+  font-size: 13.5px;
+  color: var(--subtle);
+  text-align: center;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 18, 32, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 999;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 96vw;
+  max-height: 92vh;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-card { grid-template-columns: 1fr; }
+  .case-img-wrap { border-right: none; border-bottom: 1px solid var(--line); }
+  .pricing-grid, .two-col, .guardrail-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">夏树科技 · Shopify OS 2.0 原生落地页工程</div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#cases">5 组匿名对比</a>
+      <a href="#pricing">交付报价</a>
+      <a href="#terms">收款与分佣</a>
+      <a href="#guardrails">4 条工程边界</a>
+      <a href="#intake">提交核验</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-tag">TEST-20261225-R11-02 · 工程交付样板（零外部资源依赖）</div>
+    <h1>Shopify 原生 OS 2.0 Liquid 落地页 CRO 重构</h1>
+    <p class="hero-desc">
+      面向正在跑 Meta / TikTok 付费广告的跨境 DTC 独立站，直接交付 6–8 个独立 <code>.liquid</code> Section 代码包。
+      解决默认主题首图过长把加购挤出首屏、组合与规格选型笨重、第三方页面构建器拖慢移动端测速的工程问题。
+    </p>
+    <div class="hero-metrics">
+      <div class="metric-card"><strong>48 小时</strong><span>单品整页代码交付周期</span></div>
+      <div class="metric-card"><strong>OS 2.0 原生</strong><span>无第三方构建器月租与冗余脚本</span></div>
+      <div class="metric-card"><strong><code>#xs-cro</code> 隔离</strong><span>不改 theme.liquid 全局样式</span></div>
+      <div class="metric-card"><strong>按工程验收</strong><span>绝不承诺 ROAS 或销量倍数</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section id="cases" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>5 组匿名移动端 Before / After 结构对比</h2>
+        <p>以下案例基于公开活跃投流品类常见默认 Shopify 商品页结构拆解，全部移除品牌标识、域名与人物肖像，使用原创矢量界面演示。点击图片可放大查看细节。</p>
+      </div>
+
+      <div class="case-tabs" role="group" aria-label="筛选案例">
+        <button class="case-tab" data-filter="all" aria-pressed="true">全部 5 组</button>
+        <button class="case-tab" data-filter="01" aria-pressed="false">01 宠物出行</button>
+        <button class="case-tab" data-filter="02" aria-pressed="false">02 厨房收纳</button>
+        <button class="case-tab" data-filter="03" aria-pressed="false">03 办公腰靠</button>
+        <button class="case-tab" data-filter="04" aria-pressed="false">04 护肤仪器</button>
+        <button class="case-tab" data-filter="05" aria-pressed="false">05 户外装备</button>
+      </div>
+
+      <div class="case-grid">
+        <article class="case-card" data-case="01">
+          <div class="case-img-wrap" data-src="./images/case_01_split.png" data-alt="Case 01 北美宠物出行 DTC 匿名样本对比图">
+            <img src="./images/case_01_split.png" width="1080" height="1350" alt="Case 01 北美宠物出行 DTC 默认主题与原生 OS 2.0 Liquid 重构对比">
+          </div>
+          <div class="case-info">
+            <div class="case-meta">
+              <span class="case-pill">北美宠物出行 DTC（匿名样本）</span>
+              <span class="case-no">CASE 01 / 05</span>
+            </div>
+            <h3>默认大图挤走加购按钮 → 首屏直出选型与吸顶加购</h3>
+            <div class="diff-box before">
+              <strong>BEFORE · 默认主题痛点</strong>
+              <ul>
+                <li>移动端轮播未限高，首图铺满视口，标题、价格与加购掉到第二屏。</li>
+                <li>体型选型使用原生下拉框，需多点一次；无试坐退换保障与吸顶加购栏。</li>
+              </ul>
+            </div>
+            <div class="diff-box after">
+              <strong>AFTER · 原生 OS 2.0 Liquid 改造</strong>
+              <ul>
+                <li>紧凑首图一次露出标题、<code>@app</code> 评分槽、体型胶囊与主加购按钮。</li>
+                <li>主按钮下方前置 30 天试坐保障条，滑动后浮现 <code>/cart/add.js</code> 吸顶栏。</li>
+              </ul>
+            </div>
+            <div class="zoom-hint">
+              <span>1080×1350 原创矢量分屏图</span>
+              <button class="btn-outline" type="button" data-zoom="./images/case_01_split.png" data-alt="Case 01 放大预览">放大查看</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-card" data-case="02">
+          <div class="case-img-wrap" data-src="./images/case_02_split.png" data-alt="Case 02 家居厨房收纳硬件 DTC 匿名样本对比图">
+            <img src="./images/case_02_split.png" width="1080" height="1350" loading="lazy" alt="Case 02 家居厨房收纳硬件 DTC 默认主题与原生 OS 2.0 Liquid 重构对比">
+          </div>
+          <div class="case-info">
+            <div class="case-meta">
+              <span class="case-pill">家居厨房收纳硬件 DTC（匿名样本）</span>
+              <span class="case-no">CASE 02 / 05</span>
+            </div>
+            <h3>堆砌长标题加单一售价 → 原生组合阶梯卡与尺寸速览</h3>
+            <div class="diff-box before">
+              <strong>BEFORE · 默认主题痛点</strong>
+              <ul>
+                <li>SEO 长标题占 4 行，单件定价不利于多件装需求。</li>
+                <li>依赖笨重第三方捆绑插件拖慢交互（INP），尺寸参数埋在底部长文里。</li>
+              </ul>
+            </div>
+            <div class="diff-box after">
+              <strong>AFTER · 原生 OS 2.0 Liquid 改造</strong>
+              <ul>
+                <li>原生 Liquid 三档组合卡（单件 / 4 件热选 / 8 件整屋装），零额外捆绑脚本。</li>
+                <li>2×2 材质尺寸网格秒懂适配性，吸顶栏同步更新所选档位与价格。</li>
+              </ul>
+            </div>
+            <div class="zoom-hint">
+              <span>1080×1350 原创矢量分屏图</span>
+              <button class="btn-outline" type="button" data-zoom="./images/case_02_split.png" data-alt="Case 02 放大预览">放大查看</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-card" data-case="03">
+          <div class="case-img-wrap" data-src="./images/case_03_split.png" data-alt="Case 03 办公人体工学靠垫 DTC 匿名样本对比图">
+            <img src="./images/case_03_split.png" width="1080" height="1350" loading="lazy" alt="Case 03 办公人体工学靠垫 DTC 默认主题与原生 OS 2.0 Liquid 重构对比">
+          </div>
+          <div class="case-info">
+            <div class="case-meta">
+              <span class="case-pill">办公人体工学靠垫 DTC（匿名样本）</span>
+              <span class="case-no">CASE 03 / 05</span>
+            </div>
+            <h3>棚拍图断开广告气味 → 场景承接、结构图解与椅型速查</h3>
+            <div class="diff-box before">
+              <strong>BEFORE · 默认主题痛点</strong>
+              <ul>
+                <li>广告讲办公久坐场景，落地页首屏却是冷淡白底棚拍，预期中断。</li>
+                <li>大段术语文字阅读费力，缺少椅型兼容提示，评论模块压在最底部。</li>
+              </ul>
+            </div>
+            <div class="diff-box after">
+              <strong>AFTER · 原生 OS 2.0 Liquid 改造</strong>
+              <ul>
+                <li>3 步原创矢量分解贴合支撑逻辑，前置办公网椅/车载/电竞兼容网格。</li>
+                <li>保留原生 <code>form 'product'</code> 与 <code>@app</code> 评价槽，明确标注非医疗器械。</li>
+              </ul>
+            </div>
+            <div class="zoom-hint">
+              <span>1080×1350 原创矢量分屏图</span>
+              <button class="btn-outline" type="button" data-zoom="./images/case_03_split.png" data-alt="Case 03 放大预览">放大查看</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-card" data-case="04">
+          <div class="case-img-wrap" data-src="./images/case_04_split.png" data-alt="Case 04 居家护肤美容仪 DTC 匿名样本对比图">
+            <img src="./images/case_04_split.png" width="1080" height="1350" loading="lazy" alt="Case 04 居家护肤美容仪 DTC 默认主题与原生 OS 2.0 Liquid 重构对比">
+          </div>
+          <div class="case-info">
+            <div class="case-meta">
+              <span class="case-pill">居家护肤美容仪 DTC（匿名样本）</span>
+              <span class="case-no">CASE 04 / 05</span>
+            </div>
+            <h3>高客单硬件缺少信任前置 → 保障条与零 JS 折叠手风琴</h3>
+            <div class="diff-box before">
+              <strong>BEFORE · 默认主题痛点</strong>
+              <ul>
+                <li>极简白底缺少质保期与分期提示，高客单硬件访客顾虑强。</li>
+                <li>弹窗、倒计时与悬浮插件叠加拖慢加载，步骤说明混在一整段长文里。</li>
+              </ul>
+            </div>
+            <div class="diff-box after">
+              <strong>AFTER · 原生 OS 2.0 Liquid 改造</strong>
+              <ul>
+                <li>首屏露出价格、4 期免息提示位、2 年质保与 90 天退换保障条。</li>
+                <li>用原生 HTML <code>&lt;details&gt;</code> 拆分步骤/清单/参数，严禁医疗功效夸大。</li>
+              </ul>
+            </div>
+            <div class="zoom-hint">
+              <span>1080×1350 原创矢量分屏图</span>
+              <button class="btn-outline" type="button" data-zoom="./images/case_04_split.png" data-alt="Case 04 放大预览">放大查看</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-card" data-case="05">
+          <div class="case-img-wrap" data-src="./images/case_05_split.png" data-alt="Case 05 健身与户外装备 DTC 匿名样本对比图">
+            <img src="./images/case_05_split.png" width="1080" height="1350" loading="lazy" alt="Case 05 健身与户外装备 DTC 默认主题与原生 OS 2.0 Liquid 重构对比">
+          </div>
+          <div class="case-info">
+            <div class="case-meta">
+              <span class="case-pill">健身与户外装备 DTC（匿名样本）</span>
+              <span class="case-no">CASE 05 / 05</span>
+            </div>
+            <h3>巨幅视频卡死与参数深埋 → 防抖动首图与 2 列速查表</h3>
+            <div class="diff-box before">
+              <strong>BEFORE · 默认主题痛点</strong>
+              <ul>
+                <li>未压缩巨幅视频拖慢内置浏览器首屏，核心信息空白或跳动。</li>
+                <li>自重、面料与容量参数藏在页底附件，通用廉价徽章削弱信任感。</li>
+              </ul>
+            </div>
+            <div class="diff-box after">
+              <strong>AFTER · 原生 OS 2.0 Liquid 改造</strong>
+              <ul>
+                <li>预留 <code>aspect-ratio</code> 防抖动，配色色块扩至 44×44px 拇指热区。</li>
+                <li>植入 2 列速查规格矩阵与结构质保条，接入 <code>@app</code> 实测评价插槽。</li>
+              </ul>
+            </div>
+            <div class="zoom-hint">
+              <span>1080×1350 原创矢量分屏图</span>
+              <button class="btn-outline" type="button" data-zoom="./images/case_05_split.png" data-alt="Case 05 放大预览">放大查看</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>3 档锁定报价（透明一口价，无插件月租）</h2>
+        <p>所有档位均基于 Shopify OS 2.0 原生结构交付。海外标杆设计重构通常耗时数周且仅交设计稿，本方案聚焦 48 小时代码包直接上线验收。</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <span class="tier-badge">试水诊断</span>
+          <h3>首屏诊断试水</h3>
+          <div class="price-num">¥980</div>
+          <div class="price-sub">国内微众对公全额预付 · 0 渠道分佣</div>
+          <ul class="price-list">
+            <li>针对 1 个在投爆品商品页输出 12 项 CRO 漏血诊断。</li>
+            <li>交付 1 张重构首屏视觉对比图。</li>
+            <li>交付移动端加载速度诊断与优先级建议（Playwright / Lighthouse）。</li>
+          </ul>
+        </div>
+
+        <div class="price-card featured">
+          <span class="tier-badge">主力交付</span>
+          <h3>单品整页原生重构</h3>
+          <div class="price-num">¥4,800</div>
+          <div class="price-sub">国内 70% 定金 ¥3,360 + 30% 尾款 ¥1,440 · 海外 $699</div>
+          <ul class="price-list">
+            <li>48 小时内交付 6–8 个独立 Shopify OS 2.0 原生 <code>.liquid</code> Section 代码包。</li>
+            <li>隔离命名空间并预留 <code>@app</code> 插件插槽，在备份主题完成上线验收。</li>
+            <li>含真机移动端 PageSpeed 检查与 2 轮免费图文微调。</li>
+          </ul>
+        </div>
+
+        <div class="price-card">
+          <span class="tier-badge">长期测款</span>
+          <h3>包月持续焕新</h3>
+          <div class="price-num">¥9,800<span style="font-size:16px;font-weight:700;color:#475569">/月</span></div>
+          <div class="price-sub">固定月度重构与测速迭代</div>
+          <ul class="price-list">
+            <li>每月交付 2 个新测款爆品落地页原生重构。</li>
+            <li>每月含 1 轮首屏模块 A/B 结构迭代与测速复查。</li>
+            <li>适合持续上新测试 Meta / TikTok 广告的 DTC 团队。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>收款路径与渠道合作分佣说明</h2>
+        <p>所有往来均走正规对公或合规发票流程，账目清晰。</p>
+      </div>
+      <div class="two-col">
+        <div class="info-panel">
+          <h3>收款方式</h3>
+          <ul>
+            <li><strong>国内客户</strong>：100% 走 <strong>微众银行对公户</strong>（夏树科技（深圳）有限公司）。¥980 试水档全额预付；¥4,800 整页重构按 70% 定金（¥3,360）+ 30% 尾款（¥1,440）结算。</li>
+            <li><strong>海外客户</strong>：统一走 <strong>PayPal / Wire Invoice</strong> 对公或发票收款（单品整页重构 <strong>$699</strong>）。</li>
+            <li>全部服务按合同交付与开票，不走私卡无票收款。</li>
+          </ul>
+        </div>
+        <div class="info-panel">
+          <h3>渠道合作分佣（代投工作室 / 老客户转介绍）</h3>
+          <ul>
+            <li><strong>分佣比例</strong>：首年 12 个月按实收金额返 <strong>25%</strong> 推广服务费（¥4,800 单返 <strong>¥1,200</strong>；¥9,800/月 包月返 <strong>¥2,450/月</strong>）。</li>
+            <li><strong>次年与试水档口径</strong>：次年 <strong>0%</strong>；<strong>¥980</strong> 试水档 <strong>0 分佣</strong>。</li>
+            <li><strong>结算规则</strong>：国内客户对公全款到账满 7 天后，与企业/个体户签《市场推广服务协议》凭增值税普票公对公结算；海外渠道满 <strong>$50</strong> 凭 Partner Invoice 月结（PayPal / Wise / Wire）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guardrails" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>4 条防爆工程与验收边界（白纸黑字写透）</h2>
+        <p>提前锁定范围和兼容性，避免上线后样式打架或验收扯皮。</p>
+      </div>
+      <div class="guardrail-grid">
+        <div class="guard-card">
+          <h3>1. 仅承接 Shopify OS 2.0 主题</h3>
+          <p>首期只承接 Shopify Online Store 2.0 主题的单品落地页 Section 重构，不接 Vintage 1.0 老旧魔改主题或整站推倒重写，防止陷入无底洞兼容调试。</p>
+        </div>
+        <div class="guard-card">
+          <h3>2. 独立命名空间隔离 + 必留 <code>@app</code> 插槽</h3>
+          <p>全部交付代码封装在独立 CSS 命名空间 <code>#xs-cro-{{ section.id }}</code> 内并显式重置局部样式，绝不改 <code>theme.liquid</code> 全局样式；同时强制内置 <code>{"type": "@app"}</code> 块插槽与 Schema 可视化图文编辑项，原生兼容 Loox / Judge.me / Kaching 等常用评价与捆绑插件。</p>
+        </div>
+        <div class="guard-card">
+          <h3>3. 原生 <code>/cart/add.js</code> 加购链路</h3>
+          <p>基础包统一按原生 <code>form 'product'</code> 与 <code>/cart/add.js</code> 跳转 <code>/cart</code> 交付。若店铺使用冷门第三方私有 Cart Drawer 并要求深度联调事件回调，另计 <strong>¥1,500</strong> 工程费。</p>
+        </div>
+        <div class="guard-card">
+          <h3>4. 按工程交付验收，绝不承诺 ROAS</h3>
+          <p>合同按「约定 Section 模块数 + 备份主题零报错上线 + 移动端真机 PageSpeed 验收 + 2 轮免费微调」作为验收标准。受选品、定价与广告素材影响，<strong>绝不承诺</strong> ROAS、转化率倍数或具体销量。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="intake" class="section">
+    <div class="container">
+      <div class="intake-box">
+        <h2>预约评估 / 首屏诊断资格说明</h2>
+        <p style="margin:0;color:#CBD5E1;font-size:15px">本页面为纯静态零追踪工程样板，不设任何收集表单或后台接口。</p>
+        <div class="intake-prompt">
+          请发独立站 URL + Meta/TikTok 在投广告截图（优先服务当前有活跃投流的独立站）
+        </div>
+        <p class="intake-meta">
+          联系邮箱：<a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>（邮件主题请注明「Shopify OS 2.0 落地页评估」）<br>
+          说明：仅承接合规实物品类与 Shopify OS 2.0 主题，拒绝涉敏或医疗治愈类宣称站点。
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    夏树科技（深圳）有限公司 · <code>https://lichenagent.com/shopify-cro-demo/</code> · 静态零 CDN 演示页
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="案例对比图放大预览">
+  <button class="lightbox-close" id="lightboxClose" type="button">关闭 ×</button>
+  <img id="lightboxImg" alt="">
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.case-tab');
+  var cards = document.querySelectorAll('.case-card');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var filter = tab.getAttribute('data-filter');
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+      cards.forEach(function (card) {
+        var match = filter === 'all' || card.getAttribute('data-case') === filter;
+        card.classList.toggle('hidden-case', !match);
+      });
+    });
+  });
+
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightboxImg');
+  var lbClose = document.getElementById('lightboxClose');
+  function openLb(src, alt) {
+    lbImg.src = src;
+    lbImg.alt = alt || '';
+    lb.classList.add('open');
+  }
+  function closeLb() {
+    lb.classList.remove('open');
+    lbImg.removeAttribute('src');
+  }
+  document.querySelectorAll('[data-src]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      openLb(el.getAttribute('data-src'), el.getAttribute('data-alt'));
+    });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openLb(btn.getAttribute('data-zoom'), btn.getAttribute('data-alt'));
+    });
+  });
+  lbClose.addEventListener('click', closeLb);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
+})();
+</script>
+</body>
+</html>
