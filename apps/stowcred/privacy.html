@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy | StowCred Store Credit Returns</title>
+  <meta name="description" content="Privacy policy, Shopify Level 2 Protected Customer Data controls, encryption at rest, 90-day Keep-Item anti-abuse evaluation, and mandatory GDPR webhooks for StowCred Store Credit Returns.">
+  <link rel="canonical" href="https://lichenagent.com/apps/stowcred/privacy.html">
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --warn-bg: #fffbeb;
+  --warn-border: #d97706;
+  --warn-text: #78350f;
+  --radius: 10px;
+  --max-w: 920px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --accent-soft: #172554;
+    --accent-border: #1e3a8a;
+    --warn-bg: #291c05;
+    --warn-border: #d97706;
+    --warn-text: #fde68a;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  word-break: break-word;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: 6px;
+}
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brand-mark {
+    color: #0b1120;
+  }
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.brand-tagline {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.page-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.doc-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.meta-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.card > section:first-of-type > h2,
+.toc + section > h2,
+.callout + section > h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 1.03rem;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+ul, ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.42rem;
+}
+
+.toc {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.6rem;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  column-count: 2;
+  column-gap: 2rem;
+  font-size: 0.9rem;
+}
+
+.toc li {
+  margin-bottom: 0.28rem;
+  break-inside: avoid;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  border-right: 1px solid var(--accent-border);
+  border-bottom: 1px solid var(--accent-border);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.callout-warn {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+  border-top-color: rgba(217, 119, 6, 0.35);
+  border-right-color: rgba(217, 119, 6, 0.35);
+  border-bottom-color: rgba(217, 119, 6, 0.35);
+  color: var(--warn-text);
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  text-align: left;
+}
+
+thead {
+  background: var(--surface-alt);
+}
+
+th, td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+.footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.35rem 1.1rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+  }
+  .toc ol {
+    column-count: 1;
+  }
+  .header-inner {
+    padding: 0.75rem 1rem;
+  }
+  .page-wrap {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+}
+
+@media print {
+  .site-header, .skip-link {
+    position: static;
+  }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  a {
+    color: #000000;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="support.html">
+        <span class="brand-mark" aria-hidden="true">SC</span>
+        <span class="brand-text">
+          <span class="brand-name">StowCred Store Credit Returns</span>
+          <span class="brand-tagline">Flat-rate store credit returns &amp; keep-item retention portal</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="App documentation">
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <article class="card">
+      <header class="doc-header">
+        <span class="eyebrow">Privacy Policy</span>
+        <h1>Privacy Policy for StowCred Store Credit Returns</h1>
+        <p class="lead">Shopify Level 2 Protected Customer Data controls, encryption at rest, per-store 90-day Keep-Item anti-abuse evaluation, and mandatory Shopify GDPR compliance webhooks.</p>
+        <div class="meta-row">
+          <span><strong>App:</strong> StowCred Store Credit Returns</span>
+          <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
+          <span><strong>Effective:</strong> December 26, 2026</span>
+          <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#pcd-scopes">1. Level 2 PCD &amp; minimum scopes</a></li>
+          <li><a href="#how-we-use">2. How we use data</a></li>
+          <li><a href="#no-sale">3. No sale, ads, or cross-store sharing</a></li>
+          <li><a href="#keep-item-90">4. 90-day Keep-Item anti-abuse evaluation</a></li>
+          <li><a href="#security-encryption">5. Encryption at rest &amp; in transit</a></li>
+          <li><a href="#retention">6. Minimal retention &amp; automatic cleanup</a></li>
+          <li><a href="#gdpr-webhooks">7. Mandatory Shopify GDPR webhooks</a></li>
+          <li><a href="#platform-disclosures">8. Platform dependencies &amp; legal responsibility</a></li>
+          <li><a href="#rights-contact">9. Privacy rights &amp; contact</a></li>
+          <li><a href="#updates">10. Policy updates</a></li>
+        </ol>
+      </nav>
+
+      <div class="callout callout-warn">
+        <strong>Key Product &amp; Privacy Disclosures</strong>
+        Native Shopify Store Credit issuance requires <strong>Shopify New Customer Accounts</strong> (not Legacy Customer Accounts). V1 does not generate carrier shipping labels. Stores created on or after <strong>May 12, 2025</strong> not using Shopify Payments remain subject to Shopify platform transaction-fee rules when store credit is redeemed.
+      </div>
+
+      <section id="pcd-scopes">
+        <h2>1. Level 2 Protected Customer Data &amp; minimum scopes</h2>
+        <p>Because StowCred issues balances through Shopify&apos;s native <code>storeCreditAccountCredit</code> API, the App complies with <strong>Shopify Level 2 Protected Customer Data (PCD)</strong> standards. We collect only the minimum data needed to verify order eligibility, issue native Store Credit, and enforce 90-day Keep-Item frequency limits.</p>
+        <ul>
+          <li><code>read_orders</code> reads order line items, original paid amounts, order currency, and order timestamps to validate return eligibility and enforce credit caps.</li>
+          <li><code>read_returns</code> and <code>write_returns</code> read and update return request statuses inside Shopify.</li>
+          <li><code>read_store_credit_accounts</code> and <code>write_store_credit_account_transactions</code> check account balance caps and issue native Store Credit (including merchant-configured 105%-115% bonus credit).</li>
+        </ul>
+        <p>StowCred does <strong>not</strong> request <code>write_themes</code> and never modifies merchant theme source files. Data stored in our database falls into four categories:</p>
+        <ul>
+          <li><strong>Shop configuration:</strong> <code>.myshopify.com</code> domain, currency, active plan tier, bonus credit percentages, return-warehouse instructions, reason-code routing rules, and 90-day Keep-Item thresholds.</li>
+          <li><strong>Return and retention records:</strong> Return ID, order ID, line-item ID, unique idempotency key <code>(shop_id, order_id, line_item_id)</code>, reason code, quantity, paid amount, credit issued, bonus rate, outcome status, and timestamps.</li>
+          <li><strong>Minimal customer identifiers (Level 2 PCD):</strong> Shopify customer ID and customer email address needed strictly to verify order ownership, credit the matching native Store Credit account, and run the store&apos;s 90-day Keep-Item cap.</li>
+          <li><strong>Operational delivery logs:</strong> Webhook status codes and timestamps used for duplicate-credit prevention and merchant CSV audit exports.</li>
+        </ul>
+      </section>
+
+      <section id="how-we-use">
+        <h2>2. How we use data</h2>
+        <p>We process collected data solely to operate StowCred for the installing merchant:</p>
+        <ul>
+          <li>Verify order ownership and line-item return eligibility in the self-serve portal.</li>
+          <li>Calculate and issue idempotent native Shopify Store Credit in original order currency, capped at 120% of original paid item value and Shopify&apos;s <code>$15,000</code> per-customer balance limit.</li>
+          <li>Present Keep-Item retention offers or (on Scale) same-product size and variant exchanges.</li>
+          <li>Enforce the merchant&apos;s 90-day per-customer Keep-Item anti-abuse limit and route repeat or high-value requests to manual merchant review.</li>
+          <li>Deliver CSV audit exports and (on Scale) monthly Revenue-Retained ROI reports and Shopify Flow events.</li>
+        </ul>
+      </section>
+
+      <section id="no-sale">
+        <h2>3. No sale, ads, or cross-store sharing</h2>
+        <p>We do not sell, rent, or trade merchant or shopper personal data. We do not embed third-party ad pixels, cross-site trackers, or behavioral profiling scripts on merchant storefronts. Customer return and Keep-Item records remain strictly isolated by <code>shop_id</code> and are never shared across unrelated stores.</p>
+      </section>
+
+      <section id="keep-item-90">
+        <h2>4. 90-day Keep-Item anti-abuse evaluation</h2>
+        <p>To prevent repeated refund-free claims, StowCred evaluates every automated Keep-Item request against a <strong>90-day rolling window</strong> scoped strictly to the installing merchant&apos;s store:</p>
+        <ul>
+          <li>The check counts prior automated Keep-Item approvals linked to the same Shopify customer ID, email address, or order within the preceding 90 calendar days.</li>
+          <li>By default, a customer can receive at most 1 automated Keep-Item offer per 90 days; repeat requests or orders above the merchant&apos;s monetary cap pause for manual merchant review.</li>
+          <li>History is stored minimally for the 90-day rolling window, is never pooled across different Shopify stores, and drops out of automated abuse checks automatically after 90 days.</li>
+        </ul>
+      </section>
+
+      <section id="security-encryption">
+        <h2>5. Encryption at rest &amp; in transit</h2>
+        <p>All network traffic between Shopify, storefronts, merchant admins, and StowCred APIs uses HTTPS/TLS 1.2 or higher. Stored Level 2 Protected Customer Data, return records, and backups use <strong>AES-256 / platform-managed encryption at rest</strong> with strict per-tenant isolation by <code>shop_id</code>. Production access follows least-privilege permissions restricted to automated serverless workers and authorized personnel handling verified support requests.</p>
+      </section>
+
+      <section id="retention">
+        <h2>6. Minimal retention &amp; automatic cleanup</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data category</th>
+                <th>Retention window</th>
+                <th>Automatic cleanup / deletion rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Level 2 PCD identifiers for 90-day Keep-Item cap</td>
+                <td>90-day rolling active window</td>
+                <td>Removed from active abuse evaluation automatically after 90 days; purged sooner on <code>customers/redact</code> or <code>shop/redact</code>.</td>
+              </tr>
+              <tr>
+                <td>Return ledger &amp; idempotency keys</td>
+                <td>Active installation</td>
+                <td>Deleted permanently within 30 days after <code>shop/redact</code> fires (48 hours post-uninstall).</td>
+              </tr>
+              <tr>
+                <td>Webhook &amp; operational delivery logs</td>
+                <td>Rolling window &lt;= 30 days</td>
+                <td>Automatically purged on schedule.</td>
+              </tr>
+              <tr>
+                <td>Shop configuration &amp; API tokens</td>
+                <td>Active installation</td>
+                <td>Tokens revoked immediately on uninstall; records deleted upon <code>shop/redact</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="gdpr-webhooks">
+        <h2>7. Mandatory Shopify GDPR webhooks</h2>
+        <p>StowCred registers all three mandatory Shopify compliance webhooks in <code>shopify.app.toml</code>. Each incoming request is verified using HMAC-SHA256 against the app secret. Missing or invalid signatures return HTTP <code>401</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Webhook topic</th>
+                <th>Handling action</th>
+                <th>Statutory SLA / timing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>customers/data_request</code></td>
+                <td>Finds all return, credit-issuance, and 90-day Keep-Item records tied to the customer inside the requesting merchant&apos;s store and provides an export (or confirms none exist).</td>
+                <td>Within 30 calendar days</td>
+              </tr>
+              <tr>
+                <td><code>customers/redact</code></td>
+                <td>Permanently deletes or anonymizes matching customer identifiers and contact fields, keeping only non-identifying aggregate counts required for ledger integrity.</td>
+                <td>Within 30 calendar days</td>
+              </tr>
+              <tr>
+                <td><code>shop/redact</code></td>
+                <td>Permanently purges the shop record, API tokens, rules, return records, idempotency keys, and 90-day Keep-Item evaluation entries.</td>
+                <td>Fired 48 hours after uninstall; purged within 30 calendar days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="platform-disclosures">
+        <h2>8. Platform dependencies &amp; legal responsibility</h2>
+        <ul>
+          <li><strong>Shopify New Customer Accounts required:</strong> Native Shopify Store Credit redemption requires the store to use Shopify New Customer Accounts (available starting on Shopify Basic, not Legacy Customer Accounts).</li>
+          <li><strong>No shipping labels in V1:</strong> StowCred V1 does not integrate with parcel carriers or generate shipping labels.</li>
+          <li><strong>Shopify platform transaction-fee rules:</strong> We do not claim zero third-party transaction fees. Stores created on or after <strong>May 12, 2025</strong> that do not use Shopify Payments remain subject to Shopify platform transaction-fee policies when store credit is redeemed.</li>
+          <li><strong>Merchant return/refund compliance:</strong> Installing merchants are solely responsible for configuring return windows, statutory consumer cooling-off rights, EU/UK/local refund laws, tax adjustments, and store credit expiration rules in compliance with applicable law.</li>
+        </ul>
+      </section>
+
+      <section id="rights-contact">
+        <h2>9. Privacy rights &amp; contact</h2>
+        <p>Merchants or shoppers in the EEA, UK, California, or other jurisdictions may request access, correction, export, or deletion by emailing <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> with the relevant <code>.myshopify.com</code> store domain. Initial responses arrive within 1 business day, and verified privacy requests finish within 30 calendar days.</p>
+      </section>
+
+      <section id="updates">
+        <h2>10. Policy updates</h2>
+        <p>We update the effective date at the top of this page when practices change. Material updates affecting installed stores are announced inside the app admin or by email.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
+        Effective date: December 26, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
