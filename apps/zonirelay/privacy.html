@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy | ZoniRelay Dealer Map &amp; Leads</title>
+  <meta name="description" content="Privacy policy, 180-day buyer lead PII anonymization, BYO Twilio encryption, and Shopify GDPR webhook disclosures for ZoniRelay Dealer Map &amp; Leads.">
+  <link rel="canonical" href="https://lichenagent.com/apps/zonirelay/privacy.html">
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --accent-border: #99f6e4;
+  --warn-bg: #fffbeb;
+  --warn-border: #d97706;
+  --warn-text: #78350f;
+  --radius: 10px;
+  --max-w: 920px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #090f15;
+    --surface: #111923;
+    --surface-alt: #1b2733;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --accent-soft: #0f2f2e;
+    --accent-border: #115e59;
+    --warn-bg: #291c05;
+    --warn-border: #d97706;
+    --warn-text: #fde68a;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12em 0.36em;
+  word-break: break-word;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: 6px;
+}
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brand-mark {
+    color: #062825;
+  }
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.brand-tagline {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.page-wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.doc-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.75rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.95rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.02rem;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.meta-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.card > section:first-of-type > h2,
+.toc + section > h2,
+.callout + section > h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 1.5rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 1.03rem;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 0.9rem;
+}
+
+ul, ol {
+  margin: 0 0 1rem;
+  padding-left: 1.35rem;
+}
+
+li {
+  margin-bottom: 0.42rem;
+}
+
+.toc {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.6rem;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  column-count: 2;
+  column-gap: 2rem;
+  font-size: 0.9rem;
+}
+
+.toc li {
+  margin-bottom: 0.28rem;
+  break-inside: avoid;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent-border);
+  border-right: 1px solid var(--accent-border);
+  border-bottom: 1px solid var(--accent-border);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.2rem;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.callout-warn {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+  border-top-color: rgba(217, 119, 6, 0.35);
+  border-right-color: rgba(217, 119, 6, 0.35);
+  border-bottom-color: rgba(217, 119, 6, 0.35);
+  color: var(--warn-text);
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  text-align: left;
+}
+
+thead {
+  background: var(--surface-alt);
+}
+
+th, td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+.footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 1.4rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.35rem 1.1rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+  }
+  .toc ol {
+    column-count: 1;
+  }
+  .header-inner {
+    padding: 0.75rem 1rem;
+  }
+  .page-wrap {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+}
+
+@media print {
+  .site-header, .skip-link {
+    position: static;
+  }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  a {
+    color: #000000;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="support.html">
+        <span class="brand-mark" aria-hidden="true">ZR</span>
+        <span class="brand-text">
+          <span class="brand-name">ZoniRelay Dealer Map &amp; Leads</span>
+          <span class="brand-tagline">Authorized dealer map, auto lead routing &amp; claim portal</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="App documentation">
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <article class="card">
+      <header class="doc-header">
+        <span class="eyebrow">Privacy Policy</span>
+        <h1>Privacy Policy for ZoniRelay Dealer Map &amp; Leads</h1>
+        <p class="lead">Minimum Shopify scopes, 180-day automatic buyer lead PII anonymization, BYO Twilio credential encryption, and Shopify GDPR compliance webhooks.</p>
+        <div class="meta-row">
+          <span><strong>App:</strong> ZoniRelay Dealer Map &amp; Leads</span>
+          <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
+          <span><strong>Effective:</strong> December 26, 2026</span>
+          <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#data-collected">1. Minimum Shopify scopes &amp; data collected</a></li>
+          <li><a href="#how-we-use">2. How we use data</a></li>
+          <li><a href="#no-sale">3. No sale, ad tracking, or profiling</a></li>
+          <li><a href="#map-and-subprocessors">4. Map tiles &amp; service providers</a></li>
+          <li><a href="#retention-180">5. 180-day buyer PII anonymization &amp; retention</a></li>
+          <li><a href="#gdpr-webhooks">6. Shopify GDPR compliance webhooks</a></li>
+          <li><a href="#byo-twilio">7. BYO Twilio credentials &amp; SMS compliance</a></li>
+          <li><a href="#disclaimers">8. Non-exclusive territory &amp; no-guarantee notice</a></li>
+          <li><a href="#security-rights">9. Security, privacy rights &amp; contact</a></li>
+          <li><a href="#changes">10. Policy updates</a></li>
+        </ol>
+      </nav>
+
+      <div class="callout callout-warn">
+        <strong>180-Day Automatic Buyer Lead Anonymization &amp; Zero Free SMS Credits</strong>
+        Buyer contact fields submitted through the dealer inquiry form are anonymized automatically after <strong>180 days</strong>, leaving only anonymized SLA and response-time metrics. Optional SMS escalation alerts on Growth use merchant-supplied Twilio credentials only, with <strong>zero free SMS credits included</strong>.
+      </div>
+
+      <section id="data-collected">
+        <h2>1. Minimum Shopify scopes &amp; data collected</h2>
+        <p>ZoniRelay Dealer Map &amp; Leads requests only the <code>read_products</code> Shopify API scope (plus <code>network_access=true</code> for storefront Theme App Extension requests). It does <strong>not</strong> request <code>write_themes</code> or <code>read_customers</code>, and it never modifies merchant theme files or reads store-wide customer or order histories.</p>
+        <ul>
+          <li><strong>Shop configuration:</strong> <code>.myshopify.com</code> domain, currency and time zone, active plan tier, SLA timer settings (15 minutes / 1 hour / 4 hours / 24 hours and business hours), and routing rules.</li>
+          <li><strong>Dealer directory records (merchant-supplied):</strong> Dealer name, street address or postal code, geographic coordinates, territory radius, priority order, notification email, optional dealer phone number for BYO Twilio alerts, and optional Webhook, Slack, or WeCom endpoints.</li>
+          <li><strong>Buyer inquiry / lead submissions (explicit consent required):</strong> When a buyer submits the storefront dealer inquiry form, an explicit opt-in checkbox asks permission to share the inquiry with an authorized dealer. Records may include buyer name, email address, optional phone number, postal code, product or SKU of interest, inquiry message, consent timestamp, and SLA routing or claim timestamps.</li>
+          <li><strong>BYO Twilio credentials (Growth plan, optional):</strong> Merchant-supplied Twilio Account SID, Auth Token, and sender number. Secrets are encrypted at rest, excluded from logs and CSV exports, masked after save, and deleted upon disconnect or <code>shop/redact</code>.</li>
+        </ul>
+      </section>
+
+      <section id="how-we-use">
+        <h2>2. How we use data</h2>
+        <p>We process these records strictly to run the App for the installing merchant:</p>
+        <ul>
+          <li>Display the storefront OpenFreeMap dealer map and fast postal-code spherical-distance list fallback.</li>
+          <li>Route consented buyer inquiries to eligible dealers using postal-code radius, territory, priority, or round-robin rules.</li>
+          <li>Track configured SLA countdown windows and execute timeout reassignment cascades automatically.</li>
+          <li>Serve login-free magic-link dealer claim views scoped solely to each dealer&apos;s assigned inquiries.</li>
+          <li>Deliver inquiry and escalation alerts via transactional email, merchant-configured Webhook/Slack/WeCom endpoints, or merchant-owned Twilio SMS accounts.</li>
+          <li>Generate anonymized SLA response-time analytics and audit exports.</li>
+        </ul>
+      </section>
+
+      <section id="no-sale">
+        <h2>3. No sale, ad tracking, or profiling</h2>
+        <p>We do not sell, rent, or trade merchant, dealer, or buyer lead records to third parties. We do not load third-party ad pixels, cross-site trackers, or behavioral advertising scripts on merchant storefronts or in the dealer claim portal.</p>
+      </section>
+
+      <section id="map-and-subprocessors">
+        <h2>4. Map tiles &amp; service providers</h2>
+        <ul>
+          <li><strong>OpenFreeMap vector tiles:</strong> Storefront maps default to OpenFreeMap public tiles through MapLibre GL JS with no paid map API key required. If a merchant chooses to enter their own Mapbox or Google Maps key, that provider&apos;s terms govern tile requests. When public tiles stall, the built-in postal-code distance list fallback answers directly from our database.</li>
+          <li><strong>Cloud hosting &amp; email delivery:</strong> The App runs on commercial serverless compute, SQL database, key-value cache, and transactional email providers bound by written confidentiality and security agreements.</li>
+          <li><strong>Merchant-connected Twilio (Growth only):</strong> When enabled, outbound SMS requests pass directly to Twilio under the merchant&apos;s own Twilio account and billing relationship.</li>
+        </ul>
+      </section>
+
+      <section id="retention-180">
+        <h2>5. 180-day buyer PII anonymization &amp; retention</h2>
+        <p>Buyer inquiry personal data is never kept indefinitely. After <strong>180 days</strong> from submission, a scheduled redaction job automatically anonymizes or redacts buyer names, email addresses, phone numbers, and free-text inquiry notes into non-identifying placeholders. Only anonymized SLA and response metrics (such as postal prefix or region, routing status, claim delay, and escalation count) are retained for historical reporting.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data category</th>
+                <th>Retention window</th>
+                <th>Anonymization / deletion rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Buyer lead PII (name, email, phone, free-text inquiry note)</td>
+                <td>Up to 180 days from submission</td>
+                <td>Automatically anonymized/redacted at 180 days; only anonymized SLA and response metrics remain. Merchants can delete any lead in one click sooner.</td>
+              </tr>
+              <tr>
+                <td>Dealer directory, routing rules &amp; anonymized SLA metrics</td>
+                <td>Active installation</td>
+                <td>Permanently deleted within 30 days after <code>shop/redact</code> fires (48 hours post-uninstall).</td>
+              </tr>
+              <tr>
+                <td>Encrypted BYO Twilio credentials &amp; webhook secrets</td>
+                <td>While connected</td>
+                <td>Deleted immediately on disconnect/revocation and permanently purged upon <code>shop/redact</code>.</td>
+              </tr>
+              <tr>
+                <td>Magic-link portal tokens &amp; Shopify API tokens</td>
+                <td>Active installation or until rotated</td>
+                <td>Revoked immediately on rotation or app uninstall.</td>
+              </tr>
+              <tr>
+                <td>Operational webhook &amp; delivery logs</td>
+                <td>Rolling window &lt;= 30 days</td>
+                <td>Automatically purged on schedule.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="gdpr-webhooks">
+        <h2>6. Shopify GDPR compliance webhooks</h2>
+        <p>The App registers all three mandatory Shopify compliance webhooks in <code>shopify.app.toml</code>. Every incoming webhook is verified with HMAC-SHA256 against the app secret; missing or invalid signatures return HTTP <code>401</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Webhook topic</th>
+                <th>How ZoniRelay handles it</th>
+                <th>Statutory SLA / timing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>customers/data_request</code></td>
+                <td>Searches active buyer lead submissions matching the requested identifier and exports or confirms stored records (or confirms none exist or records were already anonymized past 180 days).</td>
+                <td>Within 30 days of verified request</td>
+              </tr>
+              <tr>
+                <td><code>customers/redact</code></td>
+                <td>Permanently deletes or anonymizes matching buyer lead PII immediately while preserving only non-identifying SLA response metrics.</td>
+                <td>Within 30 days of verified request</td>
+              </tr>
+              <tr>
+                <td><code>shop/redact</code></td>
+                <td>Permanently purges the shop record, API tokens, dealer directory, routing rules, active lead PII, encrypted BYO Twilio credentials, and webhook endpoints.</td>
+                <td>Triggered 48 hours after uninstall; purged within 30 days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="byo-twilio">
+        <h2>7. BYO Twilio credentials &amp; SMS compliance</h2>
+        <p>Merchants on Growth (<code>$99/month</code>) may connect their own Twilio Account SID, Auth Token, and sender phone number for SMS escalation alerts. Credentials are encrypted at rest using industry-standard authenticated encryption, never exposed in plaintext after saving, never written to application logs or exports, and deleted immediately when disconnected or uninstalled.</p>
+        <p>ZoniRelay provides <strong>zero free SMS credits</strong>. All messaging fees are billed directly by Twilio to the merchant. Merchants are solely responsible for obtaining valid recipient opt-in consent, honoring <code>STOP</code>/opt-out requests, respecting quiet hours, and complying with TCPA, CTIA, GDPR, PECR, and all applicable telecom laws.</p>
+      </section>
+
+      <section id="disclaimers">
+        <h2>8. Non-exclusive territory &amp; no-guarantee notice</h2>
+        <p>ZoniRelay territory and zip-radius rules control internal software routing order only. They do not establish legal exclusivity, franchise rights, or binding territory agreements between a merchant and any dealer. Xiatree Technology (Shenzhen) Co., Ltd. makes no guarantee of inquiry volume, dealer acceptance, conversion rate, or sales revenue.</p>
+      </section>
+
+      <section id="security-rights">
+        <h2>9. Security, privacy rights &amp; contact</h2>
+        <p>All traffic between Shopify, storefronts, dealers, and ZoniRelay uses HTTPS/TLS encryption. Stored data and backups are encrypted at rest with least-privilege access controls. Magic-link claim URLs use signed tokens restricted strictly to a single dealer&apos;s assigned records and can be rotated or revoked anytime from the admin.</p>
+        <p>Merchants, dealers, or buyers in the EEA, UK, California, or other jurisdictions may request access, correction, export, or deletion by emailing <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> with the relevant <code>.myshopify.com</code> store domain.</p>
+      </section>
+
+      <section id="changes">
+        <h2>10. Policy updates</h2>
+        <p>We update the effective date at the top of this page when data practices change. Material updates affecting active installations are communicated inside the app admin or by email.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
+        Effective date: December 26, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
