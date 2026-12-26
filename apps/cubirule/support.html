@@ -548,7 +548,7 @@ th {
         <div class="meta-row">
           <span><strong>App:</strong> CubiRule 3D Box Packer</span>
           <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
-          <span><strong>Effective:</strong> December 24, 2026</span>
+          <span><strong>Effective:</strong> December 26, 2026</span>
           <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
         </div>
       </header>
@@ -562,7 +562,7 @@ th {
         <div class="stat-card">
           <div class="stat-label">Response SLA</div>
           <div class="stat-value">Within 1 business day</div>
-          <div class="stat-note">24 hours Monday&ndash;Friday; priority response for Growth and Scale live-rate outages</div>
+          <div class="stat-note">24 hours Monday&ndash;Friday; priority response for Growth &amp; Scale rate outages</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Documentation</div>
@@ -576,7 +576,7 @@ th {
         <p>Email <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a> with the details below so we can reproduce the issue on the first reply:</p>
         <ol>
           <li>Your <code>.myshopify.com</code> store domain.</li>
-          <li>Your active app plan (Free, Growth, or Scale) and Shopify plan tier (Basic, Grow annual, Grow monthly with CCS, Advanced, or Plus).</li>
+          <li>Your active app plan (Development store, Free, Growth, or Scale) and Shopify plan tier (Basic, Grow annual, Grow monthly with CCS, Advanced, or Plus).</li>
           <li>The affected order number, SKU, or CSV row (never send passwords, API secrets, or shopper credit card details).</li>
           <li>A screenshot of any error banner or unexpected packing result.</li>
         </ol>
@@ -588,11 +588,15 @@ th {
         <div class="faq-list">
           <div class="faq-item">
             <h3>Does CubiRule work on the Shopify Basic plan?</h3>
-            <p>Yes. On Shopify Basic, CubiRule runs bulk CSV dimension imports, custom carton selection, multi-box order splits, and 3D warehouse packing guides on Free ($0/month, up to 3 box types and 10 monthly orders) and Growth ($29/month, unlimited). Shopify restricts third-party CarrierService live checkout rates to Advanced, Plus, Grow annual, and Grow monthly with the paid carrier-calculated shipping (CCS) add-on.</p>
+            <p>Yes. On Shopify Basic, CubiRule previews up to 3 box types and 10 historical orders/month on Free ($0/month), and runs bulk CSV dimension imports, custom carton selection, multi-box order splits, and 3D warehouse packing guides on Growth ($29/month). Shopify restricts third-party CarrierService live checkout rates to Advanced, Plus, Grow annual, and Grow monthly with the paid carrier-calculated shipping (CCS) add-on.</p>
           </div>
           <div class="faq-item">
             <h3>Why do live checkout shipping rates not appear at checkout?</h3>
             <p>Confirm your Shopify plan has CarrierService enabled. After enabling CCS, open CubiRule Settings and re-register the shipping rate service so checkout callbacks point to your active Growth ($29/month) or Scale ($59/month) profile.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How do EU EPR packaging weight reporting, German ZSVR LUCID XML export, and French CITEO packaging report work?</h3>
+            <p>Available on Scale ($59/month), CubiRule aggregates monthly and quarterly packaging material weights (cardboard/paper, plastic, kraft tape, and void fill in <code>kg</code> to 3 decimals, adjusted for refunds) using only macro order destination country codes (such as <code>DE</code> and <code>FR</code>) and merchant-configured carton material gram-weights. CubiRule never reads, processes, or stores buyer names, street addresses, postal codes, phone numbers, or any Shopify Level 2 Protected Customer Data (PII) for EPR reporting. CubiRule is a calculation and report-export utility only—not legal advice, not an authorized Producer Responsibility Organization (PRO), and not a certified environmental filing agency—so merchants are solely responsible for verifying weights and material categories and submitting official declarations to ZSVR LUCID, CITEO, or any other applicable national EPR registry.</p>
           </div>
           <div class="faq-item">
             <h3>My CSV upload fails validation. What format is required?</h3>
@@ -603,8 +607,8 @@ th {
             <p>Increase carton bulge tolerance (default 2 cm or 2%) in CubiRule Settings and enter outer packaged dimensions rather than bare product dimensions. On breakable SKUs, set <code>fragile</code> to <code>true</code>, <code>keep_upright</code> to <code>true</code>, and <code>stackable</code> to <code>false</code>. Use <code>pack_separately</code> for items that ship alone.</p>
           </div>
           <div class="faq-item">
-            <h3>Will this app edit my theme, and how do I cancel billing?</h3>
-            <p>No. CubiRule makes zero Liquid theme edits and adds no storefront scripts. To change plans, open the billing screen hosted by Shopify App Pricing. To cancel completely, uninstall the App from <strong>Shopify Admin &gt; Settings &gt; Apps</strong> and Shopify stops future recurring charges immediately.</p>
+            <h3>Will this app edit my theme or add watermarks, and how do I cancel billing?</h3>
+            <p>No. CubiRule makes zero Liquid theme edits, adds no storefront scripts, and displays zero storefront watermarks on Free, Growth, or Scale. To change plans, open the billing screen hosted by Shopify App Pricing. To cancel completely, uninstall the App from <strong>Shopify Admin &gt; Settings &gt; Apps</strong> and Shopify stops future recurring charges immediately.</p>
           </div>
         </div>
       </section>
@@ -620,7 +624,7 @@ th {
     <div class="footer-inner">
       <div>
         <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
-        Effective date: December 24, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+        Effective date: December 26, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
       </div>
       <div class="footer-links">
         <a href="privacy.html">Privacy Policy</a>

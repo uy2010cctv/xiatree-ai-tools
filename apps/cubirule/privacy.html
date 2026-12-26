@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy | CubiRule 3D Box Packer</title>
-  <meta name="description" content="Privacy policy and Shopify GDPR webhook disclosures for CubiRule 3D Box Packer.">
+  <meta name="description" content="Privacy policy, EU EPR non-PII disclosures, and Shopify GDPR webhook disclosures for CubiRule 3D Box Packer.">
   <link rel="canonical" href="https://lichenagent.com/apps/cubirule/privacy.html">
   <style>
 :root {
@@ -548,7 +548,7 @@ th {
         <div class="meta-row">
           <span><strong>App:</strong> CubiRule 3D Box Packer</span>
           <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
-          <span><strong>Effective:</strong> December 24, 2026</span>
+          <span><strong>Effective:</strong> December 26, 2026</span>
           <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
         </div>
       </header>
@@ -557,52 +557,63 @@ th {
         <p class="toc-title">On this page</p>
         <ol>
           <li><a href="#data-collected">1. Data we collect</a></li>
-          <li><a href="#how-we-use">2. How we use data</a></li>
-          <li><a href="#no-sale">3. No sale, tracking, or ad use</a></li>
-          <li><a href="#retention">4. Data retention and deletion</a></li>
-          <li><a href="#gdpr-webhooks">5. Shopify GDPR compliance webhooks</a></li>
-          <li><a href="#security">6. Security practices</a></li>
-          <li><a href="#subprocessors">7. Hosting and service providers</a></li>
-          <li><a href="#disclaimer">8. Informational packing estimate notice</a></li>
-          <li><a href="#rights-contact">9. Privacy rights and contact</a></li>
-          <li><a href="#changes">10. Changes to this policy</a></li>
+          <li><a href="#epr-data-scope">2. EU EPR packaging data scope (zero Level 2 PII)</a></li>
+          <li><a href="#how-we-use">3. How we use data</a></li>
+          <li><a href="#no-sale">4. No sale, tracking, or ad use</a></li>
+          <li><a href="#retention">5. Data retention and deletion</a></li>
+          <li><a href="#gdpr-webhooks">6. Shopify GDPR compliance webhooks</a></li>
+          <li><a href="#security">7. Security practices</a></li>
+          <li><a href="#subprocessors">8. Hosting and service providers</a></li>
+          <li><a href="#disclaimer">9. Informational packing and EPR filing notice</a></li>
+          <li><a href="#rights-contact">10. Privacy rights and contact</a></li>
+          <li><a href="#changes">11. Changes to this policy</a></li>
         </ol>
       </nav>
 
       <div class="callout callout-warn">
-        <strong>Informational Packing &amp; Dimensional-Weight Notice</strong>
-        CubiRule 3D Box Packer calculates packing recommendations, multi-box splits, and dimensional-weight estimates for informational and planning purposes only. Shipping carriers determine final billed dimensions, surcharges, and freight rates.
+        <strong>Informational Packing, DIM-Weight &amp; EPR Export Notice</strong>
+        CubiRule 3D Box Packer calculates packing recommendations, multi-box splits, dimensional-weight estimates, and Scale-tier EU EPR packaging weight exports for informational and planning purposes only. Shipping carriers determine final billed dimensions, surcharges, and freight rates. CubiRule is not legal advice, not an authorized Producer Responsibility Organization (PRO), and not a certified environmental filing agency.
       </div>
 
       <section id="data-collected">
         <h2>1. Data we collect</h2>
-        <p>The App requests only the Shopify data needed to store SKU carton dimensions, render 3D packing diagrams, and return dimensional-weight shipping rates.</p>
+        <p>The App requests only the Shopify data needed to store SKU carton dimensions, render 3D packing diagrams, return dimensional-weight shipping rates, and compute aggregate EU EPR packaging weight reports.</p>
         <ul>
           <li><strong>Shop configuration data.</strong> Shop domain, store currency, weight and dimension unit settings, Shopify plan tier (used solely to detect CarrierService eligibility), and active fulfillment locations.</li>
-          <li><strong>Product and variant catalog data.</strong> Product titles, variant titles, SKUs, weights, and merchant-supplied dimensions and packing rules (<code>length_cm</code>, <code>width_cm</code>, <code>height_cm</code>, <code>weight_kg</code>, <code>fragile</code>, <code>keep_upright</code>, <code>stackable</code>, and <code>pack_separately</code>).</li>
-          <li><strong>Cart and rate-request payloads (Growth and Scale only).</strong> During checkout, Shopify sends cart line-item quantities, SKU or variant references, and destination postal code or country to the CarrierService callback so we can calculate carton rates. We do not request or store shopper payment card numbers.</li>
-          <li><strong>Order packing references (optional admin view).</strong> Order ID, order number, line-item SKUs, quantities, and fulfillment location so warehouse staff can view the 3D packing diagram for an order. We do not request shopper phone numbers, payment instruments, or marketing preferences.</li>
+          <li><strong>Product and variant catalog data.</strong> Product titles, variant titles, SKUs, weights, and merchant-supplied dimensions, packing rules (<code>length_cm</code>, <code>width_cm</code>, <code>height_cm</code>, <code>weight_kg</code>, <code>fragile</code>, <code>keep_upright</code>, <code>stackable</code>, and <code>pack_separately</code>), and optional carton material gram-weights (cardboard/paper, plastic, kraft tape, and void fill).</li>
+          <li><strong>Cart and rate-request payloads (Growth and Scale with CarrierService only).</strong> During checkout, Shopify sends cart line-item quantities, SKU or variant references, and destination postal code or country transiently to the CarrierService callback so we can calculate carton rates. We do not request or store shopper payment card numbers.</li>
+          <li><strong>Order packing references (optional admin view).</strong> Order ID, order number, line-item SKUs, quantities, refund adjustments, and fulfillment location so warehouse staff can view the 3D packing diagram for an order. We do not request shopper phone numbers, payment instruments, or marketing preferences.</li>
+        </ul>
+      </section>
+
+      <section id="epr-data-scope">
+        <h2>2. EU EPR packaging data scope (zero Level 2 PII)</h2>
+        <p>On the Scale plan ($59/month), CubiRule offers <strong>EU EPR packaging weight reporting</strong>, <strong>German ZSVR LUCID XML export</strong>, and <strong>French CITEO packaging report</strong> exports (plus general CSV summaries).</p>
+        <ul>
+          <li><strong>Minimal non-PII inputs only.</strong> EPR packaging weight calculations use <strong>only macro order destination country codes</strong> (for example, <code>DE</code>, <code>FR</code>, <code>AT</code>, <code>ES</code>, and <code>GB</code>) and <strong>merchant-configured carton material gram-weights</strong> (cardboard/paper, plastic, kraft tape, and void fill, aggregated in <code>kg</code> to 3 decimal places with refund offsets).</li>
+          <li><strong>Zero Level 2 PII.</strong> For EPR reporting, CubiRule <strong>never reads, processes, or stores</strong> buyer names, street addresses, postal codes, phone numbers, email addresses, or any Shopify Level 2 Protected Customer Data (PII).</li>
         </ul>
       </section>
 
       <section id="how-we-use">
-        <h2>2. How we use data</h2>
+        <h2>3. How we use data</h2>
         <p>We use the data described above solely to operate the App for the installing merchant:</p>
         <ul>
-          <li>Validate and store SKU carton dimensions uploaded via CSV or entered inside the Shopify admin.</li>
+          <li>Validate and store SKU carton dimensions and carton material gram-weights uploaded via CSV or entered inside the Shopify admin.</li>
           <li>Compute 3D packing layouts, multi-box splits, and dimensional-weight shipping rates.</li>
+          <li>Aggregate Scale-tier EU EPR packaging weight reporting, German ZSVR LUCID XML export, and French CITEO packaging report files by destination country code.</li>
           <li>Render interactive 3D packing diagrams for the merchant&apos;s fulfillment team.</li>
           <li>Diagnose rate-calculation issues and respond to merchant support tickets.</li>
         </ul>
       </section>
 
       <section id="no-sale">
-        <h2>3. No sale, tracking, or ad use</h2>
-        <p>We do not sell, rent, or trade merchant data or shopper data to third parties. We do not use store or checkout data for behavioral advertising, cross-site tracking, or third-party ad networks. The App does not edit storefront Liquid files or install browser tracking scripts on merchant storefronts.</p>
+        <h2>4. No sale, tracking, or ad use</h2>
+        <p>We do not sell, rent, or trade merchant data or shopper data to third parties. We do not use store or checkout data for behavioral advertising, cross-site tracking, or third-party ad networks. The App does not edit storefront Liquid files, add storefront watermarks on any tier, or install browser tracking scripts on merchant storefronts.</p>
       </section>
 
       <section id="retention">
-        <h2>4. Data retention and deletion</h2>
+        <h2>5. Data retention and deletion</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -639,7 +650,7 @@ th {
       </section>
 
       <section id="gdpr-webhooks">
-        <h2>5. Shopify GDPR compliance webhooks</h2>
+        <h2>6. Shopify GDPR compliance webhooks</h2>
         <p>To satisfy GDPR, CPRA, and Shopify App Store requirements, the App registers all three mandatory Shopify compliance webhooks in <code>shopify.app.toml</code>. Every incoming webhook request is verified with HMAC-SHA256 against the app secret, and requests with missing or invalid signatures are rejected with HTTP <code>401</code>.</p>
         <div class="table-wrap">
           <table>
@@ -672,27 +683,28 @@ th {
       </section>
 
       <section id="security">
-        <h2>6. Security practices</h2>
+        <h2>7. Security practices</h2>
         <p>All traffic between Shopify, merchants, and the App uses HTTPS/TLS encryption in transit. Stored application records and backups use encrypted storage at rest. API tokens and webhook signing secrets are kept outside source code with restricted permissions, and administrative access follows least-privilege controls.</p>
       </section>
 
       <section id="subprocessors">
-        <h2>7. Hosting and service providers</h2>
+        <h2>8. Hosting and service providers</h2>
         <p>We operate the App on commercial cloud compute, managed database, and transactional email providers bound by written confidentiality and security obligations. These providers process data strictly on our instructions to deliver the App.</p>
       </section>
 
       <section id="disclaimer">
-        <h2>8. Informational packing estimate notice</h2>
+        <h2>9. Informational packing and EPR filing notice</h2>
         <p>3D packing diagrams, box counts, and dimensional-weight rate outputs are planning recommendations derived from merchant-supplied SKU weights, outer dimensions, carton sizes, and tolerance settings. Actual box selection and final billed shipping charges are determined by the shipping carrier after physical measurement and weighing.</p>
+        <p>Likewise, EU EPR packaging weight reporting, German ZSVR LUCID XML export, and French CITEO packaging report files are generated as calculation and export utilities only. CubiRule does not provide legal advice, is not an authorized Producer Responsibility Organization (PRO), and is not a certified environmental filing agency. Merchants are solely responsible for verifying packaging weights and material categories and submitting official declarations to ZSVR LUCID, CITEO, or any other applicable national EPR registry.</p>
       </section>
 
       <section id="rights-contact">
-        <h2>9. Privacy rights and contact</h2>
+        <h2>10. Privacy rights and contact</h2>
         <p>Merchants and end customers in the EEA, UK, California, or other jurisdictions with statutory privacy rights may request access, correction, export, or deletion by emailing <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>. Include the relevant <code>.myshopify.com</code> store domain so we can verify ownership before processing the request.</p>
       </section>
 
       <section id="changes">
-        <h2>10. Changes to this policy</h2>
+        <h2>11. Changes to this policy</h2>
         <p>When we update this policy, we revise the effective date shown above. Material changes affecting active installations will be announced inside the Shopify app admin or by email.</p>
       </section>
     </article>
@@ -702,7 +714,7 @@ th {
     <div class="footer-inner">
       <div>
         <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
-        Effective date: December 24, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+        Effective date: December 26, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
       </div>
       <div class="footer-links">
         <a href="privacy.html">Privacy Policy</a>

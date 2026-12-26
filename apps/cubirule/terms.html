@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms of Service | CubiRule 3D Box Packer</title>
-  <meta name="description" content="Terms of service, Shopify Billing rules, and packing disclaimers for CubiRule 3D Box Packer.">
+  <meta name="description" content="Terms of service, Shopify Billing plans, EU EPR export disclaimers, and packing notices for CubiRule 3D Box Packer.">
   <link rel="canonical" href="https://lichenagent.com/apps/cubirule/terms.html">
   <style>
 :root {
@@ -548,7 +548,7 @@ th {
         <div class="meta-row">
           <span><strong>App:</strong> CubiRule 3D Box Packer</span>
           <span><strong>Provider:</strong> Xiatree Technology (Shenzhen) Co., Ltd.</span>
-          <span><strong>Effective:</strong> December 24, 2026</span>
+          <span><strong>Effective:</strong> December 26, 2026</span>
           <span><strong>Contact:</strong> <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a></span>
         </div>
       </header>
@@ -560,7 +560,7 @@ th {
           <li><a href="#billing">2. Plans, Shopify Billing, and cancellation</a></li>
           <li><a href="#ownership">3. Merchant data ownership</a></li>
           <li><a href="#acceptable-use">4. Acceptable use</a></li>
-          <li><a href="#disclaimer">5. Packing disclaimer and warranty notice</a></li>
+          <li><a href="#disclaimer">5. Packing and EU EPR filing disclaimer</a></li>
           <li><a href="#liability">6. Limitation of liability</a></li>
           <li><a href="#termination">7. Suspension and termination</a></li>
           <li><a href="#modifications">8. Modifications to terms and pricing</a></li>
@@ -571,7 +571,7 @@ th {
       <section id="agreement">
         <h2>1. Agreement and scope</h2>
         <p>These Terms of Service form a binding agreement between the installing Shopify merchant (&ldquo;Merchant&rdquo;) and <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong> (&ldquo;Provider&rdquo;). By installing or using CubiRule 3D Box Packer (&ldquo;the App&rdquo;), you agree to these terms and to our <a href="privacy.html">Privacy Policy</a>.</p>
-        <p>The App provides bulk CSV SKU dimension management, 3D warehouse packing diagrams, multi-box order splits, and (on eligible Shopify plans) live dimensional-weight shipping rate calculation via the Shopify CarrierService API.</p>
+        <p>The App provides bulk CSV SKU dimension management, 3D warehouse packing diagrams, multi-box order splits, live dimensional-weight shipping rate calculation via the Shopify CarrierService API on eligible Shopify plans, and Scale-tier EU EPR packaging weight reporting (German ZSVR LUCID XML export and French CITEO packaging report). All tiers include zero storefront watermarks and zero theme code edits.</p>
       </section>
 
       <section id="billing">
@@ -588,19 +588,24 @@ th {
             </thead>
             <tbody>
               <tr>
+                <td>Development stores</td>
+                <td>$0/month</td>
+                <td>Free for Shopify Partner and developer test stores (<code>partnerDevelopment: true</code>)</td>
+              </tr>
+              <tr>
                 <td>Free</td>
                 <td>$0/month</td>
-                <td>Up to 3 shipping box types, up to 10 monthly order DIM-weight estimates and 3D packing previews; real-time checkout Carrier Service rates disabled (standard fallback returned); free for development stores</td>
+                <td>Up to 3 box types, 10 historical orders/month preview, 3D packing preview; live checkout rates off; zero storefront watermark</td>
               </tr>
               <tr>
                 <td>Growth</td>
                 <td>$29/month</td>
-                <td>Unlimited shipping box types and 3D packing guides, bulk CSV SKU import/export, real-time checkout Carrier Service dimensional-weight rates (up to 2,500 quotes/month; requires Carrier Service eligible Shopify plan)</td>
+                <td>Up to 25 custom carton sizes, 1 origin location, up to 2,500 rate calculations/month, unlimited SKU CSV rows, 3D packing guides, and live CarrierService rates (requires CCS); zero storefront watermark</td>
               </tr>
               <tr>
                 <td>Scale</td>
                 <td>$59/month</td>
-                <td>Everything in Growth, unlimited real-time checkout Carrier Service quotes, multi-warehouse origin packing profiles, multi-box splitting with metric (5000) and imperial (139) DIM divisors</td>
+                <td>Unlimited custom carton sizes, unlimited rate calculations, multiple origin locations, live CarrierService rates (requires CCS), EU EPR packaging weight reporting, German ZSVR LUCID XML export, and French CITEO packaging report; zero storefront watermark</td>
               </tr>
             </tbody>
           </table>
@@ -628,17 +633,19 @@ th {
       </section>
 
       <section id="disclaimer">
-        <h2>5. Packing disclaimer and warranty notice</h2>
+        <h2>5. Packing and EU EPR filing disclaimer</h2>
         <div class="callout callout-warn">
-          <strong>Carriers Set Final Billed Dimensions and Rates</strong>
-          Packing plans, carton counts, and dimensional-weight rate calculations are informational estimates based on merchant-entered measurements and tolerance settings. Carriers (such as UPS, FedEx, DHL, or postal operators) determine final billed dimensions, DIM-weight divisors, surcharges, and shipping fees.
+          <strong>Carriers Set Final Rates &amp; CubiRule Is Not a Legal or PRO Filing Agency</strong>
+          Packing plans, carton counts, and dimensional-weight rate calculations are informational estimates based on merchant-entered measurements and tolerance settings. Carriers (such as UPS, FedEx, DHL, or postal operators) determine final billed dimensions, DIM-weight divisors, surcharges, and shipping fees. EU EPR exports (German ZSVR LUCID XML export and French CITEO packaging report) are calculation and export utilities only—not legal advice, not an authorized Producer Responsibility Organization (PRO), and not a certified environmental filing agency.
         </div>
-        <p>Merchant is responsible for entering accurate outer product packaging dimensions, weights, and handling flags (<code>fragile</code>, <code>keep_upright</code>, <code>stackable</code>, <code>pack_separately</code>) and verifying real-world fit before shipping. To the maximum extent permitted by law, the App is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without implied warranties of merchantability, fitness for a particular purpose, or uninterrupted availability.</p>
+        <p>Merchant is responsible for entering accurate outer product packaging dimensions, weights, carton material gram-weights, and handling flags (<code>fragile</code>, <code>keep_upright</code>, <code>stackable</code>, <code>pack_separately</code>) and verifying real-world fit before shipping.</p>
+        <p>For Scale-tier <strong>EU EPR packaging weight reporting</strong>, <strong>German ZSVR LUCID XML export</strong>, and <strong>French CITEO packaging report</strong> exports, CubiRule processes only macro order destination country codes (such as <code>DE</code> and <code>FR</code>) and merchant-configured carton material gram-weights. CubiRule never reads, processes, or stores buyer names, street addresses, postal codes, phone numbers, or any Shopify Level 2 Protected Customer Data (PII) for EPR reporting. Merchants are solely responsible for verifying packaging weights, material categories, and refund adjustments, and for submitting official declarations to ZSVR LUCID, CITEO, or any other applicable national EPR registry.</p>
+        <p>To the maximum extent permitted by law, the App is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without implied warranties of merchantability, fitness for a particular purpose, regulatory compliance certification, or uninterrupted availability.</p>
       </section>
 
       <section id="liability">
         <h2>6. Limitation of liability</h2>
-        <p>To the maximum extent permitted by applicable law, Xiatree Technology (Shenzhen) Co., Ltd. is not liable for indirect, incidental, consequential, special, or punitive damages, or for lost profits, shipping rate variances, carrier surcharges, damaged shipments, or packaging discrepancies resulting from reliance on App recommendations.</p>
+        <p>To the maximum extent permitted by applicable law, Xiatree Technology (Shenzhen) Co., Ltd. is not liable for indirect, incidental, consequential, special, or punitive damages, or for lost profits, shipping rate variances, carrier surcharges, damaged shipments, packaging discrepancies, or EPR regulatory filing errors, penalties, or omissions resulting from reliance on App recommendations or exported reports.</p>
         <p>Provider&apos;s total aggregate liability arising out of or relating to the App or these terms will not exceed the subscription fees actually paid by Merchant for the App during the twelve (12) months preceding the event giving rise to the claim (or $100 USD if no fees were paid).</p>
       </section>
 
@@ -664,7 +671,7 @@ th {
     <div class="footer-inner">
       <div>
         <strong>Xiatree Technology (Shenzhen) Co., Ltd.</strong><br>
-        Effective date: December 24, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
+        Effective date: December 26, 2026 &middot; Contact: <a href="mailto:kris@lichenagent.com">kris@lichenagent.com</a>
       </div>
       <div class="footer-links">
         <a href="privacy.html">Privacy Policy</a>
